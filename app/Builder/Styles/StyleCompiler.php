@@ -24,6 +24,9 @@ final readonly class StyleCompiler
     /** Not a pseudo-class of its own: the mouse is over the parent, or over the card (link-box) the element is in. */
     private const string PARENT_HOVER = ':parent-hover';
 
+    /** The page has been scrolled: a small script marks it on <html> (a header that changes). */
+    private const string SCROLLED = ':scrolled';
+
     public function __construct(private ElementRegistry $elements, private StyleCatalog $catalog) {}
 
     /**
@@ -179,7 +182,11 @@ final readonly class StyleCompiler
     /** As strong as ":hover": the card is in ":where()", so what comes later still wins. */
     private static function withState(string $selector, string $state): string
     {
-        return $state === self::PARENT_HOVER ? ":where(.b-link-box):hover {$selector},:hover>{$selector}" : $selector.$state;
+        return match ($state) {
+            self::PARENT_HOVER => ":where(.b-link-box):hover {$selector},:hover>{$selector}",
+            self::SCROLLED => ":where(.cms-scrolled) {$selector}",
+            default => $selector.$state,
+        };
     }
 
     /**

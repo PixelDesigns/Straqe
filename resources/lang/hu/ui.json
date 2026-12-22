@@ -658,6 +658,7 @@
         "state": "Állapot",
         "states": {
             "base": "Alap",
+            ":scrolled": "Görgetés után (pl. fejléc)",
             ":parent-hover": "Egér a szülő vagy a kártya fölött",
             ":hover": "Egér fölötte (:hover)",
             ":focus-visible": "Billentyűzetfókusz (:focus-visible)",
@@ -793,13 +794,22 @@
             "dots": "Pöttyök",
             "trigger": "Mikor nyíljon meg",
             "delay": "Késleltetés",
-            "once": "Látogatónként csak egyszer",
             "close": "A bezáró gomb felirata (felolvasóknak)",
             "page": "Melyik bolti oldal",
             "message": "Fő üzenet (üres kosár, köszönet vagy bevezető; üresen a sajátja)",
             "poster": "Előnézeti kép (a lejátszás előtt)",
             "notice": "Megjegyzés a képen (adatvédelem)",
-            "play": "A lejátszó gomb felirata (felolvasóknak)"
+            "play": "A lejátszó gomb felirata (felolvasóknak)",
+            "scroll": "Görgetésnél: az oldal mekkora része után",
+            "frequency": "Milyen gyakran nyíljon meg magától",
+            "position": "Hol legyen a képernyőn",
+            "device": "Melyik eszközön nyíljon meg magától",
+            "handle": "Név a megnyitáshoz (hivatkozás: #popup-név)",
+            "dropdown": "Almenü",
+            "mobile": "Mobilmenü",
+            "effect": "Váltás",
+            "endless": "Végtelenített lapozás",
+            "thumbs": "Bélyegképek"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -830,7 +840,28 @@
             "5s": "5 másodperc",
             "8s": "8 másodperc",
             "10s": "10 másodperc",
-            "30s": "30 másodperc"
+            "30s": "30 másodperc",
+            "scroll": "Görgetésre",
+            "exit": "Kilépési szándékra (az egér elhagyja az oldalt)",
+            "link": "Csak gombról vagy hivatkozásról",
+            "always": "Minden oldalbetöltéskor",
+            "session": "Látogatásonként egyszer",
+            "day": "Naponta egyszer",
+            "week": "Hetente egyszer",
+            "once": "Csak egyszer",
+            "center": "Középen, sötétített háttérrel",
+            "bottom": "Sáv az oldal alján",
+            "corner": "Doboz a jobb alsó sarokban",
+            "all": "Mindenhol",
+            "desktop": "Csak nagyobb képernyőn",
+            "mobile": "Csak telefonon",
+            "list": "Lenyíló lista",
+            "mega": "Megamenü (oszlopokban, nagy képernyőn)",
+            "drawer-left": "Balról beúszó panel",
+            "drawer-right": "Jobbról beúszó panel",
+            "fullscreen": "Teljes képernyő",
+            "slide": "Csúszás",
+            "fade": "Áttűnés"
         },
         "style_groups": {
             "layout": "Megjelenítés",
@@ -1047,7 +1078,11 @@
                 "slide-down": "Beúszás felülről",
                 "slide-left": "Beúszás jobbról",
                 "slide-right": "Beúszás balról",
-                "zoom": "Nagyítás"
+                "zoom": "Nagyítás",
+                "lines": "Szöveg soronként beúszva",
+                "scroll-parallax": "Görgetéshez kötve: parallax",
+                "scroll-fade": "Görgetéshez kötve: elhalványulás",
+                "scroll-zoom": "Görgetéshez kötve: nagyítás"
             },
             "duration": "Időtartam",
             "durations": {
@@ -1063,7 +1098,20 @@
                 "600": "0,6 mp"
             },
             "repeat": "Minden alkalommal, ha újra a képernyőre ér",
-            "play": "Lejátszás"
+            "play": "Lejátszás",
+            "stagger": "Gyermekei egymás után",
+            "staggers": {
+                "0": "Egyben, az elem maga",
+                "100": "Gyermekei egymás után, gyorsan",
+                "200": "Gyermekei egymás után, lassabban"
+            },
+            "strength": "Erősség",
+            "strengths": {
+                "1": "Finom",
+                "2": "Közepes",
+                "3": "Erős"
+            },
+            "scroll_help": "A mozgás a görgetést követi, nem egyszer játszódik le. Régebbi böngészőben, amely ezt nem ismeri, az elem mozdulatlan marad."
         },
         "poster_from_video": "Kép a videóból",
         "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból.",

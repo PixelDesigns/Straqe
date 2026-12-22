@@ -84,7 +84,7 @@ test('the menu element shows the menu on the public page, marking the current pa
 
     $html = $this->get($contact->path)->assertOk()->getContent();
 
-    expect($html)->toContain('<nav class="b-menu e-nav001" data-direction="horizontal" data-collapse="mobile_landscape">')
+    expect($html)->toContain('<nav class="b-menu e-nav001" data-direction="horizontal" data-collapse="mobile_landscape" data-dropdown="list" data-mobile="dropdown">')
         ->toContain('<li class="b-menu-item has-children is-current-parent"><a class="b-menu-link" href="'.$about->path.'">Rólunk</a>')
         ->toContain('<a class="b-menu-link" href="'.$contact->path.'" aria-current="page">Kapcsolat</a>');
 });

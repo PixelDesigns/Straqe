@@ -1,5 +1,6 @@
 import {
     Activity,
+    AppWindow,
     Archive,
     BadgePercent,
     Blocks,
@@ -110,6 +111,7 @@ const icons: Record<string, LucideIcon> = {
     package: Package,
     palette: Palette,
     'panel-top': PanelTop,
+    'app-window': AppWindow,
     'panel-bottom': PanelBottom,
     quote: MessageSquareQuote,
     message: MessageSquare,

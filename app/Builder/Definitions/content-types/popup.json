@@ -1,0 +1,178 @@
+{
+    "key": "popup",
+    "label": {
+        "singular": { "hu": "Felugró ablak", "en": "Popup" },
+        "plural": { "hu": "Felugró ablakok", "en": "Popups" }
+    },
+    "icon": "app-window",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": [
+        {
+            "key": "conditions",
+            "type": "content_types",
+            "label": { "hu": "Hol jelenjen meg", "en": "Where to show it" },
+            "help": {
+                "hu": "Üresen hagyva minden oldalon. A tartalmát a Builder gombbal szerkeszted; csak közzétéve jelenik meg.",
+                "en": "Left empty: on every page. Its content is edited with the Builder button; it shows only when published."
+            },
+            "multiple": true,
+            "editable_by": "developer"
+        },
+        {
+            "key": "trigger",
+            "type": "select",
+            "label": { "hu": "Mikor nyíljon meg", "en": "When it opens" },
+            "options": {
+                "delay": {
+                    "hu": "Magától, késleltetve",
+                    "en": "By itself, after a delay"
+                },
+                "scroll": { "hu": "Görgetésre", "en": "On scrolling" },
+                "exit": {
+                    "hu": "Kilépési szándékra (az egér elhagyja az oldalt)",
+                    "en": "On exit intent (the mouse leaves the page)"
+                },
+                "link": {
+                    "hu": "Csak gombról vagy hivatkozásról",
+                    "en": "Only from a button or link"
+                }
+            },
+            "default": "delay",
+            "required": true,
+            "help": {
+                "hu": "Bármelyik gomb vagy hivatkozás megnyitja, amelynek a címe #popup- és az ablak címrésze (pl. #popup-hirlevel).",
+                "en": "Any button or link opens it whose address is #popup- and the slug of the popup (e.g. #popup-newsletter)."
+            },
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "delay",
+            "type": "select",
+            "label": { "hu": "Késleltetés", "en": "Delay" },
+            "options": {
+                "3s": { "hu": "3 másodperc", "en": "3 seconds" },
+                "5s": { "hu": "5 másodperc", "en": "5 seconds" },
+                "10s": { "hu": "10 másodperc", "en": "10 seconds" },
+                "30s": { "hu": "30 másodperc", "en": "30 seconds" }
+            },
+            "default": "5s",
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "scroll",
+            "type": "select",
+            "label": {
+                "hu": "Görgetésnél: az oldal mekkora része után",
+                "en": "On scrolling: after how much of the page"
+            },
+            "options": {
+                "25%": { "hu": "25%", "en": "25%" },
+                "50%": { "hu": "50%", "en": "50%" },
+                "75%": { "hu": "75%", "en": "75%" }
+            },
+            "default": "50%",
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "frequency",
+            "type": "select",
+            "label": {
+                "hu": "Milyen gyakran nyíljon meg magától",
+                "en": "How often it opens by itself"
+            },
+            "options": {
+                "always": {
+                    "hu": "Minden oldalbetöltéskor",
+                    "en": "On every page load"
+                },
+                "session": {
+                    "hu": "Látogatásonként egyszer",
+                    "en": "Once a visit"
+                },
+                "day": { "hu": "Naponta egyszer", "en": "Once a day" },
+                "week": { "hu": "Hetente egyszer", "en": "Once a week" },
+                "once": { "hu": "Csak egyszer", "en": "Only once" }
+            },
+            "default": "once",
+            "help": {
+                "hu": "A látogató böngészője jegyzi meg, süti nélkül. Gombról bármikor megnyitható.",
+                "en": "The visitor's browser remembers it, without a cookie. A button opens it any time."
+            },
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "position",
+            "type": "select",
+            "label": {
+                "hu": "Hol legyen a képernyőn",
+                "en": "Place on the screen"
+            },
+            "options": {
+                "center": {
+                    "hu": "Középen, sötétített háttérrel",
+                    "en": "In the middle, over a dimmed page"
+                },
+                "bottom": {
+                    "hu": "Sáv az oldal alján",
+                    "en": "A bar at the bottom"
+                },
+                "corner": {
+                    "hu": "Doboz a jobb alsó sarokban",
+                    "en": "A box in the bottom right corner"
+                }
+            },
+            "default": "center",
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "device",
+            "type": "select",
+            "label": {
+                "hu": "Melyik eszközön nyíljon meg magától",
+                "en": "Devices where it opens by itself"
+            },
+            "options": {
+                "all": { "hu": "Mindenhol", "en": "Everywhere" },
+                "desktop": {
+                    "hu": "Csak nagyobb képernyőn",
+                    "en": "Only on larger screens"
+                },
+                "mobile": { "hu": "Csak telefonon", "en": "Only on phones" }
+            },
+            "default": "all",
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "from",
+            "type": "datetime",
+            "label": { "hu": "Ettől", "en": "From" },
+            "help": {
+                "hu": "Üresen hagyva azonnal.",
+                "en": "Left empty: at once."
+            },
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "until",
+            "type": "datetime",
+            "label": { "hu": "Eddig", "en": "Until" },
+            "help": {
+                "hu": "Üresen hagyva nincs vége.",
+                "en": "Left empty: no end."
+            },
+            "editable_by": "developer",
+            "width": "half"
+        }
+    ]
+}

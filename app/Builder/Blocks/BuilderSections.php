@@ -31,6 +31,9 @@ final readonly class BuilderSections
     /** The template of a module's page (the cart): the one that embeds it ("shop-page:cart"). */
     public const string MODULE_TEMPLATE = 'module_template';
 
+    /** Popups of the whole site, with rules of their own (D-130). */
+    public const string POPUP = 'popup';
+
     /** The key under which the entry's own tree is drawn by the template-content element. */
     public const string CONTENT = BlockRenderer::CONTENT;
 
@@ -201,6 +204,57 @@ final readonly class BuilderSections
             ->first(fn (Entry $template): bool => $this->embeds(is_array($template->blocks) ? $template->blocks : [], $kind, $id));
 
         return $this->whole($chosen, $publishedOnly);
+    }
+
+    /**
+     * The popups of a page of the type, each as a popup element around its
+     * content: so the element's markup, style and script serve both. The
+     * rules (where, when, how often) are the fields of the original, the
+     * content and the name come in the language drawn.
+     *
+     * @param  callable(string): string  $siteTime  a stored moment in the site's own time
+     * @return list<array<string, mixed>>
+     */
+    public function popupsFor(string $typeKey, bool $publishedOnly, callable $siteTime): array
+    {
+        $nodes = [];
+        $originals = $this->originals(Entry::query()
+            ->where('type', self::POPUP)
+            ->when($publishedOnly, fn ($query) => $query->where('status', EntryStatus::Published), fn ($query) => $query->whereNot('status', EntryStatus::Trash))
+            ->orderByDesc('updated_at')->get(self::LIGHT));
+
+        foreach ($originals->sortBy('id') as $original) {
+            $where = array_values(array_filter((array) ($original->fields['conditions'] ?? []), is_string(...)));
+            $entry = $where !== [] && ! in_array($typeKey, $where, true) ? null : $this->whole($original, $publishedOnly);
+
+            if ($entry === null || ! is_array($entry->blocks) || $entry->blocks === []) {
+                continue;
+            }
+
+            $rules = $original->fields;
+            $moment = fn (string $key): string => is_string($rules[$key] ?? null) && $rules[$key] !== '' ? $siteTime($rules[$key]) : '';
+            $settings = ['label' => $entry->title, 'handle' => $entry->slug];
+
+            foreach (['delay', 'scroll', 'frequency', 'position', 'device'] as $key) {
+                if (is_string($rules[$key] ?? null)) {
+                    $settings[$key] = $rules[$key];
+                }
+            }
+
+            // Never the element's own button: this one belongs to no place on the page.
+            $settings['trigger'] = in_array($rules['trigger'] ?? null, ['scroll', 'exit', 'link'], true) ? $rules['trigger'] : 'delay';
+
+            $nodes[] = [
+                'id' => 'p'.substr(hash('xxh3', $original->id), 0, 9),
+                'type' => 'popup',
+                'settings' => $settings,
+                'style' => [],
+                'conditions' => [['kind' => 'date', 'from' => $moment('from'), 'to' => $moment('until')]],
+                'children' => $entry->blocks,
+            ];
+        }
+
+        return $nodes;
     }
 
     /** @param list<mixed> $tree */

@@ -5,7 +5,7 @@
         { "key": "mobile_landscape", "max": 767 },
         { "key": "mobile", "max": 478 }
     ],
-    "states": [":parent-hover", ":hover", ":focus-visible", ":active"],
+    "states": [":scrolled", ":parent-hover", ":hover", ":focus-visible", ":active"],
     "baseSelectors": ["body", "h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "blockquote", "ul", "ol"],
     "units": [
         "px",

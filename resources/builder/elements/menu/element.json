@@ -25,6 +25,28 @@
             "client": false
         },
         {
+            "key": "dropdown",
+            "type": "select",
+            "options": [
+                "list",
+                "mega"
+            ],
+            "default": "list",
+            "client": false
+        },
+        {
+            "key": "mobile",
+            "type": "select",
+            "options": [
+                "dropdown",
+                "drawer-left",
+                "drawer-right",
+                "fullscreen"
+            ],
+            "default": "dropdown",
+            "client": false
+        },
+        {
             "key": "collapse",
             "type": "select",
             "options": [

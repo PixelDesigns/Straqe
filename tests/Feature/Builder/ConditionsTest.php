@@ -87,7 +87,7 @@ test('an animation is kept only with known values, and the page gets its script 
         ['id' => 'anm001', 'type' => 'text', 'settings' => ['text' => 'A'], 'animation' => ['type' => 'slide-up', 'duration' => '5000', 'repeat' => 'yes'], 'children' => []],
         ['id' => 'anm002', 'type' => 'text', 'settings' => ['text' => 'B'], 'animation' => ['type' => 'explode'], 'children' => []],
     ]);
-    expect($clean[0]['animation'])->toBe(['type' => 'slide-up', 'duration' => '600', 'delay' => '0', 'repeat' => false])
+    expect($clean[0]['animation'])->toBe(['type' => 'slide-up', 'duration' => '600', 'delay' => '0', 'repeat' => false, 'stagger' => '0', 'strength' => '2'])
         ->and($clean[1])->not->toHaveKey('animation');
 
     ($this->page)([['id' => 'anm001', 'type' => 'text', 'settings' => ['text' => 'Beúszik'], 'animation' => ['type' => 'fade'], 'children' => []]]);

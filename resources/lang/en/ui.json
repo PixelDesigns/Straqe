@@ -658,6 +658,7 @@
         "state": "State",
         "states": {
             "base": "Base",
+            ":scrolled": "After scrolling (a header, for example)",
             ":parent-hover": "Mouse over the parent or the card",
             ":hover": "Mouse over it (:hover)",
             ":focus-visible": "Keyboard focus (:focus-visible)",
@@ -793,13 +794,22 @@
             "dots": "Dots",
             "trigger": "When to open",
             "delay": "Delay",
-            "once": "Only once for each visitor",
             "close": "Label of the close button (for screen readers)",
             "page": "Which shop page",
             "message": "Main message (empty cart, thank you or introduction; if empty, its own)",
             "poster": "Preview image (before playing)",
             "notice": "Note on the image (privacy)",
-            "play": "Label of the play button (for screen readers)"
+            "play": "Label of the play button (for screen readers)",
+            "scroll": "On scrolling: after how much of the page",
+            "frequency": "How often it opens by itself",
+            "position": "Place on the screen",
+            "device": "Devices where it opens by itself",
+            "handle": "Name to open it (link: #popup-name)",
+            "dropdown": "Submenu",
+            "mobile": "Mobile menu",
+            "effect": "Transition",
+            "endless": "Endless turning",
+            "thumbs": "Small pictures"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -830,7 +840,28 @@
             "5s": "5 seconds",
             "8s": "8 seconds",
             "10s": "10 seconds",
-            "30s": "30 seconds"
+            "30s": "30 seconds",
+            "scroll": "On scrolling",
+            "exit": "On exit intent (the mouse leaves the page)",
+            "link": "Only from a button or link",
+            "always": "On every page load",
+            "session": "Once a visit",
+            "day": "Once a day",
+            "week": "Once a week",
+            "once": "Only once",
+            "center": "In the middle, over a dimmed page",
+            "bottom": "A bar at the bottom",
+            "corner": "A box in the bottom right corner",
+            "all": "Everywhere",
+            "desktop": "Only on larger screens",
+            "mobile": "Only on phones",
+            "list": "Dropdown list",
+            "mega": "Mega menu (in columns, on large screens)",
+            "drawer-left": "Panel sliding in from the left",
+            "drawer-right": "Panel sliding in from the right",
+            "fullscreen": "Full screen",
+            "slide": "Slide",
+            "fade": "Fade"
         },
         "style_groups": {
             "layout": "Display",
@@ -1047,7 +1078,11 @@
                 "slide-down": "Slide in from above",
                 "slide-left": "Slide in from the right",
                 "slide-right": "Slide in from the left",
-                "zoom": "Zoom in"
+                "zoom": "Zoom in",
+                "lines": "Text coming in line by line",
+                "scroll-parallax": "Tied to scrolling: parallax",
+                "scroll-fade": "Tied to scrolling: fade",
+                "scroll-zoom": "Tied to scrolling: zoom"
             },
             "duration": "Duration",
             "durations": {
@@ -1063,7 +1098,20 @@
                 "600": "0.6 s"
             },
             "repeat": "Every time it reaches the screen again",
-            "play": "Play"
+            "play": "Play",
+            "stagger": "Children one after the other",
+            "staggers": {
+                "0": "The element itself, at once",
+                "100": "Its children one after the other, fast",
+                "200": "Its children one after the other, slower"
+            },
+            "strength": "Strength",
+            "strengths": {
+                "1": "Subtle",
+                "2": "Medium",
+                "3": "Strong"
+            },
+            "scroll_help": "The movement follows the scrolling instead of playing once. In an older browser that does not know this the element stays still."
         },
         "poster_from_video": "Image from the video",
         "poster_failed": "The service gave no image for this video. Choose one from the media library.",

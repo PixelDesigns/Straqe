@@ -69,7 +69,7 @@ test('a slider and a popup get their scripts only where they are', function (): 
     $html = $this->get('/gyik')->assertOk()->getContent();
     expect($html)->toContain("querySelectorAll('[data-cms-slider]')")
         ->toContain("querySelectorAll('dialog[data-cms-popup]')")
-        ->toContain('<dialog class="b-popup e-pop001" data-cms-popup="pop001" data-trigger="delay" data-delay="10s" data-once')
+        ->toContain('<dialog class="b-popup e-pop001" data-cms-popup="pop001" data-trigger="delay" data-delay="10s" data-scroll="50%" data-frequency="once"')
         // The canvas-only rule shows a closed popup in the builder, not on the page.
         ->not->toContain('data-bid=');
 });

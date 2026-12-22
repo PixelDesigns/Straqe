@@ -21,6 +21,31 @@
             },
             "multiple": true,
             "editable_by": "developer"
+        },
+        {
+            "key": "sticky",
+            "type": "select",
+            "label": { "hu": "Görgetéskor", "en": "On scrolling" },
+            "options": {
+                "off": {
+                    "hu": "Elgördül az oldallal",
+                    "en": "Scrolls away with the page"
+                },
+                "always": {
+                    "hu": "Mindig fent marad",
+                    "en": "Always stays at the top"
+                },
+                "smart": {
+                    "hu": "Lefelé elbújik, felfelé előjön",
+                    "en": "Hides scrolling down, comes back scrolling up"
+                }
+            },
+            "default": "off",
+            "help": {
+                "hu": "A görgetés utáni kinézetét (pl. kisebb logó, háttérszín) a builderben a Stílus panel „Görgetés után” állapotával adod meg.",
+                "en": "How it looks after scrolling (a smaller logo, a background) is set in the builder, with the \"After scrolling\" state of the Style panel."
+            },
+            "editable_by": "developer"
         }
     ]
 }

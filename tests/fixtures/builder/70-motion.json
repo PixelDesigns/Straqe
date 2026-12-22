@@ -1,0 +1,214 @@
+{
+    "tree": [
+        {
+            "id": "sec070",
+            "type": "section",
+            "settings": {},
+            "style": {
+                "base": {
+                    "padding-top": "2rem"
+                },
+                ":scrolled": {
+                    "padding-top": "0.5rem",
+                    "background-color": "#ffffff"
+                },
+                "@tablet:scrolled": {
+                    "padding-top": "0"
+                }
+            },
+            "children": [
+                {
+                    "id": "men070",
+                    "type": "menu",
+                    "settings": {
+                        "menu": "01jfmenu0000000000000000aa",
+                        "dropdown": "mega",
+                        "mobile": "drawer-right",
+                        "collapse": "tablet"
+                    },
+                    "style": {
+                        ":scrolled": {
+                            "color": "#000000"
+                        },
+                        ":hover": {
+                            "color": "#111111"
+                        }
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "men071",
+            "type": "menu",
+            "settings": {
+                "menu": "01jfmenu0000000000000000aa",
+                "mobile": "fullscreen",
+                "dropdown": "nonsense"
+            },
+            "children": []
+        },
+        {
+            "id": "sld070",
+            "type": "slider",
+            "settings": {
+                "effect": "fade",
+                "endless": true,
+                "thumbs": true,
+                "autoplay": "3s"
+            },
+            "children": [
+                {
+                    "id": "sld071",
+                    "type": "block",
+                    "settings": {},
+                    "children": [
+                        {
+                            "id": "sld072",
+                            "type": "text",
+                            "settings": {
+                                "text": "Első"
+                            },
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "id": "sld073",
+                    "type": "block",
+                    "settings": {},
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "sld074",
+            "type": "slider",
+            "settings": {
+                "endless": true,
+                "per_view": "2",
+                "effect": "spin"
+            },
+            "children": []
+        },
+        {
+            "id": "pop070",
+            "type": "popup",
+            "settings": {
+                "trigger": "exit",
+                "frequency": "week",
+                "position": "corner",
+                "device": "desktop",
+                "handle": "akcio",
+                "label": "Akció"
+            },
+            "children": [
+                {
+                    "id": "pop071",
+                    "type": "text",
+                    "settings": {
+                        "text": "Csak ma!"
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "pop072",
+            "type": "popup",
+            "settings": {
+                "trigger": "scroll",
+                "scroll": "75%",
+                "frequency": "always",
+                "position": "bottom",
+                "handle": "\"><b>"
+            },
+            "children": []
+        },
+        {
+            "id": "pop073",
+            "type": "popup",
+            "settings": {
+                "trigger": "link",
+                "handle": "hirlevel"
+            },
+            "children": []
+        },
+        {
+            "id": "anm070",
+            "type": "block",
+            "settings": {},
+            "animation": {
+                "type": "slide-up",
+                "stagger": "100",
+                "delay": "150"
+            },
+            "children": [
+                {
+                    "id": "anm071",
+                    "type": "text",
+                    "settings": {
+                        "text": "egy"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "anm072",
+                    "type": "text",
+                    "settings": {
+                        "text": "kettő"
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "anm073",
+            "type": "heading",
+            "settings": {
+                "text": "Soronként érkező hosszabb cím"
+            },
+            "animation": {
+                "type": "lines",
+                "stagger": "200",
+                "duration": "1000"
+            },
+            "children": []
+        },
+        {
+            "id": "anm074",
+            "type": "block",
+            "settings": {},
+            "animation": {
+                "type": "scroll-parallax",
+                "strength": "3",
+                "repeat": true
+            },
+            "children": []
+        },
+        {
+            "id": "anm075",
+            "type": "block",
+            "settings": {},
+            "animation": {
+                "type": "scroll-zoom",
+                "strength": "9"
+            },
+            "children": []
+        },
+        {
+            "id": "anm076",
+            "type": "block",
+            "settings": {},
+            "animation": {
+                "type": "scroll-spin"
+            },
+            "children": []
+        }
+    ],
+    "media": {},
+    "menus": {
+        "01jfmenu0000000000000000aa": "<ul class=\"b-menu-list\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"/\" aria-current=\"page\">Kezdőlap</a></li><li class=\"b-menu-item has-children\"><a class=\"b-menu-link\" href=\"/szolgaltatasok\">Szolgáltatások &amp; árak</a><ul class=\"b-menu-sub\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Külső</a></li></ul></li><li class=\"b-menu-item\"><span class=\"b-menu-link\">Csak felirat</span></li><li class=\"b-menu-item has-children\"><button class=\"b-menu-link\" type=\"button\">Csoport</button><ul class=\"b-menu-sub\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"/a\">A</a></li></ul></li></ul>"
+    },
+    "locale": "hu"
+}

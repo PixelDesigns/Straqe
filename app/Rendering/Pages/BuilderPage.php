@@ -114,6 +114,14 @@ final readonly class BuilderPage
         }
     }
 
+    /** A header that stays at the top (its "sticky" field): always, or only while scrolling up. */
+    private static function sticky(string $html, ?Entry $header): string
+    {
+        $mode = $header?->fields['sticky'] ?? null;
+
+        return $html !== '' && in_array($mode, ['always', 'smart'], true) ? "<div class=\"cms-header\" data-cms-sticky=\"{$mode}\">{$html}</div>" : $html;
+    }
+
     /**
      * @param  list<array<string, mixed>>  $main
      * @param  list<array<string, mixed>>|null  $own  the entry's tree for the template-content element
@@ -128,7 +136,9 @@ final readonly class BuilderPage
         $headerTree = $header === null ? [] : ($header->blocks ?? []);
         /** @var list<array<string, mixed>> $footerTree */
         $footerTree = $footer === null ? [] : ($footer->blocks ?? []);
-        $all = [...$headerTree, ...$main, ...$footerTree];
+        // The popups of the site (D-130): drawn after the footer, when their time has come.
+        $popups = $this->sections->popupsFor($frameType, ! $drafts, app(SiteTime::class)->toInput(...));
+        $all = [...$headerTree, ...$main, ...$footerTree, ...$popups];
         $sections = [
             ...$this->sections->treesFor([...$all, ...($own ?? [])]),
             ...($own === null ? [] : [BuilderSections::CONTENT => $own]),
@@ -162,9 +172,9 @@ final readonly class BuilderPage
         }
 
         return new RenderedPage(
-            header: $this->renderer->render($headerTree, $context),
+            header: self::sticky($this->renderer->render($headerTree, $context), $header),
             main: $main === [] && $fallback !== null ? $fallback() : $this->renderer->render($main, $context),
-            footer: $this->renderer->render($footerTree, $context),
+            footer: $this->renderer->render([...$footerTree, ...$popups], $context),
             defaultsCss: $this->styles->compileDefaults($all, $sections),
             designCss: $this->design->css(),
             pageCss: $this->styles->compileElements($all, $media, $sections),

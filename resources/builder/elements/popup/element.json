@@ -9,7 +9,7 @@
         {
             "key": "trigger",
             "type": "select",
-            "options": ["button", "delay"],
+            "options": ["button", "delay", "scroll", "exit", "link"],
             "default": "button",
             "client": false
         },
@@ -26,11 +26,34 @@
             "client": false
         },
         {
-            "key": "once",
-            "type": "toggle",
-            "default": true,
+            "key": "scroll",
+            "type": "select",
+            "options": ["25%", "50%", "75%"],
+            "default": "50%",
             "client": false
         },
+        {
+            "key": "frequency",
+            "type": "select",
+            "options": ["always", "session", "day", "week", "once"],
+            "default": "once",
+            "client": false
+        },
+        {
+            "key": "position",
+            "type": "select",
+            "options": ["center", "bottom", "corner"],
+            "default": "center",
+            "client": false
+        },
+        {
+            "key": "device",
+            "type": "select",
+            "options": ["all", "desktop", "mobile"],
+            "default": "all",
+            "client": false
+        },
+        { "key": "handle", "type": "text", "default": "", "client": false },
         {
             "key": "label",
             "type": "text",

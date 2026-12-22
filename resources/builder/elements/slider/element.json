@@ -26,6 +26,25 @@
             "client": false
         },
         {
+            "key": "effect",
+            "type": "select",
+            "options": ["slide", "fade"],
+            "default": "slide",
+            "client": false
+        },
+        {
+            "key": "endless",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "thumbs",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
             "key": "autoplay",
             "type": "select",
             "options": ["off", "3s", "5s", "8s"],

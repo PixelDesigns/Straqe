@@ -4,9 +4,12 @@ import { computed } from 'vue';
 import {
     ANIMATION_DELAYS,
     ANIMATION_DURATIONS,
+    ANIMATION_STAGGERS,
+    ANIMATION_STRENGTHS,
     ANIMATION_TYPES,
     animationKeyframes,
     cleanAnimation,
+    isScrollType,
 } from '@/builder/animation';
 import type { Animation } from '@/builder/animation';
 import type { BuilderNode } from '@/builder/types';
@@ -32,6 +35,8 @@ function set(patch: Partial<Animation> | null): void {
             duration: '600',
             delay: '0',
             repeat: false,
+            stagger: '0',
+            strength: '2',
         }),
         ...patch,
     };
@@ -79,7 +84,23 @@ function play(): void {
                 set($event ? { type: $event as Animation['type'] } : null)
             "
         />
-        <template v-if="animation">
+        <template v-if="animation && isScrollType(animation.type)">
+            <NativeSelect
+                :model-value="animation.strength"
+                :aria-label="t('builder.animation.strength')"
+                :options="
+                    ANIMATION_STRENGTHS.map((value) => ({
+                        value,
+                        label: t(`builder.animation.strengths.${value}`),
+                    }))
+                "
+                @update:model-value="set({ strength: String($event) })"
+            />
+            <p class="text-xs text-muted-foreground">
+                {{ t('builder.animation.scroll_help') }}
+            </p>
+        </template>
+        <template v-else-if="animation">
             <div class="grid grid-cols-2 gap-2">
                 <NativeSelect
                     :model-value="animation.duration"
@@ -104,6 +125,18 @@ function play(): void {
                     @update:model-value="set({ delay: String($event) })"
                 />
             </div>
+            <NativeSelect
+                v-if="animation.type !== 'lines'"
+                :model-value="animation.stagger"
+                :aria-label="t('builder.animation.stagger')"
+                :options="
+                    ANIMATION_STAGGERS.map((value) => ({
+                        value,
+                        label: t(`builder.animation.staggers.${value}`),
+                    }))
+                "
+                @update:model-value="set({ stagger: String($event) })"
+            />
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox
                     :model-value="animation.repeat"

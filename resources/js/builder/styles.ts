@@ -149,8 +149,14 @@ export function compileTargets(
 
 /** Like StyleCompiler::PARENT_HOVER: the mouse is over the parent or the card around. */
 const PARENT_HOVER = ':parent-hover';
+/** Like StyleCompiler::SCROLLED: the page has been scrolled (a class on <html>). */
+const SCROLLED = ':scrolled';
 
 function withState(selector: string, state: string): string {
+    if (state === SCROLLED) {
+        return `:where(.cms-scrolled) ${selector}`;
+    }
+
     return state === PARENT_HOVER
         ? `:where(.b-link-box):hover ${selector},:hover>${selector}`
         : selector + state;
