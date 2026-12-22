@@ -1,4 +1,6 @@
-# CMS
+# Straqe CMS
+
+**English** · [Magyar](README.hu.md)
 
 A content management system for ordinary shared hosting (cPanel), with a visual page builder and a built-in web shop. It installs from the browser like WordPress: no SSH, Composer or Node.js on the server.
 
@@ -25,16 +27,80 @@ The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION
 - Apache or LiteSpeed with `.htaccess`
 - a cron job (every minute, or every 5 minutes)
 
-## What it does
+## Features
 
-- **Content:** pages, blog, own content types and fields from JSON files, revisions, scheduling, media library with WebP and AVIF
-- **Builder:** sections, reusable components, global classes, design variables, templates, a safe editing mode for clients
-- **Site:** menus, forms with conditions and calculations, languages, comments, redirects, SEO fields, sitemap
-- **Shop (optional):** variants, stock, EU VAT, coupons, downloads, customer accounts; Barion, SimplePay and Stripe; Számlázz.hu and Billingo; Foxpost, GLS and Packeta pickup points
-- **Privacy:** cookie consent with Consent Mode v2, data export and deletion, videos that load only after a click
-- **Operation:** two-factor login, backups with restore, signed updates that roll back on failure, health checks
+Blog, builder, forms, languages, comments, shop and API are modules: what a site does not need can be switched off.
 
-The shop's payment, invoicing and parcel services need your own contracts and keys. Have an accountant check the VAT settings before you sell.
+### Content
+
+- Pages and blog, and your own content types and categories, defined in JSON files without programming
+- Field types: text, rich text, number, date, link, color, choice, media, relation, group, repeating rows and more
+- Draft, scheduled publishing, expiry date, password-protected pages, revisions that can be restored
+- Duplicating, bulk actions, search and replace across the whole site with a preview
+- Media library with folders, image sizes, WebP and AVIF, protected folders, and "where is it used"
+
+### Visual builder
+
+- Over 30 elements: section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, popup, form, query loop, share buttons and more
+- Drag and drop on the canvas, separate settings per screen size, hover styles, scroll animations
+- Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
+- Reusable components and sections, templates for headers, footers, content types and shop pages
+- Conditions: show an element by language, date or the value of a field
+- Client mode: the client edits texts and pictures, and cannot break the layout
+
+### Menus, forms, e-mail
+
+- Menus by drag and drop, with a mobile menu that works without JavaScript
+- Forms with conditional fields, several steps, calculated fields and file upload
+- Submissions in the admin, CSV export, notification and confirmation e-mails
+- Spam protection built in; Turnstile, hCaptcha or reCAPTCHA can be added
+- Newsletter sign-up: Mailchimp, MailerLite, Brevo, Sender
+
+### Shop
+
+- Products with variants, stock, downloadable products, services, and texts or files given by the customer
+- Sale prices with a schedule and the lowest price of the previous 30 days, coupons, abandoned cart e-mail
+- Hungarian, EU (OSS, VIES check) and international VAT; ten currencies, one per shop
+- Payment: Barion, SimplePay, Stripe, bank transfer, cash on delivery; refunds from the admin
+- Invoicing: Számlázz.hu, Billingo
+- Shipping: own methods, Foxpost, GLS and Packeta pickup points, parcel data export
+- Guest checkout or customer accounts, online withdrawal form, product import from CSV (WooCommerce too)
+
+### Languages, search engines, marketing
+
+- Several languages with their own addresses, linked translations and hreflang
+- SEO title, description and sharing image per page, sitemap, robots.txt, RSS, structured data, optional llms.txt
+- Redirects with a log of missing pages and CSV import
+- Google Analytics 4, Tag Manager and Meta Pixel; visitor statistics on the dashboard
+- Lead sources: which campaign or site a form submission or an order came from
+
+### Privacy
+
+- Cookie banner with Google Consent Mode v2: tracking codes wait for consent
+- YouTube and Vimeo players load only after a click
+- Finding, exporting and deleting the data of a person
+
+### Speed
+
+- Finished pages are served from files, compressed, with the cache emptied when something changes
+- Pictures in the right size and format, lazy loading, preloaded fonts, prefetched links
+
+### Security and operation
+
+- Two-factor login, login limits, alerts about new devices and administrator accounts, activity log
+- Roles with detailed permissions, and a check that explains why somebody cannot see something
+- Backups on a schedule: on the server, S3-compatible storage, FTP, SFTP, Google Drive, Dropbox; restore from the browser
+- Signed updates from the browser, rolled back when a step fails
+- System status, background jobs, and a speed test per page
+- Read-only JSON API with keys
+
+### Not there yet
+
+- Admin interface in English
+- Event calendar and booking
+- Importing a whole WordPress site (only products can be imported)
+
+The shop's payment, invoicing and parcel services need your own contracts and keys, and not all of them have been tried with a live account. Have an accountant check the VAT settings before you sell.
 
 ## Development
 

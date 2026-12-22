@@ -1,0 +1,105 @@
+# Straqe CMS
+
+[English](README.md) · **Magyar**
+
+Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépítővel és beépített webshoppal. Böngészőből telepíthető, mint a WordPress: a szerveren nem kell SSH, Composer vagy Node.js.
+
+> **Korai változat.** Automatikus tesztek ellenőrzik, és helyi Apache-szerveren már telepítettük, de éles weboldalon még nem futott. Először üres domainen próbáld ki, és készíts mentéseket.
+
+> **Nyelv.** Az admin felület egyelőre csak magyar. A nyilvános oldal szövegei magyarul, angolul és németül vannak meg.
+
+## Telepítés
+
+**Weboldalhoz ne a zöld „Code → Download ZIP” gombot használd.** Az a forráskód, önmagában nem működik.
+
+1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `cms-x.y.z.zip` és az `installer.php` fájlt.
+2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
+3. Mindkét fájlt töltsd fel kicsomagolás nélkül az üres `public_html` mappába.
+4. Nyisd meg: `https://a-domained.hu/installer.php`. Ellenőrzi a tárhelyet és a csomag aláírását, majd kicsomagolja.
+5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, ezt az alkalmazás mappájában, a `storage/app/private/install-code.txt` fájlban találod.
+6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
+
+A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+**Ami kell hozzá:** PHP 8.4 vagy újabb, MariaDB 10.11 vagy újabb, Apache vagy LiteSpeed `.htaccess`-szel, és cron (percenként vagy 5 percenként).
+
+## Funkciók
+
+A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható.
+
+### Tartalom
+
+- Oldalak és blog, valamint saját tartalomtípusok és kategóriák, JSON-fájlban megadva, programozás nélkül
+- Mezőtípusok: szöveg, formázott szöveg, szám, dátum, hivatkozás, szín, választó, média, kapcsolat, csoport, ismétlődő sorok és mások
+- Piszkozat, időzített közzététel, lejárati dátum, jelszóval védett oldal, visszaállítható előzmények
+- Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
+- Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal és „hol használják” nézettel
+
+### Vizuális oldalépítő
+
+- Több mint 30 elem: szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, felugró ablak, űrlap, lekérdezés-ciklus, megosztás és mások
+- Húzás a vásznon, külön beállítás képernyőméretenként, hover-stílusok, görgetésre induló animációk
+- Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
+- Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
+- Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg
+- Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
+
+### Menük, űrlapok, e-mail
+
+- Menük húzással, JavaScript nélkül is működő mobilmenüvel
+- Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
+- Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
+- Beépített spamvédelem; mellé Turnstile, hCaptcha vagy reCAPTCHA is választható
+- Hírlevél-feliratkozás: Mailchimp, MailerLite, Brevo, Sender
+
+### Webshop
+
+- Termékek változatokkal és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
+- Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok, elhagyott kosár levél
+- Magyar, EU-s (OSS, VIES-ellenőrzés) és nemzetközi ÁFA; tíz pénznem, boltonként egy
+- Fizetés: Barion, SimplePay, Stripe, átutalás, utánvét; visszatérítés az adminból
+- Számlázás: Számlázz.hu, Billingo
+- Szállítás: saját módok, Foxpost-, GLS- és Packeta-csomagpont, csomagadatok exportja
+- Vásárlás vendégként vagy vevői fiókkal, online elállás, termékimport CSV-ből (WooCommerce-ből is)
+
+### Nyelvek, kereső, marketing
+
+- Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
+- SEO-cím, leírás és megosztási kép oldalanként, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
+- Átirányítások a hiányzó oldalak naplójával és CSV-importtal
+- Google Analytics 4, Tag Manager és Meta Pixel; látogatottság az admin kezdőlapján
+- Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés
+
+### Adatvédelem
+
+- Sütisáv Google Consent Mode v2-vel: a mérőkódok megvárják a hozzájárulást
+- A YouTube- és Vimeo-lejátszó csak kattintásra töltődik be
+- Egy személy adatainak keresése, kiadása és törlése
+
+### Sebesség
+
+- A kész oldalak fájlból, tömörítve jönnek; változáskor a gyorsítótár magától ürül
+- Megfelelő méretű és formátumú képek, késleltetett betöltés, előre betöltött betűk és linkek
+
+### Biztonság és üzemeltetés
+
+- Kétlépcsős belépés, belépési korlát, értesítés új eszközről és adminisztrátori fiókról, tevékenységnapló
+- Szerepkörök részletes jogokkal, és egy ellenőrző, amely megmondja, valaki miért nem lát valamit
+- Ütemezett mentés: a szerverre, S3-kompatibilis tárolóra, FTP-re, SFTP-re, Google Drive-ra vagy Dropboxra; visszaállítás böngészőből
+- Aláírt frissítés böngészőből, hiba esetén visszaállással
+- Rendszerállapot, háttérfeladatok és oldalankénti sebességmérés
+- Csak olvasható JSON API kulcsokkal
+
+### Ami még nincs
+
+- Angol nyelvű admin felület
+- Eseménynaptár és foglalás
+- Teljes WordPress-oldal importja (csak termékeket lehet áthozni)
+
+A fizetéshez, a számlázáshoz és a csomagpontokhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal. Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
+
+## Fejlesztés, biztonság, licenc
+
+A fejlesztői leírás az [angol README](README.md#development)-ben van. Biztonsági hibát ne nyilvánosan jelents, hanem a repó **Security** fülén.
+
+Licenc: GPL v3 vagy újabb, garancia nélkül. Copyright (C) 2026 PixelDesigns. A teljes szöveg: [LICENSE](LICENSE).
