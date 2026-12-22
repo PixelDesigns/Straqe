@@ -113,6 +113,10 @@ final readonly class RecordAuthenticationActivity
 
     private function email(mixed $value): string
     {
-        return Str::limit(is_string($value) ? $value : '', 190, '');
+        // Never the whole address (or a password typed into the wrong field): its first letter and its domain tell enough.
+        $text = is_string($value) ? trim($value) : '';
+        $at = strrpos($text, '@');
+
+        return $text === '' ? '' : ($at === false ? '***' : mb_substr($text, 0, 1).'***'.Str::limit(substr($text, $at), 100, ''));
     }
 }

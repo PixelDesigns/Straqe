@@ -47,6 +47,7 @@ Blog, builder, forms, languages, comments, projects, services, shop and API are 
 - Frosted glass, filters, blend modes and clip shapes without writing CSS
 - Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
 - Reusable components and sections, templates for headers, footers, content types and shop pages
+- Gallery with a lightbox, icons on buttons, captions, overlays and video backgrounds; data of an entry inside any text ("From {fields.price}")
 - Popups with rules of their own: where, when (delay, scroll, exit intent, any link), how often, on which device and between which dates
 - Mega menu, slide-in mobile menu, a header that changes on scrolling; slider with fade, endless turning, thumbnails and video; staggered, line-by-line and scroll-linked animations
 - Conditions: show an element by language, date or the value of a field

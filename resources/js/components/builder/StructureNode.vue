@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ChevronRight, Copy, GripVertical, Lock, Trash2 } from '@lucide/vue';
+import {
+    ArrowDown,
+    ArrowUp,
+    ChevronRight,
+    Copy,
+    GripVertical,
+    Lock,
+    Trash2,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { elementIcon, elementTone } from '@/builder/icons';
 import { elementLabel } from '@/builder/labels';
@@ -146,6 +154,7 @@ function drop(event: DragEvent): void {
             <button
                 type="button"
                 class="flex min-w-0 flex-1 items-center gap-1.5 text-left outline-none focus-visible:underline"
+                :data-node="node.id"
                 @click="pick"
             >
                 <component
@@ -165,6 +174,22 @@ function drop(event: DragEvent): void {
             <div
                 class="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex"
             >
+                <button
+                    v-for="by in [-1, 1] as const"
+                    v-show="canRestructure"
+                    :key="by"
+                    type="button"
+                    class="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-30"
+                    :disabled="!builder.canMoveBy(node.id, by)"
+                    :title="t(by < 0 ? 'builder.move_up' : 'builder.move_down')"
+                    :aria-label="`${t(by < 0 ? 'builder.move_up' : 'builder.move_down')}: ${name}`"
+                    @click="builder.moveBy(node.id, by)"
+                >
+                    <component
+                        :is="by < 0 ? ArrowUp : ArrowDown"
+                        class="size-3.5"
+                    />
+                </button>
                 <button
                     v-if="builder.asDeveloper"
                     type="button"

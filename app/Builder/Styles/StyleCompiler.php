@@ -24,6 +24,9 @@ final readonly class StyleCompiler
     /** Not a pseudo-class of its own: the mouse is over the parent, or over the card (link-box) the element is in. */
     private const string PARENT_HOVER = ':parent-hover';
 
+    /** Not a CSS property of its own: a gradient drawn over the background picture. */
+    private const string OVERLAY = 'background-overlay';
+
     /** The page has been scrolled: a small script marks it on <html> (a header that changes). */
     private const string SCROLLED = ':scrolled';
 
@@ -169,7 +172,17 @@ final readonly class StyleCompiler
 
         foreach (['', ...$this->catalog->states()] as $state) {
             $key = $breakpoint === '' ? ($state === '' ? 'base' : $state) : $breakpoint.$state;
-            $declarations = $this->declarations(is_array($style[$key] ?? null) ? $style[$key] : [], $media);
+            $values = is_array($style[$key] ?? null) ? $style[$key] : [];
+            $base = $key !== 'base' && is_array($style['base'] ?? null) ? $style['base'] : [];
+
+            // The picture and its overlay are one declaration: where only one changes, the other comes from the base.
+            foreach ([['background-image', self::OVERLAY], [self::OVERLAY, 'background-image']] as [$own, $other]) {
+                if (isset($values[$own]) && ! isset($values[$other]) && isset($base[$other])) {
+                    $values[$other] = $base[$other];
+                }
+            }
+
+            $declarations = $this->declarations($values, $media);
 
             if ($declarations !== '') {
                 $rules[] = self::withState($selector, $state)."{{$declarations}}";
@@ -196,8 +209,12 @@ final readonly class StyleCompiler
     private function declarations(array $values, array $media): string
     {
         $declarations = [];
+        $pictured = false;
+        $properties = $this->catalog->properties();
+        // A gradient over the background picture: both go into one background-image.
+        $overlay = is_string($values[self::OVERLAY] ?? null) && isset($properties[self::OVERLAY]) && StyleValue::isValid($properties[self::OVERLAY], trim($values[self::OVERLAY])) ? trim($values[self::OVERLAY]) : null;
 
-        foreach ($this->catalog->properties() as $name => $property) {
+        foreach ($properties as $name => $property) {
             $value = $values[$name] ?? null;
 
             if (! is_string($value) || ! StyleValue::isValid($property, trim($value))) {
@@ -205,6 +222,15 @@ final readonly class StyleCompiler
             }
 
             $value = trim($value);
+
+            if ($name === self::OVERLAY) {
+                // Alone it is the background itself (the order of config.json: the picture comes first).
+                if (! $pictured) {
+                    $declarations[] = "background-image:{$value}";
+                }
+
+                continue;
+            }
 
             if (str_starts_with($value, 'media:')) {
                 $url = $media[substr($value, 6)]['url'] ?? null;
@@ -214,6 +240,11 @@ final readonly class StyleCompiler
                 }
 
                 $value = 'url("'.str_replace(['"', '\\', "\n"], '', $url).'")';
+            }
+
+            if ($name === 'background-image') {
+                $pictured = true;
+                $value = $overlay === null ? $value : "{$overlay},{$value}";
             }
 
             // Safari knew it only with the prefix until version 18.

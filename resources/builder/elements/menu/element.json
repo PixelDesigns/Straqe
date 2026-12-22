@@ -58,6 +58,16 @@
             "client": false
         },
         {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Főmenü",
+                "en": "Main menu",
+                "de": "Hauptmenü"
+            },
+            "client": false
+        },
+        {
             "key": "toggle",
             "type": "text",
             "default": { "hu": "Menü", "en": "Menu", "de": "Menü" }

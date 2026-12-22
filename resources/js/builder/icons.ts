@@ -71,6 +71,7 @@ const ICONS: Record<string, LucideIcon> = {
     'withdrawal-link': Undo2,
     'product-price': Tag,
     'product-gallery': Images,
+    gallery: Images,
     'product-buy': ShoppingBag,
     'product-filter': SlidersHorizontal,
     form: ClipboardList,

@@ -3,7 +3,7 @@
     "group": "shop",
     "icon": "shopping-cart",
     "nestable": false,
-    "tags": ["div", "section", "main"],
+    "tags": ["div", "section"],
     "defaultTag": "div",
     "settings": [
         { "key": "page", "type": "embed", "source": "shop-page", "client": false },

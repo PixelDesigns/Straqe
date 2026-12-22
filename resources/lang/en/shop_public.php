@@ -66,7 +66,7 @@ return [
         'title' => 'Review your order',
         'total' => 'Total to pay',
         'vat' => 'including VAT (:rate)',
-        'accept' => 'I have read and accept the terms of sale and the privacy notice.',
+        'accept' => 'I accept the terms of sale, and I have read the privacy notice.',
         'accept_needed' => 'You have to accept the terms to place the order.',
         'terms' => 'Terms of sale',
         'back' => 'Change details',

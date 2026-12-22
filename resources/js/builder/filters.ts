@@ -106,3 +106,13 @@ export const clipShapes: Record<string, string> = {
     hexagon: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)',
     arrow: 'polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%)',
 };
+
+/** Gradients to lay over a background picture, so the text on it stays readable. */
+export const overlays: Record<string, string> = {
+    dark: 'linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45))',
+    darker: 'linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7))',
+    light: 'linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6))',
+    'fade-bottom':
+        'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.75))',
+    'fade-top': 'linear-gradient(to top, rgba(0,0,0,0), rgba(0,0,0,0.75))',
+};

@@ -22,6 +22,9 @@ final readonly class BlockRenderer
     /** The entry's own tree, drawn by the template-content element. */
     public const string CONTENT = '@content';
 
+    /** Data named inside a text; the keys are those of DynamicData::KEY. */
+    private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop)\.[a-z][a-z0-9_]{0,39})\}/';
+
     public function __construct(private ElementRegistry $elements, private TemplateRenderer $templates) {}
 
     /**
@@ -159,7 +162,10 @@ final readonly class BlockRenderer
         $prepared = [];
 
         foreach ($definition->settings as $setting) {
-            $value = self::dynamic($settings[$setting['key']] ?? null, $setting['type'], $context);
+            $raw = $settings[$setting['key']] ?? null;
+            $value = self::dynamic($raw, $setting['type'], $context);
+            // A text typed here may name data in braces ("From {fields.price}"); what comes from the entry itself is left alone.
+            $value = is_string($raw) ? self::tokens($raw, $context, escaped: $setting['type'] === 'richtext') : $value;
             $default = $setting['default'] ?? null;
             // A built-in text ("Menu", "Close") in the language of the page.
             $default = is_array($default) && $setting['type'] === 'text' ? LocalizedText::of($default, $context->locale) : $default;
@@ -174,6 +180,7 @@ final readonly class BlockRenderer
                 'toggle' => is_bool($value) ? $value : $default === true,
                 'icon' => Icons::svg(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
                 'media' => is_string($value) ? $this->media($value, $context) : null,
+                'gallery' => array_values(array_filter(array_map(fn (mixed $id): ?array => is_string($id) ? $this->media($id, $context) : null, is_array($value) ? $value : []))),
                 'link' => $this->link($value),
                 'entry' => is_string($value) ? $value : null,
                 // Run by the server before drawing (RenderContext::$queries).
@@ -198,6 +205,27 @@ final readonly class BlockRenderer
     }
 
     /**
+     * Data of the entry named inside a text: {title}, {fields.price}. Only
+     * texts and addresses fit; anything unknown stays as it was typed.
+     */
+    public static function tokens(string $text, RenderContext $context, bool $escaped = false): string
+    {
+        if ($context->data === [] || ! str_contains($text, '{')) {
+            return $text;
+        }
+
+        return (string) preg_replace_callback(self::TOKEN, function (array $match) use ($context, $escaped): string {
+            $data = $context->data[$match[1]] ?? null;
+
+            if ($data === null || ! in_array($data['kind'], ['text', 'url'], true)) {
+                return $match[0];
+            }
+
+            return $escaped ? Html::escape($data['value']) : $data['value'];
+        }, $text);
+    }
+
+    /**
      * A value bound to the entry ({"dynamic": "fields.ugyfel"}) becomes what
      * the setting would hold, if the kinds fit; anything else stays as it is.
      */
@@ -218,6 +246,9 @@ final readonly class BlockRenderer
             $type === 'richtext' && $data['kind'] === 'html' => $data['value'],
             $type === 'richtext' && $data['kind'] === 'text' => $data['value'] === '' ? '' : '<p>'.Html::escape($data['value']).'</p>',
             $type === 'media' && $data['kind'] === 'media' => $data['value'],
+            // A field of several pictures: all of them for a gallery, the first for one picture.
+            $type === 'media' && $data['kind'] === 'gallery' => explode(',', $data['value'])[0],
+            $type === 'gallery' && in_array($data['kind'], ['gallery', 'media'], true) => array_values(array_filter(explode(',', $data['value']))),
             $type === 'link' && $data['kind'] === 'url' => ['url' => $data['value']],
             default => null,
         };

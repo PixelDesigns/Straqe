@@ -44,8 +44,8 @@
             "default": "delay",
             "required": true,
             "help": {
-                "hu": "Bármelyik gomb vagy hivatkozás megnyitja, amelynek a címe #popup- és az ablak címrésze (pl. #popup-hirlevel).",
-                "en": "Any button or link opens it whose address is #popup- and the slug of the popup (e.g. #popup-newsletter)."
+                "hu": "Bármelyik gomb vagy hivatkozás megnyitja, amelynek a címe #popup- és az ablak címrésze (pl. #popup-hirlevel). Telefonon a tartalmat rögtön eltakaró ablak ront a Google-helyezésen: ott inkább görgetésre nyíljon, vagy sávként, sarokban jelenjen meg.",
+                "en": "Any button or link opens it whose address is #popup- and the slug of the popup (e.g. #popup-newsletter). On a phone a popup that covers the content at once hurts the Google ranking: let it open on scrolling there, or show it as a bar or in the corner."
             },
             "editable_by": "developer",
             "width": "half"

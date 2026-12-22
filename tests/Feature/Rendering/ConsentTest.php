@@ -115,3 +115,22 @@ test('the cookies of a withdrawn consent are deleted, before the page is loaded 
 
     expect($html)->toContain("r.push('_ga','_gid'")->toContain("r.push('_gcl_','_fbp','_fbc')")->toContain('clean(c.s,c.m);location.reload()');
 });
+
+test('Tag Manager waits for consent in both modes', function (): void {
+    foreach (['basic', 'advanced'] as $mode) {
+        app(Settings::class)->set(['tracking.gtm' => 'GTM-ABC1234', 'consent.mode' => $mode]);
+        File::deleteDirectory(config()->string('cms.page_cache'));
+
+        expect($this->get($this->page->path)->getContent())
+            ->toContain('<script type="text/plain" data-cms-consent="any">(function(w,d,s,l,i)')
+            ->not->toContain('<script>(function(w,d,s,l,i)');
+    }
+});
+
+test('the choice carries its time, and it can always be opened again', function (): void {
+    app(Settings::class)->set(['tracking.ga4' => 'G-ABC1234567']);
+
+    expect($this->get($this->page->path)->getContent())
+        ->toContain('t:Math.floor(Date.now()/1000)')
+        ->toContain("o.setAttribute('data-cms-consent-open','')");
+});

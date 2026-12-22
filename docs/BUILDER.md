@@ -266,6 +266,18 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Animáció:** „Gyermekei egymás után” (`stagger`), „Szöveg soronként” (`lines`: a szkript szavakra bontja, a sorokat a megjelenéskor számolja), és görgetéshez kötött mozgás (`scroll-parallax`, `scroll-fade`, `scroll-zoom`, erősséggel): tiszta CSS (`animation-timeline: view()`), szkript nélkül; ahol a böngésző nem ismeri, az elem mozdulatlan.
 - **Paritás:** a `70-motion` minta. Tesztek: `PopupsTest`.
 
+## 12h. Galéria, képek, háttér, adat a szövegben (M17.3 első fele, D-131)
+
+- **Galéria** (`gallery`): új beállítástípus (`gallery`: médiaazonosítók listája, legfeljebb 100; a hiányzó fájl mentéskor kiesik). Rács vagy mozaik, 2–6 oszlop (telefonon 2), képarány, képaláírás a kép leírásából. Sablonban egy több képes mezőhöz köthető (az adat fajtája `gallery`, vesszővel elválasztott azonosítók); egy Kép elem ugyanebből az első képet mutatja.
+- **Nagyítás:** `data-cms-lightbox="{csoport}"` egy képre mutató hivatkozáson. Szkript nélkül a fájl nyílik meg; a szkript párbeszédablakot ad (nyilak, billentyűk, a fókusz visszakerül a képre), a legnagyobb `srcset`-változattal. A gombok neve a `public.php` nyelvi fájlból jön.
+- **Kép:** képaláírás (`figure`/`figcaption`), hivatkozás, nagyítás. A stílus továbbra is az `<img>`-re vonatkozik.
+- **Gomb:** ikon a szöveg előtt vagy után; csak ikonos gombnál a „Felirat (felolvasóknak)” adja a nevét.
+- **Háttér:** „Átfedés a képen” (`background-overlay`): nem önálló CSS-tulajdonság, a fordító a háttérképpel egy `background-image`-be írja. Ahol egy töréspont vagy állapot csak az egyiket írja át, a másik az alapértékből jön.
+- **Videóháttér:** a Szekció „Videó” beállítása; némítva, ismételve megy, szüneteltethető, „kevesebb mozgás” mellett nem jelenik meg (a háttérszín vagy -kép látszik).
+- **Adat a szövegben:** egy szöveg, hosszabb szöveg vagy formázott szöveg saját szavai között `{title}`, `{fields.ar}` (a `DynamicData` kulcsai; csak szöveg és cím fajta). Ismeretlen név betű szerint marad; ami a bejegyzésből jön, abban nem cserélünk. A panelen az adatbázis-ikon „Beszúrás a szövegbe” része teszi be; az ilyen szöveg a vásznon nem szerkeszthető helyben.
+- **Paritás:** `71-gallery`, `72-tokens`.
+- **Hátravan az M17.3-ból:** látható morzsamenü; bejegyzéslista (aktuális kihagyása, kapcsolódók, kézi válogatás, mező szerinti szűrés és rendezés, lapozás és „Több betöltése”); ismétlődő mező sorai a sablonban.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

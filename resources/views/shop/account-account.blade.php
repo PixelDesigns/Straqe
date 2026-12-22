@@ -39,7 +39,7 @@
             <h2>{{ __('shop_public.account.new_address') }}</h2>
             @include('shop.field', ['name' => 'name', 'autocomplete' => 'name', 'max' => 100, 'typed' => $typed ?: ['name' => $customer->name]])
             @if (count($countries) > 1)
-                <label class="shop-field"><span class="b-form-label">{{ __('shop_public.fields.country') }}</span><select class="b-form-input" name="country">@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(($typed['country'] ?? $home) === $code)>{{ $name }}</option>@endforeach</select></label>
+                <label class="shop-field"><span class="b-form-label">{{ __('shop_public.fields.country') }}</span><select class="b-form-input" name="country" autocomplete="country">@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(($typed['country'] ?? $home) === $code)>{{ $name }}</option>@endforeach</select></label>
             @endif
             <div class="shop-row">
                 @include('shop.field', ['name' => 'zip', 'autocomplete' => 'postal-code', 'max' => 12])

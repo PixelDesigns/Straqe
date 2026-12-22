@@ -67,7 +67,7 @@ return [
         'title' => 'Rendelés összegzése',
         'total' => 'Fizetendő összesen',
         'vat' => 'ebből ÁFA (:rate)',
-        'accept' => 'Elolvastam és elfogadom a vásárlási feltételeket és az adatkezelési tájékoztatót.',
+        'accept' => 'Elfogadom a vásárlási feltételeket, és elolvastam az adatkezelési tájékoztatót.',
         'accept_needed' => 'A rendeléshez el kell fogadnod a feltételeket.',
         'terms' => 'Vásárlási feltételek (ÁSZF)',
         'back' => 'Adatok módosítása',

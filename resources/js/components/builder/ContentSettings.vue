@@ -20,6 +20,8 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -41,7 +43,15 @@ const baseId = useId();
 const picking = ref<SettingDefinition | null>(null);
 
 // A client edits content only, and nothing that is locked (ClientTree on the server).
-const CONTENT_TYPES = ['text', 'textarea', 'richtext', 'list', 'media', 'link'];
+const CONTENT_TYPES = [
+    'text',
+    'textarea',
+    'richtext',
+    'list',
+    'media',
+    'gallery',
+    'link',
+];
 const locked = computed(
     () => !builder.asDeveloper && builder.isLocked(props.node.id),
 );
@@ -80,6 +90,30 @@ function set(key: string, next: unknown): void {
     }
 }
 
+/** The files of a gallery, in their order. */
+function ids(key: string): string[] {
+    const found = value(key);
+
+    return Array.isArray(found)
+        ? found.filter((id): id is string => typeof id === 'string')
+        : [];
+}
+
+function moveImage(key: string, index: number, by: number): void {
+    const list = ids(key);
+    const to = index + by;
+
+    if (to >= 0 && to < list.length) {
+        list.splice(to, 0, ...list.splice(index, 1));
+        set(key, list);
+    }
+}
+
+function removeImage(key: string, index: number): void {
+    const list = ids(key).filter((_, at) => at !== index);
+    set(key, list.length > 0 ? list : null);
+}
+
 function text(key: string): string {
     const found = value(key);
 
@@ -106,7 +140,13 @@ function picked(items: MediaSummary[]): void {
     const setting = picking.value;
     const item = items[0];
 
-    if (setting && item) {
+    if (setting?.type === 'gallery') {
+        // Several at once, after those already there.
+        set(setting.key, [
+            ...new Set([...ids(setting.key), ...items.map((one) => one.id)]),
+        ]);
+        void builder.loadMedia(items.map((one) => one.id));
+    } else if (setting && item) {
         set(setting.key, item.id);
         void builder.loadMedia([item.id]);
     }
@@ -147,7 +187,8 @@ const COMPATIBLE: Record<string, DynamicKind[]> = {
     text: ['text', 'url'],
     textarea: ['text', 'url'],
     richtext: ['text', 'html'],
-    media: ['media'],
+    media: ['media', 'gallery'],
+    gallery: ['gallery', 'media'],
     link: ['url'],
 };
 
@@ -199,6 +240,36 @@ function boundLabel(key: string): string {
         builder.template?.sources.find((item) => item.key === source)?.label ??
         t('builder.template.missing_source')
     );
+}
+
+/** Texts whose own words may hold data of the entry in braces: "From {fields.price}". */
+function insertable(setting: SettingDefinition): DynamicSource[] {
+    return ['text', 'textarea', 'richtext'].includes(setting.type)
+        ? sourcesFor(setting).filter(
+              (source) => source.kind === 'text' || source.kind === 'url',
+          )
+        : [];
+}
+
+function insertToken(setting: SettingDefinition, source: string): void {
+    const current = text(setting.key);
+    const token = `{${source}}`;
+
+    if (setting.type === 'richtext') {
+        set(
+            setting.key,
+            current.endsWith('</p>')
+                ? `${current.slice(0, -4)} ${token}</p>`
+                : `${current}<p>${token}</p>`,
+        );
+    } else {
+        set(
+            setting.key,
+            current === '' || current.endsWith(' ')
+                ? current + token
+                : `${current} ${token}`,
+        );
+    }
 }
 
 function bind(key: string, source: string): void {
@@ -268,6 +339,21 @@ function visible(setting: SettingDefinition): boolean {
                             >
                                 {{ source.label }}
                             </DropdownMenuItem>
+                            <template v-if="insertable(setting).length">
+                                <DropdownMenuSeparator />
+                                <DropdownMenuLabel
+                                    class="text-xs font-normal text-muted-foreground"
+                                >
+                                    {{ t('builder.template.insert') }}
+                                </DropdownMenuLabel>
+                                <DropdownMenuItem
+                                    v-for="source in insertable(setting)"
+                                    :key="`in-${source.key}`"
+                                    @select="insertToken(setting, source.key)"
+                                >
+                                    {{ source.label }}
+                                </DropdownMenuItem>
+                            </template>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -395,6 +481,92 @@ function visible(setting: SettingDefinition): boolean {
                         />
                         {{ setting.label ?? settingLabel(setting.key) }}
                     </label>
+                    <div
+                        v-else-if="setting.type === 'gallery'"
+                        class="grid gap-2"
+                    >
+                        <ul
+                            v-if="ids(setting.key).length > 0"
+                            class="grid grid-cols-3 gap-1.5"
+                        >
+                            <li
+                                v-for="(id, index) in ids(setting.key)"
+                                :key="id"
+                                class="group relative aspect-square overflow-hidden rounded-md border bg-muted"
+                            >
+                                <img
+                                    v-if="builder.media[id]"
+                                    :src="builder.media[id].url"
+                                    :alt="builder.media[id].alt"
+                                    class="size-full object-cover"
+                                />
+                                <ImageOff
+                                    v-else
+                                    class="m-auto mt-5 size-5 text-muted-foreground"
+                                    :aria-label="t('builder.missing_media')"
+                                />
+                                <div
+                                    class="absolute inset-x-0 bottom-0 flex justify-between bg-background/85 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+                                >
+                                    <button
+                                        type="button"
+                                        class="px-1.5 py-0.5 text-xs disabled:opacity-30"
+                                        :disabled="index === 0"
+                                        :aria-label="
+                                            t('builder.gallery.earlier', {
+                                                number: index + 1,
+                                            })
+                                        "
+                                        @click="
+                                            moveImage(setting.key, index, -1)
+                                        "
+                                    >
+                                        ←
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="px-1.5 py-0.5 text-xs text-destructive"
+                                        :aria-label="
+                                            t('builder.gallery.remove', {
+                                                number: index + 1,
+                                            })
+                                        "
+                                        @click="removeImage(setting.key, index)"
+                                    >
+                                        ×
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="px-1.5 py-0.5 text-xs disabled:opacity-30"
+                                        :disabled="
+                                            index ===
+                                            ids(setting.key).length - 1
+                                        "
+                                        :aria-label="
+                                            t('builder.gallery.later', {
+                                                number: index + 1,
+                                            })
+                                        "
+                                        @click="
+                                            moveImage(setting.key, index, 1)
+                                        "
+                                    >
+                                        →
+                                    </button>
+                                </div>
+                            </li>
+                        </ul>
+                        <Button
+                            :id="`${baseId}-${setting.key}`"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            class="justify-self-start"
+                            @click="picking = setting"
+                        >
+                            {{ t('builder.gallery.add') }}
+                        </Button>
+                    </div>
                     <div
                         v-else-if="setting.type === 'media'"
                         class="flex items-center gap-2"
@@ -700,7 +872,11 @@ function visible(setting: SettingDefinition): boolean {
         </template>
         <MediaPicker
             :open="picking !== null"
-            :accept="picking?.accept ?? []"
+            :accept="
+                picking?.accept ??
+                (picking?.type === 'gallery' ? ['image'] : [])
+            "
+            :multiple="picking?.type === 'gallery'"
             @update:open="(open: boolean) => !open && (picking = null)"
             @pick="picked"
         />

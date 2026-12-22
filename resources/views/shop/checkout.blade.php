@@ -54,7 +54,7 @@
                     @php($point = is_array($typed['point'] ?? null) ? $typed['point'] : null)
                     <div class="shop-point" data-cms-point>
                         <input type="hidden" name="point" value="{{ $point ? $point['carrier'].':'.$point['id'] : '' }}">
-                        <p data-cms-point-label>@if ($point){{ $point['name'] }}, {{ $point['zip'] }} {{ $point['city'] }}, {{ $point['address'] }}@endif</p>
+                        <p data-cms-point-label role="status">@if ($point){{ $point['name'] }}, {{ $point['zip'] }} {{ $point['city'] }}, {{ $point['address'] }}@endif</p>
                         <button type="button" class="shop-quiet" data-cms-point-pick>{{ __('shop_public.point.pick') }}</button>
                         <noscript><p class="shop-vat">{{ __('shop_public.point.script') }}</p></noscript>
                         @isset($errors['point'])<p class="shop-error" role="alert">{{ $errors['point'] }}</p>@endisset

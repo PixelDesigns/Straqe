@@ -83,7 +83,14 @@ function openSection(item: Item): void {
                                     as-child
                                     :is-active="isActive(child.href)"
                                 >
-                                    <Link :href="child.href">
+                                    <Link
+                                        :href="child.href"
+                                        :aria-current="
+                                            isActive(child.href)
+                                                ? 'page'
+                                                : undefined
+                                        "
+                                    >
                                         <span>{{ child.title }}</span>
                                     </Link>
                                 </SidebarMenuSubButton>
@@ -96,7 +103,12 @@ function openSection(item: Item): void {
                         :is-active="isActive(item.href)"
                         :tooltip="item.title"
                     >
-                        <Link :href="item.href">
+                        <Link
+                            :href="item.href"
+                            :aria-current="
+                                isActive(item.href) ? 'page' : undefined
+                            "
+                        >
                             <component :is="navIcon(item.icon)" />
                             <span>{{ item.title }}</span>
                         </Link>

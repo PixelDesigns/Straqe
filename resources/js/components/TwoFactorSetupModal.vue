@@ -248,6 +248,7 @@ watch(
                                 class="flex w-full flex-col items-center justify-center space-y-3 py-2"
                             >
                                 <InputOTP
+                                    :aria-label="t('auth.code_label')"
                                     id="otp"
                                     v-model="code"
                                     :maxlength="6"

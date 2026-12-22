@@ -253,6 +253,7 @@
         },
         { "name": "background-color", "group": "background", "kind": "color" },
         { "name": "background-image", "group": "background", "kind": "image" },
+        { "name": "background-overlay", "group": "background", "kind": "gradient" },
         {
             "name": "background-size",
             "group": "background",

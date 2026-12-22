@@ -32,7 +32,10 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 final class BlockValidator
 {
     /** Setting types that can show a value of the entry (DynamicData). */
-    private const array DYNAMIC_TYPES = ['text', 'textarea', 'richtext', 'media', 'link'];
+    private const array DYNAMIC_TYPES = ['text', 'textarea', 'richtext', 'media', 'gallery', 'link'];
+
+    /** As many pictures as a gallery may hold. */
+    public const int MAX_GALLERY = 100;
 
     public const int MAX_ELEMENTS = 3000;
 
@@ -220,6 +223,8 @@ final class BlockValidator
                 'toggle' => is_bool($value) ? $value : null,
                 'icon' => is_string($value) && Icons::has($value) ? $value : null,
                 'media' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberMedia($value) : null,
+                // Several files, in the order they show.
+                'gallery' => is_array($value) ? array_map($this->rememberMedia(...), array_slice(array_values(array_unique(array_filter($value, fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1))), 0, self::MAX_GALLERY)) : null,
                 'link' => $this->link($value),
                 'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
                 'query' => is_array($value) ? self::query($value) : null,
@@ -408,6 +413,11 @@ final class BlockValidator
 
                 if ($setting['type'] === 'media' && is_string($value) && ! in_array($value, $existing, true)) {
                     unset($settings[$setting['key']]);
+                }
+
+                // A gallery bound to a field ({"dynamic": …}) holds no files of its own.
+                if ($setting['type'] === 'gallery' && is_array($value) && array_is_list($value)) {
+                    $settings[$setting['key']] = array_values(array_filter($value, fn (mixed $id): bool => in_array($id, $existing, true)));
                 }
             }
 

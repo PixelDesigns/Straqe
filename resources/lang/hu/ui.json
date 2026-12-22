@@ -97,7 +97,8 @@
         "setup_saved": "Elmentettem, tovább",
         "invitation_title": "Üdv a csapatban!",
         "invitation_description": "Adj meg egy legalább 12 karakteres jelszót, és már be is léphetsz.",
-        "invitation_button": "Jelszó mentése és belépés"
+        "invitation_button": "Jelszó mentése és belépés",
+        "code_label": "Hatjegyű kód a hitelesítő alkalmazásból"
     },
     "settings": {
         "title": "Fiókbeállítások",
@@ -740,7 +741,8 @@
             "product-filter": "Termékszűrő",
             "cart-link": "Kosár",
             "withdrawal-link": "Elállás link",
-            "shop-page": "Bolt oldala"
+            "shop-page": "Bolt oldala",
+            "gallery": "Galéria"
         },
         "defaults": {
             "heading": "Címsor",
@@ -809,7 +811,17 @@
             "mobile": "Mobilmenü",
             "effect": "Váltás",
             "endless": "Végtelenített lapozás",
-            "thumbs": "Bélyegképek"
+            "thumbs": "Bélyegképek",
+            "prev": "Az „előző” gomb neve (felolvasóknak)",
+            "next": "A „következő” gomb neve (felolvasóknak)",
+            "pause": "A szünet gomb neve (felolvasóknak)",
+            "caption": "Képaláírás",
+            "lightbox": "Kattintásra megnyílik nagyban",
+            "captions": "Képaláírások (a kép leírásából)",
+            "images": "Képek",
+            "columns": "Oszlopok",
+            "ratio": "Képarány",
+            "icon_position": "Az ikon helye"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -861,7 +873,15 @@
             "drawer-right": "Jobbról beúszó panel",
             "fullscreen": "Teljes képernyő",
             "slide": "Csúszás",
-            "fade": "Áttűnés"
+            "fade": "Áttűnés",
+            "before": "A szöveg előtt",
+            "after": "A szöveg után",
+            "grid": "Rács",
+            "masonry": "Mozaik (eredeti magasságok)",
+            "square": "Négyzet",
+            "landscape": "Fekvő (4:3)",
+            "portrait": "Álló (3:4)",
+            "original": "Eredeti"
         },
         "style_groups": {
             "layout": "Megjelenítés",
@@ -953,7 +973,8 @@
             "filter": "Szűrő",
             "backdrop-filter": "Háttér-szűrő",
             "mix-blend-mode": "Keverési mód",
-            "clip-path": "Kivágás"
+            "clip-path": "Kivágás",
+            "background-overlay": "Átfedés a képen"
         },
         "classes": "Osztályok",
         "this_element": "Ez az elem",
@@ -1005,7 +1026,8 @@
             "no_samples": "Még nincs ilyen bejegyzés",
             "bind": "Dinamikus adat: a bejegyzés egy adatának megjelenítése",
             "unbind": "Kötés megszüntetése",
-            "missing_source": "Már nem létező adat"
+            "missing_source": "Már nem létező adat",
+            "insert": "Beszúrás a szövegbe (pl. „Ár: {fields.ar} Ft”)"
         },
         "add_section": "Szekció hozzáadása",
         "client": {
@@ -1164,7 +1186,23 @@
             "draft": "piszkozat",
             "draft_help": "Ez a sablon még piszkozat: amíg nem teszed közzé, az oldal az automatikus megjelenést kapja.",
             "failed": "A sablont nem sikerült elmenteni."
-        }
+        },
+        "overlays": {
+            "dark": "Sötétítés",
+            "darker": "Erős sötétítés",
+            "light": "Világosítás",
+            "fade-bottom": "Lefelé sötétedő",
+            "fade-top": "Felfelé sötétedő"
+        },
+        "gallery": {
+            "add": "Képek hozzáadása",
+            "earlier": "A(z) {number}. kép előrébb",
+            "later": "A(z) {number}. kép hátrébb",
+            "remove": "A(z) {number}. kép eltávolítása"
+        },
+        "canvas_title": "Az oldal előnézete",
+        "move_up": "Feljebb",
+        "move_down": "Lejjebb"
     },
     "modules": {
         "title": "Modulok",

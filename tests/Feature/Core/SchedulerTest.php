@@ -12,6 +12,7 @@ use App\Core\System\ServerRequirements;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 // The nightly backup (M14) would copy the real media folder into the real
 // storage folder: the scheduler is tested without it.
@@ -84,3 +85,19 @@ test('only recent MariaDB versions are accepted', function (string $version, boo
     ['10.6.18-MariaDB', false],
     ['8.4.2', false],
 ]);
+
+test('the nightly maintenance forgets what only piles up with visitors\' data in it', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-17 03:03', 'Europe/Budapest'));
+    config(['cache.default' => 'database']);
+    DB::table('cache')->insert([
+        ['key' => 'form:1|203.0.113.7', 'value' => 'i:1;', 'expiration' => now()->subHour()->getTimestamp()],
+        ['key' => 'form:1|203.0.113.8', 'value' => 'i:1;', 'expiration' => now()->addHour()->getTimestamp()],
+    ]);
+    $job = fn (int $days): array => ['uuid' => (string) Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => '{"to":"valaki@example.com"}', 'exception' => 'x', 'failed_at' => now()->subDays($days)];
+    DB::table('failed_jobs')->insert([$job(40), $job(3)]);
+
+    app(DailyMaintenance::class)->run();
+
+    expect(DB::table('cache')->pluck('key')->all())->toBe(['form:1|203.0.113.8'])
+        ->and(DB::table('failed_jobs')->count())->toBe(1);
+});

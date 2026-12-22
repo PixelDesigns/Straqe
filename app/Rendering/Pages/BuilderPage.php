@@ -150,8 +150,8 @@ final readonly class BuilderPage
 
         foreach ($bound as $values) {
             foreach ($values as $value) {
-                if ($value['kind'] === 'media' && $value['value'] !== '') {
-                    $mediaIds[] = $value['value'];
+                if (in_array($value['kind'], ['media', 'gallery'], true) && $value['value'] !== '') {
+                    array_push($mediaIds, ...explode(',', $value['value']));
                 }
             }
         }

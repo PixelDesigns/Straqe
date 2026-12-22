@@ -8,6 +8,9 @@
     ],
     "defaultTag": "img",
     "settings": [
+        { "key": "caption", "type": "text", "default": "" },
+        { "key": "link", "type": "link" },
+        { "key": "lightbox", "type": "toggle", "default": false, "client": false },
         {
             "key": "image",
             "type": "media",

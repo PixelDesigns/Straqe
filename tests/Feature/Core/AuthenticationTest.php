@@ -54,7 +54,7 @@ test('five failures lock the account for a while and show up in the log', functi
     $this->assertGuest();
 
     expect(ActivityLogEntry::query()->where('action', 'auth.failed')->count())->toBe(5)
-        ->and(ActivityLogEntry::query()->where('action', 'auth.lockout')->sole()->meta)->toBe(['email' => $user->email]);
+        ->and(ActivityLogEntry::query()->where('action', 'auth.lockout')->sole()->meta)->toBe(['email' => mb_substr($user->email, 0, 1).'***'.substr($user->email, (int) strrpos($user->email, '@'))]);
 
     $this->travel(6)->minutes();
     $this->post('/admin/login', ['email' => $user->email, 'password' => 'password']);

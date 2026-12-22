@@ -1,0 +1,39 @@
+{
+    "type": "gallery",
+    "group": "media",
+    "icon": "gallery",
+    "nestable": false,
+    "tags": ["div", "section"],
+    "defaultTag": "div",
+    "settings": [
+        { "key": "images", "type": "gallery" },
+        {
+            "key": "layout",
+            "type": "select",
+            "options": ["grid", "masonry"],
+            "default": "grid",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": ["2", "3", "4", "5", "6"],
+            "default": "3",
+            "client": false
+        },
+        {
+            "key": "ratio",
+            "type": "select",
+            "options": ["square", "landscape", "portrait", "original"],
+            "default": "square",
+            "client": false
+        },
+        { "key": "lightbox", "type": "toggle", "default": true, "client": false },
+        { "key": "captions", "type": "toggle", "default": false, "client": false },
+        {
+            "key": "open",
+            "type": "text",
+            "default": { "hu": "Kép megnyitása nagyban", "en": "Open the picture enlarged", "de": "Bild vergrößert öffnen" }
+        }
+    ]
+}

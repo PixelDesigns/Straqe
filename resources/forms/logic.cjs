@@ -367,6 +367,11 @@ var CmsFormLogic = (function () {
             next.textContent = texts.next || 'Tovább';
             back.addEventListener('click', function () {
                 show(current - 1);
+                /* On the first step the button hides itself: the focus must not fall off the form. */
+                var first = steps[current].querySelector(
+                    'input:not([disabled]),select:not([disabled]),textarea:not([disabled])',
+                );
+                if (first) first.focus();
             });
             next.addEventListener('click', function () {
                 if (valid()) {

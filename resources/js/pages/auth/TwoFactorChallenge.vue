@@ -65,6 +65,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 >
                     <div class="flex w-full items-center justify-center">
                         <InputOTP
+                            :aria-label="t('auth.code_label')"
                             id="otp"
                             v-model="code"
                             :maxlength="6"

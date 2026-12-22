@@ -1,10 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useBuilder } from '@/composables/useBuilder';
 import { t } from '@/lib/i18n';
 import StructureNode from './StructureNode.vue';
 
 const builder = useBuilder();
+
+// Adding or deleting takes away what had the focus (a button of the library, the row itself):
+// it goes to the row of the element now selected, not back to the top of the page (WCAG 2.4.3).
+watch(builder.selectedId, async (id) => {
+    await nextTick();
+
+    if (id !== null && document.activeElement === document.body) {
+        document
+            .querySelector<HTMLElement>(`[data-node="${id}"]`)
+            ?.focus({ preventScroll: true });
+    }
+});
 const overEnd = ref(false);
 
 /** Below the last element: to the end of the page. */

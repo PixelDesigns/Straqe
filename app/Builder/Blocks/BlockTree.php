@@ -20,8 +20,11 @@ final class BlockTree
 
         foreach (StyleCompiler::flatten($tree) as $node) {
             foreach (is_array($node['settings'] ?? null) ? $node['settings'] : [] as $value) {
-                if (is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1) {
-                    $ids[] = $value;
+                // One file, or the files of a gallery.
+                foreach (is_array($value) && array_is_list($value) ? $value : [$value] as $id) {
+                    if (is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1) {
+                        $ids[] = $id;
+                    }
                 }
             }
 

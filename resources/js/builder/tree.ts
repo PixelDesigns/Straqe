@@ -70,6 +70,17 @@ export function find(
     return null;
 }
 
+/** The element before (-1) or after (1) it in the same parent. */
+export function sibling(
+    tree: BuilderNode[],
+    id: string,
+    by: -1 | 1,
+): BuilderNode | null {
+    const found = find(tree, id);
+
+    return found ? (found.list[found.index + by] ?? null) : null;
+}
+
 export function contains(node: BuilderNode, id: string): boolean {
     return (node.children ?? []).some(
         (child) => child.id === id || contains(child, id),

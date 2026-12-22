@@ -108,7 +108,7 @@ final readonly class OrderData implements PersonalDataSource
                 $order->delete();
             } else {
                 $order->forceFill([
-                    'email' => '', 'phone' => null, 'shipping' => null, 'note' => null, 'staff_note' => null, 'tracking' => null,
+                    'email' => '', 'phone' => null, 'shipping' => null, 'point' => null, 'customer_id' => null, 'note' => null, 'staff_note' => null, 'tracking' => null,
                     // The customer's secret link ends here.
                     'token' => Str::random(40),
                     'anonymized_at' => now(),

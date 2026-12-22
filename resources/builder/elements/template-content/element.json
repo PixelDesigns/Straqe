@@ -5,7 +5,6 @@
     "nestable": false,
     "tags": [
         "div",
-        "main",
         "article"
     ],
     "defaultTag": "div",

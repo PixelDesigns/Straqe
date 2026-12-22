@@ -102,8 +102,8 @@ final readonly class Captcha
         try {
             $response = Http::asForm()->timeout(10)->post(self::PROVIDERS[$provider]['verify'], [
                 'secret' => $this->settings->string('captcha.secret'),
+                // The visitor's address is not needed for the check, so it is not sent (data minimisation).
                 'response' => $answer,
-                'remoteip' => $request->ip(),
             ]);
         } catch (ConnectionException) {
             report(new \RuntimeException('Captcha service unreachable: '.$provider));

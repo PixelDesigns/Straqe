@@ -67,7 +67,8 @@ test('a type lists what its template can show, an entry gives the values', funct
         ->and($sources['author']['kind'])->toBe('text')
         ->and($sources['terms.iparag']['label'])->toBe('Iparágak')
         ->and($sources['fields.leiras']['kind'])->toBe('html')
-        ->and($sources['fields.galeria']['kind'])->toBe('media');
+        // A field of several pictures: a gallery shows them all, a picture the first.
+        ->and($sources['fields.galeria']['kind'])->toBe('gallery');
 
     $values = $data->values($reference->fresh(), $type);
     expect($values['title']['value'])->toBe('Pék & Társa')

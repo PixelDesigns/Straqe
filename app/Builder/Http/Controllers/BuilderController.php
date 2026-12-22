@@ -342,7 +342,7 @@ class BuilderController
      */
     private static function boundMedia(array $data): array
     {
-        return array_values(array_filter(array_map(fn (array $value): string => $value['kind'] === 'media' ? $value['value'] : '', $data)));
+        return array_values(array_filter(array_merge([], ...array_values(array_map(fn (array $value): array => in_array($value['kind'], ['media', 'gallery'], true) ? explode(',', $value['value']) : [], $data)))));
     }
 
     /** The tree of a global section picked in the builder, with what it shows. */

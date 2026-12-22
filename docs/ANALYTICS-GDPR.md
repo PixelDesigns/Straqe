@@ -26,7 +26,7 @@ Egy ügyféloldalnak kell egy sütisáv, amely csak hozzájárulás után engedi
 
 - **Kategóriák:** szükséges (mindig), statisztika (GA4 → `analytics_storage`), marketing (Meta Pixel, Google Ads → `ad_storage`, `ad_user_data`, `ad_personalization`).
 - **Consent Mode v2:** az oldal elején `gtag('consent', 'default', {… 'denied', wait_for_update: 500})`; a választás után `gtag('consent', 'update', …)`. Alapból a mérőkódok csak hozzájárulás után töltődnek be („basic” mód); beállítható a „speciális” mód is, amelyben a Google-kód hozzájárulás nélkül is betölt, de süti nélkül, modellezett adatokkal.
-- **Meta Pixel:** `fbq('consent', 'revoke')` alapból, marketing-hozzájárulásnál `grant`. **GTM:** a konténer a consent alapállapottal együtt töltődik, a címkék a GTM saját hozzájárulás-beállításait követik.
+- **Meta Pixel:** `fbq('consent', 'revoke')` alapból, marketing-hozzájárulásnál `grant`. **GTM:** a konténer mindkét módban csak hozzájárulás után töltődik be (D-131); a címkék ezen felül a GTM saját hozzájárulás-beállításait követik.
 - **Sütisáv:** „Elfogadom”, „Elutasítom”, „Beállítások” – egyenrangú gombokkal (GDPR); a beállítóablakban kategóriánként kapcsolók, rövid leírással és az adatkezelési oldal linkjével. A választás egy első féltől származó sütiben (`cms_consent`, 6 hónap, verzióval) tárolódik, a szöveg vagy a kódok változásakor újra kérdez.
 - **Gyorsítótár:** a sáv a kész HTML része, a megjelenítéséről egy kis szkript dönt a böngészőben, így az oldal továbbra is fájlból jön.
 - **Szövegek:** nyelvenként (magyar, angol, német alapból), a beállításokban átírhatók.

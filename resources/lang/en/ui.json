@@ -97,7 +97,8 @@
         "setup_saved": "I have saved them, continue",
         "invitation_title": "Welcome to the team!",
         "invitation_description": "Choose a password of at least 12 characters and you are ready to log in.",
-        "invitation_button": "Save password and log in"
+        "invitation_button": "Save password and log in",
+        "code_label": "Six-digit code from the authenticator app"
     },
     "settings": {
         "title": "Account settings",
@@ -740,7 +741,8 @@
             "product-filter": "Product filter",
             "cart-link": "Cart",
             "withdrawal-link": "Withdrawal link",
-            "shop-page": "Shop page"
+            "shop-page": "Shop page",
+            "gallery": "Gallery"
         },
         "defaults": {
             "heading": "Heading",
@@ -809,7 +811,17 @@
             "mobile": "Mobile menu",
             "effect": "Transition",
             "endless": "Endless turning",
-            "thumbs": "Small pictures"
+            "thumbs": "Small pictures",
+            "prev": "Name of the \"previous\" button (for screen readers)",
+            "next": "Name of the \"next\" button (for screen readers)",
+            "pause": "Name of the pause button (for screen readers)",
+            "caption": "Caption",
+            "lightbox": "Opens enlarged on a click",
+            "captions": "Captions (from the description of the picture)",
+            "images": "Pictures",
+            "columns": "Columns",
+            "ratio": "Aspect ratio",
+            "icon_position": "Place of the icon"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -861,7 +873,15 @@
             "drawer-right": "Panel sliding in from the right",
             "fullscreen": "Full screen",
             "slide": "Slide",
-            "fade": "Fade"
+            "fade": "Fade",
+            "before": "Before the text",
+            "after": "After the text",
+            "grid": "Grid",
+            "masonry": "Masonry (original heights)",
+            "square": "Square",
+            "landscape": "Landscape (4:3)",
+            "portrait": "Portrait (3:4)",
+            "original": "Original"
         },
         "style_groups": {
             "layout": "Display",
@@ -953,7 +973,8 @@
             "filter": "Filter",
             "backdrop-filter": "Backdrop filter",
             "mix-blend-mode": "Blend mode",
-            "clip-path": "Clip shape"
+            "clip-path": "Clip shape",
+            "background-overlay": "Overlay on the picture"
         },
         "classes": "Classes",
         "this_element": "This element",
@@ -1005,7 +1026,8 @@
             "no_samples": "No such entries yet",
             "bind": "Dynamic data: show a detail of the entry",
             "unbind": "Remove the binding",
-            "missing_source": "This detail no longer exists"
+            "missing_source": "This detail no longer exists",
+            "insert": "Insert into the text (e.g. \"From {fields.price}\")"
         },
         "add_section": "Add section",
         "client": {
@@ -1164,7 +1186,23 @@
             "draft": "draft",
             "draft_help": "This template is still a draft: until it is published, the page has the automatic look.",
             "failed": "The template could not be saved."
-        }
+        },
+        "overlays": {
+            "dark": "Darken",
+            "darker": "Darken strongly",
+            "light": "Lighten",
+            "fade-bottom": "Darker towards the bottom",
+            "fade-top": "Darker towards the top"
+        },
+        "gallery": {
+            "add": "Add pictures",
+            "earlier": "Picture {number} earlier",
+            "later": "Picture {number} later",
+            "remove": "Remove picture {number}"
+        },
+        "canvas_title": "Preview of the page",
+        "move_up": "Move up",
+        "move_down": "Move down"
     },
     "modules": {
         "title": "Modules",

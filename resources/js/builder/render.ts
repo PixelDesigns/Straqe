@@ -80,11 +80,50 @@ export function dynamic(
         return data.value;
     }
 
+    // A field of several pictures: all of them for a gallery, the first for one picture.
+    if (type === 'media' && data.kind === 'gallery') {
+        return data.value.split(',')[0];
+    }
+
+    if (
+        type === 'gallery' &&
+        (data.kind === 'gallery' || data.kind === 'media')
+    ) {
+        return data.value.split(',').filter((id) => id !== '');
+    }
+
     if (type === 'link' && data.kind === 'url') {
         return { url: data.value };
     }
 
     return null;
+}
+
+/** Data named inside a text; the same pattern as BlockRenderer::TOKEN. */
+export const TOKEN =
+    /\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop)\.[a-z][a-z0-9_]{0,39})\}/g;
+
+/** Like BlockRenderer::tokens(): {title}, {fields.price} inside a text. */
+export function tokens(
+    text: string,
+    context: RenderContext,
+    escaped = false,
+): string {
+    const data = context.data;
+
+    if (!data || Object.keys(data).length === 0 || !text.includes('{')) {
+        return text;
+    }
+
+    return text.replace(TOKEN, (whole, key: string) => {
+        const found = data[key];
+
+        if (!found || (found.kind !== 'text' && found.kind !== 'url')) {
+            return whole;
+        }
+
+        return escaped ? escapeHtml(found.value) : found.value;
+    });
 }
 
 export function renderTree(
@@ -216,7 +255,12 @@ function prepareSettings(
     const prepared: Record<string, unknown> = {};
 
     for (const setting of definition.settings) {
-        const value = dynamic(settings[setting.key], setting.type, context);
+        const raw = settings[setting.key];
+        // Like BlockRenderer: a text typed here may name data in braces.
+        const value =
+            typeof raw === 'string'
+                ? tokens(raw, context, setting.type === 'richtext')
+                : dynamic(raw, setting.type, context);
         // A built-in text ("Menu", "Close") in the language of the page.
         const fallback =
             setting.type === 'text'
@@ -274,6 +318,13 @@ function prepareSettings(
             case 'media':
                 prepared[setting.key] =
                     typeof value === 'string' ? media(value, context) : null;
+                break;
+            case 'gallery':
+                prepared[setting.key] = (Array.isArray(value) ? value : [])
+                    .map((id) =>
+                        typeof id === 'string' ? media(id, context) : null,
+                    )
+                    .filter((item) => item !== null);
                 break;
             case 'link':
                 prepared[setting.key] = link(value);

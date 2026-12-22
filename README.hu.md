@@ -43,6 +43,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 - Üveghatás, szűrők, keverési módok és kivágás CSS írása nélkül
 - Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
+- Galéria képnagyítóval, ikon a gombon, képaláírás, átfedés és videó a háttérben; a bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”)
 - Felugró ablakok saját szabályokkal: hol, mikor (késleltetve, görgetésre, kilépési szándékra, bármely hivatkozásról), milyen gyakran, melyik eszközön és mettől meddig
 - Megamenü, beúszó mobilmenü, görgetésre változó fejléc; diavetítő áttűnéssel, végtelenített lapozással, bélyegképekkel és videóval; egymás utáni, soronkénti és görgetéshez kötött animációk
 - Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg

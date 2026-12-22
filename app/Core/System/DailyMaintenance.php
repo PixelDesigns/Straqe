@@ -22,6 +22,9 @@ use SplFileInfo;
  */
 final readonly class DailyMaintenance
 {
+    /** A failed task stays this long for somebody to look at it. */
+    private const int FAILED_JOB_DAYS = 30;
+
     private const int HOUR = 3;
 
     public function __construct(private Settings $settings, private ActivityLogger $log) {}
@@ -45,6 +48,7 @@ final readonly class DailyMaintenance
         app(PersonalData::class)->purge();
         app(AdminWatch::class)->check();
         DB::table('password_reset_tokens')->where('created_at', '<', now()->subDay())->delete();
+        $this->forgetStale();
         $exposed = app(WebExposure::class)->check(config()->string('app.url'));
         $this->settings->set(['system.exposed' => match ($exposed) {
             true => 'yes',
@@ -57,6 +61,21 @@ final readonly class DailyMaintenance
     }
 
     /** The database as it was before the last update. */
+    /**
+     * What only piles up otherwise, with visitors' data in it: the limiter
+     * keys in the cache table hold addresses (the database store deletes a
+     * row only when the same key is read again), a failed job holds the
+     * recipient of a letter.
+     */
+    private function forgetStale(): void
+    {
+        if (config('cache.default') === 'database') {
+            DB::table(config()->string('cache.stores.database.table', 'cache'))->where('expiration', '<', now()->getTimestamp())->delete();
+        }
+
+        DB::table('failed_jobs')->where('failed_at', '<', now()->subDays(self::FAILED_JOB_DAYS))->delete();
+    }
+
     private function deleteOldBackup(): void
     {
         $file = storage_path('app/private/update/database.sql');

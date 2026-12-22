@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Builder\Blocks\BlockValidator;
 use App\Builder\Rendering\Animation;
 use App\Content\Entries\EntryService;
 use App\Content\Models\Entry;
@@ -128,4 +129,24 @@ test('an animation keeps only what its kind uses', function (): void {
         ->and(Animation::attributes(['type' => 'lines', 'stagger' => '200']))->toBe(' data-cms-animate="lines" data-cms-duration="600" data-cms-delay="0"')
         ->and(Animation::attributes(['type' => 'scroll-fade', 'strength' => '7', 'delay' => '300']))->toBe(' data-cms-scroll="fade" data-cms-strength="2"')
         ->and(Animation::attributes(['type' => 'scroll', 'strength' => '1']))->toBe('');
+});
+
+test('a gallery keeps only files that exist, and a popup\'s text is no snippet', function (): void {
+    $clean = app(BlockValidator::class)->validate([
+        ['id' => 'gal001', 'type' => 'gallery', 'settings' => ['images' => ['01jfmedka00000000000000001', 'nonsense', 7, '01jfmedka00000000000000001', '01jfmedka00000000000000002'], 'columns' => '9'], 'children' => []],
+        ['id' => 'gal002', 'type' => 'gallery', 'settings' => ['images' => ['dynamic' => 'fields.galeria']], 'children' => []],
+        ['id' => 'sec001', 'type' => 'section', 'tag' => 'main', 'settings' => [], 'children' => []],
+    ]);
+
+    $settings = fn (int $index): array => (array) $clean[$index]['settings'];
+
+    // None of these is in the media library: a deleted file leaves no hole in the gallery.
+    expect($settings(0)['images'])->toBe([])
+        ->and($settings(0))->not->toHaveKey('columns')
+        ->and($settings(1)['images'])->toBe(['dynamic' => 'fields.galeria'])
+        // The page has its <main> already: a second one may not be made.
+        ->and($clean[2]['tag'] ?? 'section')->toBe('section');
+
+    ($this->page)([['id' => 'pop001', 'type' => 'popup', 'settings' => [], 'children' => [($this->text)('pop002', 'Akció')]]]);
+    expect(($this->html)())->toContain('<div class="b-popup-body" data-nosnippet>');
 });

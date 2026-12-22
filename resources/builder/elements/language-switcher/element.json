@@ -33,7 +33,7 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Nyelv"
+            "default": { "hu": "Nyelv", "en": "Language", "de": "Sprache" }
         }
     ]
 }

@@ -149,6 +149,8 @@ export function compileTargets(
 
 /** Like StyleCompiler::PARENT_HOVER: the mouse is over the parent or the card around. */
 const PARENT_HOVER = ':parent-hover';
+/** Like StyleCompiler::OVERLAY: no CSS property of its own. */
+const OVERLAY = 'background-overlay';
 /** Like StyleCompiler::SCROLLED: the page has been scrolled (a class on <html>). */
 const SCROLLED = ':scrolled';
 
@@ -162,6 +164,10 @@ function withState(selector: string, state: string): string {
         : selector + state;
 }
 
+/** Like PHP's isset(): there, and not null. */
+const isSet = (value: unknown): boolean =>
+    value !== undefined && value !== null;
+
 function rules(
     target: StyleTarget,
     breakpoint: string,
@@ -172,10 +178,26 @@ function rules(
 
     for (const state of ['', ...states]) {
         const key = breakpoint === '' ? state || 'base' : breakpoint + state;
-        const values = style[key];
-        const declarations = isRecord(values)
-            ? declarationsOf(values, media)
-            : '';
+        const own = style[key];
+        const base = key !== 'base' && isRecord(style.base) ? style.base : {};
+        const values = isRecord(own) ? { ...own } : null;
+
+        // Like StyleCompiler: where only the picture or its overlay changes, the other comes from the base.
+        for (const [one, other] of [
+            ['background-image', OVERLAY],
+            [OVERLAY, 'background-image'],
+        ]) {
+            if (
+                values &&
+                isSet(values[one]) &&
+                !isSet(values[other]) &&
+                isSet(base[other])
+            ) {
+                values[other] = base[other];
+            }
+        }
+
+        const declarations = values ? declarationsOf(values, media) : '';
 
         if (declarations !== '') {
             found.push(`${withState(target.selector, state)}{${declarations}}`);
@@ -190,6 +212,16 @@ function declarationsOf(
     media: Record<string, { url: string }>,
 ): string {
     const declarations: string[] = [];
+    let pictured = false;
+    // Like StyleCompiler: a gradient over the background picture, in one background-image.
+    const overlayProperty = properties.find((item) => item.name === OVERLAY);
+    const rawOverlay = values[OVERLAY];
+    const overlay =
+        overlayProperty &&
+        typeof rawOverlay === 'string' &&
+        isValidStyleValue(overlayProperty, phpTrim(rawOverlay))
+            ? phpTrim(rawOverlay)
+            : null;
 
     for (const property of properties) {
         const raw = values[property.name];
@@ -204,6 +236,14 @@ function declarationsOf(
             continue;
         }
 
+        if (property.name === OVERLAY) {
+            if (!pictured) {
+                declarations.push(`background-image:${value}`);
+            }
+
+            continue;
+        }
+
         if (value.startsWith('media:')) {
             const url = media[value.slice(6)]?.url;
 
@@ -212,6 +252,11 @@ function declarationsOf(
             }
 
             value = `url("${url.replace(/["\\\n]/g, '')}")`;
+        }
+
+        if (property.name === 'background-image') {
+            pictured = true;
+            value = overlay === null ? value : `${overlay},${value}`;
         }
 
         // Safari knew it only with the prefix until version 18.

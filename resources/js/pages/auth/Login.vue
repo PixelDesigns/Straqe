@@ -29,7 +29,7 @@ defineProps<{
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        class="mb-4 text-center text-sm font-medium text-green-700 dark:text-green-400"
     >
         {{ status }}
     </div>
@@ -50,7 +50,6 @@ defineProps<{
                     name="email"
                     required
                     v-focus
-                    :tabindex="1"
                     autocomplete="email"
                 />
                 <InputError :message="errors.email" />
@@ -63,7 +62,6 @@ defineProps<{
                         v-if="canResetPassword"
                         :href="urls.forgotPassword"
                         class="text-sm"
-                        :tabindex="5"
                     >
                         {{ t('auth.forgot_link') }}
                     </TextLink>
@@ -72,7 +70,6 @@ defineProps<{
                     id="password"
                     name="password"
                     required
-                    :tabindex="2"
                     autocomplete="current-password"
                 />
                 <InputError :message="errors.password" />
@@ -80,7 +77,7 @@ defineProps<{
 
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    <Checkbox id="remember" name="remember" />
                     <span>{{ t('auth.remember') }}</span>
                 </Label>
             </div>
@@ -88,7 +85,6 @@ defineProps<{
             <Button
                 type="submit"
                 class="mt-4 w-full"
-                :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >

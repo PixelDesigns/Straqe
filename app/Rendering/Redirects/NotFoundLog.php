@@ -27,7 +27,8 @@ final readonly class NotFoundLog
         }
 
         $path = mb_substr($path, 0, 512);
-        $referer = $referer === null ? null : mb_substr($referer, 0, 512);
+        // Without what follows the question mark: a search or a token of somebody else's site is no business of ours.
+        $referer = $referer === null ? null : mb_substr(explode('?', explode('#', $referer)[0])[0], 0, 512);
         $now = now()->toDateTimeString();
         $updated = DB::table('not_found_log')->where('path', $path)->update([
             'hits' => DB::raw('hits + 1'),

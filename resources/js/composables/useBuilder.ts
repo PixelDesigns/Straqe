@@ -22,6 +22,7 @@ import {
     toPlain,
     unwrap as unwrapNode,
     wrap as wrapNodes,
+    sibling as siblingOf,
 } from '@/builder/tree';
 import type { Position } from '@/builder/tree';
 import type {
@@ -476,6 +477,21 @@ export function createBuilder(
         }
 
         return true;
+    }
+
+    /** One place up or down among its siblings: what dragging does, for the keyboard (WCAG 2.5.7). */
+    function moveBy(id: string, by: -1 | 1): boolean {
+        const other = siblingOf(tree.value, id, by);
+
+        return (
+            other !== null && move(id, other.id, by < 0 ? 'before' : 'after')
+        );
+    }
+
+    function canMoveBy(id: string, by: -1 | 1): boolean {
+        const other = siblingOf(tree.value, id, by);
+
+        return other !== null && canDrop(id, other.id);
     }
 
     /**
@@ -937,6 +953,8 @@ export function createBuilder(
         remove,
         duplicate,
         move,
+        moveBy,
+        canMoveBy,
         loadMedia,
         nestable,
         undo: () => restore(history.undo()),

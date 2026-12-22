@@ -66,7 +66,7 @@ return [
         'title' => 'Bestellübersicht',
         'total' => 'Gesamtbetrag',
         'vat' => 'darin MwSt. (:rate)',
-        'accept' => 'Ich habe die AGB und die Datenschutzerklärung gelesen und akzeptiere sie.',
+        'accept' => 'Ich akzeptiere die AGB und habe die Datenschutzerklärung gelesen.',
         'accept_needed' => 'Für die Bestellung müssen Sie die Bedingungen akzeptieren.',
         'terms' => 'Allgemeine Geschäftsbedingungen',
         'back' => 'Angaben ändern',

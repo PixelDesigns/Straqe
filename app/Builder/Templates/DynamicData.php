@@ -20,6 +20,7 @@ use App\Core\Settings\SiteTime;
  * one as {"dynamic": "fields.ugyfel"}; the renderers look it up by key.
  *
  * Kinds: text (shown as text), html (cleaned rich text), media (a file id),
+ * gallery (the file ids of a field of several, with commas),
  * url (an address for links), module (HTML drawn by a module, for its own
  * elements; TypeView).
  */
@@ -115,7 +116,7 @@ final readonly class DynamicData
         return match (true) {
             in_array($field->type, self::TEXT_FIELDS, true) => 'text',
             $field->type === 'richtext' => 'html',
-            $field->type === 'media' => 'media',
+            $field->type === 'media' => $field->isMultiple() ? 'gallery' : 'media',
             $field->type === 'url', $field->type === 'link' => 'url',
             default => null,
         };
@@ -129,6 +130,7 @@ final readonly class DynamicData
             $field->type === 'datetime' => is_string($value) && strtotime($value) !== false ? $this->local($value, withTime: true) : '',
             $kind === 'html' => is_string($value) ? $value : '',
             $kind === 'media' => ReferenceField::ids($value)[0] ?? '',
+            $kind === 'gallery' => implode(',', ReferenceField::ids($value)),
             $field->type === 'link' => is_array($value) && is_string($value['url'] ?? null) ? $value['url'] : '',
             default => $this->fieldTypes->of($field)->publicDisplay($value, $field),
         };

@@ -10,7 +10,7 @@ import {
 import { breakpoints, elements, elementsByType } from '@/builder/definitions';
 import baseCss from '../../../builder/base.css?raw';
 import { compileDesign } from '@/builder/design';
-import { renderTree } from '@/builder/render';
+import { renderTree, TOKEN } from '@/builder/render';
 import { compileDefaults, compileElements } from '@/builder/styles';
 import { dropIndicator, dropPosition } from '@/builder/canvasDrop';
 import { find } from '@/builder/tree';
@@ -436,6 +436,10 @@ function startEditing(target: EventTarget | null): void {
         !element ||
         (node.settings[setting.key] !== undefined &&
             typeof node.settings[setting.key] !== 'string') ||
+        // The canvas shows the data in place of {title}: typing over it would lose the name.
+        new RegExp(TOKEN.source).test(
+            String(node.settings[setting.key] ?? ''),
+        ) ||
         (!builder.asDeveloper && builder.isLocked(id))
     ) {
         return;
@@ -518,7 +522,7 @@ onBeforeUnmount(() => cancelAnimationFrame(scheduled));
                 ref="frame"
                 :srcdoc="frameHtml"
                 sandbox="allow-same-origin"
-                :title="t('builder.preview_size')"
+                :title="t('builder.canvas_title')"
                 class="size-full"
                 @load="listen"
             />

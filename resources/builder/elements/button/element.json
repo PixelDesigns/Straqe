@@ -6,6 +6,15 @@
     "tags": ["a"],
     "defaultTag": "a",
     "settings": [
+        { "key": "icon", "type": "icon", "default": "", "client": false },
+        {
+            "key": "icon_position",
+            "type": "select",
+            "options": ["before", "after"],
+            "default": "before",
+            "client": false
+        },
+        { "key": "label", "type": "text", "default": "", "client": false },
         {
             "key": "text",
             "type": "text"

@@ -77,7 +77,13 @@ export type QuerySettings = {
     terms?: string[];
 };
 
-export type DynamicKind = 'text' | 'html' | 'media' | 'url' | 'module';
+export type DynamicKind =
+    | 'text'
+    | 'html'
+    | 'media'
+    | 'gallery'
+    | 'url'
+    | 'module';
 export type DynamicValue = { kind: DynamicKind; value: string };
 /** One thing of an entry a template can show, for the picker. */
 export type DynamicSource = { key: string; label: string; kind: DynamicKind };
@@ -94,6 +100,7 @@ export type SettingDefinition = {
         | 'toggle'
         | 'icon'
         | 'media'
+        | 'gallery'
         | 'link'
         | 'entry'
         | 'query'
@@ -147,6 +154,13 @@ export type ElementDefinition = {
 export type StyleProperty = {
     name: string;
     group: string;
-    kind: 'keyword' | 'length' | 'number' | 'color' | 'text' | 'image';
+    kind:
+        | 'keyword'
+        | 'length'
+        | 'number'
+        | 'color'
+        | 'text'
+        | 'image'
+        | 'gradient';
     values?: string[];
 };

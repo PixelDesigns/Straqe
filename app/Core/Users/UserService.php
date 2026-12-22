@@ -133,7 +133,7 @@ final readonly class UserService
     {
         DB::transaction(function () use ($user): void {
             $this->keepOneDeveloper($user);
-            $this->log->log('user.deleted', $user, ['name' => $user->name, 'email' => $user->email]);
+            $this->log->log('user.deleted', $user, ['name' => $user->name]);
             $this->endSessions($user);
             $user->delete();
         });

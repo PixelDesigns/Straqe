@@ -1,0 +1,2 @@
+.b-richtext>:first-child{margin-top:0}.b-richtext>:last-child{margin-bottom:0}
+.b-button{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border:0;border-radius:.375rem;background:#2f2f2f;color:#fff;font:inherit;text-decoration:none;cursor:pointer}.b-button-icon{display:inline-flex;flex:none;width:1.125em;height:1.125em}.b-button-icon svg{width:100%;height:100%}

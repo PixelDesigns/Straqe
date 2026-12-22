@@ -105,6 +105,7 @@ const describedBy = computed(
         <component
             :is="components[field.type]"
             :id="id"
+            :aria-required="field.required || undefined"
             v-model="value"
             :field="field"
             :path="path"

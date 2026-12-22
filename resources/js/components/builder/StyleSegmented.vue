@@ -60,7 +60,7 @@ function choose(option: string): void {
             :value="rest.includes(value) ? value : ''"
             :aria-label="t('builder.more_values', { name: label })"
             :title="t('builder.more_values', { name: label })"
-            class="h-7 w-7 shrink-0 cursor-pointer appearance-none rounded bg-transparent text-center text-xs text-muted-foreground outline-none hover:text-foreground aria-[current=true]:bg-background aria-[current=true]:text-foreground"
+            class="h-7 w-7 shrink-0 cursor-pointer appearance-none rounded bg-transparent text-center text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-background aria-[current=true]:text-foreground"
             :aria-current="rest.includes(value) || undefined"
             @change="
                 editor.set(name, ($event.target as HTMLSelectElement).value)

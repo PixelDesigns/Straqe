@@ -1,27 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { clipShapes } from '@/builder/filters';
+import { clipShapes, overlays } from '@/builder/filters';
 import { propertyLabel } from '@/builder/labels';
 import { useStyleEditor } from '@/composables/useStyleEditor';
 import { findText, t } from '@/lib/i18n';
 import StyleInput from './StyleInput.vue';
 
-/** clip-path: a shape from the list, and its value to fine-tune. */
-const props = defineProps<{ name: string }>();
+/** A value from a list of ready ones (shapes to cut to, overlays), and the value itself to fine-tune. */
+const props = defineProps<{ name: string; presets?: 'clips' | 'overlays' }>();
+const group = computed(() => props.presets ?? 'clips');
+const list = computed(() =>
+    group.value === 'overlays' ? overlays : clipShapes,
+);
 const editor = useStyleEditor();
 
 const value = computed(() => editor.current(props.name));
 const chosen = computed(() =>
     value.value === ''
         ? ''
-        : (Object.keys(clipShapes).find(
-              (key) => clipShapes[key] === value.value,
+        : (Object.keys(list.value).find(
+              (key) => list.value[key] === value.value,
           ) ?? 'custom'),
 );
 
 function choose(key: string): void {
     if (key !== 'custom') {
-        editor.set(props.name, clipShapes[key] ?? '');
+        editor.set(props.name, list.value[key] ?? '');
     }
 }
 </script>
@@ -35,8 +39,8 @@ function choose(key: string): void {
             @change="choose(($event.target as HTMLSelectElement).value)"
         >
             <option value="">{{ t('builder.clips.none') }}</option>
-            <option v-for="(shape, key) in clipShapes" :key="key" :value="key">
-                {{ findText(`builder.clips.${key}`) ?? key }}
+            <option v-for="(shape, key) in list" :key="key" :value="key">
+                {{ findText(`builder.${group}.${key}`) ?? key }}
             </option>
             <option v-if="chosen === 'custom'" value="custom">
                 {{ t('builder.clips.custom') }}

@@ -100,7 +100,7 @@
 ) {
     width: 100%;
     padding: 0.625rem 0.75rem;
-    border: 1px solid #bbb;
+    border: 1px solid #8c8c8c;
     border-radius: 0.375rem;
     background: #fff;
     color: inherit;
@@ -147,7 +147,7 @@
     gap: 0.25rem 0.75rem;
     align-items: start;
     padding: 0.875rem 1rem;
-    border: 1px solid #ccc;
+    border: 1px solid #8c8c8c;
     border-radius: 0.5rem;
     cursor: pointer;
 }
@@ -282,7 +282,7 @@
 :where(.shop select) {
     width: 100%;
     padding: 0.625rem 0.75rem;
-    border: 1px solid #bbb;
+    border: 1px solid #8c8c8c;
     border-radius: 0.375rem;
     background: #fff;
     color: inherit;

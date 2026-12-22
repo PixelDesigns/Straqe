@@ -87,7 +87,7 @@ final readonly class ProductMarkup
 
         // A plain form to the cart: the page is stored, so it holds nothing of the visitor.
         return '<form class="b-product-form" action="'.e($this->urls->to('/'.ShopPages::CART, $offer->locale)).'" method="post"'.$files.' data-cms-product="'.$offer->productId.'"'.$data.'>'.$html
-            .'<p class="b-product-stock" data-state="'.$this->state($first).'">'.e($this->stock($first)).'</p>'
+            .'<p class="b-product-stock" role="status" data-state="'.$this->state($first).'">'.e($this->stock($first)).'</p>'
             .'<div class="b-product-add"><label><span>'.e(__('shop_public.cart.quantity')).'</span><input type="number" name="quantity" value="1" min="1" max="'.CartService::MAX_QUANTITY.'"></label>'
             .'<button class="b-product-button" type="submit"'.($offer->isAvailable() ? '' : ' disabled').'>'.e(__('shop_public.add')).'</button></div></form>';
     }

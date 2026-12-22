@@ -372,6 +372,7 @@ function countSet(section: StyleSection): number {
                         <StyleClip
                             v-else-if="cell.kind === 'clip'"
                             :name="cell.name"
+                            :presets="cell.presets"
                         />
                         <StyleSegmented
                             v-else-if="cell.kind === 'segmented'"

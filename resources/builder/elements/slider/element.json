@@ -52,6 +52,25 @@
             "client": false
         },
         {
+            "key": "prev",
+            "type": "text",
+            "default": { "hu": "Előző dia", "en": "Previous slide", "de": "Vorherige Folie" }
+        },
+        {
+            "key": "next",
+            "type": "text",
+            "default": { "hu": "Következő dia", "en": "Next slide", "de": "Nächste Folie" }
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Automatikus lapozás szüneteltetése",
+                "en": "Pause the automatic turning",
+                "de": "Automatischen Wechsel anhalten"
+            }
+        },
+        {
             "key": "label",
             "type": "text",
             "default": { "hu": "Diavetítő", "en": "Slider", "de": "Slider" }

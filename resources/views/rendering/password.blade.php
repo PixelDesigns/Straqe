@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex">
         <title>{{ $entry->title }}</title>
-        <style>{!! $baseCss !!}main{min-height:100vh;display:grid;place-content:center;padding:1.5rem}form{display:grid;gap:.75rem;width:min(22rem,100%)}h1{margin:0;font-size:1.5rem}p{margin:0}input,button{font:inherit;padding:.625rem .75rem;border-radius:.375rem}input{border:1px solid #ccc}button{border:0;background:#1f1f1f;color:#fff;cursor:pointer}.error{color:#b42318}</style>
+        <style>{!! $baseCss !!}main{min-height:100vh;display:grid;place-content:center;padding:1.5rem}form{display:grid;gap:.75rem;width:min(22rem,100%)}h1{margin:0;font-size:1.5rem}p{margin:0}input,button{font:inherit;padding:.625rem .75rem;border-radius:.375rem}input{border:1px solid #8c8c8c}button{border:0;background:#1f1f1f;color:#fff;cursor:pointer}.error{color:#b42318}</style>
         @include('rendering.partials.tracking-head')
     </head>
     <body>
