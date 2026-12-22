@@ -77,7 +77,7 @@ final readonly class FormController
                 'locale' => $form->locale,
                 'translations' => (object) Form::query()->where('translation_group', $form->translation_group)->whereKeyNot($form->id)->pluck('id', 'locale')->all(),
                 'fields' => $form->fields,
-                'settings' => FormDefinition::settings($form->settings),
+                'settings' => FormDefinition::settings($form->settings, $form->locale),
                 'submissions' => $form->submissions()->count(),
             ],
             'types' => FormDefinition::TYPES,

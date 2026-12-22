@@ -104,7 +104,7 @@ final readonly class RecordAuthenticationActivity
         }
 
         $user->notify(new NewDeviceLogin(
-            time: now($this->settings->string('site.timezone'))->format('Y. m. d. H:i'),
+            time: now($this->settings->string('site.timezone'))->format('Y-m-d H:i'),
             ip: (string) request()->ip(),
             device: Str::limit((string) request()->userAgent(), 150),
             securityUrl: route('security.edit'),

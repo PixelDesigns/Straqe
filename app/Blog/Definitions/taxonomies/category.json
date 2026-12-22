@@ -1,6 +1,9 @@
 {
     "key": "category",
-    "label": { "singular": "Kategória", "plural": "Kategóriák" },
+    "label": {
+        "singular": { "hu": "Kategória", "en": "Category" },
+        "plural": { "hu": "Kategóriák", "en": "Categories" }
+    },
     "hierarchical": true,
     "public": true,
     "url": { "prefix": "/kategoria" }

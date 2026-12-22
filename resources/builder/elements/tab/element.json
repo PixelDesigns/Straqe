@@ -10,7 +10,7 @@
         {
             "key": "name",
             "type": "text",
-            "default": "Fül"
+            "default": { "hu": "Fül", "en": "Tab", "de": "Tab" }
         }
     ]
 }

@@ -47,8 +47,10 @@ test('a change of an administrator written into the database is told at night, o
     // Around the system: a new right, another address.
     DB::table('users')->where('id', $editor->id)->update(['role_id' => Role::query()->where('key', Role::ADMIN)->value('id')]);
     DB::table('users')->where('id', $admin->id)->update(['email' => 'tamado@pelda.hu']);
-    $differ = implode(' ', $watch->check());
-    expect($differ)->toContain('új teljes jogú fiók (szerkeszto@pelda.hu)')->toContain('admin@pelda.hu helyett tamado@pelda.hu');
+    expect($watch->check())->toContain(
+        ['account_unknown_new', ['email' => 'szerkeszto@pelda.hu']],
+        ['account_unknown_email', ['old' => 'admin@pelda.hu', 'email' => 'tamado@pelda.hu']],
+    );
     // The addresses known before, not the new ones.
     expect(toldOfUnknown())->toBe(['admin@pelda.hu'])
         ->and(ActivityLogEntry::query()->where('action', 'auth.unknown_admin')->sole()->meta)->toBe(['count' => 2]);
@@ -67,7 +69,7 @@ test('a password or two-step login changed in the database is noticed, a login i
     DB::table('users')->where('id', $admin->id)->update(['two_factor_confirmed_at' => null]);
     expect(app(AdminWatch::class)->check())->toHaveCount(1);
     DB::table('users')->where('id', $admin->id)->delete();
-    expect(implode('', app(AdminWatch::class)->check()))->toContain('eltűnt');
+    expect(app(AdminWatch::class)->check())->toBe([['account_unknown_gone', ['email' => $admin->email]]]);
 });
 
 test('who got in through the database is told at once when setting up the login, not taken as known', function (): void {

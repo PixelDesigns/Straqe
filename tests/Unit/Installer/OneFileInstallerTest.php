@@ -71,7 +71,7 @@ test('a signed package is unpacked beside the web root, the cPanel lines kept', 
     expect(file_get_contents($this->web.'/index.php'))->toBe('<?php // index')
         ->and(file_get_contents($this->root.'/cms/app/Core/Thing.php'))->toBe('<?php // app')
         ->and(file_get_contents($this->web.'/.htaccess'))->toStartWith("# BEGIN CMS\nRewriteEngine On\n# END CMS")->toContain('AddHandler application/x-httpd-ea-php84')
-        ->and(is_file($this->web.'/index.html.regi'))->toBeTrue()
+        ->and(is_file($this->web.'/index.html.old'))->toBeTrue()
         ->and(is_file($zip))->toBeFalse()
         ->and(installer_other_site($this->web))->toBe(['index.php']);
 
@@ -93,7 +93,7 @@ test('layout B puts everything into the web root', function (): void {
 test('an unsigned, foreign or changed package is refused', function (): void {
     $zip = ($this->package)($this->files);
     $other = base64_encode(sodium_crypto_sign_publickey(sodium_crypto_sign_keypair()));
-    expect(installer_manifest($zip, $other))->toBeString()->toContain('aláírása nem érvényes');
+    expect(installer_manifest($zip, $other))->toBeString()->toContain('signature of the package is not valid');
 
     // A file the signed list does not know: nothing is written after it.
     $zip = ($this->package)($this->files, fn (ZipArchive $zip) => $zip->addFromString('app/evil.php', '<?php evil();'));
@@ -120,4 +120,18 @@ test('the built installer is valid PHP with the release key', function (): void 
     // The release script puts the key in its place; old PHP can still read the file and say what it needs.
     expect($text)->toContain("const INSTALLER_PUBLIC_KEY = '__PUBLIC_KEY__';")->not->toContain('str_starts_with(')->not->toContain('match (')
         ->and($match[1] ?? '')->toMatch('/^[A-Za-z0-9+\/]+=*$/');
+});
+
+test('it speaks Hungarian to a Hungarian browser and English to every other one', function (): void {
+    $before = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null;
+
+    foreach (['hu-HU,hu;q=0.9,en;q=0.8' => 'A zip nem nyitható meg.', 'en-GB,en;q=0.9,hu;q=0.8' => 'The zip cannot be opened.', 'de,en;q=0.8' => 'The zip cannot be opened.', '' => 'The zip cannot be opened.'] as $browser => $text) {
+        $_SERVER['HTTP_ACCEPT_LANGUAGE'] = $browser;
+        expect(installer_t('The zip cannot be opened.'))->toBe($text);
+    }
+
+    $_SERVER['HTTP_ACCEPT_LANGUAGE'] = $before;
+    // Every text that is said has its pair.
+    preg_match_all("/installer_t\('((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents(__DIR__.'/../../../scripts/installer/installer.php'), $match);
+    expect($match[1])->not->toBeEmpty()->and(array_values(array_diff(array_map(stripslashes(...), $match[1]), array_keys(INSTALLER_HUNGARIAN))))->toBe([]);
 });

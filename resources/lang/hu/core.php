@@ -143,6 +143,8 @@ return [
     'two_factor_reset' => 'A felhasználó a következő belépéskor állíthatja be újra a kétlépcsős azonosítást.',
     'last_developer' => 'Legalább egy aktív fejlesztőnek maradnia kell.',
 
+    // The names of the built-in roles, until one is renamed (Role).
+    'role_names' => ['developer' => 'Fejlesztő', 'admin' => 'Adminisztrátor', 'editor' => 'Szerkesztő'],
     'role_created' => 'A szerepkört létrehoztuk.',
     'role_updated' => 'A szerepkört elmentettük.',
     'role_deleted' => 'A szerepkört töröltük.',

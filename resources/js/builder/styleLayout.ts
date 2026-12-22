@@ -79,15 +79,10 @@ export type StyleSection = {
 const FLEX = ['flex', 'inline-flex'];
 const GRID = ['grid', 'inline-grid'];
 
-const field = (
-    name: string,
-    prefix?: Prefix | string,
-    wide = false,
-): StyleCell => ({
+const field = (name: string, prefix?: Prefix, wide = false): StyleCell => ({
     kind: 'field',
     name,
-    // The short texts were for the old two-to-a-row fields; the row has the full name now.
-    prefix: typeof prefix === 'string' ? undefined : prefix,
+    prefix,
     wide,
 });
 
@@ -135,14 +130,10 @@ export const styleSections: StyleSection[] = [
             { kind: 'align' },
             {
                 kind: 'stack',
-                cells: [
-                    field('gap', 'Rés'),
-                    field('row-gap', 'Sor'),
-                    field('column-gap', 'Oszl.'),
-                ],
+                cells: [field('gap'), field('row-gap'), field('column-gap')],
             },
-            field('justify-content', 'Fő', true),
-            field('align-content', 'Sorok', true),
+            field('justify-content', undefined, true),
+            field('align-content', undefined, true),
         ],
     },
     {
@@ -150,25 +141,25 @@ export const styleSections: StyleSection[] = [
         open: true,
         displays: GRID,
         cells: [
-            field('grid-template-columns', 'Oszl.', true),
-            field('grid-template-rows', 'Sorok', true),
-            field('gap', 'Rés'),
-            field('grid-auto-flow', 'Irány'),
-            field('justify-items', 'Vízsz.'),
-            field('align-items', 'Függ.'),
+            field('grid-template-columns', undefined, true),
+            field('grid-template-rows', undefined, true),
+            field('gap'),
+            field('grid-auto-flow'),
+            field('justify-items'),
+            field('align-items'),
         ],
     },
     {
         key: 'child',
         cells: [
-            field('align-self', 'Saját'),
-            field('justify-self', 'Vízsz.'),
-            field('flex-grow', 'Nő'),
-            field('flex-shrink', 'Zsug.'),
-            field('flex-basis', 'Alap'),
-            field('order', 'Sorr.'),
-            field('grid-column', 'Oszl.'),
-            field('grid-row', 'Sor'),
+            field('align-self'),
+            field('justify-self'),
+            field('flex-grow'),
+            field('flex-shrink'),
+            field('flex-basis'),
+            field('order'),
+            field('grid-column'),
+            field('grid-row'),
         ],
     },
     {
@@ -177,14 +168,14 @@ export const styleSections: StyleSection[] = [
         cells: [
             field('width'),
             field('height'),
-            field('min-width', 'Min. szél.'),
-            field('max-width', 'Max. szél.'),
-            field('min-height', 'Min. mag.'),
-            field('max-height', 'Max. mag.'),
-            field('aspect-ratio', 'Arány'),
-            field('overflow', 'Túl'),
-            field('object-fit', 'Kitölt'),
-            field('object-position', 'Hely'),
+            field('min-width'),
+            field('max-width'),
+            field('min-height'),
+            field('max-height'),
+            field('aspect-ratio'),
+            field('overflow'),
+            field('object-fit'),
+            field('object-position'),
         ],
     },
     {
@@ -223,15 +214,15 @@ export const styleSections: StyleSection[] = [
     {
         key: 'position',
         cells: [
-            field('position', 'Mód', true),
+            field('position', undefined, true),
             {
                 kind: 'sides',
                 text: 'inset',
                 names: ['top', 'right', 'bottom', 'left'],
                 icons: [ArrowUp, ArrowRight, ArrowDown, ArrowLeft],
             },
-            field('inset', 'Mind'),
-            field('z-index', 'Z'),
+            field('inset'),
+            field('z-index'),
         ],
     },
     {
@@ -239,10 +230,10 @@ export const styleSections: StyleSection[] = [
         open: true,
         cells: [
             field('font-family', undefined, true),
-            field('font-size', 'Méret'),
-            field('font-weight', 'Vast.'),
-            field('line-height', 'Sor'),
-            field('letter-spacing', 'Betű'),
+            field('font-size'),
+            field('font-weight'),
+            field('line-height'),
+            field('letter-spacing'),
             field('color', undefined, true),
             {
                 kind: 'segmented',
@@ -282,8 +273,8 @@ export const styleSections: StyleSection[] = [
                     { value: 'italic', icon: Italic },
                 ],
             },
-            field('white-space', 'Szóköz'),
-            field('text-wrap', 'Tördel'),
+            field('white-space'),
+            field('text-wrap'),
         ],
     },
     {
@@ -292,16 +283,16 @@ export const styleSections: StyleSection[] = [
         cells: [
             field('background-color', undefined, true),
             field('background-image', undefined, true),
-            field('background-size', 'Méret'),
-            field('background-repeat', 'Ism.'),
-            field('background-position', 'Hely', true),
+            field('background-size'),
+            field('background-repeat'),
+            field('background-position', undefined, true),
         ],
     },
     {
         key: 'border',
         cells: [
-            field('border-width', 'Vast.'),
-            field('border-style', 'Stílus'),
+            field('border-width'),
+            field('border-style'),
             field('border-color', undefined, true),
             field('border-radius'),
         ],
@@ -310,10 +301,10 @@ export const styleSections: StyleSection[] = [
         key: 'effects',
         cells: [
             field('opacity'),
-            field('cursor', 'Kurzor'),
-            field('box-shadow', 'Árnyék', true),
-            field('transform', 'Transzf.', true),
-            field('transition', 'Átmenet', true),
+            field('cursor'),
+            field('box-shadow', undefined, true),
+            field('transform', undefined, true),
+            field('transition', undefined, true),
         ],
     },
 ];

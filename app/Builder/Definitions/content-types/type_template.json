@@ -1,8 +1,14 @@
 {
     "key": "type_template",
     "label": {
-        "singular": "Tartalomtípus-sablon",
-        "plural": "Tartalomtípus-sablonok"
+        "singular": {
+            "hu": "Tartalomtípus-sablon",
+            "en": "Content type template"
+        },
+        "plural": {
+            "hu": "Tartalomtípus-sablonok",
+            "en": "Content type templates"
+        }
     },
     "icon": "layout-template",
     "hierarchical": false,
@@ -14,10 +20,16 @@
         {
             "key": "kind",
             "type": "select",
-            "label": "Mire",
+            "label": { "hu": "Mire", "en": "For" },
             "options": {
-                "single": "Egy bejegyzés oldala",
-                "archive": "A lista (archívum) oldala"
+                "single": {
+                    "hu": "Egy bejegyzés oldala",
+                    "en": "The page of an entry"
+                },
+                "archive": {
+                    "hu": "A lista (archívum) oldala",
+                    "en": "The list (archive) page"
+                }
             },
             "default": "single",
             "required": true,
@@ -27,8 +39,11 @@
         {
             "key": "for_type",
             "type": "content_types",
-            "label": "Melyik tartalomtípusé",
-            "help": "Egy bejegyzés oldalánál a típus minden bejegyzése ezzel jelenik meg, ha a bejegyzés nem választ másikat. A lista oldalánál a típus archívuma (pl. /referenciak) vagy egy taxonómia kifejezéseinek oldala.",
+            "label": { "hu": "Melyik tartalomtípusé", "en": "Content type" },
+            "help": {
+                "hu": "Egy bejegyzés oldalánál a típus minden bejegyzése ezzel jelenik meg, ha a bejegyzés nem választ másikat. A lista oldalánál a típus archívuma (pl. /referenciak) vagy egy taxonómia kifejezéseinek oldala.",
+                "en": "For the page of an entry: every entry of the type looks like this, unless it picks another one. For a list: the archive of the type (e.g. /projects) or the pages of the terms of a taxonomy."
+            },
             "required": true,
             "taxonomies": true,
             "editable_by": "developer",

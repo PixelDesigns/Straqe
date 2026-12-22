@@ -50,13 +50,13 @@ final class AccountAlerts
     private function tell(string $what, User $user, ?string $alsoTo = null): void
     {
         $by = Auth::user();
-        $alert = new AccountAlert($what, "{$user->name} <{$user->email}>", $by instanceof User ? $by->name : (string) __('core.mail.account_by_system'), route('users.index'));
+        $alert = new AccountAlert($what, "{$user->name} <{$user->email}>", $by instanceof User ? $by->name : null, route('users.index'));
         $admins = User::query()->whereHas('role', fn ($roles) => $roles->whereIn('key', self::FULL_RIGHTS))->get();
 
         Notification::send($admins, $alert);
 
         if ($alsoTo !== null && $alsoTo !== '' && ! $admins->contains('email', $alsoTo)) {
-            Notification::route('mail', $alsoTo)->notify($alert);
+            Notification::route('mail', $alsoTo)->notify($alert->locale($user->preferredLocale()));
         }
     }
 

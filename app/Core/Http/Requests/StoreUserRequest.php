@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Core\Http\Requests;
 
 use App\Core\Concerns\ProfileValidationRules;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /** For inviting and editing: both need an assignable role. */
 class StoreUserRequest extends FormRequest
@@ -36,7 +38,14 @@ class StoreUserRequest extends FormRequest
                     $fail(__('core.role_not_assignable'));
                 }
             }],
+            // Of the invitation, too.
+            'language' => ['nullable', Rule::in(array_keys(AdminLanguage::ALL))],
         ];
+    }
+
+    public function language(): ?string
+    {
+        return $this->string('language')->toString() ?: null;
     }
 
     public function role(): Role

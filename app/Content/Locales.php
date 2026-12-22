@@ -46,6 +46,27 @@ final class Locales
         return $this->current ?? $this->default();
     }
 
+    /**
+     * Something the visitors see, drawn inside the admin (the builder's canvas):
+     * in the language of the content, not of who edits it.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $draw
+     * @return T
+     */
+    public function drawing(Closure $draw): mixed
+    {
+        $admin = app()->getLocale();
+        app()->setLocale($this->current());
+
+        try {
+            return $draw();
+        } finally {
+            app()->setLocale($admin);
+        }
+    }
+
     public function nativeName(string $locale): string
     {
         return self::NATIVE[$locale] ?? $this->name($locale);
@@ -78,7 +99,7 @@ final class Locales
 
     public function name(string $locale): string
     {
-        $name = trans("locales.{$locale}", [], 'hu');
+        $name = trans("locales.{$locale}");
 
         return is_string($name) ? $name : $locale;
     }

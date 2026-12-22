@@ -6,7 +6,7 @@ Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépí
 
 > **Korai változat.** Automatikus tesztek ellenőrzik, és helyi Apache-szerveren már telepítettük, de éles weboldalon még nem futott. Először üres domainen próbáld ki, és készíts mentéseket.
 
-> **Nyelv.** Az admin felület egyelőre csak magyar. A nyilvános oldal szövegei magyarul, angolul és németül vannak meg.
+> **Nyelv.** Az admin felület és a telepítő magyarul és angolul is tud; mindenki a sajátját választja. A nyilvános oldal szövegei magyarul, angolul és németül vannak meg.
 
 ## Telepítés
 
@@ -64,6 +64,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a webshop 
 
 ### Nyelvek, kereső, marketing
 
+- Magyar és angol admin felület, felhasználónként választható
 - Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
 - SEO-cím, leírás és megosztási kép oldalanként, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
 - Átirányítások a hiányzó oldalak naplójával és CSV-importtal
@@ -92,7 +93,6 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a webshop 
 
 ### Ami még nincs
 
-- Angol nyelvű admin felület
 - Eseménynaptár és foglalás
 - Teljes WordPress-oldal importja (csak termékeket lehet áthozni)
 

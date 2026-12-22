@@ -53,17 +53,17 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Megosztás"
+            "default": { "hu": "Megosztás", "en": "Share", "de": "Teilen" }
         },
         {
             "key": "copy_label",
             "type": "text",
-            "default": "Link másolása"
+            "default": { "hu": "Link másolása", "en": "Copy link", "de": "Link kopieren" }
         },
         {
             "key": "copied_label",
             "type": "text",
-            "default": "Link kimásolva"
+            "default": { "hu": "Link kimásolva", "en": "Link copied", "de": "Link kopiert" }
         }
     ]
 }

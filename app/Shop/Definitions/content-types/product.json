@@ -1,6 +1,9 @@
 {
     "key": "product",
-    "label": { "singular": "Termék", "plural": "Termékek" },
+    "label": {
+        "singular": { "hu": "Termék", "en": "Product" },
+        "plural": { "hu": "Termékek", "en": "Products" }
+    },
     "icon": "shopping-bag",
     "menu": "shop",
     "hierarchical": false,
@@ -12,8 +15,11 @@
         {
             "key": "kepek",
             "type": "media",
-            "label": "Képek",
-            "help": "Az első kép a termék fő képe, ez látszik a listákban.",
+            "label": { "hu": "Képek", "en": "Images" },
+            "help": {
+                "hu": "Az első kép a termék fő képe, ez látszik a listákban.",
+                "en": "The first image is the main one, shown in the lists."
+            },
             "multiple": true,
             "accept": ["image"],
             "editable_by": "client"
@@ -21,15 +27,18 @@
         {
             "key": "rovid_leiras",
             "type": "textarea",
-            "label": "Rövid leírás",
-            "help": "Az ár mellett és a listákban jelenik meg.",
+            "label": { "hu": "Rövid leírás", "en": "Short description" },
+            "help": {
+                "hu": "Az ár mellett és a listákban jelenik meg.",
+                "en": "Shown next to the price and in the lists."
+            },
             "max": 600,
             "editable_by": "client"
         },
         {
             "key": "leiras",
             "type": "richtext",
-            "label": "Leírás",
+            "label": { "hu": "Leírás", "en": "Description" },
             "editable_by": "client"
         }
     ]

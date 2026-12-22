@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Schema;
 
+use App\Core\Language\LocalizedText;
+
 final readonly class ContentType
 {
     /**
@@ -37,7 +39,7 @@ final readonly class ContentType
     /** @param array<string, mixed> $data */
     public static function from(array $data): self
     {
-        /** @var array{singular: string, plural: string} $label */
+        /** @var array{singular: string|array<string, string>, plural: string|array<string, string>} $label */
         $label = $data['label'];
         /** @var list<array<string, mixed>> $fields */
         $fields = $data['fields'] ?? [];
@@ -48,8 +50,8 @@ final readonly class ContentType
 
         return new self(
             key: (string) $data['key'],
-            singular: $label['singular'],
-            plural: $label['plural'],
+            singular: (string) LocalizedText::of($label['singular']),
+            plural: (string) LocalizedText::of($label['plural']),
             icon: (string) ($data['icon'] ?? 'file-text'),
             hierarchical: (bool) ($data['hierarchical'] ?? false),
             public: (bool) ($data['public'] ?? true),

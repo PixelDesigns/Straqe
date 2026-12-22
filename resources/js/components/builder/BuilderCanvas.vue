@@ -51,7 +51,7 @@ const EDITOR_CSS = `[contenteditable]{outline:2px solid #116dff !important;outli
 // The same reset as the public pages (resources/builder/base.css).
 const BASE_CSS = baseCss.trim();
 
-const frameHtml = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><style>${BASE_CSS}</style><style id="defaults"></style><style id="design"></style><style id="page"></style><style>${EDITOR_CSS}</style><style id="marks"></style></head><body></body></html>`;
+const frameHtml = `<!doctype html><html lang="${builder.locale}"><head><meta charset="utf-8"><style>${BASE_CSS}</style><style id="defaults"></style><style id="design"></style><style id="page"></style><style>${EDITOR_CSS}</style><style id="marks"></style></head><body></body></html>`;
 
 function frameDocument(): Document | null {
     return frame.value?.contentDocument ?? null;
@@ -114,6 +114,7 @@ function paint(): void {
             languages: builder.languageMarkup,
             social: builder.socialMarkup,
             share: builder.share,
+            locale: builder.locale,
         };
         const framed = (blocks: typeof header, kind: string): string =>
             blocks.length > 0

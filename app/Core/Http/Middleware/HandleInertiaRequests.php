@@ -23,13 +23,14 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
+     * Determines the current asset version. The language is part of it: the texts
+     * are loaded with the page, so another one (signing in, the profile) reloads it.
      *
      * @see https://inertiajs.com/asset-versioning
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        return parent::version($request).'-'.app()->getLocale();
     }
 
     /** @return array<string, mixed> */

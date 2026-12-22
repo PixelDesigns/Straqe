@@ -4,6 +4,7 @@ import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
 import { elementsByType } from '@/builder/definitions';
 import { optionLabel, settingLabel } from '@/builder/labels';
+import { localized } from '@/builder/localized';
 import type {
     BuilderNode,
     DynamicKind,
@@ -44,6 +45,13 @@ const CONTENT_TYPES = ['text', 'textarea', 'richtext', 'list', 'media', 'link'];
 const locked = computed(
     () => !builder.asDeveloper && builder.isLocked(props.node.id),
 );
+/** What the page shows while the setting is empty. */
+function defaultText(setting: SettingDefinition): string | undefined {
+    const text = localized(setting.default, builder.locale);
+
+    return typeof text === 'string' ? text : undefined;
+}
+
 const settings = computed(() =>
     locked.value
         ? []
@@ -286,11 +294,7 @@ function visible(setting: SettingDefinition): boolean {
                         v-if="setting.type === 'text'"
                         :id="`${baseId}-${setting.key}`"
                         :model-value="text(setting.key)"
-                        :placeholder="
-                            typeof setting.default === 'string'
-                                ? setting.default
-                                : undefined
-                        "
+                        :placeholder="defaultText(setting)"
                         @update:model-value="set(setting.key, $event)"
                     />
                     <textarea

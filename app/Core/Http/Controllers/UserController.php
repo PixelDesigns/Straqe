@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Http\Controllers;
 
 use App\Core\Http\Requests\StoreUserRequest;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Models\UserStatus;
@@ -39,6 +40,7 @@ class UserController
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => ['id' => $user->role->id, 'name' => $user->role->name],
+                'language' => $user->locale,
                 'status' => $user->status->value,
                 'two_factor' => $user->hasEnabledTwoFactorAuthentication(),
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
@@ -57,6 +59,7 @@ class UserController
                 ->filter(fn (Role $role): bool => $viewer->can('assign', $role))
                 ->map(fn (Role $role): array => ['id' => $role->id, 'name' => $role->name])
                 ->values(),
+            'languages' => AdminLanguage::ALL,
             'canInvite' => $viewer->can('invite', User::class),
         ]);
     }
@@ -69,6 +72,7 @@ class UserController
             $request->string('name')->toString(),
             $request->string('email')->toString(),
             $request->role(),
+            $request->language(),
         );
 
         return $this->invitationResult($this->users->sendInvitation($user));
@@ -83,6 +87,7 @@ class UserController
             $request->string('name')->toString(),
             $request->string('email')->toString(),
             $request->role(),
+            $request->language(),
         );
 
         return $this->done('core.user_updated');

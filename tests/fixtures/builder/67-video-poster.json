@@ -21,5 +21,6 @@
             "height": 720,
             "srcset": "/media/2026/12/poster-640x360.jpg 640w, /media/2026/12/poster.jpg 1280w"
         }
-    }
+    },
+    "locale": "hu"
 }

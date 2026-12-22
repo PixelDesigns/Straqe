@@ -35,12 +35,12 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Diavetítő"
+            "default": { "hu": "Diavetítő", "en": "Slider", "de": "Slider" }
         }
     ],
     "starter": [
-        { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Első dia" } }] },
-        { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Második dia" } }] },
+        { "type": "block", "children": [{ "type": "heading", "settings": { "text": { "hu": "Első dia", "en": "First slide", "de": "Erste Folie" } } }] },
+        { "type": "block", "children": [{ "type": "heading", "settings": { "text": { "hu": "Második dia", "en": "Second slide", "de": "Zweite Folie" } } }] },
         { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Harmadik dia" } }] }
     ]
 }

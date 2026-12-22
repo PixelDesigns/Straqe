@@ -1,8 +1,8 @@
 {
     "key": "global_section",
     "label": {
-        "singular": "Globális szekció",
-        "plural": "Globális szekciók"
+        "singular": { "hu": "Globális szekció", "en": "Global section" },
+        "plural": { "hu": "Globális szekciók", "en": "Global sections" }
     },
     "icon": "blocks",
     "hierarchical": false,

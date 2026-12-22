@@ -6,7 +6,7 @@ A content management system for ordinary shared hosting (cPanel), with a visual 
 
 > **Early version.** It is tested automatically and has been installed locally on Apache, but it has not run on a live site yet. Try it on an empty domain first, and keep backups.
 
-> **Language.** The admin interface is Hungarian only for now. The public pages have Hungarian, English and German texts.
+> **Language.** The admin interface and the installer speak English and Hungarian; every user picks their own. The public pages have Hungarian, English and German texts. Most of the documents in `docs/` are in Hungarian.
 
 ## Install
 
@@ -68,6 +68,7 @@ Blog, builder, forms, languages, comments, shop and API are modules: what a site
 
 ### Languages, search engines, marketing
 
+- Admin interface in English and Hungarian, chosen per user
 - Several languages with their own addresses, linked translations and hreflang
 - SEO title, description and sharing image per page, sitemap, robots.txt, RSS, structured data, optional llms.txt
 - Redirects with a log of missing pages and CSV import
@@ -96,7 +97,6 @@ Blog, builder, forms, languages, comments, shop and API are modules: what a site
 
 ### Not there yet
 
-- Admin interface in English
 - Event calendar and booking
 - Importing a whole WordPress site (only products can be imported)
 

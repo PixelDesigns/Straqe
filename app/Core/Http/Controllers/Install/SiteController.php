@@ -22,8 +22,9 @@ class SiteController
         return Inertia::render('install/Site', [
             'values' => $request->session()->get('install.site', [
                 'name' => '',
-                'locale' => 'hu',
-                'timezone' => 'Europe/Budapest',
+                'locale' => app()->getLocale(),
+                // Empty: the browser's (Site.vue).
+                'timezone' => app()->getLocale() === 'hu' ? 'Europe/Budapest' : '',
                 'admin_path' => 'admin',
             ]),
             'locales' => SiteOptions::locales(),

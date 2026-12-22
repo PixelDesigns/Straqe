@@ -1,6 +1,9 @@
 {
     "key": "post",
-    "label": { "singular": "Blogbejegyzés", "plural": "Blogbejegyzések" },
+    "label": {
+        "singular": { "hu": "Blogbejegyzés", "en": "Blog post" },
+        "plural": { "hu": "Blogbejegyzések", "en": "Blog posts" }
+    },
     "icon": "newspaper",
     "hierarchical": false,
     "public": true,
@@ -11,15 +14,18 @@
         {
             "key": "kivonat",
             "type": "textarea",
-            "label": "Kivonat",
-            "help": "Rövid összefoglaló a listákhoz.",
+            "label": { "hu": "Kivonat", "en": "Excerpt" },
+            "help": {
+                "hu": "Rövid összefoglaló a listákhoz.",
+                "en": "A short summary for the lists."
+            },
             "max": 400,
             "editable_by": "client"
         },
         {
             "key": "tartalom",
             "type": "richtext",
-            "label": "Tartalom",
+            "label": { "hu": "Tartalom", "en": "Content" },
             "editable_by": "client"
         }
     ]

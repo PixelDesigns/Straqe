@@ -19,10 +19,14 @@ import { urls } from '@/lib/urls';
 import type { ManagedUser, RoleOption } from '@/types/users';
 
 /** Invites someone when there is no user, edits the user otherwise. */
-const props = defineProps<{ user: ManagedUser | null; roles: RoleOption[] }>();
+const props = defineProps<{
+    user: ManagedUser | null;
+    roles: RoleOption[];
+    languages: Record<string, string>;
+}>();
 const open = defineModel<boolean>('open', { required: true });
 
-const form = useForm({ name: '', email: '', role_id: 0 });
+const form = useForm({ name: '', email: '', role_id: 0, language: '' });
 
 watch(open, (isOpen) => {
     if (!isOpen) {
@@ -32,6 +36,7 @@ watch(open, (isOpen) => {
     form.clearErrors();
     form.name = props.user?.name ?? '';
     form.email = props.user?.email ?? '';
+    form.language = props.user?.language ?? document.documentElement.lang;
     // Never preselects the developer role, which comes first.
     form.role_id =
         props.user?.role.id ?? props.roles[props.roles.length - 1]?.id ?? 0;
@@ -102,6 +107,23 @@ function submit(): void {
                             roles.map((role) => ({
                                 value: role.id,
                                 label: role.name,
+                            }))
+                        "
+                    />
+                </FormField>
+                <FormField
+                    :label="t('settings.language')"
+                    :help="user ? undefined : t('users.language_help')"
+                    :error="form.errors.language"
+                    v-slot="{ field }"
+                >
+                    <NativeSelect
+                        v-bind="field"
+                        v-model="form.language"
+                        :options="
+                            Object.entries(languages).map(([value, label]) => ({
+                                value,
+                                label,
                             }))
                         "
                     />

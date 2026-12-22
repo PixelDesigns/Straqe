@@ -97,7 +97,7 @@ A kiadás mellett a `release/installer.php` is elkészül (`scripts/build-releas
 1. Töltsd fel a `public_html` mappába a `installer.php`-t és a `cms-….zip`-et. Kicsomagolni nem kell.
 2. Nyisd meg: `https://domain/installer.php`. Ellenőrzi a PHP-verziót és a bővítményeket, és azt, hogy a zip a mi aláírt kiadásunk.
 3. Válaszd ki az elrendezést (ha lehet, az „A” az ajánlott), és indítsd a kicsomagolást. Darabokban halad, minden fájlt az aláírt lista szerint ellenőriz; egy idegen vagy megváltozott fájlnál megáll.
-4. A végén a zip és a `installer.php` magától törlődik, a cPanel alap `index.html`-je `index.html.regi` lesz, a meglévő `.htaccess` sorai (például a PHP-verzió beállítása) megmaradnak a mieink után. A böngésző a webes telepítőhöz lép (lásd lent).
+4. A végén a zip és a `installer.php` magától törlődik, a cPanel alap `index.html`-je `index.html.old` lesz, a meglévő `.htaccess` sorai (például a PHP-verzió beállítása) megmaradnak a mieink után. A böngésző a webes telepítőhöz lép (lásd lent).
 
 Ha a mappában már van egy másik oldal (WordPress, `index.php`), a telepítő nem ír felül semmit, megáll. Egyszerre csak az a böngésző futtathatja, amelyik elindította (10 perc után újraindítható).
 

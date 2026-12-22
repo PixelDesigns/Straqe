@@ -50,7 +50,7 @@ final readonly class OrderData implements PersonalDataSource
                 (string) __('shop.privacy_custom') => $order->lines->flatMap(fn (OrderLine $line): array => array_map(fn (array $given): string => "{$given['label']}: {$given['value']}", $line->custom ?? []))->implode("\n"),
                 (string) __('shop.privacy_source') => app(LeadSources::class)->text('order', $order->id),
                 (string) __('shop.privacy_items') => $order->lines->where('kind', 'item')->map(fn (OrderLine $line): string => trim("{$line->quantity} × {$line->name} {$line->variant}"))->implode("\n"),
-                (string) __('shop_public.summary.total') => $order->price($order->total_gross, 'hu'),
+                (string) __('shop_public.summary.total') => $order->price($order->total_gross, app()->getLocale()),
             ], fn (string $value): bool => $value !== ''),
             'files' => [],
         ]);

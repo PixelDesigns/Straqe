@@ -317,7 +317,7 @@ final class UpdateRunner
 
     private function showMaintenancePage(): never
     {
-        /** @var array{title: string, text: string} $texts */
+        /** @var array{title: string, text: string, language?: string} $texts */
         $texts = $this->state['texts'];
         $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 
@@ -325,7 +325,7 @@ final class UpdateRunner
         header('Retry-After: 60');
         header('Cache-Control: no-store');
         header('Content-Type: text/html; charset=utf-8');
-        exit('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8">'
+        exit('<!DOCTYPE html><html lang="'.$escape($texts['language'] ?? 'hu').'"><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
             .'<meta http-equiv="refresh" content="15"><title>'.$escape($texts['title']).'</title>'
             .'<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;'

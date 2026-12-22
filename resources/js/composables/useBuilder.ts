@@ -270,6 +270,7 @@ export function createBuilder(
             defaults(),
             elementsByType.container,
             (child) => elementsByType[child],
+            sectionData.locale,
         );
         const target = targetId ? find(tree.value, targetId) : null;
         const where =
@@ -665,6 +666,8 @@ export function createBuilder(
         embeds,
         embedMarkup,
         prefix: sectionData.prefix ?? '',
+        /** The language of the page, not of the admin around it. */
+        locale: sectionData.locale ?? '',
         languageMarkup: sectionData.languages ?? '',
         socialMarkup: sectionData.social ?? '',
         share: sectionData.share ?? { url: '', title: '' },

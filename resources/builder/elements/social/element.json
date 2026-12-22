@@ -23,7 +23,7 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Közösségi oldalaink"
+            "default": { "hu": "Közösségi oldalaink", "en": "Our social profiles", "de": "Unsere Social-Media-Profile" }
         }
     ]
 }

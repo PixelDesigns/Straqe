@@ -34,5 +34,6 @@
   ],
   "media": {},
   "prefix": "/en",
-  "languages": "<ul class=\"b-lang-list\"><li class=\"b-lang-item\"><a class=\"b-lang-link\" href=\"/rolunk\" hreflang=\"hu\" lang=\"hu\"><span class=\"b-lang-code\">HU</span><span class=\"b-lang-name\">Magyar</span></a></li><li class=\"b-lang-item is-current\"><a class=\"b-lang-link\" href=\"/en/rolunk\" hreflang=\"en\" lang=\"en\" aria-current=\"true\"><span class=\"b-lang-code\">EN</span><span class=\"b-lang-name\">English</span></a></li></ul>"
+  "languages": "<ul class=\"b-lang-list\"><li class=\"b-lang-item\"><a class=\"b-lang-link\" href=\"/rolunk\" hreflang=\"hu\" lang=\"hu\"><span class=\"b-lang-code\">HU</span><span class=\"b-lang-name\">Magyar</span></a></li><li class=\"b-lang-item is-current\"><a class=\"b-lang-link\" href=\"/en/rolunk\" hreflang=\"en\" lang=\"en\" aria-current=\"true\"><span class=\"b-lang-code\">EN</span><span class=\"b-lang-name\">English</span></a></li></ul>",
+    "locale": "hu"
 }

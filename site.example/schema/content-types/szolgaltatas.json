@@ -1,6 +1,9 @@
 {
     "key": "szolgaltatas",
-    "label": { "singular": "Szolgáltatás", "plural": "Szolgáltatások" },
+    "label": {
+        "singular": { "hu": "Szolgáltatás", "en": "Service" },
+        "plural": { "hu": "Szolgáltatások", "en": "Services" }
+    },
     "icon": "wrench",
     "hierarchical": true,
     "public": true,
@@ -10,13 +13,13 @@
         {
             "key": "leiras",
             "type": "richtext",
-            "label": "Leírás",
+            "label": { "hu": "Leírás", "en": "Description" },
             "editable_by": "client"
         },
         {
             "key": "ar",
             "type": "number",
-            "label": "Induló ár (Ft)",
+            "label": { "hu": "Induló ár (Ft)", "en": "Starting price (Ft)" },
             "min": 0,
             "indexed": true,
             "editable_by": "client",
@@ -25,7 +28,7 @@
         {
             "key": "kiemelt",
             "type": "toggle",
-            "label": "Kiemelt",
+            "label": { "hu": "Kiemelt", "en": "Featured" },
             "indexed": true,
             "editable_by": "client",
             "width": "half"

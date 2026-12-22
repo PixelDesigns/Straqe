@@ -1,3 +1,4 @@
+import { localized } from './localized';
 import { animationAttributes } from './animation';
 import { cleanConditions, passesConditions } from './conditions';
 import { iconSvg } from './iconSet';
@@ -216,7 +217,11 @@ function prepareSettings(
 
     for (const setting of definition.settings) {
         const value = dynamic(settings[setting.key], setting.type, context);
-        const fallback = setting.default;
+        // A built-in text ("Menu", "Close") in the language of the page.
+        const fallback =
+            setting.type === 'text'
+                ? localized(setting.default, context.locale ?? '')
+                : setting.default;
 
         switch (setting.type) {
             case 'text':

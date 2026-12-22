@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Security;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Notifications\AccountAlert;
 use App\Core\Settings\Settings;
@@ -24,7 +25,7 @@ final readonly class AdminWatch
     /** A change of anything else is no matter of this. */
     private const array WATCHED = ['role_id', 'email', 'password', 'status', 'two_factor_secret', 'two_factor_confirmed_at'];
 
-    public function __construct(private Settings $settings, private ActivityLogger $log) {}
+    public function __construct(private Settings $settings, private ActivityLogger $log, private AdminLanguage $languages) {}
 
     /** An account was made or changed by the system. */
     public function remember(User $user): void
@@ -80,7 +81,7 @@ final readonly class AdminWatch
      * Compares the accounts with the note, every night. Told once: from then
      * on the present state is the known one.
      *
-     * @return list<string> the accounts that differ
+     * @return list<array{string, array<string, string>}> the accounts that differ: the text in core.mail and what goes into it
      */
     public function check(): array
     {
@@ -104,16 +105,16 @@ final readonly class AdminWatch
             $before = $known[$id] ?? null;
 
             if ($before === null) {
-                $differ[] = (string) __('core.mail.account_unknown_new', ['email' => $entry['email']]);
+                $differ[] = ['account_unknown_new', ['email' => $entry['email']]];
             } elseif ($before !== $entry) {
                 $differ[] = $before['email'] === $entry['email']
-                    ? (string) __('core.mail.account_unknown_changed', ['email' => $entry['email']])
-                    : (string) __('core.mail.account_unknown_email', ['old' => $before['email'], 'email' => $entry['email']]);
+                    ? ['account_unknown_changed', ['email' => $entry['email']]]
+                    : ['account_unknown_email', ['old' => $before['email'], 'email' => $entry['email']]];
             }
         }
 
         foreach (array_diff_key($known, $current) as $entry) {
-            $differ[] = (string) __('core.mail.account_unknown_gone', ['email' => $entry['email']]);
+            $differ[] = ['account_unknown_gone', ['email' => $entry['email']]];
         }
 
         if ($differ === []) {
@@ -122,10 +123,8 @@ final readonly class AdminWatch
 
         $this->log->log('auth.unknown_admin', meta: ['count' => count($differ)]);
         // To the addresses known before: a new one may be the intruder's.
-        $alert = new AccountAlert('unknown', implode('; ', $differ), (string) __('core.mail.account_unknown_by'), route('users.index'));
-
         foreach (array_unique(array_column($known === [] ? $current : $known, 'email')) as $email) {
-            Notification::route('mail', $email)->notify($alert);
+            Notification::route('mail', $email)->notify(new AccountAlert('unknown', $differ, null, route('users.index'))->locale($this->languages->ofAddress($email)));
         }
 
         return $differ;

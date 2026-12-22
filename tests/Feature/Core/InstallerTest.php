@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 beforeEach(function (): void {
+    // The installer speaks the language of the browser.
+    $this->withHeader('Accept-Language', 'hu-HU,hu;q=0.9,en;q=0.8');
     $this->directory = storage_path('framework/testing/install-'.bin2hex(random_bytes(4)));
     File::ensureDirectoryExists($this->directory);
 
@@ -153,4 +155,20 @@ test('the code is readable and needs an exact match', function (): void {
     expect($value)->toMatch('/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/')
         ->and($code->matches($value))->toBeTrue()
         ->and($code->matches(substr($value, 0, -1)))->toBeFalse();
+});
+
+test('the installer speaks the language of the browser, or the one chosen on its first page', function () use ($account): void {
+    $this->withHeader('Accept-Language', 'de-DE,de;q=0.9,en;q=0.8')->get('/install')->assertSee('<html lang="en"', false);
+    $this->get('/install?language=hu')->assertSee('<html lang="hu"', false);
+    $this->get('/install')->assertSee('<html lang="hu"', false);
+    $this->get('/install?language=en')->assertSee('<html lang="en"', false);
+
+    $code = File::get($this->directory.'/install-code.txt');
+    $this->post('/install', ['code' => 'WRONG'])->assertSessionHasErrors(['code' => 'The code does not match. Copy it exactly from the file.']);
+    $this->post('/install', ['code' => $code])->assertRedirect('/install/database');
+    $this->post('/install/database', databaseInput())->assertSessionHasNoErrors();
+    $this->post('/install/site', ['name' => 'Sample Ltd', 'locale' => 'en', 'timezone' => 'Europe/London', 'admin_path' => 'manage'])->assertSessionHasNoErrors();
+    $this->post('/install/account', $account)->assertSessionHasNoErrors();
+
+    expect(User::query()->sole()->locale)->toBe('en');
 });

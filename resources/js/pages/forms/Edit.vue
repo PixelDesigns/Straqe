@@ -665,7 +665,9 @@ async function destroy(): Promise<void> {
                                 {{ t('forms.newsletter.tags') }}
                                 <Input
                                     v-model.lazy="tags"
-                                    placeholder="weboldal, ajánlatkérés"
+                                    :placeholder="
+                                        t('forms.newsletter.tags_example')
+                                    "
                                 />
                             </label>
                             <p

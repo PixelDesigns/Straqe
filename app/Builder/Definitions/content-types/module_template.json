@@ -1,8 +1,8 @@
 {
     "key": "module_template",
     "label": {
-        "singular": "Modul-oldal",
-        "plural": "Modul-oldalak"
+        "singular": { "hu": "Modul-oldal", "en": "Module page" },
+        "plural": { "hu": "Modul-oldalak", "en": "Module pages" }
     },
     "icon": "shopping-cart",
     "hierarchical": false,

@@ -7,6 +7,7 @@ namespace App\Forms;
 use App\Content\Embeds\EmbedResult;
 use App\Content\Locales;
 use App\Core\Http\ClientIp;
+use App\Core\Language\AdminLanguage;
 use App\Core\Leads\LeadSources;
 use App\Core\Settings\Settings;
 use App\Forms\Jobs\SubscribeToNewsletter;
@@ -140,7 +141,7 @@ final readonly class FormSubmitter
         $recipients = $settings['notify']['to'] ?: array_filter([$this->settings->string('mail.from_address')]);
 
         if ($settings['notify']['enabled'] && $recipients !== []) {
-            Mail::to($recipients)->queue(new SubmissionNotification($submission->id));
+            Mail::to($recipients)->locale(app(AdminLanguage::class)->ofAddress($recipients[0]))->queue(new SubmissionNotification($submission->id));
         }
 
         $address = collect($submission->data)->firstWhere('key', $settings['confirm']['field'])['value'] ?? null;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Elements;
 
 use App\Builder\Rendering\TemplateRenderer;
+use App\Core\Language\LocalizedText;
 
 /**
  * The element types: the built-in ones in the order of
@@ -19,6 +20,9 @@ final class ElementRegistry
 
     /** @var array<string, ElementDefinition>|null */
     private ?array $elements = null;
+
+    /** The language the site elements' names were read in: the reader's is known only after something may have asked. */
+    private string $locale = '';
 
     /** @var list<string> */
     private array $problems = [];
@@ -35,7 +39,7 @@ final class ElementRegistry
         return array_filter($this->all(), fn (ElementDefinition $element): bool => $element->site);
     }
 
-    /** @return list<string> what is wrong with the site's own elements, in Hungarian */
+    /** @return list<string> what is wrong with the site's own elements, in the reader's language */
     public function problems(): array
     {
         $this->all();
@@ -51,7 +55,9 @@ final class ElementRegistry
     /** @return array<string, ElementDefinition> */
     public function all(): array
     {
-        if ($this->elements === null) {
+        if ($this->elements === null || $this->locale !== app()->getLocale()) {
+            $this->locale = app()->getLocale();
+            $this->problems = [];
             $this->elements = [];
             /** @var list<string> $order */
             $order = json_decode((string) file_get_contents("{$this->folder}/order.json"), true, flags: JSON_THROW_ON_ERROR);
@@ -89,6 +95,12 @@ final class ElementRegistry
 
             /** @var array<string, mixed> $json */
             $json = json_decode((string) file_get_contents("{$folder}/component.json"), true);
+            // The names in the reader's language; the defaults stay by language, the page picks (BlockRenderer).
+            $json['label'] = LocalizedText::of($json['label']);
+            $json['settings'] = array_map(
+                fn (array $setting): array => isset($setting['label']) ? [...$setting, 'label' => LocalizedText::of($setting['label'])] : $setting,
+                is_array($json['settings'] ?? null) ? array_values(array_filter($json['settings'], is_array(...))) : [],
+            );
             $this->elements[$key] = ElementDefinition::fromFiles(
                 [
                     'type' => $key,
@@ -124,7 +136,7 @@ final class ElementRegistry
 
         $json = json_decode((string) file_get_contents("{$folder}/component.json"), true);
 
-        if (! is_array($json) || ! is_string($json['label'] ?? null)) {
+        if (! is_array($json) || ! LocalizedText::isValid($json['label'] ?? null)) {
             return (string) __('builder.site_elements.bad_json');
         }
 

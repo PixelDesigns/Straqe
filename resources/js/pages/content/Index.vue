@@ -40,7 +40,7 @@ import {
 } from '@/components/ui/table';
 import { confirm } from '@/composables/useConfirm';
 import { useFormats } from '@/composables/useFormats';
-import { t } from '@/lib/i18n';
+import { intlLocale, t } from '@/lib/i18n';
 import type { TreeRow } from '@/lib/tree';
 import { urls } from '@/lib/urls';
 import type { EntryStatus, TaxonomyOptions } from '@/types/content';
@@ -256,7 +256,7 @@ function cell(row: ListRow, key: string): string {
     const value = row.values[key];
 
     return typeof value === 'number'
-        ? value.toLocaleString('hu-HU')
+        ? value.toLocaleString(intlLocale())
         : (value ?? '');
 }
 

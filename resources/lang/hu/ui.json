@@ -111,7 +111,9 @@
         "appearance_light": "Világos",
         "appearance_dark": "Sötét",
         "appearance_system": "Rendszer szerint",
-        "email_password": "Jelenlegi jelszó (csak új e-mail-címhez kell)"
+        "email_password": "Jelenlegi jelszó (csak új e-mail-címhez kell)",
+        "language": "Az admin nyelve",
+        "language_help": "Csak neked: a menü, az üzenetek és a neked szóló levelek nyelve. A webhely tartalmának nyelvét nem változtatja meg."
     },
     "two_factor": {
         "title": "Kétlépcsős azonosítás",
@@ -173,7 +175,8 @@
         "delete_title": "Törlöd ezt a felhasználót: {name}?",
         "reset_title": "Visszaállítod a 2FA-t nála: {name}?",
         "reset_text": "Akkor használd, ha elveszett a telefonja. A következő belépéskor újra beállítja.",
-        "empty": "Nincs ilyen felhasználó."
+        "empty": "Nincs ilyen felhasználó.",
+        "language_help": "A meghívó is ezen a nyelven megy."
     },
     "roles": {
         "title": "Szerepkörök",
@@ -195,6 +198,9 @@
         "general_description": "A webhely neve és területi beállításai.",
         "name": "Webhely neve",
         "locale": "Tartalom nyelve",
+        "locale_help": "Ezen a nyelven készülnek az oldalak és a bejegyzések. Nem az admin nyelve: azt mindenki a saját profiljában választja ki.",
+        "locale_warning": "Ha átállítod, a listák csak az új nyelvű tartalmat mutatják. A mostani tartalom megmarad, de eltűnik a listákból és a nyilvános oldalról, amíg vissza nem állítod.",
+        "locale_profile": "Az admin nyelve a profilomban",
         "timezone": "Időzóna",
         "date_format": "Dátumformátum",
         "mail_title": "E-mail",
@@ -271,7 +277,8 @@
         "account_title": "A te fiókod",
         "account_description": "Fejlesztői fiók, teljes hozzáféréssel. Az első belépéskor beállítod hozzá a 2FA-t.",
         "account_button": "Telepítés",
-        "installing": "Telepítés folyamatban…"
+        "installing": "Telepítés folyamatban…",
+        "language": "Nyelv"
     },
     "update": {
         "title": "Frissítés",
@@ -1413,7 +1420,8 @@
             "status": "Hírlevél",
             "ok": "feliratkoztatva",
             "pending": "folyamatban",
-            "error": "nem sikerült ({message})"
+            "error": "nem sikerült ({message})",
+            "tags_example": "weboldal, ajánlatkérés"
         },
         "captcha_on": "Captcha ezen az űrlapon ({provider})",
         "captcha_none": "Captcha: előbb állítsd be a Beállítások → Integrációk oldalon",

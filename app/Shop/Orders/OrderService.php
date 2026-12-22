@@ -6,6 +6,7 @@ namespace App\Shop\Orders;
 
 use App\Content\Events\PublicContentChanged;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
@@ -180,7 +181,7 @@ final readonly class OrderService
     private function tellShop(Order $order): void
     {
         if ($this->shop->notify() !== '') {
-            Mail::to($this->shop->notify())->queue(new NewOrderMail($order->id));
+            Mail::to($this->shop->notify())->locale(app(AdminLanguage::class)->ofAddress($this->shop->notify()))->queue(new NewOrderMail($order->id));
         }
     }
 

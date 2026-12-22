@@ -1,20 +1,31 @@
 {
-    "label": "Szolgáltatáskártya",
+    "label": { "hu": "Szolgáltatáskártya", "en": "Service card" },
     "tags": ["article", "div"],
     "settings": [
         {
             "key": "icon",
             "type": "media",
-            "label": "Ikon",
+            "label": { "hu": "Ikon", "en": "Icon" },
             "accept": ["image"]
         },
         {
             "key": "title",
             "type": "text",
-            "label": "Cím",
-            "default": "Szolgáltatás"
+            "label": { "hu": "Cím", "en": "Title" },
+            "default": { "hu": "Szolgáltatás", "en": "Service" }
         },
-        { "key": "text", "type": "textarea", "label": "Leírás" },
-        { "key": "link", "type": "link", "label": "Tovább gomb hivatkozása" }
+        {
+            "key": "text",
+            "type": "textarea",
+            "label": { "hu": "Leírás", "en": "Description" }
+        },
+        {
+            "key": "link",
+            "type": "link",
+            "label": {
+                "hu": "Tovább gomb hivatkozása",
+                "en": "Link of the button"
+            }
+        }
     ]
 }

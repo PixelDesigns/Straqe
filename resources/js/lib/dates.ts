@@ -1,8 +1,9 @@
+import { intlLocale } from '@/lib/i18n';
 import type { SiteFormats } from '@/types/ui';
 
 /**
  * Formats an ISO 8601 timestamp in the time zone and date format of the site.
- * Intl is told to use Hungarian, which writes "2026. 12. 16." on its own.
+ * Hungarian writes "2026. 12. 16." on its own, English "16/12/2026".
  */
 export function formatDate(iso: string, formats: SiteFormats): string {
     const date = new Date(iso);
@@ -13,7 +14,7 @@ export function formatDate(iso: string, formats: SiteFormats): string {
         return new Intl.DateTimeFormat('sv-SE', { timeZone }).format(date);
     }
 
-    return new Intl.DateTimeFormat('hu-HU', {
+    return new Intl.DateTimeFormat(intlLocale(), {
         timeZone,
         year: 'numeric',
         month: formats.date === 'long' ? 'long' : '2-digit',
@@ -22,7 +23,7 @@ export function formatDate(iso: string, formats: SiteFormats): string {
 }
 
 export function formatDateTime(iso: string, formats: SiteFormats): string {
-    const time = new Intl.DateTimeFormat('hu-HU', {
+    const time = new Intl.DateTimeFormat(intlLocale(), {
         timeZone: formats.timezone,
         hour: '2-digit',
         minute: '2-digit',

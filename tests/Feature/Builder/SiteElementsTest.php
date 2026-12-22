@@ -40,6 +40,22 @@ test('a folder of site/components is an element of its own', function (): void {
         ->and(($this->registry)()->problems())->toBe([]);
 });
 
+test('the names of an element follow the language of the reader', function (): void {
+    ($this->component)('price-box', [
+        'label' => ['hu' => 'Ártábla', 'en' => 'Price box'],
+        'settings' => [['key' => 'title', 'type' => 'text', 'label' => ['hu' => 'Cím', 'en' => 'Title']]],
+    ]);
+    $registry = ($this->registry)();
+    $names = fn (): array => [$registry->find('price-box')?->label, $registry->find('price-box')?->settings[0]['label'] ?? null];
+
+    expect($names())->toBe(['Ártábla', 'Cím']);
+
+    // Something may ask for the elements before the reader's language is known.
+    app()->setLocale('en');
+
+    expect($names())->toBe(['Price box', 'Title']);
+});
+
 test('a broken element is left out and named, the others still work', function (?array $json, ?string $template, string $key, string $expected): void {
     ($this->component)('ok-box', ['label' => 'Jó']);
     ($this->component)($key, $json, $template);

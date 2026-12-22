@@ -16,7 +16,7 @@
         {
             "key": "button",
             "type": "text",
-            "default": "Megnyitás"
+            "default": { "hu": "Megnyitás", "en": "Open", "de": "Öffnen" }
         },
         {
             "key": "delay",
@@ -34,16 +34,16 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Felugró ablak"
+            "default": { "hu": "Felugró ablak", "en": "Popup", "de": "Popup" }
         },
         {
             "key": "close",
             "type": "text",
-            "default": "Bezárás"
+            "default": { "hu": "Bezárás", "en": "Close", "de": "Schließen" }
         }
     ],
     "starter": [
-        { "type": "heading", "settings": { "text": "Felugró ablak" } },
-        { "type": "text", "settings": { "text": "Ide jön a tartalom." } }
+        { "type": "heading", "settings": { "text": { "hu": "Felugró ablak", "en": "Popup", "de": "Popup" } } },
+        { "type": "text", "settings": { "text": { "hu": "Ide jön a tartalom.", "en": "The content goes here.", "de": "Hier kommt der Inhalt hin." } } }
     ]
 }

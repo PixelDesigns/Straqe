@@ -216,9 +216,10 @@ final class FormDefinition
 
     /**
      * @param  array<mixed>  $settings
+     * @param  string|null  $locale  of the form, for the texts that are not set: not of the admin who edits it
      * @return array{submit: string, success: string, redirect: string, notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}, captcha: bool, newsletter: array{provider: string, list: string, double_optin: bool, tags: list<string>, template: string}}
      */
-    public static function settings(array $settings): array
+    public static function settings(array $settings, ?string $locale = null): array
     {
         $redirect = self::text($settings['redirect'] ?? null, 1000);
         $notify = is_array($settings['notify'] ?? null) ? $settings['notify'] : [];
@@ -228,8 +229,8 @@ final class FormDefinition
         $recipients = is_array($notify['to'] ?? null) ? $notify['to'] : explode(',', is_string($notify['to'] ?? null) ? $notify['to'] : '');
 
         return [
-            'submit' => self::text($settings['submit'] ?? null, 100) ?: (string) __('forms.defaults.submit'),
-            'success' => self::text($settings['success'] ?? null, 1000, multiline: true) ?: (string) __('forms.defaults.success'),
+            'submit' => self::text($settings['submit'] ?? null, 100) ?: (string) __('forms.defaults.submit', [], $locale),
+            'success' => self::text($settings['success'] ?? null, 1000, multiline: true) ?: (string) __('forms.defaults.success', [], $locale),
             // Only a page of this site or a web address.
             'redirect' => preg_match('~^(/|https?://)~i', $redirect) === 1 ? $redirect : '',
             // To the site's people: who and what (MENUS-FORMS.md 5.).
@@ -239,15 +240,15 @@ final class FormDefinition
                     array_map(fn (mixed $address): string => self::text($address, 254), $recipients),
                     fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false,
                 ))), 0, self::MAX_RECIPIENTS),
-                'subject' => self::line($notify['subject'] ?? null) ?: (string) __('forms.defaults.notify_subject'),
-                'body' => self::text($notify['body'] ?? null, 5000, multiline: true) ?: (string) __('forms.defaults.notify_body'),
+                'subject' => self::line($notify['subject'] ?? null) ?: (string) __('forms.defaults.notify_subject', [], $locale),
+                'body' => self::text($notify['body'] ?? null, 5000, multiline: true) ?: (string) __('forms.defaults.notify_body', [], $locale),
             ],
             // To the visitor, to the address they gave in an e-mail field.
             'confirm' => [
                 'enabled' => ($confirm['enabled'] ?? false) === true,
                 'field' => is_string($confirm['field'] ?? null) && preg_match('/^[a-z][a-z0-9_]{0,39}$/', $confirm['field']) === 1 ? $confirm['field'] : '',
-                'subject' => self::line($confirm['subject'] ?? null) ?: (string) __('forms.defaults.confirm_subject'),
-                'body' => self::text($confirm['body'] ?? null, 5000, multiline: true) ?: (string) __('forms.defaults.confirm_body'),
+                'subject' => self::line($confirm['subject'] ?? null) ?: (string) __('forms.defaults.confirm_subject', [], $locale),
+                'body' => self::text($confirm['body'] ?? null, 5000, multiline: true) ?: (string) __('forms.defaults.confirm_body', [], $locale),
             ],
             // The captcha of Settings → Integrations, for this form (D-081).
             'captcha' => ($settings['captcha'] ?? false) === true,

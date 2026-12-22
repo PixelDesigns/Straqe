@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, RefreshCw } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import { requestJson } from '@/lib/http';
-import { t } from '@/lib/i18n';
+import { intlLocale, t } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
 
 /** The site's visits from GA4 (D-096), fetched after the page so it never waits for Google. */
@@ -25,7 +25,7 @@ const loading = ref(true);
 const configured = ref(true);
 const error = ref('');
 const report = ref<Report | null>(null);
-const number = new Intl.NumberFormat('hu-HU');
+const number = new Intl.NumberFormat(intlLocale());
 
 async function load(fresh = false): Promise<void> {
     loading.value = true;

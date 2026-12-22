@@ -1,8 +1,8 @@
 {
     "key": "header",
     "label": {
-        "singular": "Fejléc",
-        "plural": "Fejlécek"
+        "singular": { "hu": "Fejléc", "en": "Header" },
+        "plural": { "hu": "Fejlécek", "en": "Headers" }
     },
     "icon": "panel-top",
     "hierarchical": false,
@@ -14,8 +14,11 @@
         {
             "key": "conditions",
             "type": "content_types",
-            "label": "Hol jelenjen meg",
-            "help": "Üresen hagyva mindenhol. Ha egy típushoz külön fejléc tartozik, az az erősebb.",
+            "label": { "hu": "Hol jelenjen meg", "en": "Where to show it" },
+            "help": {
+                "hu": "Üresen hagyva mindenhol. Ha egy típushoz külön fejléc tartozik, az az erősebb.",
+                "en": "Left empty: everywhere. A header made for a type wins over this one."
+            },
             "multiple": true,
             "editable_by": "developer"
         }

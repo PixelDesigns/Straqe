@@ -3,6 +3,7 @@ import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,10 +22,16 @@ defineOptions({
     },
 });
 
+const props = defineProps<{
+    language: string;
+    languages: Record<string, string>;
+}>();
+
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 /** Another address needs the password: it opens the account. */
 const email = ref(user.value.email);
+const language = ref(props.language);
 </script>
 
 <template>
@@ -84,6 +91,26 @@ const email = ref(user.value.email);
                     autocomplete="current-password"
                 />
                 <InputError class="mt-2" :message="errors.current_password" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="language">{{ t('settings.language') }}</Label>
+                <NativeSelect
+                    id="language"
+                    v-model="language"
+                    name="language"
+                    aria-describedby="language-help"
+                    :options="
+                        Object.entries(languages).map(([value, label]) => ({
+                            value,
+                            label,
+                        }))
+                    "
+                />
+                <p id="language-help" class="text-sm text-muted-foreground">
+                    {{ t('settings.language_help') }}
+                </p>
+                <InputError class="mt-2" :message="errors.language" />
             </div>
 
             <div class="flex items-center gap-4">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import FormField from '@/components/FormField.vue';
 import MediaPicker from '@/components/media/MediaPicker.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
@@ -63,6 +63,7 @@ function pickIcon(items: MediaSummary[]): void {
         </FormField>
         <FormField
             :label="t('site.locale')"
+            :help="t('site.locale_help')"
             :error="form.errors.locale"
             v-slot="{ field }"
         >
@@ -76,7 +77,19 @@ function pickIcon(items: MediaSummary[]): void {
                     }))
                 "
             />
+            <p
+                v-if="form.locale !== props.values.locale"
+                class="text-sm text-destructive"
+                role="alert"
+            >
+                {{ t('site.locale_warning') }}
+            </p>
         </FormField>
+        <p class="-mt-4 text-sm">
+            <Link :href="urls.profile" class="underline underline-offset-4">
+                {{ t('site.locale_profile') }}
+            </Link>
+        </p>
         <FormField
             :label="t('site.timezone')"
             :error="form.errors.timezone"

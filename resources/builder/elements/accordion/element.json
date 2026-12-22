@@ -14,7 +14,7 @@
         }
     ],
     "starter": [
-        { "type": "accordion-item", "settings": { "summary": "Első kérdés" }, "children": [{ "type": "text", "settings": { "text": "A válasz szövege." } }] },
-        { "type": "accordion-item", "settings": { "summary": "Második kérdés" }, "children": [{ "type": "text", "settings": { "text": "A válasz szövege." } }] }
+        { "type": "accordion-item", "settings": { "summary": { "hu": "Első kérdés", "en": "First question", "de": "Erste Frage" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "A válasz szövege.", "en": "The text of the answer.", "de": "Der Text der Antwort." } } }] },
+        { "type": "accordion-item", "settings": { "summary": { "hu": "Második kérdés", "en": "Second question", "de": "Zweite Frage" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "A válasz szövege.", "en": "The text of the answer.", "de": "Der Text der Antwort." } } }] }
     ]
 }

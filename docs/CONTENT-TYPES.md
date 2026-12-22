@@ -47,6 +47,8 @@ A `key` egyezzen meg a fájl nevével. Minden más beállításra példa: `site.
 | `access` | egyetlen jog minden művelethez (pl. `developer.builder`); ilyenkor a típus nem jelenik meg a szerepkörök jogai között | nincs |
 | `menu` | egy modul menüszekciójának kulcsa (pl. `templates`), ahová a típus listája kerül | saját almenü |
 
+**Kétnyelvű feliratok.** Az admin magyarul és angolul is használható, ezért minden felirat (`label.singular`, `label.plural`, a mezők, csoportok, lehetőségek felirata és a `help`) lehet egyetlen szöveg vagy nyelvenként egy: `"label": { "hu": "Beosztás", "en": "Position" }`. Az egyetlen szöveget mindenki látja; ha egy nyelv hiányzik, az angol, annak híján az első jelenik meg. Minta: `site.example/schema`.
+
 Ikonok: `file-text`, `newspaper`, `briefcase`, `wrench`, `users`, `star`, `heart`, `house`, `building`, `map-pin`, `calendar`, `image`, `video`, `book-open`, `folder`, `graduation`, `handshake`, `megaphone`, `quote`, `package`, `shopping-bag`, `utensils`, `circle-help`, `tag`, `mail`.
 
 ## Minden mező közös beállításai

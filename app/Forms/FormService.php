@@ -20,16 +20,17 @@ final readonly class FormService
     /** A new form with the usual contact fields, to start from. */
     public function create(string $name, User $user, ?string $locale = null): Form
     {
+        $locale = $locale !== null && $this->locales->has($locale) ? $locale : $this->locales->default();
         $form = Form::query()->create([
             'name' => $name,
-            'locale' => $locale !== null && $this->locales->has($locale) ? $locale : $this->locales->default(),
+            'locale' => $locale,
             'translation_group' => strtolower((string) Str::ulid()),
             'fields' => FormDefinition::fields([
-                ['key' => 'nev', 'type' => 'name', 'label' => __('forms.defaults.name'), 'required' => true],
-                ['key' => 'email', 'type' => 'email', 'label' => __('forms.defaults.email'), 'required' => true],
-                ['key' => 'uzenet', 'type' => 'textarea', 'label' => __('forms.defaults.message'), 'required' => true],
+                ['key' => 'nev', 'type' => 'name', 'label' => __('forms.defaults.name', [], $locale), 'required' => true],
+                ['key' => 'email', 'type' => 'email', 'label' => __('forms.defaults.email', [], $locale), 'required' => true],
+                ['key' => 'uzenet', 'type' => 'textarea', 'label' => __('forms.defaults.message', [], $locale), 'required' => true],
             ]),
-            'settings' => FormDefinition::settings([]),
+            'settings' => FormDefinition::settings([], $locale),
         ]);
         $this->log->log('form.created', $form, ['name' => $name], $user);
 
@@ -44,7 +45,7 @@ final readonly class FormService
      */
     public function update(Form $form, string $name, array $fields, array $settings, User $user): void
     {
-        $form->update(['name' => $name, 'fields' => FormDefinition::fields($fields), 'settings' => FormDefinition::settings($settings)]);
+        $form->update(['name' => $name, 'fields' => FormDefinition::fields($fields), 'settings' => FormDefinition::settings($settings, $form->locale)]);
         $this->log->log('form.updated', $form, ['name' => $name], $user);
         event(new PublicContentChanged);
     }

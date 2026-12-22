@@ -143,11 +143,16 @@ final readonly class GoogleDriveDestination extends CloudDestination
 
     private function folder(): string
     {
-        $name = 'CMS mentések – '.(string) parse_url(config()->string('app.url'), PHP_URL_HOST);
-        $found = $this->find($name, "mimeType = '".self::FOLDER_TYPE."'");
+        $host = (string) parse_url(config()->string('app.url'), PHP_URL_HOST);
+        $name = "CMS backups – {$host}";
 
-        if ($found !== []) {
-            return $found[0];
+        // The second one is the name before 0.16: an account connected then keeps its folder.
+        foreach ([$name, "CMS mentések – {$host}"] as $folder) {
+            $found = $this->find($folder, "mimeType = '".self::FOLDER_TYPE."'");
+
+            if ($found !== []) {
+                return $found[0];
+            }
         }
 
         $id = $this->ensureOk($this->send(fn (): Response => $this->http()->post(self::FILES.'?fields=id', ['name' => $name, 'mimeType' => self::FOLDER_TYPE])))->json('id');

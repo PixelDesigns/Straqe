@@ -9,11 +9,11 @@
         {
             "key": "label",
             "type": "text",
-            "default": "Fülek"
+            "default": { "hu": "Fülek", "en": "Tabs", "de": "Tabs" }
         }
     ],
     "starter": [
-        { "type": "tab", "settings": { "name": "Első fül" }, "children": [{ "type": "text", "settings": { "text": "Az első fül tartalma." } }] },
-        { "type": "tab", "settings": { "name": "Második fül" }, "children": [{ "type": "text", "settings": { "text": "A második fül tartalma." } }] }
+        { "type": "tab", "settings": { "name": { "hu": "Első fül", "en": "First tab", "de": "Erster Tab" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "Az első fül tartalma.", "en": "The content of the first tab.", "de": "Der Inhalt des ersten Tabs." } } }] },
+        { "type": "tab", "settings": { "name": { "hu": "Második fül", "en": "Second tab", "de": "Zweiter Tab" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "A második fül tartalma.", "en": "The content of the second tab.", "de": "Der Inhalt des zweiten Tabs." } } }] }
     ]
 }

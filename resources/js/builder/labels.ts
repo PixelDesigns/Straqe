@@ -1,25 +1,12 @@
-import hu from '../../lang/hu/ui.json';
 import { elementsByType } from './definitions';
-import { t } from '@/lib/i18n';
-import type { TranslationKey } from '@/lib/i18n';
+import { findText } from '@/lib/i18n';
 
 /*
  * Names of elements, settings and CSS properties come from the definitions,
  * so their keys are only known at run time. A missing text shows the key.
  */
-function lookup(path: string, fallback: string): string {
-    const found = path
-        .split('.')
-        .reduce<unknown>(
-            (node, part) =>
-                typeof node === 'object' && node !== null
-                    ? (node as Record<string, unknown>)[part]
-                    : undefined,
-            hu,
-        );
-
-    return typeof found === 'string' ? t(path as TranslationKey) : fallback;
-}
+const lookup = (path: string, fallback: string): string =>
+    findText(path) ?? fallback;
 
 export const elementLabel = (type: string): string =>
     elementsByType[type]?.label ?? lookup(`builder.elements.${type}`, type);

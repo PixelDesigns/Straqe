@@ -64,11 +64,12 @@ class BuilderController
         // The editor saves a new one first.
         abort_if($entry->is_new, 404);
         // The canvas shows the entry in its own language: menus, lists, addresses.
-        app(Locales::class)->use($entry->locale);
+        $locales = app(Locales::class);
+        $locales->use($entry->locale);
         $asDeveloper = $this->user($request)->hasCapability('developer.builder');
         // A template of a content type is shown with one of its entries.
         $template = $preview->describe($entry);
-        $sample = $preview->sample($entry, null);
+        $sample = $locales->drawing(fn (): array => $preview->sample($entry, null));
         // The page between its header and footer; those of the builder itself stand alone.
         $frameType = $contentType->access === null ? $contentType->key : $template['type'] ?? null;
         $frames = $frameType !== null ? array_filter([
@@ -87,7 +88,7 @@ class BuilderController
             ? ($autosave->snapshot['blocks'] ?? [])
             : null;
         $content = $sample['content'];
-        $queryResults = app(QueryRunner::class)->run([...$blocks, ...($autosaved ?? []), ...$frameBlocks], $preview->archive($entry)['list'] ?? null);
+        $queryResults = $locales->drawing(fn (): array => app(QueryRunner::class)->run([...$blocks, ...($autosaved ?? []), ...$frameBlocks], $preview->archive($entry)['list'] ?? null));
         $embedded = [
             ...$sections->treesFor([...$blocks, ...$frameBlocks, ...($autosaved ?? []), ...$content]),
             ...($template === null ? [] : [BuilderSections::CONTENT => $content]),
@@ -107,9 +108,9 @@ class BuilderController
             'prefix' => app(PublicUrls::class)->prefix(),
             // The languages a display condition can name (M12.3).
             'siteLocales' => app(Locales::class)->options(),
-            'languages' => app(LanguageMarkup::class)->render($entry),
+            'languages' => $locales->drawing(fn (): string => app(LanguageMarkup::class)->render($entry)),
             // On the canvas an empty list says where the profiles are set.
-            'social' => ($social = app(SocialMarkup::class)->render()) !== '' ? $social : '<p class="b-social-empty">'.e(__('core.social.empty')).'</p>',
+            'social' => ($social = $locales->drawing(fn (): string => app(SocialMarkup::class)->render())) !== '' ? $social : '<p class="b-social-empty">'.e(__('core.social.empty')).'</p>',
             'share' => ShareTarget::of(app(PublicUrls::class)->entry($entry), $entry->title),
             'blocks' => $blocks,
             'media' => (object) $this->media->forIds([
@@ -130,9 +131,9 @@ class BuilderController
             'queryTypes' => $asDeveloper ? $this->queryTypes() : [],
             'typeSources' => $asDeveloper ? (object) $this->typeSources() : (object) [],
             // Every menu, drawn for this page's address: the menu element only puts it in place.
-            'menus' => $this->menus($entry),
+            'menus' => $locales->drawing(fn (): array => $this->menus($entry)),
             // What the modules let pages embed (a form), drawn by them.
-            'embeds' => (object) app(EmbedMarkup::class)->all(),
+            'embeds' => (object) $locales->drawing(fn (): array => app(EmbedMarkup::class)->all()),
             'frames' => (object) $frameTrees,
             // A client sees the content tab and the templates allowed for clients, nothing else.
             'asDeveloper' => $asDeveloper,
@@ -264,7 +265,7 @@ class BuilderController
         app(Locales::class)->use($request->string('locale')->toString());
         $template = $request->string('template')->toString();
         $entry = $template === '' ? null : Entry::query()->where('type', BuilderSections::TYPE_TEMPLATE)->find($template);
-        $results = $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null));
+        $results = app(Locales::class)->drawing(fn (): array => $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null)));
 
         return response()->json([
             'queries' => (object) $results,
@@ -319,7 +320,7 @@ class BuilderController
     {
         $entry = Entry::query()->where('type', BuilderSections::TYPE_TEMPLATE)->findOrFail($template);
         abort_if($preview->typeOf($entry) === null, 404);
-        $sample = $preview->sample($entry, $request->string('entry')->toString() ?: null);
+        $sample = app(Locales::class)->drawing(fn (): array => $preview->sample($entry, $request->string('entry')->toString() ?: null));
         $trees = $sections->treesFor($sample['content']);
         $media = $this->media->forIds(BlockTree::mediaIds([...$sample['content'], ...array_merge([], ...array_values($trees))]));
 

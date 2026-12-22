@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Schema;
 
+use App\Core\Language\LocalizedText;
+
 /** One field of a content type or taxonomy. Only built from checked JSON. */
 final readonly class FieldDefinition
 {
@@ -35,17 +37,32 @@ final readonly class FieldDefinition
         return new self(
             key: (string) $data['key'],
             type: (string) $data['type'],
-            label: (string) $data['label'],
-            help: isset($data['help']) ? (string) $data['help'] : null,
+            label: (string) LocalizedText::of($data['label']),
+            help: LocalizedText::of($data['help'] ?? null),
             required: (bool) ($data['required'] ?? false),
             default: $data['default'] ?? null,
             clientEditable: ($data['editable_by'] ?? 'client') === 'client',
             indexed: (bool) ($data['indexed'] ?? false),
             translatable: (bool) ($data['translatable'] ?? true),
             width: (string) ($data['width'] ?? 'full'),
-            options: array_diff_key($data, array_flip(SchemaValidator::COMMON_FIELD_KEYS)),
+            options: self::options(array_diff_key($data, array_flip(SchemaValidator::COMMON_FIELD_KEYS))),
             fields: array_map(self::from(...), $fields),
         );
+    }
+
+    /**
+     * The choices of a select, named in the language of the reader.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private static function options(array $options): array
+    {
+        if (is_array($options['options'] ?? null)) {
+            $options['options'] = array_map(fn (mixed $label): mixed => is_array($label) ? LocalizedText::of($label) : $label, $options['options']);
+        }
+
+        return $options;
     }
 
     public function isMultiple(): bool

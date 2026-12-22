@@ -67,7 +67,7 @@ final readonly class CommentMarkup
 
         return '<article><p class="cms-comment-meta"><strong>'.self::e($comment->name).'</strong>'
             .($comment->user_id !== null ? '<span class="cms-comment-staff">'.self::e(__('public.comments_staff')).'</span>' : '')
-            .'<time datetime="'.$comment->created_at->toIso8601String().'">'.self::e($comment->created_at->translatedFormat('Y. F j. H:i')).'</time></p>'
+            .'<time datetime="'.$comment->created_at->toIso8601String().'">'.self::e($comment->created_at->isoFormat('LL, H:mm')).'</time></p>'
             .'<div class="cms-comment-body">'.$body.'</div>'
             .'<a class="cms-comment-reply" href="'.self::e($action).'?valasz='.$comment->id.'#hozzaszolas-urlap" rel="nofollow">'.self::e(__('public.comments_reply')).'</a></article>';
     }

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Core\Models;
 
+use App\Core\Language\AdminLanguage;
 use App\Core\Policies\UserPolicy;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -24,7 +26,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string $password
  * @property int $role_id
- * @property string $locale
+ * @property string $locale of the admin and of the letters to them (AdminLanguage)
  * @property UserStatus $status
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -39,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[UsePolicy(UserPolicy::class)]
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -48,6 +50,11 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    public function preferredLocale(): string
+    {
+        return app(AdminLanguage::class)->ofUser($this);
     }
 
     /** After the answer has gone out: how long it takes must not tell that there is such an account. */

@@ -6,6 +6,7 @@ namespace App\Shop\Withdrawals;
 
 use App\Content\Locales;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Shop\Mail\NewWithdrawalMail;
 use App\Shop\Mail\WithdrawalMail;
@@ -48,7 +49,7 @@ final readonly class WithdrawalService
         Mail::to($withdrawal->email)->locale($withdrawal->locale)->queue(new WithdrawalMail($withdrawal->id));
 
         if ($this->shop->notify() !== '') {
-            Mail::to($this->shop->notify())->queue(new NewWithdrawalMail($withdrawal->id));
+            Mail::to($this->shop->notify())->locale(app(AdminLanguage::class)->ofAddress($this->shop->notify()))->queue(new NewWithdrawalMail($withdrawal->id));
         }
 
         return $withdrawal;

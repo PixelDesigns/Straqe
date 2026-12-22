@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="{{ app()->getLocale() }}">
     <head>
         <meta charset="utf-8">
         <title>{{ __('core.privacy.export_title', ['email' => $email]) }}</title>
@@ -7,7 +7,7 @@
     </head>
     <body>
         <h1>{{ __('core.privacy.export_title', ['email' => $email]) }}</h1>
-        <p class="meta">{{ __('core.privacy.export_intro', ['site' => config('app.name'), 'date' => $date->format('Y.m.d. H:i')]) }}</p>
+        <p class="meta">{{ __('core.privacy.export_intro', ['site' => config('app.name'), 'date' => $date->format('Y-m-d H:i')]) }}</p>
         @foreach ($found as $source)
             <h2>{{ $source['label'] }} ({{ count($source['items']) }})</h2>
             @forelse ($source['items'] as $item)

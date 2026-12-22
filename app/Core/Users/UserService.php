@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Users;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Models\UserStatus;
@@ -25,20 +26,23 @@ final readonly class UserService
         private RuntimeConfiguration $configuration,
     ) {}
 
-    public function create(string $name, string $email, string $password, Role $role, UserStatus $status): User
+    public function create(string $name, string $email, string $password, Role $role, UserStatus $status, ?string $language = null): User
     {
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
         $user->role()->associate($role);
         $user->status = $status;
+        // That of whoever makes the account, unless they chose another.
+        $language ??= app()->getLocale();
+        $user->locale = AdminLanguage::has($language) ? $language : 'en';
         $user->save();
 
         return $user;
     }
 
-    public function invite(string $name, string $email, Role $role): User
+    public function invite(string $name, string $email, Role $role, ?string $language = null): User
     {
         // The random password is never shown: the invitee sets their own.
-        $user = $this->create($name, $email, Str::random(64), $role, UserStatus::Invited);
+        $user = $this->create($name, $email, Str::random(64), $role, UserStatus::Invited, $language);
         $this->log->log('user.invited', $user, ['name' => $user->name, 'role' => $role->name]);
 
         return $user;
@@ -83,15 +87,16 @@ final readonly class UserService
         $this->log->log('user.invitation_accepted', $user, ['name' => $user->name], $user);
     }
 
-    public function update(User $user, string $name, string $email, Role $role): void
+    public function update(User $user, string $name, string $email, Role $role, ?string $language = null): void
     {
-        DB::transaction(function () use ($user, $name, $email, $role): void {
+        DB::transaction(function () use ($user, $name, $email, $role, $language): void {
             if (! $role->isDeveloper()) {
                 $this->keepOneDeveloper($user);
             }
 
             $user->fill(['name' => $name, 'email' => $email]);
             $user->role()->associate($role);
+            $user->locale = AdminLanguage::has($language) ? $language : $user->locale;
             $changed = array_keys($user->getDirty());
             $user->save();
 

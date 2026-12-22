@@ -6,6 +6,7 @@ namespace App\Core\Update;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Install\Installation;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Update\Standalone\DatabaseDump;
 use App\Core\Update\Standalone\FileSwap;
@@ -256,6 +257,7 @@ final readonly class Updater
         File::delete([$this->path('result.json'), $this->path('database.sql')]);
 
         $database = config()->array('database.connections.mariadb');
+        $language = app(AdminLanguage::class)->ofSite();
         $file = $this->path('state.json');
         File::delete($file);
         touch($file);
@@ -280,7 +282,8 @@ final readonly class Updater
                 'password' => $database['password'],
                 'socket' => (string) $database['unix_socket'],
             ],
-            'texts' => ['title' => __('update.maintenance_title'), 'text' => __('update.maintenance_text')],
+            // For the visitors, so not in the language of who updates.
+            'texts' => ['title' => __('update.maintenance_title', [], $language), 'text' => __('update.maintenance_text', [], $language), 'language' => $language],
             'dump' => null,
             'migrated' => false,
             'restore' => 0,

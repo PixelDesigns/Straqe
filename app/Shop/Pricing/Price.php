@@ -62,9 +62,10 @@ final class Price
         return self::divide($gross * self::UNIT, self::UNIT + $rate);
     }
 
-    /** "9 990 Ft", "12,50 €"; on an English page "9,990 Ft", "€12.50". */
-    public static function format(int $amount, string $currency, string $locale = 'hu'): string
+    /** "9 990 Ft", "12,50 €"; on an English page "9,990 Ft", "€12.50". Without a language that of the reader. */
+    public static function format(int $amount, string $currency, ?string $locale = null): string
     {
+        $locale ??= app()->getLocale();
         $digits = self::CURRENCIES[$currency];
         $rounded = self::divide($amount, 10 ** (4 - $digits));
         [$thousands, $point] = self::SEPARATORS[$locale] ?? ["\u{a0}", ','];

@@ -32,7 +32,7 @@ final readonly class RobotsFile
             $text = "User-agent: *\nDisallow:\n";
 
             if ($this->settings->get('seo.ai_training') === false) {
-                $text .= "\n# AI-modellek tanítása tiltva (Beállítások → SEO)\n";
+                $text .= "\n# No training of AI models (Settings → SEO)\n";
 
                 foreach (self::TRAINING as $agent) {
                     $text .= "User-agent: {$agent}\nDisallow: /\n";

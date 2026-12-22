@@ -7,6 +7,7 @@ namespace App\Builder\Rendering;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Elements\Icons;
+use App\Core\Language\LocalizedText;
 
 /**
  * Turns the element tree into HTML. The settings are escaped here, before the
@@ -160,6 +161,8 @@ final readonly class BlockRenderer
         foreach ($definition->settings as $setting) {
             $value = self::dynamic($settings[$setting['key']] ?? null, $setting['type'], $context);
             $default = $setting['default'] ?? null;
+            // A built-in text ("Menu", "Close") in the language of the page.
+            $default = is_array($default) && $setting['type'] === 'text' ? LocalizedText::of($default, $context->locale) : $default;
 
             $prepared[$setting['key']] = match ($setting['type']) {
                 'text' => Html::escape(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),

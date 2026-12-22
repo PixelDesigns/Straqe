@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Fields;
 
 use App\Content\Schema\FieldDefinition;
+use App\Core\Language\LocalizedText;
 use Illuminate\Validation\Rule;
 
 class SelectField extends FieldType
@@ -29,7 +30,7 @@ class SelectField extends FieldType
         $options = $definition['options'] ?? null;
         $problems = self::flagProblems($definition['multiple'] ?? null, 'multiple');
 
-        if (! is_array($options) || $options === [] || array_is_list($options) || array_filter($options, is_string(...)) !== $options) {
+        if (! is_array($options) || $options === [] || array_is_list($options) || ! array_all($options, fn (mixed $label): bool => is_string($label) || LocalizedText::isValid($label))) {
             $problems[] = ['bad_options', 'options', []];
         }
 

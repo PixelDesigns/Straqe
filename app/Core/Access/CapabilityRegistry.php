@@ -4,27 +4,31 @@ declare(strict_types=1);
 
 namespace App\Core\Access;
 
+use Closure;
+
 /**
  * Every capability known to the system. Each domain registers its own ones
- * from its service provider. Labels live in lang/hu/capabilities.php, unless
- * they come along, as those of the content types do.
+ * from its service provider. Labels live in capabilities.php, unless
+ * they come along, as those of the content types do: worked out when they are
+ * read, since the reader's language is not known at registration.
  */
 final class CapabilityRegistry
 {
     /** Rights that reach other people's accounts, the whole database or personal data. */
     public const array POWERFUL = ['users.invite', 'users.edit', 'users.delete', 'settings.system', 'settings.mail', 'backups.manage', 'privacy.manage'];
 
-    /** @var array<string, array{group: string, developerOnly: bool, label: string|null}> */
+    /** @var array<string, array{group: string, developerOnly: bool, label: (Closure(): string)|null}> */
     private array $capabilities = [];
 
-    /** @var array<string, string> */
+    /** @var array<string, Closure(): string> */
     private array $groupLabels = [];
 
     /**
      * @param  list<string>  $keys
-     * @param  array<string, string>  $labels  by key
+     * @param  array<string, Closure(): string>  $labels  by key
+     * @param  (Closure(): string)|null  $groupLabel
      */
-    public function register(string $group, array $keys, bool $developerOnly = false, array $labels = [], ?string $groupLabel = null): void
+    public function register(string $group, array $keys, bool $developerOnly = false, array $labels = [], ?Closure $groupLabel = null): void
     {
         foreach ($keys as $key) {
             $this->capabilities[$key] = ['group' => $group, 'developerOnly' => $developerOnly, 'label' => $labels[$key] ?? null];
@@ -37,12 +41,16 @@ final class CapabilityRegistry
 
     public function label(string $key): string
     {
-        return $this->capabilities[$key]['label'] ?? __("capabilities.{$key}");
+        $label = $this->capabilities[$key]['label'] ?? null;
+
+        return $label === null ? __("capabilities.{$key}") : $label();
     }
 
     public function groupLabel(string $group): string
     {
-        return $this->groupLabels[$group] ?? __("capabilities.groups.{$group}");
+        $label = $this->groupLabels[$group] ?? null;
+
+        return $label === null ? __("capabilities.groups.{$group}") : $label();
     }
 
     public function has(string $key): bool

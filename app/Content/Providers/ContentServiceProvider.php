@@ -162,9 +162,9 @@ class ContentServiceProvider extends ServiceProvider
     {
         $capabilities->register('menus', ['menus.manage']);
         $capabilities->register('content', ['entries.*', 'terms.*'], labels: [
-            'entries.*' => __('content.all_entries'),
-            'terms.*' => __('content.all_terms'),
-        ], groupLabel: __('content.all_content'));
+            'entries.*' => fn (): string => __('content.all_entries'),
+            'terms.*' => fn (): string => __('content.all_terms'),
+        ], groupLabel: fn (): string => __('content.all_content'));
 
         foreach ($schema->types as $type) {
             // Its own capability covers it, there is nothing to hand out.
@@ -175,16 +175,16 @@ class ContentServiceProvider extends ServiceProvider
             $labels = [];
 
             foreach (self::ENTRY_ACTIONS as $action) {
-                $labels["entries.{$type->key}.{$action}"] = __("content.actions.{$action}");
+                $labels["entries.{$type->key}.{$action}"] = fn (): string => __("content.actions.{$action}");
             }
 
-            $capabilities->register("entries.{$type->key}", array_keys($labels), labels: $labels, groupLabel: $type->plural);
+            $capabilities->register("entries.{$type->key}", array_keys($labels), labels: $labels, groupLabel: fn (): string => $this->app->make(SchemaRepository::class)->all()->types[$type->key]->plural ?? $type->plural);
         }
 
         foreach ($schema->taxonomies as $taxonomy) {
             $capabilities->register('taxonomies', ["terms.{$taxonomy->key}.manage"], labels: [
-                "terms.{$taxonomy->key}.manage" => __('content.manage_terms', ['name' => $taxonomy->plural]),
-            ], groupLabel: __('content.taxonomies'));
+                "terms.{$taxonomy->key}.manage" => fn (): string => __('content.manage_terms', ['name' => $this->app->make(SchemaRepository::class)->all()->taxonomies[$taxonomy->key]->plural ?? $taxonomy->plural]),
+            ], groupLabel: fn (): string => __('content.taxonomies'));
         }
     }
 

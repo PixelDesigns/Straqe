@@ -1,3 +1,4 @@
+import { localized } from './localized';
 import type { BuilderNode, ElementDefinition, StarterNode } from './types';
 
 export type Position = 'before' | 'after' | 'inside';
@@ -188,6 +189,8 @@ export function create(
     defaults: Record<string, Record<string, unknown>>,
     containerDefinition?: ElementDefinition,
     lookup?: (type: string) => ElementDefinition | undefined,
+    /** Of the page: the starter texts are written in it. */
+    locale = '',
 ): BuilderNode {
     const node: BuilderNode = {
         id: newId(taken),
@@ -201,7 +204,7 @@ export function create(
             definition.type === 'section' && containerDefinition
                 ? [create(containerDefinition, taken, defaults)]
                 : (definition.starter ?? []).flatMap((starter) =>
-                      fromStarter(starter, taken, defaults, lookup),
+                      fromStarter(starter, taken, defaults, lookup, locale),
                   );
     }
 
@@ -213,7 +216,8 @@ function fromStarter(
     starter: StarterNode,
     taken: Set<string>,
     defaults: Record<string, Record<string, unknown>>,
-    lookup?: (type: string) => ElementDefinition | undefined,
+    lookup: ((type: string) => ElementDefinition | undefined) | undefined,
+    locale: string,
 ): BuilderNode[] {
     const definition = lookup?.(starter.type);
 
@@ -221,12 +225,15 @@ function fromStarter(
         return [];
     }
 
-    const node = create(definition, taken, defaults, undefined, lookup);
-    node.settings = { ...node.settings, ...starter.settings };
+    const node = create(definition, taken, defaults, undefined, lookup, locale);
+
+    for (const [key, value] of Object.entries(starter.settings ?? {})) {
+        node.settings[key] = localized(value, locale);
+    }
 
     if (definition.nestable && starter.children) {
         node.children = starter.children.flatMap((child) =>
-            fromStarter(child, taken, defaults, lookup),
+            fromStarter(child, taken, defaults, lookup, locale),
         );
     }
 

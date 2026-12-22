@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Schema;
 
+use App\Core\Language\AdminLanguage;
 use App\Core\Modules\ModuleState;
 use Illuminate\Contracts\Cache\Repository;
 use JsonException;
@@ -17,10 +18,11 @@ final class SchemaRepository
 {
     private const string CACHE_KEY = 'cms.schema';
 
-    private ?Schema $schema = null;
+    /** @var array<string, Schema> by language: the labels are in it */
+    private array $schemas = [];
 
-    /** @var array{string, Schema}|null the full schema with its fingerprint */
-    private ?array $loaded = null;
+    /** @var array<string, array{string, Schema}> the full schema with its fingerprint, by language */
+    private array $loaded = [];
 
     /** @param string $sitePath folder with the "schema" directory of the site */
     public function __construct(
@@ -34,7 +36,7 @@ final class SchemaRepository
     /** Without the content types that are switched off, and the taxonomies only they used. */
     public function get(): Schema
     {
-        return $this->schema ??= $this->withoutDisabled($this->load());
+        return $this->schemas[app()->getLocale()] ??= $this->withoutDisabled($this->load());
     }
 
     /** Everything defined, also what is switched off (for the Modules page). */
@@ -78,25 +80,33 @@ final class SchemaRepository
 
     public function refresh(): void
     {
-        $this->schema = null;
-        $this->loaded = null;
-        $this->cache->forget(self::CACHE_KEY);
+        $this->schemas = [];
+        $this->loaded = [];
+
+        foreach (array_keys(AdminLanguage::ALL) as $language) {
+            $this->cache->forget(self::CACHE_KEY.".{$language}");
+        }
     }
 
     private function load(): Schema
     {
         $fingerprint = $this->fingerprint();
 
-        if ($this->loaded !== null && $this->loaded[0] === $fingerprint) {
-            return $this->loaded[1];
+        $locale = app()->getLocale();
+
+        if (($this->loaded[$locale][0] ?? null) === $fingerprint) {
+            return $this->loaded[$locale][1];
         }
 
+        // The problems found are in the reader's language too.
+        $key = self::CACHE_KEY.'.'.(AdminLanguage::has($locale) ? $locale : 'en');
+
         /** @var array{fingerprint: string, types: array<string, array<string, mixed>>, taxonomies: array<string, array<string, mixed>>, problems: list<array{file: string, message: string}>}|null $cached */
-        $cached = $this->cache->get(self::CACHE_KEY);
+        $cached = $this->cache->get($key);
 
         if (! is_array($cached) || $cached['fingerprint'] !== $fingerprint) {
             $cached = ['fingerprint' => $fingerprint, ...$this->read()];
-            $this->cache->forever(self::CACHE_KEY, $cached);
+            $this->cache->forever($key, $cached);
         }
 
         $schema = new Schema(
@@ -104,7 +114,7 @@ final class SchemaRepository
             array_map(Taxonomy::from(...), $cached['taxonomies']),
             $cached['problems'],
         );
-        $this->loaded = [$fingerprint, $schema];
+        $this->loaded[$locale] = [$fingerprint, $schema];
 
         return $schema;
     }

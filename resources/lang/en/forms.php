@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-// What a visitor reads of a form, in English. The admin's texts stay in Hungarian (hu/forms.php).
 return [
+    'card' => ['title' => 'Forms', 'note' => 'unread submissions'],
+    'title' => 'Forms',
+    'saved' => 'The form was saved.',
     'defaults' => [
         'submit' => 'Send',
         'success' => 'Thank you, we have received your message. We will reply soon.',
@@ -18,6 +20,29 @@ return [
     'mail' => [
         'files' => 'Attached files (can be downloaded after signing in):',
         'open' => 'Open in the admin',
+    ],
+    'newsletter' => [
+        'mailchimp_key' => 'The Mailchimp API key has to end with the data centre (e.g. …-us21).',
+        'no_key' => 'There is no API key for this service (Settings → Integrations).',
+        'no_email' => 'There is no e-mail address in the submission.',
+        'pending' => 'Subscribing',
+        'ok' => 'Subscribed',
+        'error' => 'Failed: :message',
+        'unreachable' => 'The service cannot be reached at the moment. Try again later.',
+    ],
+    'export' => [
+        'date' => 'Date',
+        'page' => 'Page',
+    ],
+    'submissions_deleted' => '{1} :count submission deleted.|[2,*] :count submissions deleted.',
+    'errors' => [
+        'too_many' => 'A form can have at most :max fields.',
+        'type' => 'Unknown field type.',
+        'key' => 'The identifier of the field “:label” is wrong or repeated: it may only contain lowercase letters, digits and underscores, starting with a letter.',
+        'label' => 'Every field needs a label.',
+        'options' => 'The field “:label” needs at least one option (at most 100).',
+        'formula' => 'The formula of “:label” is wrong, or it refers to a field that is not above it.',
+        'condition' => 'The condition of the field “:label” is wrong: it can only refer to another field of the form.',
     ],
     'public' => [
         'no_room' => 'We cannot take more files right now. Please try later or send them by e-mail.',
@@ -35,4 +60,6 @@ return [
         'first_name' => 'First name',
         'file_content' => 'The content of :attribute does not match the file type.',
     ],
+    'privacy_source' => 'Where they came from',
+    'privacy_label' => 'Form submissions',
 ];

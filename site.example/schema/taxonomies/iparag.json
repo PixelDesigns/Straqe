@@ -1,6 +1,9 @@
 {
     "key": "iparag",
-    "label": { "singular": "Iparág", "plural": "Iparágak" },
+    "label": {
+        "singular": { "hu": "Iparág", "en": "Industry" },
+        "plural": { "hu": "Iparágak", "en": "Industries" }
+    },
     "hierarchical": true,
     "public": true,
     "url": { "prefix": "/iparag" },
@@ -8,7 +11,7 @@
         {
             "key": "szin",
             "type": "color",
-            "label": "Szín",
+            "label": { "hu": "Szín", "en": "Colour" },
             "editable_by": "client"
         }
     ]

@@ -64,7 +64,7 @@ final readonly class CheckoutSettingsController
             'hasSecret' => array_map(fn (string $key): bool => $online->secret($key) !== '', array_combine(Gateways::SECRETS, Gateways::SECRETS)),
             'pages' => ['terms_page' => $page('shop.terms_page'), 'privacy_page' => $page('shop.privacy_page')],
             // For the methods that do not go everywhere.
-            'countries' => array_map(fn (string $code): array => ['code' => $code, 'name' => Countries::name($code, 'hu')], $shop->countries()),
+            'countries' => array_map(fn (string $code): array => ['code' => $code, 'name' => Countries::name($code, app()->getLocale())], $shop->countries()),
             'withdrawalUrl' => rtrim(config()->string('app.url'), '/').'/'.WithdrawalPage::PATH,
             'languages' => $locales->options(),
             'rates' => $rates,

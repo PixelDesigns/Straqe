@@ -40,6 +40,7 @@ const props = defineProps<{
     users: Paginated<ManagedUser>;
     search: string;
     roles: RoleOption[];
+    languages: Record<string, string>;
     canInvite: boolean;
 }>();
 
@@ -296,5 +297,10 @@ const statusLabels = {
         <Pagination :page="users" />
     </div>
 
-    <UserDialog v-model:open="dialogOpen" :user="editedUser" :roles="roles" />
+    <UserDialog
+        v-model:open="dialogOpen"
+        :user="editedUser"
+        :roles="roles"
+        :languages="languages"
+    />
 </template>

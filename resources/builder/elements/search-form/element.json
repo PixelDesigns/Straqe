@@ -11,12 +11,12 @@
         {
             "key": "placeholder",
             "type": "text",
-            "default": "Keresés…"
+            "default": { "hu": "Keresés…", "en": "Search…", "de": "Suchen…" }
         },
         {
             "key": "button",
             "type": "text",
-            "default": "Keresés"
+            "default": { "hu": "Keresés", "en": "Search", "de": "Suchen" }
         }
     ]
 }

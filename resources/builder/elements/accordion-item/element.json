@@ -10,7 +10,7 @@
         {
             "key": "summary",
             "type": "text",
-            "default": "Kérdés"
+            "default": { "hu": "Kérdés", "en": "Question", "de": "Frage" }
         },
         {
             "key": "open",

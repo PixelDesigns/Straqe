@@ -10,6 +10,7 @@ use App\Comments\Models\Comment;
 use App\Content\Events\PublicContentChanged;
 use App\Content\Models\Entry;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ final readonly class CommentService
         $to = $this->settings->string('mail.from_address');
 
         if ($to !== '') {
-            Mail::to($to)->queue(new NewComment($comment->id));
+            Mail::to($to)->locale(app(AdminLanguage::class)->ofAddress($to))->queue(new NewComment($comment->id));
         }
 
         return $comment;
@@ -134,7 +135,7 @@ final readonly class CommentService
         $parent = $reply->parent;
 
         if ($parent !== null && $parent->notify && $parent->token !== null && $parent->email !== $reply->email && $parent->status === Comment::APPROVED) {
-            Mail::to($parent->email)->locale($parent->locale ?? config('app.locale'))->queue(new ReplyToComment($reply->id));
+            Mail::to($parent->email)->locale($parent->locale ?? app(AdminLanguage::class)->ofVisitors())->queue(new ReplyToComment($reply->id));
         }
     }
 }

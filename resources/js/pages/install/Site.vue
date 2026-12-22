@@ -23,7 +23,14 @@ const props = defineProps<{
     timezones: string[];
 }>();
 
-const form = useForm<Values>({ ...props.values });
+/** The browser's own zone, until somebody picks another. */
+const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const form = useForm<Values>({
+    ...props.values,
+    timezone:
+        props.values.timezone ||
+        (props.timezones.includes(here) ? here : 'UTC'),
+});
 const loginUrl = computed(
     () => `${window.location.origin}/${form.admin_path}/login`,
 );

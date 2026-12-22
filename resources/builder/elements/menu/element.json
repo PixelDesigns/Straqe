@@ -38,7 +38,7 @@
         {
             "key": "toggle",
             "type": "text",
-            "default": "Menü"
+            "default": { "hu": "Menü", "en": "Menu", "de": "Menü" }
         }
     ]
 }

@@ -43,12 +43,12 @@
         {
             "key": "notice",
             "type": "text",
-            "default": "A videó a lejátszáskor töltődik be a szolgáltató oldaláról."
+            "default": { "hu": "A videó a lejátszáskor töltődik be a szolgáltató oldaláról.", "en": "The video is loaded from the provider's site when you play it.", "de": "Das Video wird beim Abspielen von der Website des Anbieters geladen." }
         },
         {
             "key": "play",
             "type": "text",
-            "default": "Videó lejátszása"
+            "default": { "hu": "Videó lejátszása", "en": "Play video", "de": "Video abspielen" }
         },
         {
             "key": "controls",

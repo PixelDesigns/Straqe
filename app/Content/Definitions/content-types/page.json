@@ -1,6 +1,9 @@
 {
     "key": "page",
-    "label": { "singular": "Oldal", "plural": "Oldalak" },
+    "label": {
+        "singular": { "hu": "Oldal", "en": "Page" },
+        "plural": { "hu": "Oldalak", "en": "Pages" }
+    },
     "icon": "file-text",
     "hierarchical": true,
     "public": true,
@@ -11,7 +14,7 @@
         {
             "key": "tartalom",
             "type": "richtext",
-            "label": "Tartalom",
+            "label": { "hu": "Tartalom", "en": "Content" },
             "editable_by": "client"
         }
     ]

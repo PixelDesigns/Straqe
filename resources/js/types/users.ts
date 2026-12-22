@@ -5,6 +5,7 @@ export type ManagedUser = {
     name: string;
     email: string;
     role: RoleOption;
+    language: string;
     status: 'active' | 'invited' | 'disabled';
     two_factor: boolean;
     last_login_at: string | null;

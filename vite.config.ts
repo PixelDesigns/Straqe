@@ -60,6 +60,7 @@ export default defineConfig({
     },
     test: {
         include: ['resources/js/**/*.test.ts'],
+        setupFiles: ['resources/js/tests-setup.ts'],
         // Otherwise the default CSS of the builder elements arrives empty.
         css: { include: [/resources\/builder\//] },
     },

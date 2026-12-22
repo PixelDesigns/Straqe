@@ -59,7 +59,7 @@ final class SystemHealth
         return new Check(
             'cron',
             $this->cron->isLate() ? CheckStatus::Error : CheckStatus::Ok,
-            $lastRun?->locale('hu')->diffForHumans() ?? __('system.values.never'),
+            $lastRun?->diffForHumans() ?? __('system.values.never'),
             __('system.hints.cron', ['minutes' => Cron::LATE_AFTER_MINUTES]),
         );
     }

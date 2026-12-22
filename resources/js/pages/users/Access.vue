@@ -64,14 +64,14 @@ const subjectGroups = computed(() =>
         .filter((group) => group.items.length > 0),
 );
 const shown = computed(() => {
-    const words = filter.value.trim().toLocaleLowerCase('hu');
+    const words = filter.value.trim().toLocaleLowerCase();
 
     return props.groups
         .map((group) => ({
             ...group,
             items: group.items.filter((item) =>
                 `${group.label} ${item.label}`
-                    .toLocaleLowerCase('hu')
+                    .toLocaleLowerCase()
                     .includes(words),
             ),
         }))

@@ -6,6 +6,7 @@ namespace App\Shop\Payments;
 
 use App\Content\PublicUrls;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Shop\Checkout\Methods;
 use App\Shop\Mail\PaymentProblemMail;
@@ -178,7 +179,7 @@ final readonly class Payments
             $payment->refresh();
 
             if ($amount <= 0 || $amount > $payment->remaining()) {
-                throw new PaymentException((string) __('shop.errors.refund_amount', ['amount' => $payment->order->price($payment->remaining(), 'hu')]));
+                throw new PaymentException((string) __('shop.errors.refund_amount', ['amount' => $payment->order->price($payment->remaining(), app()->getLocale())]));
             }
 
             $this->gateway($payment)->refund($payment, $amount);
@@ -277,7 +278,7 @@ final readonly class Payments
             $this->orders->note($payment->order, 'payment_problem', $problem, null);
 
             if ($this->shop->notify() !== '') {
-                Mail::to($this->shop->notify())->queue(new PaymentProblemMail($payment->order_id, $problem));
+                Mail::to($this->shop->notify())->locale(app(AdminLanguage::class)->ofAddress($this->shop->notify()))->queue(new PaymentProblemMail($payment->order_id, $problem));
             }
         }
 

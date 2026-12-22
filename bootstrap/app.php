@@ -10,11 +10,13 @@ use App\Core\Http\Middleware\HandleAppearance;
 use App\Core\Http\Middleware\HandleInertiaRequests;
 use App\Core\Http\Middleware\PrepareInstallation;
 use App\Core\Http\Middleware\RedirectToInstaller;
+use App\Core\Http\Middleware\SetAdminLanguage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -49,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
 
         $middleware->web(append: [
+            SetAdminLanguage::class,
             AddContentSecurityPolicy::class,
             EnsureAccountIsReady::class,
             HandleAppearance::class,
@@ -56,6 +59,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Not AddLinkHeadersForPreloadedAssets: its header grows over the 8 KB that
             // Apache takes from PHP-FPM. The head of the page has the same links.
         ]);
+        // Before the route's models: a content type names itself in the user's language.
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetAdminLanguage::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

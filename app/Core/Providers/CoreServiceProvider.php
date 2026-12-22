@@ -14,6 +14,7 @@ use App\Core\Http\Controllers\BackupController;
 use App\Core\Install\EnvironmentFile;
 use App\Core\Install\Installation;
 use App\Core\Install\InstallCode;
+use App\Core\Language\AdminLanguage;
 use App\Core\Leads\LeadReport;
 use App\Core\Leads\LeadSources;
 use App\Core\Listeners\RecordAuthenticationActivity;
@@ -108,6 +109,8 @@ class CoreServiceProvider extends ServiceProvider
 
         if ($this->app->make(Installation::class)->isInstalled()) {
             $this->app->make(RuntimeConfiguration::class)->apply();
+            // Until the admin or a page says otherwise (D-127): cron, the queue, a visitor's form.
+            $this->app->setLocale($this->app->make(AdminLanguage::class)->ofVisitors());
         }
     }
 

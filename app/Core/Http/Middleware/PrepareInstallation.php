@@ -7,6 +7,7 @@ namespace App\Core\Http\Middleware;
 use App\Core\Install\EnvironmentFile;
 use App\Core\Install\Installation;
 use App\Core\Install\InstallCode;
+use App\Core\Language\AdminLanguage;
 use Closure;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ class PrepareInstallation
     public function handle(Request $request, Closure $next): Response
     {
         abort_if($this->installation->isInstalled(), Response::HTTP_NOT_FOUND);
+        // For the page below, before there is a session (SetAdminLanguage).
+        app()->setLocale(AdminLanguage::ofBrowser($request));
 
         try {
             $this->code->ensureExists();

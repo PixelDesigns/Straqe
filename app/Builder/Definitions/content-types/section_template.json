@@ -1,8 +1,8 @@
 {
     "key": "section_template",
     "label": {
-        "singular": "Szekciósablon",
-        "plural": "Szekciósablonok"
+        "singular": { "hu": "Szekciósablon", "en": "Section template" },
+        "plural": { "hu": "Szekciósablonok", "en": "Section templates" }
     },
     "icon": "layout-template",
     "hierarchical": false,
@@ -14,8 +14,14 @@
         {
             "key": "client",
             "type": "toggle",
-            "label": "Az ügyfél is beillesztheti",
-            "help": "Bekapcsolva az ügyfél a saját oldalaira is beteheti (másolatként).",
+            "label": {
+                "hu": "Az ügyfél is beillesztheti",
+                "en": "Clients can insert it too"
+            },
+            "help": {
+                "hu": "Bekapcsolva az ügyfél a saját oldalaira is beteheti (másolatként).",
+                "en": "When on, clients can put it on their own pages (as a copy)."
+            },
             "editable_by": "developer"
         }
     ]

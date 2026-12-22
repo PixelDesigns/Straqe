@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Schema;
 
 use App\Content\Fields\FieldTypes;
+use App\Core\Language\LocalizedText;
 
 /**
  * Checks the raw JSON of a definition and explains every problem in Hungarian,
@@ -86,7 +87,7 @@ final class SchemaValidator
         foreach (['singular', 'plural'] as $form) {
             $label = is_array($data['label'] ?? null) ? ($data['label'][$form] ?? null) : null;
 
-            if (! is_string($label) || trim($label) === '') {
+            if (! LocalizedText::isValid($label)) {
                 $this->add('missing', ['at' => "label.{$form}"]);
             }
         }
@@ -147,7 +148,7 @@ final class SchemaValidator
     /** @param array<mixed> $field */
     private function field(array $field, string $name, ?string $parent, bool $clientParent): void
     {
-        if (! is_string($field['label'] ?? null) || trim($field['label']) === '') {
+        if (! LocalizedText::isValid($field['label'] ?? null)) {
             $this->add('missing', ['at' => "{$name}.label"]);
         }
 

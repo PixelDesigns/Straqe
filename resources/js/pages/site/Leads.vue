@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { intlLocale } from '@/lib/i18n';
 import { router, useForm } from '@inertiajs/vue3';
 import { Download } from '@lucide/vue';
 import FormField from '@/components/FormField.vue';
@@ -54,7 +55,7 @@ function period(days: string | number | undefined): void {
 /** Ten-thousandths of the shop's currency. */
 const money = (value: number): string =>
     props.report.currency
-        ? new Intl.NumberFormat('hu-HU', {
+        ? new Intl.NumberFormat(intlLocale(), {
               style: 'currency',
               currency: props.report.currency,
               maximumFractionDigits: props.report.currency === 'HUF' ? 0 : 2,

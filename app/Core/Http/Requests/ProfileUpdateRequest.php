@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Core\Http\Requests;
 
 use App\Core\Concerns\ProfileValidationRules;
+use App\Core\Language\AdminLanguage;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -32,6 +34,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             ...$this->profileRules($this->user()->id),
+            'language' => ['sometimes', 'required', Rule::in(array_keys(AdminLanguage::ALL))],
             // The address opens the account (a new password goes there): an open screen is not enough to change it.
             'current_password' => $this->input('email') === $this->user()->email ? ['nullable'] : ['required', 'string', 'current_password'],
         ];

@@ -46,5 +46,6 @@
   "share": {
     "url": "https%3A%2F%2Fpelda.hu%2Frolunk",
     "title": "R%C3%B3lunk%20%26%20%22mi%22"
-  }
+  },
+    "locale": "hu"
 }

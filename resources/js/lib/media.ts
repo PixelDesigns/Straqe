@@ -1,3 +1,4 @@
+import { intlLocale } from '@/lib/i18n';
 import { xsrfToken } from '@/lib/http';
 
 export class UploadError extends Error {}
@@ -30,7 +31,7 @@ export function formatBytes(bytes: number): string {
         unit++;
     }
 
-    return `${value.toLocaleString('hu-HU', { maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[unit]}`;
+    return `${value.toLocaleString(intlLocale(), { maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[unit]}`;
 }
 
 /** Calls the admin; a refusal becomes an UploadError with its message. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Invoicing;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Shop\Mail\InvoiceFailedMail;
 use App\Shop\Orders\Order;
@@ -150,7 +151,7 @@ final readonly class Invoices
         $this->orders->note($order, 'invoice_failed', mb_substr($error, 0, 200), null);
 
         if ($this->shop->notify() !== '') {
-            Mail::to($this->shop->notify())->queue(new InvoiceFailedMail($order->id, $error));
+            Mail::to($this->shop->notify())->locale(app(AdminLanguage::class)->ofAddress($this->shop->notify()))->queue(new InvoiceFailedMail($order->id, $error));
         }
     }
 
