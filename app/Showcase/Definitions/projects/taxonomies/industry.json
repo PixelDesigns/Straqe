@@ -1,0 +1,10 @@
+{
+    "key": "industry",
+    "label": {
+        "singular": { "hu": "Iparág", "en": "Industry" },
+        "plural": { "hu": "Iparágak", "en": "Industries" }
+    },
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/iparag" }
+}

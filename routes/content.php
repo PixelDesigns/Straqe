@@ -65,6 +65,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('system/modules', 'index')->name('system.modules');
         Route::put('system/modules/types/{type}', 'updateType')->name('system.modules.type');
         Route::put('system/modules/{module}', 'update')->name('system.modules.update');
+        Route::delete('system/modules/{module}/offer', 'hideOffer')->name('system.modules.offer');
     });
 
     Route::middleware('can:menus.manage')->controller(MenuController::class)->group(function (): void {

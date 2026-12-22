@@ -42,7 +42,7 @@ const query = ref('');
 const groups = computed<{ label: string; items: Command[] }[]>(() => [
     ...page.props.navigation.map((group) => ({
         label: group.label,
-        // A submenu is searchable by both names: "Blogbejegyzések › Kategóriák".
+        // A submenu is searchable by both names: "Bejegyzések › Kategóriák".
         items: group.items.flatMap((item) =>
             (item.children ?? [item]).map((child) => ({
                 title: item.children

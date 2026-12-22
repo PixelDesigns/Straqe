@@ -1,4 +1,4 @@
-# Straqe CMS
+# Straqe
 
 **English** · [Magyar](README.hu.md)
 
@@ -12,7 +12,7 @@ A content management system for ordinary shared hosting (cPanel), with a visual 
 
 **Do not use the green "Code → Download ZIP" button for a website.** That is the source code, and it does not run without a build.
 
-1. Open **[Releases](../../releases)** and download `cms-x.y.z.zip` and `installer.php`.
+1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip` and `installer.php`.
 2. Create an empty database and a database user at your host.
 3. Upload both files, without unpacking, to the empty web root (`public_html`).
 4. Open `https://your-domain/installer.php`. It checks the server and the signature of the package, then unpacks it.
@@ -29,7 +29,7 @@ The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION
 
 ## Features
 
-Blog, builder, forms, languages, comments, shop and API are modules: what a site does not need can be switched off.
+Blog, builder, forms, languages, comments, projects, services, shop and API are modules: what a site does not need can be switched off, and the dashboard offers what is off.
 
 ### Content
 

@@ -10,7 +10,7 @@ return [
         'upload' => 'The upload was interrupted. Choose the file again.',
         'disk' => 'A file could not be written. The server is probably out of space.',
         'not_a_zip' => 'This is not a valid zip file, or the upload was damaged.',
-        'not_a_release' => 'This is not a release package of the CMS.',
+        'not_a_release' => 'This is not a release package of Straqe.',
         'unsigned' => 'The package is not signed. Run the release script on the computer that has the release key.',
         'bad_signature' => 'The signature of the package is not valid. It was not made with the release key, or it was changed.',
         'not_newer' => 'The version of the package is :version, which is not newer than the present one (:current).',

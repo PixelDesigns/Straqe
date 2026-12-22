@@ -123,6 +123,7 @@ export const urls = {
     redirect: (id: string): string => url(`site/redirects/${id}`),
     notFound: url('site/not-found'),
     module: (key: string): string => url(`system/modules/${key}`),
+    moduleOffer: (key: string): string => url(`system/modules/${key}/offer`),
     moduleType: (key: string): string => url(`system/modules/types/${key}`),
     schemaReindex: url('system/schema/reindex'),
     siteContent: url('site/content'),

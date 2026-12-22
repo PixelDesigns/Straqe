@@ -22,7 +22,7 @@ return [
         'class_saved' => 'The class was saved.',
         'class_deleted' => 'The class was deleted. It leaves the elements at their next save.',
         'imported' => 'The design system was loaded. Upload the font files again and choose them.',
-        'bad_import' => 'This is not a design file exported from the CMS.',
+        'bad_import' => 'This is not a design file exported from Straqe.',
         'bad_key' => 'The name “:key” cannot be used: it has to start with a lowercase letter and may only contain lowercase letters, digits and hyphens. A name can only be used once.',
         'bad_color' => '“:key”: :value is not a colour.',
         'bad_variable' => '“:key”: the value :value cannot be used.',

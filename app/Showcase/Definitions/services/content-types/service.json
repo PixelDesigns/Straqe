@@ -1,0 +1,43 @@
+{
+    "key": "service",
+    "label": {
+        "singular": { "hu": "Szolgáltatás", "en": "Service" },
+        "plural": { "hu": "Szolgáltatások", "en": "Services" }
+    },
+    "icon": "wrench",
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/szolgaltatasok" },
+    "supports": ["revisions", "scheduling"],
+    "fields": [
+        {
+            "key": "description",
+            "type": "richtext",
+            "label": { "hu": "Leírás", "en": "Description" },
+            "editable_by": "client"
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "label": { "hu": "Kép", "en": "Image" },
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "price",
+            "type": "text",
+            "label": { "hu": "Ár", "en": "Price" },
+            "max": 120,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "featured",
+            "type": "toggle",
+            "label": { "hu": "Kiemelt", "en": "Featured" },
+            "indexed": true,
+            "editable_by": "client",
+            "width": "half"
+        }
+    ]
+}

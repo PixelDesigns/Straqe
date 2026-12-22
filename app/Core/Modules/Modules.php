@@ -13,10 +13,10 @@ final readonly class Modules
 {
     public function __construct(private ModuleState $state, private ActivityLogger $log) {}
 
-    /** @return array<string, array{provider: string, requires: list<string>, optional?: bool}> */
+    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, address?: string}> */
     public function all(): array
     {
-        /** @var array<string, array{provider: string, requires: list<string>, optional?: bool}> */
+        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, address?: string}> */
         return config('modules', []);
     }
 
@@ -60,6 +60,18 @@ final readonly class Modules
     {
         $this->state->setType($key, $enabled);
         $this->log->log($enabled ? 'module.type_enabled' : 'module.type_disabled', meta: ['name' => $key], user: $user);
+        event(new ModulesChanged);
+    }
+
+    /** A new site begins with the basics (D-128): the installer calls it once, before anybody could have chosen. */
+    public function startNewSite(): void
+    {
+        foreach ($this->all() as $key => $module) {
+            if ($module['starts_off'] ?? false) {
+                $this->state->setModule($key, false);
+            }
+        }
+
         event(new ModulesChanged);
     }
 

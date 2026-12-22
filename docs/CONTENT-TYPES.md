@@ -113,7 +113,7 @@ A feltöltött képekből a rendszer a háttérben elkészíti az itt megadott m
 
 ## Beépített típus bővítése
 
-A `page` (Oldal) és a `post` (Blogbejegyzés) a magban van. Ha a `site/` mappában is van `page.json`, akkor annak beállításai felülírják a beépítettet, az új mezői pedig a végére kerülnek. Elég azt megadni, ami eltér:
+A `page` (Oldal) és a `post` (Bejegyzés) a magban van. Ha a `site/` mappában is van `page.json`, akkor annak beállításai felülírják a beépítettet, az új mezői pedig a végére kerülnek. Elég azt megadni, ami eltér:
 
 ```json
 {
@@ -123,9 +123,13 @@ A `page` (Oldal) és a `post` (Blogbejegyzés) a magban van. Ha a `site/` mappá
 }
 ```
 
+## Kész típusok: Referenciák és Szolgáltatások
+
+Két modul, amely alapból ki van kapcsolva (Kezdőlap vagy Rendszer → Modulok): a `project` (`/referenciak`, `industry` iparágakkal) és a `service` (`/szolgaltatasok`, hierarchikus). A `site/` mappából ugyanúgy bővíthetők, mint a `page`. Ha a webhelynek már van saját, bekapcsolt típusa ugyanazon a címen, az marad, a modulé nem jelenik meg.
+
 ## Kikapcsolás
 
-Egy típus a Rendszer → Modulok oldalon kikapcsolható, a fájl törlése nélkül. Kikapcsolva eltűnik a menüből, a címei 404-et adnak, de a bejegyzései megmaradnak. A Blogbejegyzés a Blog modulhoz tartozik, az Oldal a rendszeré, ezek ott nem szerepelnek típusként.
+Egy típus a Rendszer → Modulok oldalon kikapcsolható, a fájl törlése nélkül. Kikapcsolva eltűnik a menüből, a címei 404-et adnak, de a bejegyzései megmaradnak. A Bejegyzés a Blog modulhoz tartozik, az Oldal a rendszeré, ezek ott nem szerepelnek típusként.
 
 ## Későbbi módosítás
 

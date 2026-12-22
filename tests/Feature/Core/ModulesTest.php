@@ -39,7 +39,7 @@ function freshApplication(): Application
 }
 
 test('everything is on until it is switched off', function (): void {
-    expect(app(Modules::class)->providers())->toHaveCount(7)
+    expect(app(Modules::class)->providers())->toHaveCount(9)
         ->and(array_keys(app(SchemaRepository::class)->get()->types))->toContain('page', 'post', 'referencia');
 });
 
@@ -82,6 +82,8 @@ test('with the API module off neither the endpoints nor the keys page exist', fu
 });
 
 test('switching a content type off hides it, its entries stay', function (): void {
+    // The Projects module would step in at the same address.
+    app(ModuleState::class)->setType('project', false);
     $entry = app(EntryService::class)->create(app(SchemaRepository::class)->get()->type('referencia'), 'Projekt', $this->developer);
 
     $this->put('/admin/system/modules/types/referencia', ['enabled' => false])->assertRedirect();
@@ -129,12 +131,70 @@ test('switching off takes the modules built on it along, switching on brings wha
     expect($modules->isEnabled('shop'))->toBeTrue()->and($modules->isEnabled('invoices'))->toBeTrue();
 });
 
+test('the dashboard offers what is off, and switches it on', function (): void {
+    $offers = fn (): array => array_column($this->get('/admin')->inertiaProps('offers'), 'key');
+    expect($offers())->toBe([]);
+
+    app(ModuleState::class)->setModule('blog', false);
+    app(ModuleState::class)->setModule('comments', false);
+    app(ModuleState::class)->setModule('languages', false);
+    expect($offers())->toBe(['languages', 'comments', 'blog'])
+        ->and($this->get('/admin')->inertiaProps('offers.1'))->toMatchArray(['name' => 'Hozzászólások', 'icon' => 'message', 'requires' => ['Blog']]);
+
+    // Comments bring the blog they need.
+    $this->put('/admin/system/modules/comments', ['enabled' => true])->assertRedirect();
+    expect($offers())->toBe(['languages']);
+
+    // Waved away: not offered again, but still on the Modules page.
+    $this->delete('/admin/system/modules/languages/offer')->assertRedirect();
+    expect($offers())->toBe([])
+        ->and(app(Modules::class)->isEnabled('languages'))->toBeFalse()
+        ->and(array_column($this->get('/admin/system/modules')->inertiaProps('modules'), 'key'))->toContain('languages');
+
+    $this->delete('/admin/system/modules/nothing/offer')->assertNotFound();
+});
+
+test('a new site begins without languages and comments, a running one keeps them', function (): void {
+    expect(app(Modules::class)->isEnabled('languages'))->toBeTrue()->and(app(Modules::class)->isEnabled('comments'))->toBeTrue();
+
+    app(Modules::class)->startNewSite();
+
+    expect(app(Modules::class)->isEnabled('languages'))->toBeFalse()
+        ->and(app(Modules::class)->isEnabled('comments'))->toBeFalse()
+        ->and(app(Modules::class)->isEnabled('blog'))->toBeTrue()
+        ->and(app(Modules::class)->isEnabled('forms'))->toBeTrue();
+});
+
+test('projects and services are modules, but the types of the site go first', function (): void {
+    $types = fn (Application $app): array => array_keys($app->make(SchemaRepository::class)->get()->types);
+    $offers = fn (): array => array_column($this->get('/admin')->inertiaProps('offers'), 'key');
+
+    // site.example has its own at both addresses: no second one, and nothing to offer.
+    expect($types(app()))->toContain('referencia', 'szolgaltatas')->not->toContain('project', 'service');
+    app(ModuleState::class)->setModule('projects', false);
+    app(ModuleState::class)->setModule('services', false);
+    expect($offers())->toBe([]);
+
+    // Without them the modules are offered, and bring theirs.
+    app(Modules::class)->setType('referencia', false, $this->developer);
+    app(Modules::class)->setType('szolgaltatas', false, $this->developer);
+    expect($offers())->toBe(['projects', 'services']);
+
+    app(ModuleState::class)->setModule('projects', true);
+    app(ModuleState::class)->setModule('services', true);
+    $schema = freshApplication()->make(SchemaRepository::class)->get();
+    expect(array_keys($schema->types))->toContain('project', 'service')
+        ->and(array_keys($schema->taxonomies))->toContain('industry')->not->toContain('iparag')
+        ->and($schema->problems)->toBe([]);
+});
+
 test('only developers manage the modules', function (): void {
     foreach ([User::factory()->admin()->create(), User::factory()->create()] as $user) {
         $this->actingAs($user);
         $this->get('/admin/system/modules')->assertForbidden();
         $this->put('/admin/system/modules/blog', ['enabled' => false])->assertForbidden();
         $this->put('/admin/system/modules/types/referencia', ['enabled' => false])->assertForbidden();
+        $this->delete('/admin/system/modules/blog/offer')->assertForbidden();
     }
 
     expect(app(Modules::class)->isEnabled('blog'))->toBeTrue();

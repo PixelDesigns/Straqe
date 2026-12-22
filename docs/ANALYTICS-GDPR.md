@@ -81,7 +81,7 @@ Egy ügyféloldalnak kell egy sütisáv, amely csak hozzájárulás után engedi
 **Elkészült (2026-12-18, D-099):**
 - Kikapcsolható **Hozzászólások** modul (`app/Comments`, a Blog modulra épül); tábla: `comments` (bejegyzés, szülő, név, e-mail, szöveg, állapot, értesítés, leiratkozó token, nyelv).
 - A nyilvános oldalon minden blogbejegyzés alá kerül (alapkinézet és builder-sablon alá is): jóváhagyott hozzászólások szálanként, „Válasz” link (`?valasz=…`, ilyenkor az oldal nem kerül gyorsítótárba), űrlap név, e-mail (nem jelenik meg), szöveg és „kérek e-mailt a válaszokról” mezővel; hibánál a kitöltött értékekkel jön vissza. Szövegek magyarul, angolul, németül.
-- Blogbejegyzések → **Hozzászólások** (`comments.moderate`, alapból adminisztrátor és szerkesztő): Jóváhagyásra vár / Jóváhagyott / Spam fülek; jóváhagyás, visszavonás, spam, törlés, válasz (azonnal megjelenik a válaszoló nevével, és jóváhagyja a megválaszolt hozzászólást).
+- Bejegyzések → **Hozzászólások** (`comments.moderate`, alapból adminisztrátor és szerkesztő): Jóváhagyásra vár / Jóváhagyott / Spam fülek; jóváhagyás, visszavonás, spam, törlés, válasz (azonnal megjelenik a válaszoló nevével, és jóváhagyja a megválaszolt hozzászólást).
 - E-mailek: új hozzászólás a webhely címére (`mail.from_address`); válaszról a hozzászólónak, ha kérte, leiratkozó linkkel (`/hozzaszolas/leiratkozas/{token}`).
 - GDPR: az Adatvédelem oldal megtalálja, kiadja és törli (bővítési pont: `CommentData`).
 

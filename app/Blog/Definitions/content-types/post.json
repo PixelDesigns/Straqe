@@ -1,8 +1,8 @@
 {
     "key": "post",
     "label": {
-        "singular": { "hu": "Blogbejegyzés", "en": "Blog post" },
-        "plural": { "hu": "Blogbejegyzések", "en": "Blog posts" }
+        "singular": { "hu": "Bejegyzés", "en": "Post" },
+        "plural": { "hu": "Bejegyzések", "en": "Posts" }
     },
     "icon": "newspaper",
     "hierarchical": false,

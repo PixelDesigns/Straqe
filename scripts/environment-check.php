@@ -1,6 +1,6 @@
 <?php
 /**
- * Environment check for the CMS (cPanel hosting)
+ * Environment check for Straqe (cPanel hosting)
  *
  * How to use it:
  *   1. Change the value of ACCESS_TOKEN to a long, random text.
@@ -47,7 +47,7 @@ const HUNGARIAN = [
     'Settings' => 'Beállítások',
     'Goal: at least 256M.' => 'Cél: legalább 256M.',
     'Goal: at least 60 seconds.' => 'Cél: legalább 60 másodperc.',
-    'The CMS uploads in pieces, but above 32M it is more comfortable.' => 'A CMS darabolt feltöltést használ, de 32M felett kényelmesebb.',
+    'Straqe uploads in pieces, but above 32M it is more comfortable.' => 'A Straqe darabolt feltöltést használ, de 32M felett kényelmesebb.',
     'It should be at least as large as upload_max_filesize.' => 'Legyen legalább akkora, mint az upload_max_filesize.',
     'Goal: at least 3000.' => 'Cél: legalább 3000.',
     '(not set)' => '(nincs beállítva)',
@@ -56,7 +56,7 @@ const HUNGARIAN = [
     '(none)' => '(nincs)',
     'Functions' => 'Függvények',
     'DISABLED' => 'TILTVA',
-    'Fine: the CMS does not rely on it.' => 'A CMS nem támaszkodhat rá – ezt a Claude Code-nak tudnia kell.',
+    'Fine: Straqe does not rely on it.' => 'Rendben van: a Straqe nem támaszkodik rá.',
     'File system' => 'Fájlrendszer',
     'Folder of the script' => 'Szkript könyvtára',
     'Document root writable' => 'Document root írható',
@@ -67,7 +67,7 @@ const HUNGARIAN = [
     'Creating symlinks' => 'Symlink létrehozása',
     'works' => 'működik',
     'does not work' => 'nem működik',
-    'Fine: the CMS does not need symlinks.' => 'Rendben van: a CMS úgy készül, hogy ne igényeljen symlinket.',
+    'Fine: Straqe does not need symlinks.' => 'Rendben van: a Straqe úgy készül, hogy ne igényeljen symlinket.',
     'Temporary folder' => 'Ideiglenes könyvtár',
     'Free space (if available)' => 'Szabad hely (ha lekérdezhető)',
     '(not available)' => '(nem lekérdezhető)',
@@ -92,7 +92,7 @@ const HUNGARIAN = [
     'skipped' => 'kihagyva',
     'Fill in the DB_* constants to turn it on.' => 'A DB_* konstansok kitöltésével bekapcsolható.',
     'Cron: cPanel → Cron Jobs. Can it run every minute (* * * * *)? If not, how often at most?' => 'Cron: cPanel → Cron Jobs. Beállítható-e percenkénti futás (* * * * *)? Ha nem, mi a legkisebb gyakoriság?',
-    'SSH: does this plan have SSH access? (The CMS works without it, this is only for information.)' => 'SSH: van-e SSH hozzáférés ennél a csomagnál? (A CMS SSH nélkül is működni fog, csak az infó kell.)',
+    'SSH: does this plan have SSH access? (Straqe works without it, this is only for information.)' => 'SSH: van-e SSH hozzáférés ennél a csomagnál? (A Straqe SSH nélkül is működni fog, csak az infó kell.)',
     'Document root: can the root folder of the main domain be changed (e.g. to public_html/public), or only that of subdomains and addon domains?' => 'Document root: a fődomain gyökérkönyvtára átállítható-e (pl. public_html/public), vagy csak aldomain/addon domain esetén?',
     'PHP version selector: which is the newest PHP version you can choose?' => 'PHP verzióválasztó: melyik a legújabb választható PHP verzió?',
     'WARNING' => 'FIGYELEM',
@@ -228,7 +228,7 @@ add('Settings', 'max_execution_time', ($maxExec === 0 || $maxExec >= 60) ? 'OK' 
 
 $upload = toBytes((string) ini_get('upload_max_filesize'));
 $post = toBytes((string) ini_get('post_max_size'));
-add('Settings', 'upload_max_filesize', $upload >= 32 * 1024 * 1024 ? 'OK' : 'WARNING', (string) ini_get('upload_max_filesize'), 'The CMS uploads in pieces, but above 32M it is more comfortable.');
+add('Settings', 'upload_max_filesize', $upload >= 32 * 1024 * 1024 ? 'OK' : 'WARNING', (string) ini_get('upload_max_filesize'), 'Straqe uploads in pieces, but above 32M it is more comfortable.');
 add('Settings', 'post_max_size', ($post === -1 || $post >= $upload) ? 'OK' : 'WARNING', (string) ini_get('post_max_size'), 'It should be at least as large as upload_max_filesize.');
 add('Settings', 'max_input_vars', (int) ini_get('max_input_vars') >= 3000 ? 'OK' : 'WARNING', (string) ini_get('max_input_vars'), 'Goal: at least 3000.');
 add('Settings', 'date.timezone', 'INFO', (string) (ini_get('date.timezone') ?: '(not set)'));
@@ -239,7 +239,7 @@ $disabled = disabledFunctions();
 add('Settings', 'Disabled functions', 'INFO', $disabled ? implode(', ', $disabled) : '(none)');
 foreach (['symlink', 'proc_open', 'exec', 'putenv', 'set_time_limit', 'ignore_user_abort', 'flock', 'fsockopen'] as $fn) {
     $available = function_exists($fn) && ! in_array($fn, $disabled, true);
-    add('Functions', $fn, $available ? 'OK' : 'INFO', $available ? 'available' : 'DISABLED', $available ? '' : 'Fine: the CMS does not rely on it.');
+    add('Functions', $fn, $available ? 'OK' : 'INFO', $available ? 'available' : 'DISABLED', $available ? '' : 'Fine: Straqe does not rely on it.');
 }
 
 // --- File system -----------------------------------------------------------
@@ -270,7 +270,7 @@ if (function_exists('symlink') && ! in_array('symlink', $disabled, true)) {
     @unlink($link);
     @rmdir($target);
 }
-add('File system', 'Creating symlinks', $symlinkWorks ? 'OK' : 'INFO', $symlinkWorks ? 'works' : 'does not work', $symlinkWorks ? '' : 'Fine: the CMS does not need symlinks.');
+add('File system', 'Creating symlinks', $symlinkWorks ? 'OK' : 'INFO', $symlinkWorks ? 'works' : 'does not work', $symlinkWorks ? '' : 'Fine: Straqe does not need symlinks.');
 
 $tmp = sys_get_temp_dir();
 add('File system', 'Temporary folder', is_writable($tmp) ? 'OK' : 'WARNING', $tmp);
@@ -342,7 +342,7 @@ if (DB_NAME !== '') {
 
 $manual = [
     'Cron: cPanel → Cron Jobs. Can it run every minute (* * * * *)? If not, how often at most?',
-    'SSH: does this plan have SSH access? (The CMS works without it, this is only for information.)',
+    'SSH: does this plan have SSH access? (Straqe works without it, this is only for information.)',
     'Document root: can the root folder of the main domain be changed (e.g. to public_html/public), or only that of subdomains and addon domains?',
     'PHP version selector: which is the newest PHP version you can choose?',
 ];

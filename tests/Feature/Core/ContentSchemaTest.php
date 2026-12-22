@@ -40,7 +40,7 @@ test('a new type only needs a file', function (): void {
 });
 
 test('without a site folder the built-in types and those of the modules are there', function (): void {
-    expect(array_keys(($this->load)()->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'section_template', 'type_template', 'product']);
+    expect(array_keys(($this->load)()->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'section_template', 'type_template', 'project', 'service', 'product']);
 });
 
 test('a site file extends a built-in type', function (): void {

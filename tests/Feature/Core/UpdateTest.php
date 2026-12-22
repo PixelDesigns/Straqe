@@ -79,7 +79,7 @@ test('a manipulated package is refused', function (Closure $build, string $error
     'old version' => [fn () => ($this->build)(['version' => '1.0.0']), 'nem újabb'],
     'newer PHP' => [fn () => ($this->build)(['requires' => ['php' => '99.0.0']]), 'PHP 99.0.0'],
     'newer MariaDB' => [fn () => ($this->build)(['requires' => ['mariadb' => '99.0.0']]), 'MariaDB 99.0.0'],
-    'path outside' => [fn () => ($this->build)(['contents' => ['../x.php' => 'x']]), 'nem a CMS'],
+    'path outside' => [fn () => ($this->build)(['contents' => ['../x.php' => 'x']]), 'nem a Straqe'],
 ]);
 
 test('paths', function (string $path, bool $safe): void {

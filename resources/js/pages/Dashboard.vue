@@ -2,9 +2,10 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { t } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
-import type { DashboardCard } from '@/types/ui';
+import type { DashboardCard, ModuleOffer } from '@/types/ui';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard.vue';
 import ModuleCards from '@/components/dashboard/ModuleCards.vue';
+import ModuleOffers from '@/components/dashboard/ModuleOffers.vue';
 import PinnedCard from '@/components/dashboard/PinnedCard.vue';
 
 defineOptions({
@@ -15,6 +16,7 @@ defineOptions({
 
 defineProps<{
     problemCount: number;
+    offers: ModuleOffer[];
     cards: DashboardCard[];
     analytics: { canView: boolean; canSetUp: boolean };
 }>();
@@ -32,6 +34,11 @@ const page = usePage();
         <p class="mt-1 max-w-prose text-sm text-muted-foreground">
             {{ t('dashboard.text') }}
         </p>
+        <ModuleOffers
+            v-if="offers.length"
+            :offers="offers"
+            class="mt-6 max-w-5xl"
+        />
         <p
             v-if="problemCount > 0"
             class="mt-6 flex max-w-prose flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"

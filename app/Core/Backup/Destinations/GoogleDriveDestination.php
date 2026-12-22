@@ -144,7 +144,7 @@ final readonly class GoogleDriveDestination extends CloudDestination
     private function folder(): string
     {
         $host = (string) parse_url(config()->string('app.url'), PHP_URL_HOST);
-        $name = "CMS backups – {$host}";
+        $name = "Straqe backups – {$host}";
 
         // The second one is the name before 0.16: an account connected then keeps its folder.
         foreach ([$name, "CMS mentések – {$host}"] as $folder) {

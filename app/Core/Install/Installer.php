@@ -7,6 +7,7 @@ namespace App\Core\Install;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\Role;
 use App\Core\Models\UserStatus;
+use App\Core\Modules\Modules;
 use App\Core\Settings\Settings;
 use App\Core\Users\UserService;
 use Illuminate\Support\Facades\Artisan;
@@ -21,6 +22,7 @@ final readonly class Installer
         private Settings $settings,
         private UserService $users,
         private ActivityLogger $log,
+        private Modules $modules,
     ) {}
 
     /**
@@ -57,6 +59,7 @@ final readonly class Installer
             ]);
         });
 
+        $this->modules->startNewSite();
         $this->installation->markInstalled();
         $this->code->forget();
     }

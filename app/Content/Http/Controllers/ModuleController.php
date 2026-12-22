@@ -8,6 +8,7 @@ use App\Content\Models\Entry;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
+use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\Modules;
 use App\Core\Modules\ModuleState;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,15 @@ class ModuleController
         $this->modules->set($module, $request->boolean('enabled'), $this->user($request));
 
         return $this->done();
+    }
+
+    /** The dashboard does not offer it any more. */
+    public function hideOffer(ModuleOffers $offers, string $module): RedirectResponse
+    {
+        abort_unless(isset($this->modules->all()[$module]), 404);
+        $offers->hide($module);
+
+        return back();
     }
 
     public function updateType(Request $request, SchemaRepository $schema, string $type): RedirectResponse

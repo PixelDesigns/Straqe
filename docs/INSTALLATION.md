@@ -81,7 +81,7 @@ A saját név azért kell, mert a `localhost` sütijei minden porton közösek: 
 scripts/build-release.sh
 ```
 
-Az eredmény a `release/cms-{verzió}.zip`. A verzió a `VERSION` fájlból jön. A csomag mindig az utolsó commitból készül, ezért nem mentett változtatásokkal a szkript megáll.
+Az eredmény a `release/straqe-{verzió}.zip`. A verzió a `VERSION` fájlból jön. A csomag mindig az utolsó commitból készül, ezért nem mentett változtatásokkal a szkript megáll.
 
 ## 3. Telepítés tárhelyre (SSH nélkül)
 

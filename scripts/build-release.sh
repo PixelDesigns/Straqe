@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds release/cms-<version>.zip from the last commit (spec 11.1).
+# Builds release/straqe-<version>.zip from the last commit (spec 11.1).
 # The zip holds everything the server needs: no Composer, Node.js or SSH there.
 set -euo pipefail
 
@@ -52,11 +52,11 @@ php "$root/scripts/build-manifest.php" "$target"
 php "$root/scripts/release-key.php" sign "$target"
 
 mkdir -p "$root/release"
-zip_file=$root/release/cms-$version.zip
+zip_file=$root/release/straqe-$version.zip
 rm -f "$zip_file"
 (cd "$target" && zip -qr -X "$zip_file" .)
 
-echo "release/cms-$version.zip ($(du -h "$zip_file" | cut -f1 | tr -d ' '))"
+echo "release/straqe-$version.zip ($(du -h "$zip_file" | cut -f1 | tr -d ' '))"
 
 # The one-file installer, with the key that checks the releases.
 key=$(sed -n "s/.*'release_public_key' => '\([^']*\)'.*/\1/p" "$root/config/cms.php")

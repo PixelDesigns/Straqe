@@ -29,7 +29,7 @@ beforeEach(function (): void {
     ];
     $this->package = function (array $files, ?callable $change = null): string {
         $manifest = json_encode(['version' => '9.9.9', 'requires' => ['php' => '8.4.0', 'mariadb' => '10.11.0'], 'files' => array_map(fn (string $text): string => hash('sha256', $text), $files)], JSON_UNESCAPED_SLASHES);
-        $file = $this->web.'/cms-9.9.9.zip';
+        $file = $this->web.'/straqe-9.9.9.zip';
         $zip = new ZipArchive;
         $zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $zip->addFromString('manifest.json', $manifest);

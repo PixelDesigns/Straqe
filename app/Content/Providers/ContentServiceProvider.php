@@ -28,6 +28,7 @@ use App\Content\Views\TypeViews;
 use App\Core\Access\CapabilityRegistry;
 use App\Core\Backup\Restored;
 use App\Core\Install\Installation;
+use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\ModulesChanged;
 use App\Core\Modules\ModuleState;
 use App\Core\Navigation\Navigation;
@@ -130,6 +131,10 @@ class ContentServiceProvider extends ServiceProvider
                 __('system.hints.schema'),
             );
         }));
+
+        $this->callAfterResolving(ModuleOffers::class, fn (ModuleOffers $offers) => $offers->skipWhen(
+            fn (string $address): bool => $this->app->make(SchemaRepository::class)->siteTypeAt($address) !== null,
+        ));
 
         // A switched type disappears from the menu at once.
         Event::listen(fn (ModulesChanged $event) => $this->app->make(SchemaRepository::class)->refresh());

@@ -1,0 +1,55 @@
+{
+    "key": "project",
+    "label": {
+        "singular": { "hu": "Referencia", "en": "Project" },
+        "plural": { "hu": "Referenciák", "en": "Projects" }
+    },
+    "icon": "briefcase",
+    "hierarchical": false,
+    "public": true,
+    "url": { "prefix": "/referenciak" },
+    "supports": ["revisions", "scheduling", "author", "password"],
+    "taxonomies": ["industry"],
+    "fields": [
+        {
+            "key": "client",
+            "type": "text",
+            "label": { "hu": "Ügyfél neve", "en": "Name of the client" },
+            "indexed": true,
+            "max": 120,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "year",
+            "type": "number",
+            "label": { "hu": "Év", "en": "Year" },
+            "indexed": true,
+            "min": 1900,
+            "max": 2100,
+            "step": 1,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "description",
+            "type": "richtext",
+            "label": { "hu": "Leírás", "en": "Description" },
+            "editable_by": "client"
+        },
+        {
+            "key": "gallery",
+            "type": "media",
+            "label": { "hu": "Galéria", "en": "Gallery" },
+            "multiple": true,
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "website",
+            "type": "link",
+            "label": { "hu": "Weboldal", "en": "Website" },
+            "editable_by": "client"
+        }
+    ]
+}

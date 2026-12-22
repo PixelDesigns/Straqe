@@ -10,7 +10,7 @@ return [
         'upload' => 'A feltöltés megszakadt. Válaszd ki újra a fájlt.',
         'disk' => 'Nem sikerült fájlt írni. Valószínűleg elfogyott a tárhely.',
         'not_a_zip' => 'Ez nem érvényes zip fájl, vagy a feltöltés megsérült.',
-        'not_a_release' => 'Ez nem a CMS kiadási csomagja.',
+        'not_a_release' => 'Ez nem a Straqe kiadási csomagja.',
         'unsigned' => 'A csomag nincs aláírva. A kiadási szkriptet azon a gépen futtasd, ahol a kiadási kulcs van.',
         'bad_signature' => 'A csomag aláírása nem érvényes. Nem a te kulcsoddal készült, vagy módosították.',
         'not_newer' => 'A csomag verziója :version, ami nem újabb a mostaninál (:current).',

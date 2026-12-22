@@ -40,6 +40,15 @@ export type LeadSourceRow = {
     gclid: string | null;
 };
 
+/** App\Core\Modules\ModuleOffers::all() */
+export type ModuleOffer = {
+    key: string;
+    name: string;
+    description: string;
+    icon: string;
+    requires: string[];
+};
+
 /** App\Core\Dashboard\DashboardCard */
 export type DashboardCard = {
     title: string;

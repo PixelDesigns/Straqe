@@ -59,9 +59,16 @@ final class SchemaRepository
         return 'site';
     }
 
+    /** The type of the site that is on and lives at this address. */
+    public function siteTypeAt(string $address): ?ContentType
+    {
+        return array_find($this->get()->types, fn (ContentType $type): bool => $type->public && $type->urlPrefix === $address && $this->origin($type->key) === 'site');
+    }
+
     private function withoutDisabled(Schema $schema): Schema
     {
         $disabled = $this->modules?->disabledTypes() ?? [];
+        $disabled = [...$disabled, ...$this->overruled(array_diff_key($schema->types, array_flip($disabled)))];
 
         if ($disabled === []) {
             return $schema;
@@ -76,6 +83,36 @@ final class SchemaRepository
         );
 
         return new Schema($types, $taxonomies, $schema->problems);
+    }
+
+    /**
+     * Two types cannot share an address: the site's own goes before that of a
+     * module (its own "references" were there before the Projects module).
+     *
+     * @param  array<string, ContentType>  $types
+     * @return list<string>
+     */
+    private function overruled(array $types): array
+    {
+        $byAddress = [];
+
+        foreach ($types as $type) {
+            if ($type->public && $type->urlPrefix !== '') {
+                $byAddress[$type->urlPrefix][] = $type->key;
+            }
+        }
+
+        $overruled = [];
+
+        foreach (array_filter($byAddress, fn (array $keys): bool => count($keys) > 1) as $keys) {
+            $origins = array_combine($keys, array_map($this->origin(...), $keys));
+
+            if (in_array('site', $origins, true)) {
+                array_push($overruled, ...array_keys($origins, 'module', true));
+            }
+        }
+
+        return $overruled;
     }
 
     public function refresh(): void

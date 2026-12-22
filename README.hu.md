@@ -1,4 +1,4 @@
-# Straqe CMS
+# Straqe
 
 [English](README.md) · **Magyar**
 
@@ -12,7 +12,7 @@ Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépí
 
 **Weboldalhoz ne a zöld „Code → Download ZIP” gombot használd.** Az a forráskód, önmagában nem működik.
 
-1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `cms-x.y.z.zip` és az `installer.php` fájlt.
+1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `straqe-x.y.z.zip` és az `installer.php` fájlt.
 2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
 3. Mindkét fájlt töltsd fel kicsomagolás nélkül az üres `public_html` mappába.
 4. Nyisd meg: `https://a-domained.hu/installer.php`. Ellenőrzi a tárhelyet és a csomag aláírását, majd kicsomagolja.
@@ -25,7 +25,7 @@ A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALL
 
 ## Funkciók
 
-A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható.
+A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenciák, a szolgáltatások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható, és a kezdőlap felkínálja, ami ki van kapcsolva.
 
 ### Tartalom
 

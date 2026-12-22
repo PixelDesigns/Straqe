@@ -55,7 +55,7 @@ test('a menu is saved as a tree and shown with addresses, hiding what a visitor 
     $tree = app(MenuTree::class)->resolve($menu->id);
 
     expect(MenuItem::query()->count())->toBe(7)
-        ->and(array_column($tree['items'], 'label'))->toBe(['Főoldal', 'Kik vagyunk', 'Blogbejegyzések', 'Partner', 'Továbbiak'])
+        ->and(array_column($tree['items'], 'label'))->toBe(['Főoldal', 'Kik vagyunk', 'Bejegyzések', 'Partner', 'Továbbiak'])
         ->and(array_column($tree['items'], 'url'))->toBe(['/', $about->path, '/blog', 'https://pelda.hu', null])
         ->and(array_column($tree['items'][1]['children'], 'label'))->toBe(['Csapat'])
         ->and($tree['items'][3]['new_tab'])->toBeTrue()

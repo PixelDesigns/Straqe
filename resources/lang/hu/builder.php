@@ -22,7 +22,7 @@ return [
         'class_saved' => 'Az osztályt elmentettük.',
         'class_deleted' => 'Az osztályt töröltük. Az elemekről a következő mentéskor tűnik el.',
         'imported' => 'A design rendszert betöltöttük. A betűtípusfájlokat töltsd fel újra, és válaszd ki őket.',
-        'bad_import' => 'Ez nem a CMS-ből exportált design-fájl.',
+        'bad_import' => 'Ez nem a Straqe-ból exportált design-fájl.',
         'bad_key' => 'A(z) „:key” név nem használható: kisbetűvel kezdődjön, és csak kisbetűt, számot, kötőjelet tartalmazzon. Egy név csak egyszer szerepelhet.',
         'bad_color' => '„:key”: a(z) :value nem szín.',
         'bad_variable' => '„:key”: a(z) :value nem használható érték.',

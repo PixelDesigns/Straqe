@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * One-file installer.
  *
- * Upload this file and a release zip (cms-x.y.z.zip) into the web root, then
+ * Upload this file and a release zip (straqe-x.y.z.zip) into the web root, then
  * open /installer.php. It checks the server, the signature of the zip and every
  * file in it, unpacks it in pieces (layout A or B, docs/INSTALLATION.md), and
  * hands over to the web installer at /install. Then it deletes itself and the
@@ -45,7 +45,7 @@ const INSTALLER_HUNGARIAN = [
     'These files are already here: %s.' => 'Ezek a fájlok már itt vannak: %s.',
     'The installer stops here so that nothing gets overwritten. Upload it again into an empty folder (cPanel\'s default <code>index.html</code> and <code>cgi-bin</code> may stay).' => 'Hogy semmi ne íródjon felül, a telepítő itt megáll. Üres mappába (a cPanel alap <code>index.html</code>-je és a <code>cgi-bin</code> maradhat) töltsd fel újra.',
     'There is nothing to install' => 'Nincs mit telepíteni',
-    'Upload the release package (<code>cms-…zip</code>) here, next to <code>installer.php</code>, and reload the page.' => 'Töltsd fel ide, az <code>installer.php</code> mellé a kiadási csomagot (<code>cms-…zip</code>), és töltsd újra az oldalt.',
+    'Upload the release package (<code>straqe-…zip</code>) here, next to <code>installer.php</code>, and reload the page.' => 'Töltsd fel ide, az <code>installer.php</code> mellé a kiadási csomagot (<code>straqe-…zip</code>), és töltsd újra az oldalt.',
     'The package cannot be installed' => 'A csomag nem telepíthető',
     'The installation is already running' => 'A telepítés már fut',
     'It was started in another browser. If that was interrupted, you can restart it from here in ten minutes.' => 'Egy másik böngészőben elindították. Ha az megszakadt, tíz perc múlva innen újraindítható.',
@@ -109,8 +109,8 @@ function installer_zip(string $dir): ?string
     $found = null;
     $version = '0';
 
-    foreach (glob($dir.'/cms-*.zip') ?: [] as $file) {
-        if (preg_match('/cms-(\d+\.\d+\.\d+)\.zip$/', $file, $match) === 1 && version_compare($match[1], $version, '>')) {
+    foreach (glob($dir.'/straqe-*.zip') ?: [] as $file) {
+        if (preg_match('/straqe-(\d+\.\d+\.\d+)\.zip$/', $file, $match) === 1 && version_compare($match[1], $version, '>')) {
             $found = $file;
             $version = $match[1];
         }
@@ -373,7 +373,7 @@ function installer_main(): void
     }
 
     if ($zipFile === null) {
-        installer_page('<h1>'.installer_t('There is nothing to install').'</h1><p>'.installer_t('Upload the release package (<code>cms-…zip</code>) here, next to <code>installer.php</code>, and reload the page.').'</p>');
+        installer_page('<h1>'.installer_t('There is nothing to install').'</h1><p>'.installer_t('Upload the release package (<code>straqe-…zip</code>) here, next to <code>installer.php</code>, and reload the page.').'</p>');
 
         return;
     }

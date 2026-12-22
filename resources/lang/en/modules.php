@@ -10,7 +10,7 @@ return [
     ],
     'blog' => [
         'name' => 'Blog',
-        'description' => 'Blog posts, categories and tags.',
+        'description' => 'Posts, categories and tags.',
     ],
     'builder' => [
         'name' => 'Builder',
@@ -18,15 +18,23 @@ return [
     ],
     'comments' => [
         'name' => 'Comments',
-        'description' => 'Comments under the blog posts, with approval and replies.',
+        'description' => 'Comments under the posts, with approval and replies.',
     ],
     'forms' => [
         'name' => 'Forms',
         'description' => 'Contact and quote request forms, submissions, spam protection.',
     ],
+    'projects' => [
+        'name' => 'Projects',
+        'description' => 'Finished work with its industry, a gallery and the name of the client.',
+    ],
+    'services' => [
+        'name' => 'Services',
+        'description' => 'What you offer, with a description, an image and a price, in a tree.',
+    ],
     'shop' => [
         'name' => 'Web shop',
-        'description' => 'Products, cart, checkout and orders, with cash on delivery, bank transfer and online payment.',
+        'description' => 'Products, cart, checkout and orders, with online payment, invoicing and pickup points.',
     ],
     'languages' => [
         'name' => 'Multiple languages',

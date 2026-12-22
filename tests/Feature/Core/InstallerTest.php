@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Install\EnvironmentFile;
 use App\Core\Install\InstallCode;
 use App\Core\Models\User;
+use App\Core\Modules\ModuleState;
 use App\Core\Settings\Settings;
 use Dotenv\Dotenv;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,8 @@ beforeEach(function (): void {
         'cms.installed_file' => $this->directory.'/installed.json',
         'cms.install_code_file' => $this->directory.'/install-code.txt',
     ]);
+    // The installer writes what a new site begins without.
+    app()->instance(ModuleState::class, new ModuleState($this->directory.'/modules.json'));
 });
 
 afterEach(fn () => File::deleteDirectory($this->directory));
@@ -89,6 +92,8 @@ test('the whole installation', function () use ($site, $account): void {
             'APP_URL' => config('app.url'),
             'DB_DATABASE' => 'cms_testing',
         ]);
+
+    expect(json_decode(File::get($this->directory.'/modules.json'), true)['modules'])->toBe(['comments', 'languages']);
 
     // Locked for good, and the code is gone.
     expect(is_file($this->directory.'/install-code.txt'))->toBeFalse();

@@ -10,7 +10,7 @@ return [
     ],
     'blog' => [
         'name' => 'Blog',
-        'description' => 'Blogbejegyzések, kategóriák és címkék.',
+        'description' => 'Bejegyzések, kategóriák és címkék.',
     ],
     'builder' => [
         'name' => 'Builder',
@@ -18,15 +18,23 @@ return [
     ],
     'comments' => [
         'name' => 'Hozzászólások',
-        'description' => 'Hozzászólások a blogbejegyzések alatt, jóváhagyással és válaszokkal.',
+        'description' => 'Hozzászólások a bejegyzések alatt, jóváhagyással és válaszokkal.',
     ],
     'forms' => [
         'name' => 'Űrlapok',
         'description' => 'Kapcsolati és ajánlatkérő űrlapok, beküldések, spamvédelem.',
     ],
+    'projects' => [
+        'name' => 'Referenciák',
+        'description' => 'Elkészült munkák iparággal, képgalériával és az ügyfél nevével.',
+    ],
+    'services' => [
+        'name' => 'Szolgáltatások',
+        'description' => 'A szolgáltatásaid leírással, képpel és árral, alszolgáltatásokkal is.',
+    ],
     'shop' => [
         'name' => 'Webshop',
-        'description' => 'Termékek, kosár, pénztár és rendelések, utánvéttel és átutalással.',
+        'description' => 'Termékek, kosár, pénztár és rendelések, online fizetéssel, számlázással és csomagpontokkal.',
     ],
     'languages' => [
         'name' => 'Többnyelvűség',

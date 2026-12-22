@@ -66,7 +66,7 @@ test('the menu only shows what the user may open, grouped into submenus', functi
 
     expect($titles(User::factory()->create()))->toBe([
         'Kezdőlap', 'Oldalak',
-        'Blogbejegyzések › Összes', 'Blogbejegyzések › Kategóriák', 'Blogbejegyzések › Címkék', 'Blogbejegyzések › Hozzászólások',
+        'Bejegyzések › Összes', 'Bejegyzések › Kategóriák', 'Bejegyzések › Címkék', 'Bejegyzések › Hozzászólások',
         'Webshop › Rendelések', 'Webshop › Vevők', 'Webshop › Elállások', 'Webshop › Termékek', 'Webshop › Termékkategóriák', 'Webshop › Kuponok', 'Webshop › Import és export',
         'Referenciák › Összes', 'Referenciák › Iparágak',
         'Szolgáltatások', 'Médiatár', 'Űrlapok',

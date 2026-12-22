@@ -19,6 +19,7 @@ use App\Core\Leads\LeadReport;
 use App\Core\Leads\LeadSources;
 use App\Core\Listeners\RecordAuthenticationActivity;
 use App\Core\Models\User;
+use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\ModuleState;
 use App\Core\Navigation\Navigation;
 use App\Core\Privacy\PersonalData;
@@ -52,6 +53,7 @@ class CoreServiceProvider extends ServiceProvider
 
             return $folders;
         });
+        $this->app->singleton(ModuleOffers::class);
         $this->app->singleton(ModuleState::class, fn (): ModuleState => new ModuleState(
             config()->string('cms.modules_file'),
             config('cms.optional_modules') === true ? [] : array_keys(array_filter(config()->array('modules', []), fn (mixed $module): bool => is_array($module) && ($module['optional'] ?? false) === true)),
@@ -149,6 +151,7 @@ class CoreServiceProvider extends ServiceProvider
         $settings->define('site.date_format', 'numeric');
         // The square icon of the admin: its menu and its browser tab. Empty: the built-in one.
         $settings->define('admin.icon', '');
+        $settings->define(ModuleOffers::HIDDEN, []);
         // Where the leads come from (D-123); it needs marketing consent.
         $settings->define('leads.enabled', false);
         $settings->define('leads.conversion', '');

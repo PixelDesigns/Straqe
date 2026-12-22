@@ -57,6 +57,10 @@
         "problems": "The system status shows {count} things to do.",
         "problems_link": "Show me",
         "title": "Dashboard",
+        "offers": "More features you can switch on",
+        "offers_all": "All modules",
+        "offers_hide": "Do not show this here again",
+        "offers_with": "Switched on with it: {names}.",
         "pins": "Pinned pages",
         "pins_empty": "No pinned pages yet. Pin one with the pin icon in the editor."
     },
@@ -284,7 +288,7 @@
         "title": "Update",
         "description": "Current version: {version}",
         "development": "This is a development copy, updates are turned off here. The code is managed with Git.",
-        "choose": "Choose the zip file of the new version (cms-x.y.z.zip). Only a package signed with the release key can be installed.",
+        "choose": "Choose the zip file of the new version (straqe-x.y.z.zip). Only a package signed with the release key can be installed.",
         "file": "Release package",
         "check": "Upload and check",
         "ready_title": "Update: {from} → {to}",
@@ -1617,7 +1621,7 @@
     },
     "comments": {
         "title": "Comments",
-        "description": "The comments on blog posts. Every comment appears after approval.",
+        "description": "The comments on posts. Every comment appears after approval.",
         "tabs": {
             "pending": "Waiting for approval",
             "approved": "Approved",

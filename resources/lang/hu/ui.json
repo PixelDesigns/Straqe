@@ -57,6 +57,10 @@
         "problems": "A rendszerállapot {count} teendőt jelez.",
         "problems_link": "Megnézem",
         "title": "Kezdőlap",
+        "offers": "Ezt is tudja a rendszer",
+        "offers_all": "Összes modul",
+        "offers_hide": "Ne mutasd itt többet",
+        "offers_with": "Vele együtt bekapcsol: {names}.",
         "pins": "Kitűzött oldalak",
         "pins_empty": "Még nincs kitűzött oldal. A szerkesztőben a gombostű ikonnal tűzhetsz ki egyet."
     },
@@ -284,7 +288,7 @@
         "title": "Frissítés",
         "description": "Jelenlegi verzió: {version}",
         "development": "Ez egy fejlesztői példány, itt a frissítés ki van kapcsolva. A kódot a Git kezeli.",
-        "choose": "Válaszd ki az új verzió zip fájlját (cms-x.y.z.zip). Csak a saját kulcsoddal aláírt csomag telepíthető.",
+        "choose": "Válaszd ki az új verzió zip fájlját (straqe-x.y.z.zip). Csak a saját kulcsoddal aláírt csomag telepíthető.",
         "file": "Kiadási csomag",
         "check": "Feltöltés és ellenőrzés",
         "ready_title": "Frissítés: {from} → {to}",
@@ -1617,7 +1621,7 @@
     },
     "comments": {
         "title": "Hozzászólások",
-        "description": "A blogbejegyzések hozzászólásai. Minden hozzászólás jóváhagyás után jelenik meg.",
+        "description": "A bejegyzések hozzászólásai. Minden hozzászólás jóváhagyás után jelenik meg.",
         "tabs": {
             "pending": "Jóváhagyásra vár",
             "approved": "Jóváhagyott",

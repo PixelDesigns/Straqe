@@ -1,7 +1,7 @@
 {
-    "name": "pixeldesigns/cms",
+    "name": "pixeldesigns/straqe",
     "type": "project",
-    "description": "A CMS with a visual builder for shared hosting: Laravel, Inertia and Vue.",
+    "description": "Straqe: a content management system with a visual builder for shared hosting: Laravel, Inertia and Vue.",
     "license": "GPL-3.0-or-later",
     "require": {
         "php": "^8.4",
