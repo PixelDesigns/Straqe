@@ -1,0 +1,71 @@
+{
+    "tree": [
+        {
+            "id": "card69",
+            "type": "link-box",
+            "settings": {},
+            "style": {
+                "base": {
+                    "clip-path": "polygon(0 0, 100% 0, 100% 88%, 0 100%)"
+                }
+            },
+            "children": [
+                {
+                    "id": "imgs69",
+                    "type": "heading",
+                    "settings": {
+                        "text": "x"
+                    },
+                    "style": {
+                        "base": {
+                            "filter": "grayscale(100%) blur(2px)",
+                            "backdrop-filter": "blur(12px) saturate(150%)",
+                            "mix-blend-mode": "multiply",
+                            "transition": "transform 0.3s"
+                        },
+                        ":parent-hover": {
+                            "transform": "scale(1.05)",
+                            "filter": "none"
+                        },
+                        ":hover": {
+                            "color": "#000"
+                        },
+                        "@tablet:parent-hover": {
+                            "transform": "none"
+                        }
+                    }
+                },
+                {
+                    "id": "bads69",
+                    "type": "text",
+                    "settings": {
+                        "text": "x"
+                    },
+                    "style": {
+                        "base": {
+                            "filter": "url(#x)",
+                            "clip-path": "url(a.svg)",
+                            "mix-blend-mode": "plus"
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "media": {
+        "01jfx7k2m3n4p5q6r7s8t9v0wx": {
+            "url": "/media/2026/12/foto.jpg",
+            "alt": "Nap & ég \"idézőjel\"",
+            "width": 2560,
+            "height": 1707,
+            "srcset": "/media/2026/12/foto-640x427.jpg 640w, /media/2026/12/foto.jpg 2560w"
+        },
+        "01jfx7k2m3n4p5q6r7s8t9v0wy": {
+            "url": "/media/2026/12/film.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    }
+}

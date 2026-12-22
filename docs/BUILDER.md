@@ -64,7 +64,8 @@ Elrendezés (display, flex, grid, igazítás, rés, pozíció, z-index, overflow
 ### 4.2 Töréspontok és állapotok
 
 - Asztali elsőként: az alapérték az asztali, a kisebbek felülírják. Az alapértelmezett töréspontok: tablet ≤ 991 px, mobil fekvő ≤ 767 px, mobil álló ≤ 478 px. A design rendszerben átírhatók.
-- Állapotok: `:hover`, `:focus-visible`, `:active`, és szülőelem hover-je.
+- Állapotok: egér a szülő fölött (`:parent-hover`), `:hover`, `:focus-visible`, `:active`. A szülő a közvetlen szülőelem, vagy a hivatkozás-doboz, amelyben az elem bármilyen mélyen benne van (`StyleCompiler::withState()`, TS-ben `styles.ts`).
+- Hatások (D-129): szűrő és háttér-szűrő csúszkákkal (elmosás, fényerő, kontraszt, telítettség, szürkeárnyalat; `builder/filters.ts`), „Üveghatás” gomb (elmosott háttér, a háttérszín félig átlátszóvá válik), keverési mód, kivágás kész formákkal vagy saját `clip-path` értékkel. Paritás: a `69-effects` minta.
 - A panel jelzi, melyik érték honnan jön (öröklött vagy felülírt), mint a Bricksben.
 
 ### 4.3 Globális osztályok
@@ -204,7 +205,9 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Globális osztályok** (`style_classes` tábla): a builderben az elem Stílus fülén jönnek létre. Egy osztálycímkére kattintva a panel az osztályt szerkeszti; az oldal mentése a módosított osztályokat is elmenti. A Design oldalon átnevezhetők és törölhetők, ott látszik, hány oldal használja őket.
 - **CSS-sorrend egy oldalon (fontos az M5-höz is):** 1. az elemtípusok alapstílusai (`StyleCompiler::compileDefaults`), 2. a design rendszer (`DesignCompiler`: `@font-face`, `:root`, alapstílusok, elemstílusok, osztályok), 3. az elemek saját stílusai (`compileElements`). Így egy osztály felülírja az alapértéket, az elem saját stílusa pedig mindkettőt.
 - **Exportálás és importálás:** egy `design.json` a színekkel, változókkal, betűkkel, alapstílusokkal és osztályokkal. A betűtípusfájlok nincsenek benne, azokat az új site-on újra fel kell tölteni.
-- **Másolás oldalak között:** `Cmd+C` a kijelölt elemet a vágólapra teszi a használt osztályokkal együtt, `Cmd+V` beilleszti (az osztályokat név szerint párosítja, a hiányzókat létrehozza).
+- **Másolás oldalak között:** `Cmd+C` a kijelölt elemeket a vágólapra teszi a használt osztályokkal együtt, `Cmd+V` beilleszti (az osztályokat név szerint párosítja, a hiányzókat létrehozza).
+- **Stílus másolása:** `Cmd+Alt+C` / `Cmd+Alt+V`, vagy az ecset és a henger a Stílus panel fejlécében. A saját stílus, az egyéni CSS és az osztályok kerülnek át minden kijelölt elemre, a meglévő helyére; a tartalom marad.
+- **Több elem kijelölése** (csak fejlesztőnek): `Cmd`+kattintás a fában vagy a vásznon, a fában `Shift`+kattintás egy egész sorra. Együtt mozgathatók, másolhatók, kettőzhetők, törölhetők; `Cmd+G` konténerbe csomagol, `Cmd+Shift+G` kibont. A Stílus panel az utoljára kijelölt értékeit mutatja, a módosítás mindegyikre érvényes. Ha egy elem és a szülője is ki van jelölve, a szülő számít (`topmost`). A `useBuilder` `selectedIds` a teljes kijelölés, a `selectedId` az utolsó elem.
 - **Paritás:** `tests/fixtures/builder-design` (design CSS) és a `52-classes` minta (osztálynevek az elemeken).
 
 ## 12c. Újrahasznosítás (M4.3)
@@ -220,7 +223,8 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 ## 12d. Tartalomtípus-sablonok (M4.4)
 
 - **Hol:** Webhely → Sablonok → Tartalomtípus-sablonok (`type_template`, csak fejlesztőnek). A „Melyik tartalomtípusé” mező (`for_type`) köti egy típushoz.
-- **Melyik érvényes egy bejegyzésre** (`BuilderSections::templateFor`): a bejegyzés saját választása (`template` oszlop), különben a típus legutóbb módosított sablonja. A nyilvános oldalon csak a közzétett számít (M5); a bejegyzésenkénti választó felülete később jön.
+- **Melyik érvényes egy bejegyzésre** (`BuilderSections::templateFor`): a bejegyzés saját választása (`template` oszlop), különben a típus legutóbb módosított sablonja, kivéve a „Csak ahol kiválasztják” jelölésűeket (`only_chosen`). A nyilvános oldalon csak a közzétett számít (M5).
+- **Választás bejegyzésenként (D-129):** a szerkesztő oldalsávján a „Sablon” doboz (`TemplateChoice`, `components/builder/TemplatePanel.vue`), ha a típusnak van miből választania. Csak az adott típus nem lista-sablonja választható; a bejegyzés szerkesztési joga és a `builder.content` kell hozzá. A választást az `EntryService::setTemplate()` menti, revízióval; ha a választott sablon nincs közzétéve, az automatikus érvényes.
 - **Dinamikus adat:** a szöveg-, formázottszöveg-, kép- és hivatkozásbeállítás címkéje mellett az adatbázis-ikon köti a bejegyzés egy adatához: cím, webcím, közzététel dátuma, szerző, taxonómiák, a típus mezői. Tárolva: `{"dynamic": "fields.ugyfel"}`. Csak az illő fajta választható (`DynamicData`): `text` (szöveg, dátum, szám, választás …), `html` (formázott szöveg), `media` (az első fájl), `url` (webcím, hivatkozás). Szöveg formázott szövegbe `<p>`-be csomagolva, escape-elve kerül.
 - **Minta-bejegyzés:** a builder fejlécében választható; a vászon annak az adataival rajzol, a fejléccel és lábléccel együtt.
 - **Sablon-tartalom elem** (`template-content`, csak fejlesztő): ide kerül a bejegyzés saját builder-tartalma (`sections["@content"]`). Ha a típus nem builderes, üres marad.

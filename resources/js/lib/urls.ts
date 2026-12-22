@@ -153,6 +153,8 @@ export const urls = {
     siteMedia: url('site/media'),
     builder: (type: string, id: string, action = ''): string =>
         url(`builder/${type}/${id}/${action}`),
+    entryTemplate: (type: string, id: string): string =>
+        url(`entry-template/${type}/${id}`),
     builderMedia: url('builder-media'),
     builderSections: url('builder-sections'),
     builderQueries: url('builder-queries'),

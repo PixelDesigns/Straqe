@@ -13,11 +13,15 @@ function drop(event: DragEvent): void {
     const newType = event.dataTransfer?.getData('application/x-builder-new');
     const moved = event.dataTransfer?.getData('application/x-builder-node');
     const last = builder.tree.value.at(-1);
+    // Of several dragged at once the last may be one: after the one before them.
+    const target = builder.tree.value.findLast(
+        (node) => moved && builder.canDrop(moved, node.id),
+    );
 
     if (newType) {
         builder.add(newType, last?.id ?? null, last ? 'after' : 'inside');
-    } else if (moved && last && moved !== last.id) {
-        builder.move(moved, last.id, 'after');
+    } else if (moved && target) {
+        builder.move(moved, target.id, 'after');
     }
 }
 </script>
@@ -27,6 +31,7 @@ function drop(event: DragEvent): void {
         <ul
             v-if="builder.tree.value.length"
             role="tree"
+            :aria-multiselectable="builder.asDeveloper || undefined"
             :aria-label="t('builder.structure_tab')"
         >
             <StructureNode

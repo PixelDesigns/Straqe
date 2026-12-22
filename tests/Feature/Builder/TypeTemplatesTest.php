@@ -11,6 +11,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Content\Terms\TermService;
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     $this->developer = User::factory()->developer()->create();
@@ -124,4 +125,80 @@ test('content type templates are for developers only', function (): void {
         $this->get("/admin/builder/type_template/{$template->id}")->assertForbidden();
         $this->getJson("/admin/builder-sample/{$template->id}")->assertForbidden();
     }
+});
+
+test('a template only for picking is nobody\'s by itself', function (): void {
+    $usual = ($this->make)('type_template', 'Szokásos', ['for_type' => 'referencia']);
+    $this->travel(1)->minutes();
+    $special = ($this->make)('type_template', 'Kiemelt', ['for_type' => 'referencia', 'only_chosen' => true]);
+    $reference = ($this->make)('referencia', 'Pék Kft.');
+    $sections = app(BuilderSections::class);
+
+    expect($sections->templateFor($reference, publishedOnly: false)?->id)->toBe($usual->id);
+
+    $reference->template = $special->id;
+    expect($sections->templateFor($reference, publishedOnly: false)?->id)->toBe($special->id);
+});
+
+test('the editor of an entry picks its template, and a revision keeps it', function (): void {
+    $usual = ($this->make)('type_template', 'Szokásos', ['for_type' => 'referencia']);
+    $usual->status = EntryStatus::Published;
+    $usual->save();
+    $reference = ($this->make)('referencia', 'Pék Kft.');
+    $panel = fn () => collect($this->get("/admin/content/referencia/{$reference->id}")->assertOk()->viewData('page')['props']['panels'])->firstWhere('component', 'template')['data'] ?? null;
+
+    // The one template every entry gets is no choice.
+    expect($panel())->toBeNull();
+
+    $special = ($this->make)('type_template', 'Kiemelt', ['for_type' => 'referencia', 'only_chosen' => true]);
+    ($this->make)('type_template', 'Lista', ['for_type' => 'referencia', 'kind' => 'archive']);
+    $page = ($this->make)('type_template', 'Oldal', ['for_type' => 'page']);
+
+    expect($panel())->toMatchArray(['value' => '', 'automatic' => 'Szokásos', 'options' => [
+        ['value' => $special->id, 'label' => 'Kiemelt', 'draft' => true],
+        ['value' => $usual->id, 'label' => 'Szokásos', 'draft' => false],
+    ]]);
+
+    $url = "/admin/entry-template/referencia/{$reference->id}";
+    $this->putJson($url, ['template' => $special->id])->assertOk();
+    expect($reference->fresh()->template)->toBe($special->id)
+        ->and($panel()['value'])->toBe($special->id)
+        ->and($reference->revisions()->latest('id')->first()->snapshot['template'])->toBe($special->id);
+
+    // Another type's, and one that does not exist.
+    $this->putJson($url, ['template' => $page->id])->assertUnprocessable()->assertJsonValidationErrors('template');
+    $this->putJson($url, ['template' => strtolower((string) Str::ulid())])->assertUnprocessable();
+
+    $this->putJson($url, ['template' => ''])->assertOk();
+    expect($reference->fresh()->template)->toBeNull();
+});
+
+test('only who may edit the entry picks its template', function (): void {
+    $template = ($this->make)('type_template', 'Kiemelt', ['for_type' => 'referencia', 'only_chosen' => true]);
+    $reference = ($this->make)('referencia', 'Pék Kft.');
+    $url = "/admin/entry-template/referencia/{$reference->id}";
+
+    $editor = fn (): User => User::factory()->role(Role::EDITOR)->withTwoFactor()->create();
+    $this->actingAs($editor())->putJson($url, ['template' => $template->id])->assertOk();
+
+    // Neither half is enough: the builder's right without the entry's, or the other way round.
+    $role = Role::query()->where('key', Role::EDITOR)->firstOrFail();
+    $all = $role->capabilities;
+
+    foreach ([['builder.content'], array_values(array_diff($all, ['builder.content']))] as $capabilities) {
+        $role->capabilities = $capabilities;
+        $role->save();
+        $this->actingAs($editor())->putJson($url, ['template' => ''])->assertForbidden();
+    }
+
+    $role->capabilities = $all;
+    $role->save();
+    $this->actingAs($editor());
+
+    // Somebody else has it open.
+    $reference->refresh();
+    $reference->locked_by = $this->developer->id;
+    $reference->locked_at = now();
+    $reference->save();
+    $this->putJson($url, ['template' => ''])->assertUnprocessable()->assertJsonValidationErrors('template');
 });

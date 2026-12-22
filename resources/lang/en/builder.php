@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'errors' => [
+        'bad_template' => 'This template is not for this content type, or it has been deleted meanwhile. Reload the page.',
         'no_poster' => 'The service gave no image for this video.',
         'too_many' => 'A page can have at most :max elements.',
         'too_deep' => 'Elements can be nested at most :max levels deep.',

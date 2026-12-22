@@ -658,6 +658,7 @@
         "state": "Állapot",
         "states": {
             "base": "Alap",
+            ":parent-hover": "Egér a szülő vagy a kártya fölött",
             ":hover": "Egér fölötte (:hover)",
             ":focus-visible": "Billentyűzetfókusz (:focus-visible)",
             ":active": "Lenyomva (:active)"
@@ -692,7 +693,7 @@
         "locked": "{name} éppen szerkeszti ezt az oldalt. Amíg ő dolgozik rajta, nem menthetsz.",
         "take_over": "Átveszem",
         "save_failed": "Nem mentettük el:",
-        "shortcuts": "Billentyűk: Cmd+S mentés, Cmd+Z visszavonás, Cmd+Shift+Z újra, Cmd+D duplikálás, Delete törlés",
+        "shortcuts": "Billentyűk: Cmd+S mentés, Cmd+Z visszavonás, Cmd+Shift+Z újra, Cmd+D duplikálás, Delete törlés, Cmd+kattintás több elem kijelölése, Cmd+G becsomagolás, Cmd+Shift+G kicsomagolás, Cmd+Alt+C / Cmd+Alt+V stílus másolása és beillesztése",
         "groups": {
             "layout": "Elrendezés",
             "text": "Szöveg",
@@ -917,7 +918,11 @@
             "opacity": "Átlátszatlanság",
             "transform": "Transzformáció",
             "transition": "Átmenet",
-            "cursor": "Kurzor"
+            "cursor": "Kurzor",
+            "filter": "Szűrő",
+            "backdrop-filter": "Háttér-szűrő",
+            "mix-blend-mode": "Keverési mód",
+            "clip-path": "Kivágás"
         },
         "classes": "Osztályok",
         "this_element": "Ez az elem",
@@ -1061,7 +1066,57 @@
             "play": "Lejátszás"
         },
         "poster_from_video": "Kép a videóból",
-        "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból."
+        "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból.",
+        "filters": {
+            "blur": "Elmosás",
+            "brightness": "Fényerő",
+            "contrast": "Kontraszt",
+            "saturate": "Telítettség",
+            "grayscale": "Szürkeárnyalat",
+            "sliders": "Csúszkák",
+            "glass": "Üveghatás",
+            "glass_help": "Elmosott, félig átlátszó háttér. Az elem mögött legyen kép vagy szín."
+        },
+        "clips": {
+            "none": "Nincs",
+            "custom": "Egyéni",
+            "circle": "Kör",
+            "ellipse": "Ellipszis",
+            "rounded": "Lekerekített",
+            "slant-bottom": "Ferde alj",
+            "slant-top": "Ferde tető",
+            "slant-both": "Ferde tető és alj",
+            "triangle": "Háromszög",
+            "diamond": "Rombusz",
+            "hexagon": "Hatszög",
+            "arrow": "Nyíl jobbra"
+        },
+        "parent_hover_help": "Akkor is érvényes, ha az egér a szülőelem vagy a körülötte lévő Hivatkozás-doboz bármely része fölött van. Így nagyítható például egy kártya képe.",
+        "copy_style": "Stílus másolása (Cmd+Alt+C)",
+        "paste_style": "Stílus beillesztése (Cmd+Alt+V)",
+        "style_copied": "A stílust a vágólapra másoltuk. Jelöld ki azokat az elemeket, amelyek megkapják, és illeszd be.",
+        "style_pasted": "A stílust beillesztettük.",
+        "paste_style_failed": "A vágólapon nincs másolt stílus.",
+        "paste_denied": "A böngésző nem engedte a vágólap olvasását.",
+        "selection": {
+            "count": "{count} elem kijelölve",
+            "help": "Cmd+kattintással veszel fel vagy veszel ki egy elemet, a szerkezetfában Shift+kattintással egy egész sort.",
+            "style_help": "A mezők az utoljára kijelölt elem értékeit mutatják, a módosítás minden kijelölt elemre érvényes.",
+            "clear": "Kijelölés megszüntetése",
+            "wrap_container": "Becsomagolás konténerbe",
+            "wrap_block": "Becsomagolás blokkba",
+            "unwrap": "Kicsomagolás",
+            "copy": "Másolás"
+        },
+        "entry_template": {
+            "title": "Sablon",
+            "help": "Melyik elrendezéssel jelenjen meg a nyilvános oldalon.",
+            "automatic": "Automatikus ({name})",
+            "automatic_none": "Automatikus (a beépített megjelenés)",
+            "draft": "piszkozat",
+            "draft_help": "Ez a sablon még piszkozat: amíg nem teszed közzé, az oldal az automatikus megjelenést kapja.",
+            "failed": "A sablont nem sikerült elmenteni."
+        }
     },
     "modules": {
         "title": "Modulok",

@@ -10,6 +10,7 @@ use App\Builder\Elements\ElementRegistry;
 use App\Builder\Rendering\LiquidRenderer;
 use App\Builder\Rendering\TemplateRenderer;
 use App\Builder\Styles\StyleCatalog;
+use App\Builder\Templates\TemplateChoice;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Models\Entry;
 use App\Content\Replace\ReplaceTargets;
@@ -63,6 +64,9 @@ class BuilderServiceProvider extends ServiceProvider
 
         $extensions->addEditorAction(fn (ContentType $type, Entry $entry, User $user): ?array => $type->supports('builder') && $user->hasCapability(self::CONTENT)
             ? ['label' => __('builder.open'), 'help' => __('builder.open_help'), 'url' => route('builder.edit', [$type->key, $entry->id], false), 'icon' => 'layout-template']
+            : null);
+        $extensions->addEditorPanel('template', fn (ContentType $type, Entry $entry, User $user): ?array => $user->hasCapability(self::CONTENT)
+            ? $this->app->make(TemplateChoice::class)->data($type, $entry)
             : null);
     }
 }

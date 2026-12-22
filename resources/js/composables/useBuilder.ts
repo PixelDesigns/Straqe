@@ -1,12 +1,15 @@
 import { computed, inject, provide, reactive, ref, watch } from 'vue';
 import type { InjectionKey } from 'vue';
 import { elementsByType } from '@/builder/definitions';
+import type { CopiedStyle } from '@/builder/clipboard';
 import { CLASS_NAME } from '@/builder/design';
 import type { Design, StyleClass } from '@/builder/design';
 import { History } from '@/builder/history';
 import {
+    contains,
     create,
     duplicate as duplicateNode,
+    duplicateAll,
     find,
     ids,
     insert,
@@ -15,7 +18,10 @@ import {
     normalize,
     remove as removeNode,
     renumber,
+    topmost,
     toPlain,
+    unwrap as unwrapNode,
+    wrap as wrapNodes,
 } from '@/builder/tree';
 import type { Position } from '@/builder/tree';
 import type {
@@ -151,7 +157,13 @@ export function createBuilder(
     /** null: the style tab edits the element, otherwise this class. */
     const styleTarget = ref<string | null>(null);
     const media = reactive<Record<string, BuilderMedia>>({ ...initialMedia });
-    const selectedId = ref<string | null>(null);
+    /** Every selected element, in the order they were picked. */
+    const selectedIds = ref<string[]>([]);
+    /** The one the panels show: the last picked. Setting it selects that one alone. */
+    const selectedId = computed<string | null>({
+        get: () => selectedIds.value.at(-1) ?? null,
+        set: (id) => (selectedIds.value = id === null ? [] : [id]),
+    });
     const hoveredId = ref<string | null>(null);
     const breakpoint = ref<Breakpoint>('desktop');
     /** "" for no state, or ":hover" … */
@@ -172,7 +184,7 @@ export function createBuilder(
         Object.fromEntries(classes.value.map((item) => [item.id, item.name])),
     );
 
-    /** Puts a class on the selected element, making it when it does not exist yet. */
+    /** Puts a class on the selected elements, making it when it does not exist yet. */
     function addClass(name: string): boolean {
         const node = selected.value;
         const clean = name.trim().replace(/^\.?c-/, '');
@@ -188,8 +200,10 @@ export function createBuilder(
             classes.value.push(found);
         }
 
-        if (!(node.classes ?? []).includes(found.id)) {
-            node.classes = [...(node.classes ?? []), found.id];
+        for (const item of selectedNodes.value) {
+            if (!(item.classes ?? []).includes(found.id)) {
+                item.classes = [...(item.classes ?? []), found.id];
+            }
         }
 
         styleTarget.value = found.id;
@@ -198,9 +212,7 @@ export function createBuilder(
     }
 
     function removeClass(id: string): void {
-        const node = selected.value;
-
-        if (node) {
+        for (const node of selectedNodes.value) {
             node.classes = (node.classes ?? []).filter((other) => other !== id);
 
             if (node.classes.length === 0) {
@@ -230,6 +242,13 @@ export function createBuilder(
             ? (find(tree.value, selectedId.value)?.node ?? null)
             : null,
     );
+    const selectedNodes = computed(() =>
+        selectedIds.value
+            .map((id) => find(tree.value, id)?.node)
+            .filter((node) => node !== undefined),
+    );
+    /** What a command works on: in document order, without elements inside a selected one. */
+    const selection = computed(() => topmost(tree.value, selectedIds.value));
     /** The key of node.style the style panel writes. */
     const variantKey = computed(() =>
         breakpoint.value === 'desktop'
@@ -304,28 +323,231 @@ export function createBuilder(
             duplicateNode(tree.value, id)?.id ?? selectedId.value;
     }
 
+    /** Adds an element to the selection or takes it out (Cmd+click). */
+    function toggleSelected(id: string): void {
+        if (!asDeveloper) {
+            selectedId.value = id;
+
+            return;
+        }
+
+        selectedIds.value = selectedIds.value.includes(id)
+            ? selectedIds.value.filter((other) => other !== id)
+            : [...selectedIds.value, id];
+    }
+
+    /** Everything between the last picked one and this, when they have the same parent (Shift+click). */
+    function selectTo(id: string): void {
+        const from = selectedId.value
+            ? find(tree.value, selectedId.value)
+            : null;
+        const to = find(tree.value, id);
+
+        if (
+            !asDeveloper ||
+            !from ||
+            !to ||
+            (from.parent?.id ?? null) !== (to.parent?.id ?? null)
+        ) {
+            toggleSelected(id);
+
+            return;
+        }
+
+        const between = from.list
+            .slice(
+                Math.min(from.index, to.index),
+                Math.max(from.index, to.index) + 1,
+            )
+            .map((node) => node.id)
+            .filter((other) => other !== id);
+        selectedIds.value = [
+            ...new Set([
+                ...selectedIds.value.filter((other) => other !== id),
+                ...between,
+                id,
+            ]),
+        ];
+    }
+
+    function removeSelected(): void {
+        const nodes = selection.value;
+        const parent = nodes[0]
+            ? (find(tree.value, nodes[0].id)?.parent?.id ?? null)
+            : null;
+        nodes.forEach((node) => removeNode(tree.value, node.id));
+        selectedId.value = parent;
+    }
+
+    function duplicateSelected(): void {
+        selectedIds.value = duplicateAll(tree.value, selectedIds.value);
+    }
+
+    /** An accordion's items and the tabs stay where they belong. */
+    const canWrap = computed(
+        () =>
+            asDeveloper &&
+            selection.value.length > 0 &&
+            selection.value.every(
+                (node) => elementsByType[node.type]?.hidden !== true,
+            ),
+    );
+
+    /** Puts the selected elements into a new container or block. */
+    function wrapSelected(type: 'container' | 'block'): boolean {
+        if (!canWrap.value) {
+            return false;
+        }
+
+        const wrapper = create(elementsByType[type], ids(tree.value), {});
+
+        if (!wrapNodes(tree.value, selectedIds.value, wrapper)) {
+            return false;
+        }
+
+        selectedId.value = wrapper.id;
+
+        return true;
+    }
+
+    /** Only a plain box: an accordion or a list means something to its children. */
+    const canUnwrap = computed(
+        () =>
+            asDeveloper &&
+            selection.value.length === 1 &&
+            elementsByType[selection.value[0].type]?.group === 'layout' &&
+            (selection.value[0].children?.length ?? 0) > 0,
+    );
+
+    /** The children stay, the box around them goes. */
+    function unwrapSelected(): boolean {
+        if (!canUnwrap.value) {
+            return false;
+        }
+
+        selectedIds.value = unwrapNode(tree.value, selection.value[0].id);
+
+        return true;
+    }
+
+    /** What moves with a dragged element: the whole selection when it is in it. */
+    function moving(id: string): string[] {
+        return selectedIds.value.includes(id)
+            ? selection.value.map((node) => node.id)
+            : [id];
+    }
+
+    /** Nothing goes into or next to itself. */
+    function canDrop(id: string, targetId: string): boolean {
+        return moving(id).every((moved) => {
+            const found = find(tree.value, moved);
+
+            return (
+                found !== null &&
+                moved !== targetId &&
+                !contains(found.node, targetId)
+            );
+        });
+    }
+
     function move(id: string, targetId: string, position: Position): boolean {
-        return moveNode(tree.value, id, targetId, position, nestable);
+        const moved = moving(id);
+
+        if (
+            !canDrop(id, targetId) ||
+            !moveNode(tree.value, moved[0], targetId, position, nestable)
+        ) {
+            return false;
+        }
+
+        // The others after it, in their order.
+        for (let index = 1; index < moved.length; index++) {
+            moveNode(
+                tree.value,
+                moved[index],
+                moved[index - 1],
+                'after',
+                nestable,
+            );
+        }
+
+        if (moved.length === 1) {
+            selectedId.value = id;
+        }
+
+        return true;
+    }
+
+    /**
+     * Classes of another page or site: matched by name, missing ones are
+     * created. Returns the ids here by the ids there.
+     */
+    function adoptClasses(copied: StyleClass[]): Map<string, string> {
+        const known = new Map<string, string>();
+
+        for (const item of copied) {
+            const found = classes.value.find((own) => own.name === item.name);
+            const own = found ?? { ...item, id: ulid() };
+
+            if (!found) {
+                classes.value.push(own);
+            }
+
+            known.set(item.id, own.id);
+        }
+
+        return known;
+    }
+
+    /** The style of another element in the place of the selected ones' own. */
+    function applyStyle(copied: CopiedStyle): void {
+        const known = adoptClasses(copied.classes);
+        const wanted = copied.nodeClasses
+            .map((id) => known.get(id))
+            .filter((id) => id !== undefined);
+
+        for (const node of selectedNodes.value) {
+            node.style = toPlain(copied.style);
+            delete node.css;
+            delete node.classes;
+
+            if (copied.css !== null) {
+                node.css = copied.css;
+            }
+
+            if (wanted.length > 0) {
+                node.classes = [...wanted];
+            }
+        }
+
+        styleTarget.value = null;
+        void loadMedia(mediaIds(selectedNodes.value));
     }
 
     /**
      * Copies of nodes from elsewhere (clipboard, section template) with ids
      * of their own: into the selected element when it can hold them,
-     * otherwise after it. Returns the first.
+     * otherwise after it, in their order. Returns the first.
      */
-    function insertCopies(nodes: BuilderNode[]): string | null {
+    function insertCopies(
+        nodes: BuilderNode[],
+        selectAll = false,
+    ): string | null {
         const taken = ids(tree.value);
-        let first: string | null = null;
+        const inside = nestable(selected.value?.type ?? '');
+        const copies: string[] = [];
 
         for (const node of normalize(toPlain(nodes))) {
             const copy = renumber(node, taken);
-            const target = selectedId.value;
+            const target = inside
+                ? selectedId.value
+                : (copies.at(-1) ?? selectedId.value);
             const placed = target
                 ? insert(
                       tree.value,
                       copy,
                       target,
-                      nestable(selected.value?.type ?? '') ? 'inside' : 'after',
+                      inside ? 'inside' : 'after',
                       nestable,
                   )
                 : false;
@@ -334,12 +556,12 @@ export function createBuilder(
                 tree.value.push(copy);
             }
 
-            first ??= copy.id;
+            copies.push(copy.id);
         }
 
-        selectedId.value = first;
+        selectedIds.value = selectAll ? copies : copies.slice(0, 1);
 
-        return first;
+        return copies[0] ?? null;
     }
 
     function insertTemplate(id: string): void {
@@ -618,9 +840,9 @@ export function createBuilder(
         if (snapshot !== null) {
             tree.value = JSON.parse(snapshot) as BuilderNode[];
 
-            if (selectedId.value && !find(tree.value, selectedId.value)) {
-                selectedId.value = null;
-            }
+            selectedIds.value = selectedIds.value.filter((id) =>
+                find(tree.value, id),
+            );
         }
     }
 
@@ -690,6 +912,20 @@ export function createBuilder(
         changedClasses,
         markClassesSaved,
         selectedId,
+        selectedIds,
+        selectedNodes,
+        selection,
+        toggleSelected,
+        selectTo,
+        removeSelected,
+        duplicateSelected,
+        canWrap,
+        wrapSelected,
+        canUnwrap,
+        unwrapSelected,
+        canDrop,
+        adoptClasses,
+        applyStyle,
         hoveredId,
         selected,
         breakpoint,

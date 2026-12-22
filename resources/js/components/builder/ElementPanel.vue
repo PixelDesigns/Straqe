@@ -6,6 +6,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { elementIcon, elementTone } from '@/builder/icons';
@@ -14,6 +15,7 @@ import { useBuilder } from '@/composables/useBuilder';
 import { t } from '@/lib/i18n';
 import ContentSettings from './ContentSettings.vue';
 import SaveSectionDialog from './SaveSectionDialog.vue';
+import SelectionActions from './SelectionActions.vue';
 
 /**
  * The left panel's top: the selected element, its menu and its content
@@ -72,6 +74,8 @@ const saving = ref<'global_section' | 'section_template' | null>(null);
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                    <SelectionActions />
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem
                         v-if="builder.selected.value.type !== 'global-section'"
                         @select="saving = 'global_section'"

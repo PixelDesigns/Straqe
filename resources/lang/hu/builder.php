@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'errors' => [
+        'bad_template' => 'Ez a sablon nem ehhez a tartalomtípushoz való, vagy időközben törölték. Töltsd újra az oldalt.',
         'no_poster' => 'A szolgáltató nem adott képet ehhez a videóhoz.',
         'too_many' => 'Egy oldalon legfeljebb :max elem lehet.',
         'too_deep' => 'Az elemek legfeljebb :max szint mélyen ágyazhatók egymásba.',

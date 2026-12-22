@@ -48,6 +48,19 @@
             "taxonomies": true,
             "editable_by": "developer",
             "width": "half"
+        },
+        {
+            "key": "only_chosen",
+            "type": "toggle",
+            "label": {
+                "hu": "Csak ahol kiválasztják",
+                "en": "Only where it is picked"
+            },
+            "help": {
+                "hu": "Egy különleges elrendezéshez: magától egyetlen bejegyzés sem kapja meg, csak az, amelyiknek a szerkesztőjében ezt választják. A lista oldalánál nincs hatása.",
+                "en": "For a special layout: no entry gets it by itself, only the ones whose editor picks it. No effect on a list page."
+            },
+            "editable_by": "developer"
         }
     ]
 }

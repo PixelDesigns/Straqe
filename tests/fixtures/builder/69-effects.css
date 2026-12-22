@@ -1,0 +1,6 @@
+.b-link-box{display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.e-card69{clip-path:polygon(0 0, 100% 0, 100% 88%, 0 100%)}
+.e-imgs69{filter:grayscale(100%) blur(2px);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);mix-blend-mode:multiply;transition:transform 0.3s}
+:where(.b-link-box):hover .e-imgs69,:hover>.e-imgs69{filter:none;transform:scale(1.05)}
+.e-imgs69:hover{color:#000}
+@media (max-width:991px){:where(.b-link-box):hover .e-imgs69,:hover>.e-imgs69{transform:none}}

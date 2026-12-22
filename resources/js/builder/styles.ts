@@ -147,6 +147,15 @@ export function compileTargets(
     return parts;
 }
 
+/** Like StyleCompiler::PARENT_HOVER: the mouse is over the parent or the card around. */
+const PARENT_HOVER = ':parent-hover';
+
+function withState(selector: string, state: string): string {
+    return state === PARENT_HOVER
+        ? `:where(.b-link-box):hover ${selector},:hover>${selector}`
+        : selector + state;
+}
+
 function rules(
     target: StyleTarget,
     breakpoint: string,
@@ -163,7 +172,7 @@ function rules(
             : '';
 
         if (declarations !== '') {
-            found.push(`${target.selector}${state}{${declarations}}`);
+            found.push(`${withState(target.selector, state)}{${declarations}}`);
         }
     }
 
@@ -197,6 +206,11 @@ function declarationsOf(
             }
 
             value = `url("${url.replace(/["\\\n]/g, '')}")`;
+        }
+
+        // Safari knew it only with the prefix until version 18.
+        if (property.name === 'backdrop-filter') {
+            declarations.push(`-webkit-${property.name}:${value}`);
         }
 
         declarations.push(`${property.name}:${value}`);

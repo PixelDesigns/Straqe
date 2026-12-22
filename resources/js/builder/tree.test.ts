@@ -4,6 +4,7 @@ import { History } from './history';
 import {
     create,
     duplicate,
+    duplicateAll,
     find,
     ids,
     insert,
@@ -11,6 +12,9 @@ import {
     newId,
     normalize,
     remove,
+    topmost,
+    unwrap,
+    wrap,
 } from './tree';
 import type { BuilderNode } from './types';
 
@@ -166,4 +170,45 @@ test('typing in quick succession is one step to undo', () => {
     expect(history.redo()).toBe('123');
     history.push('Y', 9000);
     expect(history.canRedo).toBe(false);
+});
+
+test('several elements are copied, wrapped and unwrapped together', () => {
+    const tree = [
+        node('sect01', 'section', [
+            node('aaaa01'),
+            node('bbbb01', 'block', [node('bbbb02')]),
+            node('cccc01'),
+        ]),
+    ];
+
+    // In document order, and what is inside a chosen one goes with it.
+    expect(
+        topmost(tree, ['cccc01', 'bbbb02', 'bbbb01']).map((item) => item.id),
+    ).toEqual(['bbbb01', 'cccc01']);
+
+    const copies = duplicateAll(tree, ['bbbb01', 'aaaa01']);
+    expect(copies).toHaveLength(2);
+    expect(tree[0].children?.map((item) => item.id)).toEqual([
+        'aaaa01',
+        'bbbb01',
+        ...copies,
+        'cccc01',
+    ]);
+    copies.forEach((id) => remove(tree, id));
+
+    expect(wrap(tree, ['cccc01', 'aaaa01'], node('wrap01', 'block', []))).toBe(
+        true,
+    );
+    expect(shape(tree)).toEqual([
+        [
+            'sect01',
+            [
+                ['wrap01', ['aaaa01', 'cccc01']],
+                ['bbbb01', ['bbbb02']],
+            ],
+        ],
+    ]);
+    expect(unwrap(tree, 'wrap01')).toEqual(['aaaa01', 'cccc01']);
+    expect(unwrap(tree, 'aaaa01')).toEqual([]);
+    expect(wrap(tree, ['nope01'], node('wrap02', 'block', []))).toBe(false);
 });

@@ -34,6 +34,14 @@ const target = computed(() =>
           )
         : undefined,
 );
+/** With several elements selected their styles change together (a class is one anyway). */
+const others = computed(() =>
+    target.value
+        ? []
+        : builder.selectedNodes.value
+              .filter((node) => node.id !== props.node.id)
+              .map((node) => node.style),
+);
 /** What the element type sets by itself, shown where nothing is set. */
 const defaults = computed(() =>
     elementDefaults(elementsByType[props.node.type]?.css ?? ''),
@@ -142,11 +150,24 @@ function add(): void {
                     })
                 }}
             </p>
+            <p
+                v-if="builder.state.value === ':parent-hover'"
+                class="text-xs text-muted-foreground"
+            >
+                {{ t('builder.parent_hover_help') }}
+            </p>
         </div>
+        <p
+            v-if="others.length"
+            class="rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground"
+        >
+            {{ t('builder.selection.style_help') }}
+        </p>
 
         <StyleMapEditor
             :key="target?.id ?? node.id"
             :style-map="target ? target.style : node.style"
+            :others="others"
             :breakpoint="builder.breakpoint.value"
             :state="builder.state.value"
             :design="builder.design"

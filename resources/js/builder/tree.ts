@@ -155,6 +155,73 @@ export function move(
     return insert(tree, found.node, targetId, position, isNestable);
 }
 
+/** The chosen elements in document order, without those inside another chosen one. */
+export function topmost(
+    tree: BuilderNode[],
+    chosen: readonly string[],
+): BuilderNode[] {
+    return tree.flatMap((node) =>
+        chosen.includes(node.id)
+            ? [node]
+            : topmost(node.children ?? [], chosen),
+    );
+}
+
+/** Copies of several elements: those of one parent together, after the last of them. */
+export function duplicateAll(
+    tree: BuilderNode[],
+    chosen: readonly string[],
+): string[] {
+    const taken = ids(tree);
+    const byList = new Map<BuilderNode[], BuilderNode[]>();
+
+    for (const node of topmost(tree, chosen)) {
+        const list = find(tree, node.id)?.list ?? tree;
+        byList.set(list, [...(byList.get(list) ?? []), node]);
+    }
+
+    return [...byList].flatMap(([list, nodes]) => {
+        const copies = nodes.map((node) => renumber(toPlain(node), taken));
+        list.splice(list.indexOf(nodes[nodes.length - 1]) + 1, 0, ...copies);
+
+        return copies.map((copy) => copy.id);
+    });
+}
+
+/** Puts the chosen elements into a new one, in the place of the first. */
+export function wrap(
+    tree: BuilderNode[],
+    chosen: readonly string[],
+    wrapper: BuilderNode,
+): boolean {
+    const nodes = topmost(tree, chosen);
+    const first = nodes.length > 0 ? find(tree, nodes[0].id) : null;
+
+    if (!first) {
+        return false;
+    }
+
+    first.list.splice(first.index, 0, wrapper);
+    nodes.forEach((node) => remove(tree, node.id));
+    wrapper.children = nodes;
+
+    return true;
+}
+
+/** The children take the place of the element. Returns their ids. */
+export function unwrap(tree: BuilderNode[], id: string): string[] {
+    const found = find(tree, id);
+    const children = found?.node.children ?? [];
+
+    if (!found || children.length === 0) {
+        return [];
+    }
+
+    found.list.splice(found.index, 1, ...children);
+
+    return children.map((child) => child.id);
+}
+
 /** A deep copy with new ids, right after the original. */
 export function duplicate(tree: BuilderNode[], id: string): BuilderNode | null {
     const found = find(tree, id);
@@ -267,13 +334,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Ids of library files somewhere in the nodes (ULIDs in the settings). */
+/** Ids of library files somewhere in the nodes (ULIDs in the settings, "media:…" in the styles). */
 export function mediaIds(nodes: BuilderNode[]): string[] {
     return [
         ...new Set(
             [
                 ...JSON.stringify(nodes).matchAll(
-                    /"([0-9a-hjkmnp-tv-z]{26})"/g,
+                    /"(?:media:)?([0-9a-hjkmnp-tv-z]{26})"/g,
                 ),
             ].map((match) => match[1]),
         ),

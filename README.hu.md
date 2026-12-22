@@ -39,6 +39,8 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 
 - Több mint 30 elem: szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, felugró ablak, űrlap, lekérdezés-ciklus, megosztás és mások
 - Húzás a vásznon, külön beállítás képernyőméretenként, hover-stílusok, görgetésre induló animációk
+- Több elem kijelölése egyszerre: együtt mozgathatók, másolhatók, formázhatók, becsomagolhatók; egy elem stílusa átmásolható a többire
+- Üveghatás, szűrők, keverési módok és kivágás CSS írása nélkül
 - Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
 - Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg

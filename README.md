@@ -43,6 +43,8 @@ Blog, builder, forms, languages, comments, projects, services, shop and API are 
 
 - Over 30 elements: section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, popup, form, query loop, share buttons and more
 - Drag and drop on the canvas, separate settings per screen size, hover styles, scroll animations
+- Select several elements at once: move, copy, style or wrap them together; copy a style from one element to another
+- Frosted glass, filters, blend modes and clip shapes without writing CSS
 - Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
 - Reusable components and sections, templates for headers, footers, content types and shop pages
 - Conditions: show an element by language, date or the value of a field

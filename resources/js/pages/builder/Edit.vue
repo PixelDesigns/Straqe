@@ -19,9 +19,7 @@ import { toast } from 'vue-sonner';
 import { breakpoints, registerSiteElements } from '@/builder/definitions';
 import { breakpointLabel } from '@/builder/labels';
 import type { Design, StyleClass } from '@/builder/design';
-import { parsePaste } from '@/builder/clipboard';
-import { mediaIds, normalize, toPlain, walk } from '@/builder/tree';
-import { ulid } from '@/builder/ulid';
+import { toPlain } from '@/builder/tree';
 import type {
     BuilderMedia,
     BuilderNode,
@@ -32,6 +30,7 @@ import type {
 import BuilderCanvas from '@/components/builder/BuilderCanvas.vue';
 import ElementLibrary from '@/components/builder/ElementLibrary.vue';
 import ElementPanel from '@/components/builder/ElementPanel.vue';
+import SelectionPanel from '@/components/builder/SelectionPanel.vue';
 import StylePanel from '@/components/builder/StylePanel.vue';
 import StructureTree from '@/components/builder/StructureTree.vue';
 import { Button } from '@/components/ui/button';
@@ -50,6 +49,7 @@ import type {
     SectionTemplate,
     TemplateData,
 } from '@/composables/useBuilder';
+import { useBuilderClipboard } from '@/composables/useBuilderClipboard';
 import { useFormats } from '@/composables/useFormats';
 import { useLeaveGuard } from '@/composables/useLeaveGuard';
 import { requestJson } from '@/lib/http';
@@ -147,6 +147,7 @@ const builder = createBuilder(
     props.asDeveloper,
 );
 provideBuilder(builder);
+const clipboard = useBuilderClipboard(builder);
 
 const formats = useFormats();
 /** The left panel shows the elements to add instead of the settings. */
@@ -285,77 +286,6 @@ function discardAutosave(): void {
     });
 }
 
-/**
- * The selected element as text on the clipboard, with the classes it uses,
- * so it can be pasted on another page or another site.
- */
-async function copySelected(): Promise<void> {
-    const node = builder.selected.value;
-
-    if (!node) {
-        return;
-    }
-
-    const used = new Set<string>();
-    walk([node], (item) => item.classes?.forEach((id) => used.add(id)));
-
-    try {
-        await navigator.clipboard.writeText(
-            JSON.stringify({
-                cms: 'elements',
-                version: 1,
-                nodes: [toPlain(node)],
-                classes: toPlain(
-                    builder.classes.value.filter((item) => used.has(item.id)),
-                ),
-            }),
-        );
-        toast.success(t('builder.copied'));
-    } catch {
-        toast.error(t('common.copy_failed'));
-    }
-}
-
-async function paste(): Promise<void> {
-    const text = await navigator.clipboard.readText().catch(() => '');
-    const pasted = parsePaste(text);
-
-    if (!pasted) {
-        toast.error(t('builder.paste_failed'));
-
-        return;
-    }
-
-    // Classes of the other site are matched by name, missing ones are created.
-    const ids = new Map<string, string>();
-
-    for (const item of pasted.classes) {
-        const found = builder.classes.value.find(
-            (own) => own.name === item.name,
-        );
-
-        if (found) {
-            ids.set(item.id, found.id);
-        } else {
-            const copy = { ...item, id: ulid() };
-            builder.classes.value.push(copy);
-            ids.set(item.id, copy.id);
-        }
-    }
-
-    const nodes = normalize(pasted.nodes);
-    walk(nodes, (item) => {
-        if (item.classes) {
-            item.classes = item.classes
-                .map((id) => ids.get(id))
-                .filter((id) => id !== undefined);
-        }
-    });
-    builder.insertCopies(nodes);
-    void builder.loadMedia(mediaIds(nodes));
-    toast.success(t('builder.pasted'));
-}
-
 /** A click on the header or footer: they are edited on their own page. */
 function openFrame(kind: 'header' | 'footer'): void {
     const frame = props.frames[kind];
@@ -391,50 +321,87 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     const command = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
 
-    if (command && key === 's') {
+    if (command && !event.altKey && key === 's') {
         event.preventDefault();
         void save();
-    } else if (command && key === 'z' && !isTyping(event)) {
+
+        return;
+    }
+
+    if (isTyping(event)) {
+        return;
+    }
+
+    const run = shortcut(event, command, key);
+
+    if (run) {
         event.preventDefault();
-        (event.shiftKey ? builder.redo : builder.undo)();
-    } else if (
-        command &&
-        key === 'd' &&
-        props.asDeveloper &&
-        builder.selectedId.value &&
-        !isTyping(event)
-    ) {
-        event.preventDefault();
-        builder.duplicate(builder.selectedId.value);
-    } else if (
-        (key === 'delete' || key === 'backspace') &&
-        builder.selectedId.value &&
-        builder.canRestructure(builder.selectedId.value) &&
-        !isTyping(event)
-    ) {
-        event.preventDefault();
-        builder.remove(builder.selectedId.value);
-    } else if (
-        command &&
-        key === 'c' &&
-        props.asDeveloper &&
-        builder.selectedId.value &&
-        !isTyping(event)
-    ) {
-        event.preventDefault();
-        void copySelected();
-    } else if (
-        command &&
-        key === 'v' &&
-        props.asDeveloper &&
-        !isTyping(event)
-    ) {
-        event.preventDefault();
-        void paste();
-    } else if (key === 'escape' && !isTyping(event)) {
-        builder.selectedId.value = null;
+        run();
     }
 });
+
+/** What the keys do outside the fields, or null. */
+function shortcut(
+    event: KeyboardEvent,
+    command: boolean,
+    key: string,
+): (() => void) | null {
+    const picked = builder.selection.value;
+
+    if (key === 'escape') {
+        return () => (builder.selectedId.value = null);
+    }
+
+    if (command && !event.altKey && key === 'z') {
+        return event.shiftKey ? builder.redo : builder.undo;
+    }
+
+    if (key === 'delete' || key === 'backspace') {
+        return picked.length > 0 &&
+            picked.every((node) => builder.canRestructure(node.id))
+            ? builder.removeSelected
+            : null;
+    }
+
+    if (!command || !props.asDeveloper) {
+        return null;
+    }
+
+    // With Alt the letter itself is another one on a Mac ("ç"): the key counts.
+    if (event.altKey) {
+        return picked.length === 0
+            ? null
+            : event.code === 'KeyC'
+              ? () => void clipboard.copyStyle()
+              : event.code === 'KeyV'
+                ? () => void clipboard.pasteStyle()
+                : null;
+    }
+
+    if (key === 'v') {
+        return () => void clipboard.paste();
+    }
+
+    if (picked.length === 0) {
+        return null;
+    }
+
+    switch (key) {
+        case 'c':
+            // A marked text is copied as a text.
+            return window.getSelection()?.toString()
+                ? null
+                : () => void clipboard.copy();
+        case 'd':
+            return builder.duplicateSelected;
+        case 'g':
+            return event.shiftKey
+                ? builder.unwrapSelected
+                : () => builder.wrapSelected('container');
+        default:
+            return null;
+    }
+}
 </script>
 
 <template>
@@ -619,8 +586,11 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         <!-- Left: the element's content (or the elements to add), the structure below. -->
         <aside class="flex w-80 shrink-0 flex-col border-r">
             <div class="flex min-h-0 flex-1 flex-col">
+                <SelectionPanel
+                    v-if="builder.selectedIds.value.length > 1 && !showLibrary"
+                />
                 <ElementPanel
-                    v-if="builder.selected.value && !showLibrary"
+                    v-else-if="builder.selected.value && !showLibrary"
                     @add="showLibrary = true"
                 />
                 <template v-else>

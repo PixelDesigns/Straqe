@@ -304,6 +304,25 @@ final readonly class EntryService
         });
     }
 
+    /** The layout the entry picked itself; null: the one of its type. Which ones there are is the builder's matter. */
+    public function setTemplate(Entry $entry, ?string $template, User $user): void
+    {
+        if ($entry->template === $template) {
+            return;
+        }
+
+        DB::transaction(function () use ($entry, $template, $user): void {
+            $entry->template = $template;
+            $entry->updated_by = $user->id;
+            $entry->save();
+
+            // A new one gets its first revision with its first save.
+            if (! $entry->is_new) {
+                $this->revisions->record($entry, RevisionKind::Manual, $user);
+            }
+        });
+    }
+
     /** The content comes back, whether it is published does not change. */
     public function restoreRevision(Entry $entry, EntryRevision $revision, User $user): void
     {

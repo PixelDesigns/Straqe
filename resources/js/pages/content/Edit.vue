@@ -5,7 +5,11 @@ import { useEventListener, useIntervalFn } from '@vueuse/core';
 import { computed, nextTick, onUnmounted, ref, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import { navIcon } from '@/lib/icons';
-import { editorPanels, type EditorPanel } from '@/components/content/panels';
+import {
+    editorPanels,
+    sidePanels,
+    type EditorPanel,
+} from '@/components/content/panels';
 import StatusBadge from '@/components/content/StatusBadge.vue';
 import TermChecklist from '@/components/content/TermChecklist.vue';
 import FieldList from '@/components/fields/FieldList.vue';
@@ -155,6 +159,12 @@ const {
 } = useNestedForm<EntryFormData>(initialForm());
 const panels = ref<EditorPanel[]>([]);
 const isSavingPanels = ref(false);
+const mainPanels = computed(() =>
+    props.panels.filter((panel) => !sidePanels.includes(panel.component)),
+);
+const asidePanels = computed(() =>
+    props.panels.filter((panel) => sidePanels.includes(panel.component)),
+);
 const isDirty = computed(
     () => isFormDirty.value || panels.value.some((panel) => panel?.isDirty),
 );
@@ -609,7 +619,7 @@ const sidebarTaxonomies = computed(() =>
                 </FormField>
                 <component
                     :is="editorPanels[panel.component]"
-                    v-for="panel in props.panels"
+                    v-for="panel in mainPanels"
                     :key="panel.component"
                     ref="panels"
                     :data="panel.data"
@@ -751,6 +761,14 @@ const sidebarTaxonomies = computed(() =>
                         />
                     </FormField>
                 </section>
+
+                <component
+                    :is="editorPanels[panel.component]"
+                    v-for="panel in asidePanels"
+                    :key="panel.component"
+                    ref="panels"
+                    :data="panel.data"
+                />
 
                 <section v-if="type.hierarchical" class="rounded-lg border p-4">
                     <FormField

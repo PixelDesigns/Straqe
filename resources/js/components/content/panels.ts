@@ -12,4 +12,10 @@ export const editorPanels: Record<string, Component> = {
     product: defineAsyncComponent(
         () => import('@/components/shop/ProductPanel.vue'),
     ),
+    template: defineAsyncComponent(
+        () => import('@/components/builder/TemplatePanel.vue'),
+    ),
 };
+
+/** Small ones go to the side, next to the status. */
+export const sidePanels = ['template'];

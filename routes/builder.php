@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Builder\Http\Controllers\BuilderController;
 use App\Builder\Http\Controllers\DesignController;
+use App\Builder\Http\Controllers\EntryTemplateController;
 use Illuminate\Support\Facades\Route;
 
 // Prefixed with config('cms.admin_path') in bootstrap/app.php.
@@ -33,3 +34,6 @@ Route::middleware(['auth', 'can:builder.content'])->controller(BuilderController
     Route::put('builder/{contentType}/{entry}', 'update')->name('builder.update');
     Route::post('builder/{contentType}/{entry}/autosave', 'autosave')->name('builder.autosave');
 });
+
+// Which template an entry uses: whoever may edit the entry (the controller asks its policy).
+Route::middleware(['auth', 'can:builder.content'])->put('entry-template/{contentType}/{entry}', EntryTemplateController::class)->name('builder.entry-template');

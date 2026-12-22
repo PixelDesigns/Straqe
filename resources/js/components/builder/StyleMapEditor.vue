@@ -15,6 +15,8 @@ import type { StyleProperty } from '@/builder/types';
 import { provideStyleEditor } from '@/composables/useStyleEditor';
 import { t } from '@/lib/i18n';
 import StyleAlignGrid from './StyleAlignGrid.vue';
+import StyleClip from './StyleClip.vue';
+import StyleFilter from './StyleFilter.vue';
 import StyleInput from './StyleInput.vue';
 import StyleSegmented from './StyleSegmented.vue';
 
@@ -28,6 +30,8 @@ import StyleSegmented from './StyleSegmented.vue';
 const props = defineProps<{
     /** Not "style": Vue treats that name as the style attribute and copies it. */
     styleMap: Record<string, Record<string, string>>;
+    /** The maps of the other selected elements: every change goes into them too. */
+    others?: Record<string, Record<string, string>>[];
     breakpoint: string;
     state: string;
     design?: Design;
@@ -87,20 +91,25 @@ function inherited(name: string): string | null {
     return props.defaults?.[name] ?? null;
 }
 
+const maps = computed(() => [props.styleMap, ...(props.others ?? [])]);
+
 function set(name: string, value: string): void {
     const key = variantKey.value;
-    const values = { ...props.styleMap[key] };
 
-    if (value.trim() === '') {
-        delete values[name];
-    } else {
-        values[name] = value;
-    }
+    for (const map of maps.value) {
+        const values = { ...map[key] };
 
-    if (Object.keys(values).length) {
-        props.styleMap[key] = values;
-    } else {
-        delete props.styleMap[key];
+        if (value.trim() === '') {
+            delete values[name];
+        } else {
+            values[name] = value;
+        }
+
+        if (Object.keys(values).length) {
+            map[key] = values;
+        } else {
+            delete map[key];
+        }
     }
 }
 
@@ -200,7 +209,7 @@ function clear(section: StyleSection): void {
 }
 
 function clearAll(): void {
-    delete props.styleMap[variantKey.value];
+    maps.value.forEach((map) => delete map[variantKey.value]);
 }
 
 /** The rows of a section: a stack is a row for each of its fields. */
@@ -317,7 +326,9 @@ function countSet(section: StyleSection): number {
                         class="grid min-h-8 grid-cols-[minmax(5.5rem,36%)_minmax(0,1fr)] items-center gap-3"
                         :class="{
                             'items-start':
-                                cell.kind === 'sides' || cell.kind === 'align',
+                                cell.kind === 'sides' ||
+                                cell.kind === 'align' ||
+                                cell.kind === 'filter',
                         }"
                     >
                         <span
@@ -329,7 +340,8 @@ function countSet(section: StyleSection): number {
                                 {
                                     'pt-2':
                                         cell.kind === 'sides' ||
-                                        cell.kind === 'align',
+                                        cell.kind === 'align' ||
+                                        cell.kind === 'filter',
                                 },
                             ]"
                             aria-hidden="true"
@@ -351,6 +363,15 @@ function countSet(section: StyleSection): number {
                         <StyleAlignGrid
                             v-else-if="cell.kind === 'align'"
                             class="w-28"
+                        />
+                        <StyleFilter
+                            v-else-if="cell.kind === 'filter'"
+                            :name="cell.name"
+                            :glass="cell.glass"
+                        />
+                        <StyleClip
+                            v-else-if="cell.kind === 'clip'"
+                            :name="cell.name"
                         />
                         <StyleSegmented
                             v-else-if="cell.kind === 'segmented'"

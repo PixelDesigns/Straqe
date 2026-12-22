@@ -5,7 +5,7 @@
         { "key": "mobile_landscape", "max": 767 },
         { "key": "mobile", "max": 478 }
     ],
-    "states": [":hover", ":focus-visible", ":active"],
+    "states": [":parent-hover", ":hover", ":focus-visible", ":active"],
     "baseSelectors": ["body", "h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "blockquote", "ul", "ol"],
     "units": [
         "px",
@@ -281,6 +281,15 @@
         { "name": "border-radius", "group": "border", "kind": "length" },
         { "name": "box-shadow", "group": "effects", "kind": "text" },
         { "name": "opacity", "group": "effects", "kind": "number" },
+        { "name": "filter", "group": "effects", "kind": "text" },
+        { "name": "backdrop-filter", "group": "effects", "kind": "text" },
+        {
+            "name": "mix-blend-mode",
+            "group": "effects",
+            "kind": "keyword",
+            "values": ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "soft-light", "hard-light", "difference", "luminosity"]
+        },
+        { "name": "clip-path", "group": "effects", "kind": "text" },
         { "name": "transform", "group": "effects", "kind": "text" },
         { "name": "transition", "group": "effects", "kind": "text" },
         {

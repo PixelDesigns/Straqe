@@ -21,6 +21,9 @@ use App\Builder\Rendering\BlockRenderer;
  */
 final readonly class StyleCompiler
 {
+    /** Not a pseudo-class of its own: the mouse is over the parent, or over the card (link-box) the element is in. */
+    private const string PARENT_HOVER = ':parent-hover';
+
     public function __construct(private ElementRegistry $elements, private StyleCatalog $catalog) {}
 
     /**
@@ -166,11 +169,17 @@ final readonly class StyleCompiler
             $declarations = $this->declarations(is_array($style[$key] ?? null) ? $style[$key] : [], $media);
 
             if ($declarations !== '') {
-                $rules[] = "{$selector}{$state}{{$declarations}}";
+                $rules[] = self::withState($selector, $state)."{{$declarations}}";
             }
         }
 
         return $rules;
+    }
+
+    /** As strong as ":hover": the card is in ":where()", so what comes later still wins. */
+    private static function withState(string $selector, string $state): string
+    {
+        return $state === self::PARENT_HOVER ? ":where(.b-link-box):hover {$selector},:hover>{$selector}" : $selector.$state;
     }
 
     /**
@@ -198,6 +207,11 @@ final readonly class StyleCompiler
                 }
 
                 $value = 'url("'.str_replace(['"', '\\', "\n"], '', $url).'")';
+            }
+
+            // Safari knew it only with the prefix until version 18.
+            if ($name === 'backdrop-filter') {
+                $declarations[] = "-webkit-{$name}:{$value}";
             }
 
             $declarations[] = "{$name}:{$value}";

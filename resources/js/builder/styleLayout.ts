@@ -52,6 +52,10 @@ export type StyleCell =
           options: SegmentOption[];
           wide?: boolean;
       }
+    /** Functions with sliders (blur, brightness …); "glass": with a frosted glass button. */
+    | { kind: 'filter'; name: string; glass?: boolean }
+    /** A shape to cut to, from a list or typed. */
+    | { kind: 'clip'; name: string }
     /** The 3×3 grid of justify-content and align-items. */
     | { kind: 'align' }
     /** Cells under each other in one column. */
@@ -301,6 +305,10 @@ export const styleSections: StyleSection[] = [
         key: 'effects',
         cells: [
             field('opacity'),
+            { kind: 'filter', name: 'filter' },
+            { kind: 'filter', name: 'backdrop-filter', glass: true },
+            field('mix-blend-mode'),
+            { kind: 'clip', name: 'clip-path' },
             field('cursor'),
             field('box-shadow', undefined, true),
             field('transform', undefined, true),

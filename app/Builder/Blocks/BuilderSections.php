@@ -123,7 +123,8 @@ final readonly class BuilderSections
 
     /**
      * The layout of an entry: the template it picked itself (its template
-     * column), otherwise the one of its content type, the latest changed.
+     * column), otherwise the one of its content type, the latest changed
+     * that is not only for picking.
      */
     public function templateFor(Entry $entry, bool $publishedOnly): ?Entry
     {
@@ -140,9 +141,35 @@ final readonly class BuilderSections
         }
 
         $chosen = $this->originals($query()->orderByDesc('updated_at')->get(self::LIGHT))
-            ->first(fn (Entry $template): bool => ($template->fields['for_type'] ?? null) === $entry->type && ($template->fields['kind'] ?? 'single') !== 'archive');
+            ->first(fn (Entry $template): bool => self::isForEntriesOf($template, $entry->type) && ! self::isOnlyChosen($template));
 
         return $this->whole($chosen, $publishedOnly);
+    }
+
+    /**
+     * The templates an entry of the type may pick, by name.
+     *
+     * @return list<Entry>
+     */
+    public function templatesFor(string $typeKey): array
+    {
+        return array_values($this->originals(Entry::query()
+            ->where('type', self::TYPE_TEMPLATE)
+            ->whereNot('status', EntryStatus::Trash)
+            ->orderByDesc('updated_at')->get([...self::LIGHT, 'title']))
+            ->filter(fn (Entry $template): bool => self::isForEntriesOf($template, $typeKey))
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->all());
+    }
+
+    /** For special pages: no entry gets it without picking it. */
+    public static function isOnlyChosen(Entry $template): bool
+    {
+        return ($template->fields['only_chosen'] ?? false) === true;
+    }
+
+    private static function isForEntriesOf(Entry $template, string $typeKey): bool
+    {
+        return ($template->fields['for_type'] ?? null) === $typeKey && ($template->fields['kind'] ?? 'single') !== 'archive';
     }
 
     /**

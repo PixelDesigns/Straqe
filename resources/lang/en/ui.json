@@ -658,6 +658,7 @@
         "state": "State",
         "states": {
             "base": "Base",
+            ":parent-hover": "Mouse over the parent or the card",
             ":hover": "Mouse over it (:hover)",
             ":focus-visible": "Keyboard focus (:focus-visible)",
             ":active": "Pressed (:active)"
@@ -692,7 +693,7 @@
         "locked": "{name} is editing this page right now. You cannot save while they are working on it.",
         "take_over": "Take over",
         "save_failed": "Not saved:",
-        "shortcuts": "Keys: Cmd+S save, Cmd+Z undo, Cmd+Shift+Z redo, Cmd+D duplicate, Delete delete",
+        "shortcuts": "Keys: Cmd+S save, Cmd+Z undo, Cmd+Shift+Z redo, Cmd+D duplicate, Delete delete, Cmd+click select several, Cmd+G wrap, Cmd+Shift+G unwrap, Cmd+Alt+C / Cmd+Alt+V copy and paste a style",
         "groups": {
             "layout": "Layout",
             "text": "Text",
@@ -917,7 +918,11 @@
             "opacity": "Opacity",
             "transform": "Transform",
             "transition": "Transition",
-            "cursor": "Cursor"
+            "cursor": "Cursor",
+            "filter": "Filter",
+            "backdrop-filter": "Backdrop filter",
+            "mix-blend-mode": "Blend mode",
+            "clip-path": "Clip shape"
         },
         "classes": "Classes",
         "this_element": "This element",
@@ -1061,7 +1066,57 @@
             "play": "Play"
         },
         "poster_from_video": "Image from the video",
-        "poster_failed": "The service gave no image for this video. Choose one from the media library."
+        "poster_failed": "The service gave no image for this video. Choose one from the media library.",
+        "filters": {
+            "blur": "Blur",
+            "brightness": "Brightness",
+            "contrast": "Contrast",
+            "saturate": "Saturation",
+            "grayscale": "Grayscale",
+            "sliders": "Sliders",
+            "glass": "Frosted glass",
+            "glass_help": "A blurred, half transparent background. Put it over a picture or a color."
+        },
+        "clips": {
+            "none": "None",
+            "custom": "Custom",
+            "circle": "Circle",
+            "ellipse": "Ellipse",
+            "rounded": "Rounded",
+            "slant-bottom": "Slanted bottom",
+            "slant-top": "Slanted top",
+            "slant-both": "Slanted top and bottom",
+            "triangle": "Triangle",
+            "diamond": "Diamond",
+            "hexagon": "Hexagon",
+            "arrow": "Arrow to the right"
+        },
+        "parent_hover_help": "Applies while the mouse is anywhere over the parent element or the Link box around it, for example to zoom the picture of a card.",
+        "copy_style": "Copy style (Cmd+Alt+C)",
+        "paste_style": "Paste style (Cmd+Alt+V)",
+        "style_copied": "The style is on the clipboard. Select the elements that should get it, and paste it.",
+        "style_pasted": "The style was pasted.",
+        "paste_style_failed": "There is no copied style on the clipboard.",
+        "paste_denied": "The browser did not allow reading the clipboard.",
+        "selection": {
+            "count": "{count} elements selected",
+            "help": "Cmd+click adds an element or takes it out; in the structure Shift+click selects a whole row.",
+            "style_help": "The fields show the values of the element selected last; a change goes to every selected element.",
+            "clear": "Clear the selection",
+            "wrap_container": "Wrap in a container",
+            "wrap_block": "Wrap in a block",
+            "unwrap": "Unwrap",
+            "copy": "Copy"
+        },
+        "entry_template": {
+            "title": "Template",
+            "help": "The layout of its public page.",
+            "automatic": "Automatic ({name})",
+            "automatic_none": "Automatic (the built-in look)",
+            "draft": "draft",
+            "draft_help": "This template is still a draft: until it is published, the page has the automatic look.",
+            "failed": "The template could not be saved."
+        }
     },
     "modules": {
         "title": "Modules",

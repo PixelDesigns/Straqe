@@ -4,7 +4,6 @@ import { computed, ref } from 'vue';
 import { elementIcon, elementTone } from '@/builder/icons';
 import { elementLabel } from '@/builder/labels';
 import type { Position } from '@/builder/tree';
-import { contains, find } from '@/builder/tree';
 import type { BuilderNode } from '@/builder/types';
 import { useBuilder } from '@/composables/useBuilder';
 import { t } from '@/lib/i18n';
@@ -17,7 +16,9 @@ const dropAt = ref<Position | null>(null);
 
 const name = computed(() => props.node.label || elementLabel(props.node.type));
 const canHold = computed(() => builder.nestable(props.node.type));
-const isSelected = computed(() => builder.selectedId.value === props.node.id);
+const isSelected = computed(() =>
+    builder.selectedIds.value.includes(props.node.id),
+);
 const hasChildren = computed(() => (props.node.children?.length ?? 0) > 0);
 /** A client moves and deletes unlocked top-level sections only. */
 const canRestructure = computed(() => builder.canRestructure(props.node.id));
@@ -40,7 +41,7 @@ function over(event: DragEvent): void {
     // only next to another top-level one.
     if (
         (dragging.value !== null &&
-            (dragging.value === props.node.id || isInside(dragging.value))) ||
+            !builder.canDrop(dragging.value, props.node.id)) ||
         (!builder.asDeveloper && props.depth > 0)
     ) {
         dropAt.value = null;
@@ -64,10 +65,15 @@ function over(event: DragEvent): void {
             : 'after';
 }
 
-function isInside(id: string): boolean {
-    const found = find(builder.tree.value, id);
-
-    return found !== null && contains(found.node, props.node.id);
+/** Cmd or Ctrl adds one to the selection, Shift everything up to it. */
+function pick(event: MouseEvent): void {
+    if (event.metaKey || event.ctrlKey) {
+        builder.toggleSelected(props.node.id);
+    } else if (event.shiftKey) {
+        builder.selectTo(props.node.id);
+    } else {
+        builder.selectedId.value = props.node.id;
+    }
 }
 
 function drop(event: DragEvent): void {
@@ -85,7 +91,6 @@ function drop(event: DragEvent): void {
     if (newType) {
         builder.add(newType, props.node.id, position);
     } else if (moved && builder.move(moved, props.node.id, position)) {
-        builder.selectedId.value = moved;
         open.value = open.value || position === 'inside';
     }
 
@@ -141,7 +146,7 @@ function drop(event: DragEvent): void {
             <button
                 type="button"
                 class="flex min-w-0 flex-1 items-center gap-1.5 text-left outline-none focus-visible:underline"
-                @click="builder.selectedId.value = node.id"
+                @click="pick"
             >
                 <component
                     :is="elementIcon(node.type)"

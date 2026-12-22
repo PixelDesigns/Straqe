@@ -13,7 +13,7 @@ import { compileDesign } from '@/builder/design';
 import { renderTree } from '@/builder/render';
 import { compileDefaults, compileElements } from '@/builder/styles';
 import { dropIndicator, dropPosition } from '@/builder/canvasDrop';
-import { contains, find } from '@/builder/tree';
+import { find } from '@/builder/tree';
 import type { Position } from '@/builder/tree';
 import type { SettingDefinition } from '@/builder/types';
 import { useBuilder } from '@/composables/useBuilder';
@@ -144,31 +144,34 @@ function mark(): void {
 
     if (
         builder.hoveredId.value &&
-        builder.hoveredId.value !== builder.selectedId.value
+        !builder.selectedIds.value.includes(builder.hoveredId.value)
     ) {
         rules.push(
             `[data-bid="${builder.hoveredId.value}"]{outline:1px solid #3b82f6 !important;outline-offset:-1px}`,
         );
     }
 
-    if (builder.selectedId.value) {
+    for (const id of builder.selectedIds.value) {
         rules.push(
-            `[data-bid="${builder.selectedId.value}"]{outline:2px solid #3b82f6 !important;outline-offset:-2px}`,
+            `[data-bid="${id}"]{outline:2px solid #3b82f6 !important;outline-offset:-2px}`,
         );
     }
 
     marks.textContent = rules.join('');
 
-    // The selected element can be dragged to another place (M12.5).
+    // The selected elements can be dragged to another place (M12.5).
     const doc = frameDocument();
     doc?.querySelectorAll('[data-bid][draggable]').forEach((element) =>
         element.removeAttribute('draggable'),
     );
 
-    if (builder.asDeveloper && builder.selectedId.value) {
-        doc?.querySelector(
-            `[data-bid="${builder.selectedId.value}"]`,
-        )?.setAttribute('draggable', 'true');
+    if (builder.asDeveloper) {
+        for (const id of builder.selectedIds.value) {
+            doc?.querySelector(`[data-bid="${id}"]`)?.setAttribute(
+                'draggable',
+                'true',
+            );
+        }
     }
 }
 
@@ -208,7 +211,14 @@ function listen(): void {
             return;
         }
 
-        builder.selectedId.value = elementId(event.target);
+        const id = elementId(event.target);
+
+        // Cmd, Ctrl or Shift picks several.
+        if (id && (event.metaKey || event.ctrlKey || event.shiftKey)) {
+            builder.toggleSelected(id);
+        } else {
+            builder.selectedId.value = id;
+        }
     });
     doc.addEventListener('mouseover', (event) => {
         builder.hoveredId.value = elementId(event.target);
@@ -232,7 +242,9 @@ function listen(): void {
         }
 
         // The shortcuts of the builder work while the canvas has the focus.
-        window.dispatchEvent(new KeyboardEvent('keydown', event));
+        if (!window.dispatchEvent(new KeyboardEvent('keydown', event))) {
+            event.preventDefault();
+        }
     });
     doc.addEventListener('dblclick', (event) => startEditing(event.target));
     listenForDrops(doc);
@@ -280,7 +292,7 @@ function listenForDrops(doc: Document): void {
         if (
             !builder.asDeveloper ||
             !id ||
-            id !== builder.selectedId.value ||
+            !builder.selectedIds.value.includes(id) ||
             editing !== null
         ) {
             event.preventDefault();
@@ -310,7 +322,7 @@ function listenForDrops(doc: Document): void {
         if (
             id !== null &&
             dragging.value !== null &&
-            (id === dragging.value || isWithin(dragging.value, id))
+            !builder.canDrop(dragging.value, id)
         ) {
             hideIndicator(doc);
 
@@ -376,8 +388,8 @@ function listenForDrops(doc: Document): void {
 
         if (added) {
             builder.add(added, id, position);
-        } else if (moved && id && builder.move(moved, id, position)) {
-            builder.selectedId.value = moved;
+        } else if (moved && id) {
+            builder.move(moved, id, position);
         }
 
         dragging.value = null;
@@ -386,12 +398,6 @@ function listenForDrops(doc: Document): void {
         hideIndicator(doc);
         dragging.value = null;
     });
-}
-
-function isWithin(outer: string, id: string): boolean {
-    const found = find(builder.tree.value, outer);
-
-    return found !== null && contains(found.node, id);
 }
 
 /*
@@ -482,7 +488,7 @@ watch(
     paint,
     { deep: true },
 );
-watch([builder.selectedId, builder.hoveredId], mark);
+watch([builder.selectedIds, builder.hoveredId], mark);
 
 // Scrolls the selected element into view when it was picked in the tree.
 watch(builder.selectedId, (id) => {
