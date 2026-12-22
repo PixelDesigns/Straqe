@@ -71,6 +71,9 @@ jobs:
 
       - name: Check frontend
         run: npm run check
+        env:
+          # The Laravel plugin of Vite takes the test run for a dev server, and stops in CI.
+          LARAVEL_BYPASS_ENV_CHECK: '1'
 
       - name: Build release
         run: scripts/build-release.sh
