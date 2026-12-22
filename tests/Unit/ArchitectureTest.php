@@ -57,3 +57,10 @@ arch('the API module knows no other module')
 arch('the shop module knows no other module')
     ->expect('App\Shop')
     ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Rendering', 'App\Media']);
+
+// A letter of the queue may find its subject deleted: QueuedMail knows what to do then.
+arch('every letter is a QueuedMail')
+    ->expect(['App\Comments\Mail', 'App\Forms\Mail', 'App\Shop\Mail'])
+    ->classes()
+    ->toExtend('App\Core\Mail\QueuedMail')
+    ->ignoring('App\Forms\Mail\MailText');

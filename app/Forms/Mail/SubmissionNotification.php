@@ -4,22 +4,16 @@ declare(strict_types=1);
 
 namespace App\Forms\Mail;
 
+use App\Core\Mail\QueuedMail;
 use App\Forms\FormDefinition;
 use App\Forms\Models\Submission;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /** To the site's people: a form was sent. Answering it writes to the visitor. */
-class SubmissionNotification extends Mailable implements ShouldQueue
+class SubmissionNotification extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     public function __construct(public string $submissionId) {}
 
     public function envelope(): Envelope

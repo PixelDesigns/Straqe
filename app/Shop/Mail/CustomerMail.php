@@ -5,19 +5,15 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Mail\QueuedMail;
 use App\Shop\Customers\Customer;
 use App\Shop\Storefront\AccountPages;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To a customer: confirm the address ("verify"), a new password ("reset"), or that there is an account already ("exists"). */
-class CustomerMail extends Mailable implements ShouldQueue
+class CustomerMail extends QueuedMail
 {
-    use Queueable;
-
     /** @param string|null $url the link of the letter, with its token */
     public function __construct(public string $customerId, public string $kind, public ?string $url = null) {}
 

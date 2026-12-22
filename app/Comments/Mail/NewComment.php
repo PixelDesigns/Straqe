@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Comments\Mail;
 
 use App\Comments\Models\Comment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
+use App\Core\Mail\QueuedMail;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To the site: a comment waits for approval. */
-class NewComment extends Mailable implements ShouldQueue
+class NewComment extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $commentId) {}
 
     public function envelope(): Envelope

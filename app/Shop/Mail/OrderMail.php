@@ -5,23 +5,19 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Mail\QueuedMail;
 use App\Shop\Checkout\Methods;
 use App\Shop\Downloads\Downloads;
 use App\Shop\Orders\Order;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
 use App\Shop\Storefront\WithdrawalPage;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To the customer: the order came in ("placed"), or something happened to it. */
-class OrderMail extends Mailable implements ShouldQueue
+class OrderMail extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $orderId, public string $what, public string $amount = '') {}
 
     public function envelope(): Envelope

@@ -5,24 +5,20 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Mail\QueuedMail;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
 use App\Shop\Cart\Line;
 use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 
 /** A cart left at the checkout, with the way back to it and out of the letters. */
-class CartReminderMail extends Mailable implements ShouldQueue
+class CartReminderMail extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $cartId, public string $token) {}
 
     public function envelope(): Envelope

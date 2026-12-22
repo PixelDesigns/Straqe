@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Shop\Mail;
 
+use App\Core\Mail\QueuedMail;
 use App\Core\Settings\SiteTime;
 use App\Shop\Withdrawals\Withdrawal;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To the shop: a customer withdraws from an order. */
-class NewWithdrawalMail extends Mailable implements ShouldQueue
+class NewWithdrawalMail extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $withdrawalId) {}
 
     public function envelope(): Envelope

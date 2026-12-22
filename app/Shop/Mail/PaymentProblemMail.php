@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shop\Mail;
 
+use App\Core\Mail\QueuedMail;
 use App\Shop\Orders\Order;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To the shop: money came that it has to look at (paid twice, paid after it was cancelled, another amount). */
-class PaymentProblemMail extends Mailable implements ShouldQueue
+class PaymentProblemMail extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $orderId, public string $problem) {}
 
     public function envelope(): Envelope

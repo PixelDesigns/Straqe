@@ -4,21 +4,15 @@ declare(strict_types=1);
 
 namespace App\Forms\Mail;
 
+use App\Core\Mail\QueuedMail;
 use App\Forms\FormDefinition;
 use App\Forms\Models\Submission;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /** To the visitor: their send arrived. No links into the admin, no files. */
-class SubmissionConfirmation extends Mailable implements ShouldQueue
+class SubmissionConfirmation extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     public function __construct(public string $submissionId) {}
 
     public function envelope(): Envelope

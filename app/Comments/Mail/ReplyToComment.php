@@ -6,18 +6,14 @@ namespace App\Comments\Mail;
 
 use App\Comments\Models\Comment;
 use App\Content\PublicUrls;
+use App\Core\Mail\QueuedMail;
 use App\Core\Settings\Settings;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** To a commenter who asked for it: someone answered, with a link to stop these e-mails. */
-class ReplyToComment extends Mailable implements ShouldQueue
+class ReplyToComment extends QueuedMail
 {
-    use Queueable;
-
     public function __construct(public string $replyId) {}
 
     public function envelope(): Envelope
