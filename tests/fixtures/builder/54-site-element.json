@@ -1,0 +1,50 @@
+{
+  "tree": [
+    {
+      "id": "card01",
+      "type": "service-card",
+      "settings": {
+        "title": "Webfejlesztés",
+        "text": "Gyors <b>oldalak</b> & jó SEO",
+        "link": {
+          "url": "/szolgaltatasok",
+          "target": "_blank"
+        }
+      },
+      "style": {
+        "base": {
+          "padding-top": "2rem"
+        },
+        "@mobile": {
+          "padding-top": "1rem"
+        }
+      }
+    },
+    {
+      "id": "card02",
+      "type": "service-card",
+      "tag": "article",
+      "settings": {
+        "icon": "01jfx7k2m3n4p5q6r7s8t9v0wx",
+        "title": "Arculat"
+      },
+      "style": {}
+    }
+  ],
+  "media": {
+    "01jfx7k2m3n4p5q6r7s8t9v0wx": {
+      "url": "/media/2026/12/foto.jpg",
+      "alt": "Nap & ég \"idézőjel\"",
+      "width": 2560,
+      "height": 1707,
+      "srcset": "/media/2026/12/foto-640x427.jpg 640w, /media/2026/12/foto.jpg 2560w"
+    },
+    "01jfx7k2m3n4p5q6r7s8t9v0wy": {
+      "url": "/media/2026/12/film.mp4",
+      "alt": "",
+      "width": null,
+      "height": null,
+      "srcset": ""
+    }
+  }
+}

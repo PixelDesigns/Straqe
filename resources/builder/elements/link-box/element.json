@@ -1,0 +1,14 @@
+{
+    "type": "link-box",
+    "group": "layout",
+    "icon": "link-box",
+    "nestable": true,
+    "tags": ["a"],
+    "defaultTag": "a",
+    "settings": [
+        {
+            "key": "link",
+            "type": "link"
+        }
+    ]
+}

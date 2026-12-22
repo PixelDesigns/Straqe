@@ -1,0 +1,9 @@
+{
+  "tree": [
+    { "id": "anm001", "type": "heading", "settings": { "text": "Beúszik" }, "animation": { "type": "slide-up" }, "children": [] },
+    { "id": "anm002", "type": "text", "settings": { "text": "Lassan, késve, újra" }, "animation": { "type": "fade", "duration": "1000", "delay": "300", "repeat": true }, "children": [] },
+    { "id": "anm003", "type": "text", "settings": { "text": "Hibás" }, "animation": { "type": "spin", "duration": "5000" }, "children": [] },
+    { "id": "anm004", "type": "block", "settings": {}, "animation": { "type": "zoom", "duration": "9", "delay": "x" }, "children": [] }
+  ],
+  "media": {}
+}

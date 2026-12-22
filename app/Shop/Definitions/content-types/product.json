@@ -1,0 +1,36 @@
+{
+    "key": "product",
+    "label": { "singular": "Termék", "plural": "Termékek" },
+    "icon": "shopping-bag",
+    "menu": "shop",
+    "hierarchical": false,
+    "public": true,
+    "url": { "prefix": "/termekek" },
+    "supports": ["revisions", "scheduling"],
+    "taxonomies": ["product_category"],
+    "fields": [
+        {
+            "key": "kepek",
+            "type": "media",
+            "label": "Képek",
+            "help": "Az első kép a termék fő képe, ez látszik a listákban.",
+            "multiple": true,
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "rovid_leiras",
+            "type": "textarea",
+            "label": "Rövid leírás",
+            "help": "Az ár mellett és a listákban jelenik meg.",
+            "max": 600,
+            "editable_by": "client"
+        },
+        {
+            "key": "leiras",
+            "type": "richtext",
+            "label": "Leírás",
+            "editable_by": "client"
+        }
+    ]
+}

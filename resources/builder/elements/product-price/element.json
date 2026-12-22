@@ -1,0 +1,20 @@
+{
+    "type": "product-price",
+    "group": "shop",
+    "icon": "tag",
+    "nestable": false,
+    "tags": [
+        "p",
+        "div",
+        "span"
+    ],
+    "defaultTag": "p",
+    "settings": [
+        {
+            "key": "price",
+            "type": "module",
+            "source": "shop.price_box",
+            "client": false
+        }
+    ]
+}

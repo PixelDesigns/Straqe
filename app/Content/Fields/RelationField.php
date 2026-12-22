@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Content\Fields;
+
+use App\Content\Models\Entry;
+use App\Content\Models\EntryStatus;
+use App\Content\Schema\FieldDefinition;
+
+class RelationField extends ReferenceField
+{
+    public function name(): string
+    {
+        return 'relation';
+    }
+
+    public function options(): array
+    {
+        return ['to', 'multiple'];
+    }
+
+    public function definitionProblems(array $definition): array
+    {
+        $to = $definition['to'] ?? null;
+        $problems = self::flagProblems($definition['multiple'] ?? null, 'multiple');
+
+        if (! is_array($to) || $to === [] || array_filter($to, is_string(...)) !== $to) {
+            $problems[] = ['no_relation_target', 'to', []];
+        }
+
+        return $problems;
+    }
+
+    protected function existing(array $ids, FieldDefinition $field): array
+    {
+        return array_values(Entry::query()->whereKey($ids)->whereIn('type', $field->strings('to'))->pluck('id')->all());
+    }
+
+    protected function titles(array $ids): array
+    {
+        return Entry::query()->whereKey($ids)->pluck('title', 'id')->all();
+    }
+
+    protected function publicTitles(array $ids): array
+    {
+        return Entry::query()->whereKey($ids)->where('status', EntryStatus::Published)->whereNull('password')->pluck('title', 'id')->all();
+    }
+}

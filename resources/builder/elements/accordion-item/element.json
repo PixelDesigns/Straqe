@@ -1,0 +1,22 @@
+{
+    "type": "accordion-item",
+    "group": "action",
+    "icon": "accordion-item",
+    "nestable": true,
+    "hidden": true,
+    "tags": ["details"],
+    "defaultTag": "details",
+    "settings": [
+        {
+            "key": "summary",
+            "type": "text",
+            "default": "Kérdés"
+        },
+        {
+            "key": "open",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        }
+    ]
+}

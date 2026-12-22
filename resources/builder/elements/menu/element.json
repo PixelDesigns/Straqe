@@ -1,0 +1,44 @@
+{
+    "type": "menu",
+    "group": "action",
+    "icon": "menu",
+    "nestable": false,
+    "tags": [
+        "nav",
+        "div"
+    ],
+    "defaultTag": "nav",
+    "settings": [
+        {
+            "key": "menu",
+            "type": "menu",
+            "client": false
+        },
+        {
+            "key": "direction",
+            "type": "select",
+            "options": [
+                "horizontal",
+                "vertical"
+            ],
+            "default": "horizontal",
+            "client": false
+        },
+        {
+            "key": "collapse",
+            "type": "select",
+            "options": [
+                "mobile_landscape",
+                "tablet",
+                "never"
+            ],
+            "default": "mobile_landscape",
+            "client": false
+        },
+        {
+            "key": "toggle",
+            "type": "text",
+            "default": "Menü"
+        }
+    ]
+}

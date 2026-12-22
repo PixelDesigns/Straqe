@@ -1,0 +1,7 @@
+{
+    "key": "product_category",
+    "label": { "singular": "Termékkategória", "plural": "Termékkategóriák" },
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/termekkategoria" }
+}

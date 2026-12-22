@@ -1,0 +1,24 @@
+{
+    "type": "query-loop",
+    "group": "other",
+    "icon": "query-loop",
+    "nestable": true,
+    "tags": [
+        "div",
+        "section",
+        "ul"
+    ],
+    "defaultTag": "div",
+    "loop": true,
+    "settings": [
+        {
+            "key": "query",
+            "type": "query"
+        },
+        {
+            "key": "empty",
+            "type": "text",
+            "default": ""
+        }
+    ]
+}

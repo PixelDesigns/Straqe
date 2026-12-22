@@ -1,0 +1,16 @@
+{
+    "type": "tab",
+    "group": "action",
+    "icon": "tab",
+    "nestable": true,
+    "hidden": true,
+    "tags": ["section", "div"],
+    "defaultTag": "section",
+    "settings": [
+        {
+            "key": "name",
+            "type": "text",
+            "default": "Fül"
+        }
+    ]
+}

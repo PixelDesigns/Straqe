@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Forms;
+
+use App\Content\Embeds\EmbedResult;
+use App\Forms\Logic\FormLogic;
+use App\Forms\Models\Form;
+
+/**
+ * The HTML of a form on the public page (MENUS-FORMS.md 4.): plain fields
+ * with standard classes, the hidden spam traps, and a small script that
+ * sends without leaving the page when the browser can. Without the script
+ * the form still works: the page answers the POST itself.
+ */
+final readonly class FormMarkup
+{
+    public function __construct(private Captcha $captcha) {}
+
+    /** Sends with fetch, shows the answer in place; any trouble falls back to the plain send. */
+    private const string SCRIPT = <<<'JS'
+        <script>(function(f){var t=Date.now(),v=f.querySelector('[data-recaptcha-v3]');function reset(){if(window.turnstile)turnstile.reset();if(window.hcaptcha)hcaptcha.reset();if(window.grecaptcha&&grecaptcha.reset&&!v)grecaptcha.reset()}function send(){var b=f.querySelector('.b-form-submit'),s=f.querySelector('.b-form-status');b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){b.disabled=false;f.querySelectorAll('.b-form-error').forEach(function(p){p.hidden=true;p.textContent=''});f.querySelectorAll('[aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')});if(d.redirect){location.href=d.redirect;return}if(d.ok){var m=document.createElement('div');m.className='b-form-success';m.setAttribute('role','status');m.tabIndex=-1;m.textContent=d.message;f.replaceWith(m);m.focus();return}reset();var first=null;Object.keys(d.errors||{}).forEach(function(k){var p=f.querySelector('[data-error="'+k+'"]'),i=f.querySelector('[name="f['+k+']"],[name="f['+k+'][]"],[name="f['+k+'][last]"]');if(p){p.textContent=d.errors[k];p.hidden=false}if(i){i.setAttribute('aria-invalid','true');first=first||i}});s.textContent=d.message||'';if(first)first.focus()}).catch(function(){b.disabled=false;f.submit()})}f.addEventListener('submit',function(e){f.elements._elapsed.value=String(Date.now()-t);if(!window.fetch||!window.FormData)return;e.preventDefault();if(v&&window.grecaptcha){grecaptcha.ready(function(){grecaptcha.execute(v.dataset.recaptchaV3,{action:'submit'}).then(function(k){v.value=k;send()})})}else{send()}})})(document.currentScript.previousElementSibling);</script>
+        JS;
+
+    /** @param  string  $action  where it is sent: the page's public address ('' for the page in the browser) */
+    public function render(Form $form, ?EmbedResult $state = null, string $action = ''): string
+    {
+        $settings = FormDefinition::settings($form->settings);
+
+        if ($state !== null && $state->ok) {
+            return '<div class="b-form-success" role="status">'.self::paragraphs($state->message !== '' ? $state->message : $settings['success']).'</div>';
+        }
+
+        $errors = $state->errors ?? [];
+        $old = $state->old ?? [];
+        $files = in_array('file', array_column($form->fields, 'type'), true);
+        $types = array_column($form->fields, 'type');
+        $steps = in_array('step', $types, true);
+        // Conditions, calculations or steps (M13.4) bring the small logic script.
+        $smart = $steps || in_array('calculation', $types, true) || array_filter($form->fields, fn (array $field): bool => isset($field['conditions'])) !== [];
+        $texts = $steps ? ' data-texts="'.self::e((string) json_encode(['next' => __('forms.public.next'), 'back' => __('forms.public.back'), 'step' => __('forms.public.step')], JSON_UNESCAPED_UNICODE)).'"' : '';
+        $html = '<form class="b-form-body" method="post" action="'.self::e($action).'"'.($files ? ' enctype="multipart/form-data"' : '').' data-form="'.self::e($form->id).'" data-cms-lead'.$texts.'>'
+            .'<input type="hidden" name="_embed" value="form:'.self::e($form->id).'">'
+            .'<input type="hidden" name="_elapsed" value="">'
+            // A field people never see: a robot fills it in.
+            .'<div class="b-form-hp" aria-hidden="true"><label>'.self::e((string) __('forms.public.trap')).'<input type="text" name="_website" tabindex="-1" autocomplete="off"></label></div>'
+            .'<div class="b-form-fields">';
+
+        // Steps (M13.4): each "step" field starts a page; without the script they are one after the other.
+        $open = $steps && $types[0] !== 'step';
+        $html .= $open ? '<div class="b-form-step" data-title="">' : '';
+
+        foreach ($form->fields as $field) {
+            if ($field['type'] === 'step') {
+                $title = (string) $field['label'];
+                $html .= ($open ? '</div>' : '').'<div class="b-form-step" data-title="'.self::e($title).'">'
+                    .($title !== '' ? '<p class="b-form-step-title">'.self::e($title).'</p>' : '');
+                $open = true;
+
+                continue;
+            }
+
+            $html .= $this->field($form->id, $field, $errors[(string) $field['key']] ?? null, $old[(string) $field['key']] ?? null);
+        }
+
+        $html .= $open ? '</div>' : '';
+        $summary = $errors === [] ? '' : self::e($state->message ?? '');
+
+        return $html.'</div>'.($settings['captcha'] ? $this->captcha->markup() : '').'<p class="b-form-status" role="status">'.$summary.'</p>'
+            .'<button class="b-form-submit" type="submit">'.self::e($settings['submit']).'</button></form>'.self::SCRIPT
+            .($smart ? '<script>'.self::logic().'CmsFormLogic.attach(document.querySelector(\'form[data-form="'.self::e($form->id).'"]\'));</script>' : '');
+    }
+
+    /** The logic of smart forms (resources/forms/logic.cjs), put inline: no file to load. */
+    private static function logic(): string
+    {
+        static $script = null;
+
+        return $script ??= (string) file_get_contents(resource_path('forms/logic.cjs'));
+    }
+
+    /**
+     * The wrapper of a field says which it is, and when it shows (M13.4).
+     *
+     * @param  array<string, mixed>  $field
+     */
+    private static function marked(string $html, array $field): string
+    {
+        $attributes = ' data-key="'.self::e((string) $field['key']).'"'
+            .(isset($field['conditions']) ? ' data-show="'.self::e((string) json_encode($field['conditions'], JSON_UNESCAPED_UNICODE)).'"' : '');
+
+        return (string) preg_replace('/^<(div|fieldset)\b/', '<$1'.$attributes, $html, 1);
+    }
+
+    /** @param  array<string, mixed>  $field */
+    private function field(string $formId, array $field, ?string $error, mixed $old): string
+    {
+        return $field['type'] === 'hidden' ? $this->control($formId, $field, $error, $old) : self::marked($this->control($formId, $field, $error, $old), $field);
+    }
+
+    /** @param  array<string, mixed>  $field */
+    private function control(string $formId, array $field, ?string $error, mixed $old): string
+    {
+        $type = (string) $field['type'];
+        $key = (string) $field['key'];
+        $id = 'f-'.$formId.'-'.$key;
+        $name = 'f['.$key.']';
+        $value = is_string($old) ? $old : (string) ($field['default'] ?? '');
+
+        if ($type === 'hidden') {
+            return '<input type="hidden" name="'.$name.'" value="'.self::e($value).'">';
+        }
+
+        if ($type === 'calculation') {
+            // Worked out on the page as the answers change, and again on the server.
+            return '<div class="b-form-field b-form-calc b-form-w-'.$field['width'].'"><p class="b-form-label" id="'.$id.'-label">'.self::e((string) $field['label']).'</p>'
+                .'<output class="b-form-output" aria-labelledby="'.$id.'-label" aria-live="polite" data-formula="'.self::e((string) ($field['formula'] ?? '')).'" data-decimals="'.(int) ($field['decimals'] ?? 0).'"'
+                .' data-prefix="'.self::e((string) ($field['prefix'] ?? '')).'" data-suffix="'.self::e((string) ($field['suffix'] ?? '')).'">–</output>'
+                .(isset($field['help']) ? '<p class="b-form-help">'.self::e((string) $field['help']).'</p>' : '').'</div>';
+        }
+
+        if ($type === 'content') {
+            return '<div class="b-form-field b-form-content b-form-w-'.$field['width'].'">'
+                .($field['label'] !== '' ? '<p class="b-form-label">'.self::e((string) $field['label']).'</p>' : '')
+                .self::paragraphs((string) ($field['text'] ?? '')).'</div>';
+        }
+
+        $required = $field['required'] === true;
+        $described = trim((isset($field['help']) || $type === 'file' ? $id.'-help ' : '').$id.'-error');
+        $common = ' id="'.$id.'" aria-describedby="'.$described.'"'.($required ? ' required' : '').($error !== null ? ' aria-invalid="true"' : '');
+        $placeholder = isset($field['placeholder']) ? ' placeholder="'.self::e((string) $field['placeholder']).'"' : '';
+        $star = $required ? '<span class="b-form-required" aria-hidden="true">*</span>' : '';
+        $label = '<label class="b-form-label" for="'.$id.'">'.self::e((string) $field['label']).$star.'</label>';
+        /** @var list<string> $options */
+        $options = $field['options'] ?? [];
+
+        $control = match ($type) {
+            'textarea' => '<textarea class="b-form-input" name="'.$name.'" rows="5"'.$common.$placeholder.self::length($field).'>'.self::e($value).'</textarea>',
+            'select' => '<select class="b-form-input" name="'.$name.'"'.$common.'><option value="">'.self::e((string) ($field['placeholder'] ?? __('forms.public.choose'))).'</option>'
+                .implode('', array_map(fn (string $option): string => '<option'.($option === $value ? ' selected' : '').' data-value="'.self::number($option, $field).'">'.self::e($option).'</option>', $options)).'</select>',
+            'name' => '<input class="b-form-input" type="text" name="'.$name.'" value="'.self::e($value).'"'.$common.$placeholder.' autocomplete="name" maxlength="200">',
+            'file' => '<input class="b-form-input b-form-file" type="file" name="'.$name.'" accept="'.self::e(implode(',', array_map(fn (string $extension): string => '.'.$extension, FormDefinition::extensionsOf($field)))).'"'.$common.'>',
+            'radio', 'checkboxes' => null,
+            'checkbox', 'newsletter' => null,
+            default => '<input class="b-form-input" type="'.self::inputType($type).'" name="'.$name.'" value="'.self::e($value).'"'.$common.$placeholder.self::length($field)
+                .($type === 'email' ? ' autocomplete="email"' : '').($type === 'tel' ? ' autocomplete="tel"' : '').'>',
+        };
+
+        if ($type === 'radio' || $type === 'checkboxes') {
+            $chosen = is_array($old) ? array_map(strval(...), $old) : [$value];
+            $inputType = $type === 'radio' ? 'radio' : 'checkbox';
+            $inputName = $type === 'radio' ? $name : $name.'[]';
+            $items = '';
+
+            foreach ($options as $index => $option) {
+                $items .= '<label class="b-form-choice"><input type="'.$inputType.'" name="'.$inputName.'" value="'.self::e($option).'" data-value="'.self::number($option, $field).'"'
+                    .(in_array($option, $chosen, true) ? ' checked' : '').($index === 0 ? ' id="'.$id.'"' : '').($required && $type === 'radio' ? ' required' : '').'> '.self::e($option).'</label>';
+            }
+
+            return '<fieldset class="b-form-field b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'" aria-describedby="'.$described.'"'.($error !== null ? ' aria-invalid="true"' : '').'>'
+                .'<legend class="b-form-label">'.self::e((string) $field['label']).$star.'</legend>'.$items.self::notes($field, $id, $key, $error).'</fieldset>';
+        }
+
+        if ($type === 'name' && ($field['split'] ?? true) === true) {
+            $parts = is_array($old) ? $old : [];
+            $part = fn (string $which, string $autocomplete, string $partId): string => '<label class="b-form-sublabel"><span>'.self::e((string) __('forms.public.'.$which.'_name')).'</span>'
+                .'<input class="b-form-input" type="text" name="'.$name.'['.$which.']" value="'.self::e(is_string($parts[$which] ?? null) ? $parts[$which] : '').'" id="'.$partId.'" autocomplete="'.$autocomplete.'" maxlength="100"'
+                .' aria-describedby="'.$described.'"'.($required ? ' required' : '').($error !== null ? ' aria-invalid="true"' : '').'></label>';
+
+            return '<fieldset class="b-form-field b-form-name b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'
+                .'<legend class="b-form-label">'.self::e((string) $field['label']).$star.'</legend>'
+                .'<div class="b-form-name-parts">'.$part('last', 'family-name', $id).$part('first', 'given-name', $id.'-first').'</div>'
+                .self::notes($field, $id, $key, $error).'</fieldset>';
+        }
+
+        if ($type === 'checkbox' || $type === 'newsletter') {
+            $link = isset($field['link']) && is_array($field['link']) ? ' <a href="'.self::e((string) $field['link']['url']).'" target="_blank" rel="noopener">'.self::e((string) $field['link']['text']).'</a>' : '';
+
+            return '<div class="b-form-field b-form-consent b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'
+                .'<label class="b-form-choice"><input type="checkbox" name="'.$name.'" value="1"'.($type === 'checkbox' ? ' data-value="'.self::e((string) (float) ($field['value'] ?? 0)).'"' : '').($old !== null && $old !== '' ? ' checked' : '').$common.'> '.self::e((string) $field['label']).$link.$star.'</label>'
+                .self::notes($field, $id, $key, $error).'</div>';
+        }
+
+        return '<div class="b-form-field b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'.$label.$control.self::notes($field, $id, $key, $error).'</div>';
+    }
+
+    /** @param  array<string, mixed>  $field */
+    private static function notes(array $field, string $id, string $key, ?string $error): string
+    {
+        // A file field always tells what it takes: "PDF, DOCX · legfeljebb 10 MB".
+        $help = $field['type'] === 'file'
+            ? trim(($field['help'] ?? '').' '.__('forms.public.file_limits', ['types' => strtoupper(implode(', ', (array) $field['accept'])), 'size' => self::maxMegabytes($field)]))
+            : ($field['help'] ?? null);
+
+        return (is_string($help) && $help !== '' ? '<p class="b-form-help" id="'.$id.'-help">'.self::e($help).'</p>' : '')
+            .'<p class="b-form-error" id="'.$id.'-error" data-error="'.self::e($key).'"'.($error === null ? ' hidden>' : '>'.self::e($error)).'</p>';
+    }
+
+    /** @param  array<string, mixed>  $field */
+    private static function length(array $field): string
+    {
+        if ($field['type'] === 'number') {
+            return (isset($field['min']) ? ' min="'.$field['min'].'"' : '').(isset($field['max']) ? ' max="'.$field['max'].'"' : '');
+        }
+
+        return isset($field['max']) ? ' maxlength="'.(int) $field['max'].'"' : '';
+    }
+
+    /**
+     * What the field allows, or less when the host takes less.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    public static function maxMegabytes(array $field): int
+    {
+        $host = min(ini_parse_quantity((string) ini_get('upload_max_filesize')), ini_parse_quantity((string) ini_get('post_max_size')));
+
+        return max(1, min((int) ($field['max_mb'] ?? 10), $host > 0 ? intdiv($host, 1024 * 1024) : PHP_INT_MAX));
+    }
+
+    /** @param  array<string, mixed>  $field */
+    private static function number(string $option, array $field): string
+    {
+        /** @var array<string, float> $values */
+        $values = $field['values'] ?? [];
+
+        return self::e((string) FormLogic::optionValue($option, $values));
+    }
+
+    private static function inputType(string $type): string
+    {
+        return in_array($type, ['email', 'tel', 'number', 'date'], true) ? $type : 'text';
+    }
+
+    private static function paragraphs(string $text): string
+    {
+        $blocks = array_filter(array_map(trim(...), preg_split('/\n{2,}/', $text) ?: []));
+
+        return implode('', array_map(fn (string $block): string => '<p>'.nl2br(self::e($block), false).'</p>', $blocks));
+    }
+
+    private static function e(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}

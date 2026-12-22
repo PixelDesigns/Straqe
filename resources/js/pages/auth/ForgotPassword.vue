@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { Form, Head } from '@inertiajs/vue3';
+import InputError from '@/components/InputError.vue';
+import TextLink from '@/components/TextLink.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/i18n';
+import { urls } from '@/lib/urls';
+
+defineOptions({
+    layout: {
+        title: t('auth.forgot_title'),
+        description: t('auth.forgot_description'),
+    },
+});
+
+defineProps<{
+    status?: string;
+}>();
+</script>
+
+<template>
+    <Head :title="t('auth.forgot_title')" />
+
+    <div
+        v-if="status"
+        class="mb-4 text-center text-sm font-medium text-green-600"
+    >
+        {{ status }}
+    </div>
+
+    <div class="space-y-6">
+        <Form
+            :action="urls.forgotPassword"
+            method="post"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="email">{{ t('common.email') }}</Label>
+                <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    autocomplete="email"
+                    required
+                    v-focus
+                />
+                <InputError :message="errors.email" />
+            </div>
+
+            <div class="my-6 flex items-center justify-start">
+                <Button
+                    class="w-full"
+                    :disabled="processing"
+                    data-test="email-password-reset-link-button"
+                >
+                    <Spinner v-if="processing" />
+                    {{ t('auth.forgot_button') }}
+                </Button>
+            </div>
+        </Form>
+
+        <div class="text-center text-sm text-muted-foreground">
+            <TextLink :href="urls.login">{{
+                t('auth.back_to_login')
+            }}</TextLink>
+        </div>
+    </div>
+</template>

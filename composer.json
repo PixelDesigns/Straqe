@@ -1,0 +1,74 @@
+{
+    "name": "pixeldesigns/cms",
+    "type": "project",
+    "description": "A CMS with a visual builder for shared hosting: Laravel, Inertia and Vue.",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": "^8.4",
+        "inertiajs/inertia-laravel": "^3.0",
+        "intervention/image": "^4.4",
+        "keepsuit/liquid": "1.0.0-beta.1",
+        "laravel/fortify": "^1.45.0",
+        "laravel/framework": "^13.17",
+        "phpseclib/phpseclib": "^4.0",
+        "symfony/html-sanitizer": "^7.4"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.9",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.9.3",
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-laravel": "^4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "npx concurrently -k -n php,vite,cron \"php artisan serve --port=8100 --tries=0\" \"npm run dev\" \"php artisan schedule:work --quiet\""
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@php vendor/bin/pest"
+        ],
+        "lint": [
+            "pint --test",
+            "phpstan analyse --memory-limit=1G"
+        ],
+        "format": "pint",
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "8.4.0"
+        },
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -1,0 +1,14 @@
+{
+    "key": "module_template",
+    "label": {
+        "singular": "Modul-oldal",
+        "plural": "Modul-oldalak"
+    },
+    "icon": "shopping-cart",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": []
+}

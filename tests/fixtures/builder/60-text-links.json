@@ -1,0 +1,32 @@
+{
+  "tree": [
+    {
+      "id": "lnk001",
+      "type": "heading",
+      "settings": {
+        "text": "Szolgáltatásaink",
+        "link": { "url": "/szolgaltatasok" }
+      },
+      "children": []
+    },
+    {
+      "id": "lnk002",
+      "type": "text",
+      "settings": {
+        "text": "Olvass tovább <itt>",
+        "link": { "url": "https://pelda.hu/blog", "target": "_blank" }
+      },
+      "children": []
+    },
+    {
+      "id": "lnk003",
+      "type": "text",
+      "settings": {
+        "text": "Rossz link",
+        "link": { "url": "javascript:alert(1)" }
+      },
+      "children": []
+    }
+  ],
+  "media": {}
+}

@@ -1,0 +1,46 @@
+{
+    "type": "slider",
+    "group": "action",
+    "icon": "slider",
+    "nestable": true,
+    "tags": ["div", "section"],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "per_view",
+            "type": "select",
+            "options": ["1", "2", "3", "4"],
+            "default": "1",
+            "client": false
+        },
+        {
+            "key": "arrows",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "dots",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "autoplay",
+            "type": "select",
+            "options": ["off", "3s", "5s", "8s"],
+            "default": "off",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Diavetítő"
+        }
+    ],
+    "starter": [
+        { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Első dia" } }] },
+        { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Második dia" } }] },
+        { "type": "block", "children": [{ "type": "heading", "settings": { "text": "Harmadik dia" } }] }
+    ]
+}

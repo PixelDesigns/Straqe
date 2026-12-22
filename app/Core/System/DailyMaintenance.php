@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\System;
+
+use App\Core\Activity\ActivityLogger;
+use App\Core\Privacy\PersonalData;
+use App\Core\Security\AdminWatch;
+use App\Core\Settings\Settings;
+use FilesystemIterator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+
+/**
+ * Runs once a night. The scheduler's dailyAt() only fires in the exact minute,
+ * which a cron running every 5 minutes can miss for ever, so this keeps track
+ * of the last day itself.
+ */
+final readonly class DailyMaintenance
+{
+    private const int HOUR = 3;
+
+    public function __construct(private Settings $settings, private ActivityLogger $log) {}
+
+    public function isDue(): bool
+    {
+        $now = now($this->settings->string('site.timezone'));
+
+        return $now->hour >= self::HOUR
+            && $this->settings->string('system.maintenance_last_day') !== $now->toDateString();
+    }
+
+    public function run(): void
+    {
+        // Saved first: a failing step must not repeat every minute.
+        $this->settings->set([
+            'system.maintenance_last_day' => now($this->settings->string('site.timezone'))->toDateString(),
+        ]);
+
+        $this->log->prune($this->settings->integer('log.retention_days'));
+        app(PersonalData::class)->purge();
+        app(AdminWatch::class)->check();
+        DB::table('password_reset_tokens')->where('created_at', '<', now()->subDay())->delete();
+        $exposed = app(WebExposure::class)->check(config()->string('app.url'));
+        $this->settings->set(['system.exposed' => match ($exposed) {
+            true => 'yes',
+            false => 'no',
+            null => '',
+        }]);
+        $this->deleteOldBackup();
+        Event::dispatch(new MaintenanceRan);
+        $this->settings->set(['system.disk_usage' => $this->diskUsage()]);
+    }
+
+    /** The database as it was before the last update. */
+    private function deleteOldBackup(): void
+    {
+        $file = storage_path('app/private/update/database.sql');
+
+        if (is_file($file) && filemtime($file) < now()->subDays(30)->getTimestamp()) {
+            unlink($file);
+        }
+
+        // A personal data ZIP is sent and deleted at once; one left behind by a broken download goes after a day.
+        foreach (glob(storage_path('app/private/privacy-*.zip')) ?: [] as $zip) {
+            if (filemtime($zip) < now()->subDay()->getTimestamp()) {
+                unlink($zip);
+            }
+        }
+    }
+
+    private function diskUsage(): int
+    {
+        $bytes = 0;
+
+        foreach ([storage_path(), public_path('media')] as $directory) {
+            if (! is_dir($directory)) {
+                continue;
+            }
+
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+            );
+
+            /** @var SplFileInfo $file */
+            foreach ($files as $file) {
+                $bytes += (int) $file->getSize();
+            }
+        }
+
+        return $bytes;
+    }
+}

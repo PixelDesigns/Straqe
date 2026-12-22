@@ -1,0 +1,19 @@
+{
+    "type": "product-filter",
+    "group": "shop",
+    "icon": "sliders-horizontal",
+    "nestable": false,
+    "tags": [
+        "div",
+        "aside"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "filter",
+            "type": "module",
+            "source": "shop.filter",
+            "client": false
+        }
+    ]
+}

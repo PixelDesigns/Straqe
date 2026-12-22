@@ -1,0 +1,39 @@
+{
+    "type": "language-switcher",
+    "group": "action",
+    "icon": "languages",
+    "nestable": false,
+    "tags": [
+        "nav",
+        "div"
+    ],
+    "defaultTag": "nav",
+    "settings": [
+        {
+            "key": "show",
+            "type": "select",
+            "options": [
+                "code",
+                "name",
+                "both"
+            ],
+            "default": "code",
+            "client": false
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "options": [
+                "row",
+                "dropdown"
+            ],
+            "default": "row",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Nyelv"
+        }
+    ]
+}

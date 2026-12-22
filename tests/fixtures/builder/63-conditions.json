@@ -1,0 +1,21 @@
+{
+  "tree": [
+    { "id": "cnd001", "type": "text", "settings": { "text": "Csak magyarul" }, "conditions": [{ "kind": "language", "locales": ["hu"] }], "children": [] },
+    { "id": "cnd002", "type": "text", "settings": { "text": "Angolul is" }, "conditions": [{ "kind": "language", "locales": ["hu", "en"] }], "children": [] },
+    { "id": "cnd003", "type": "text", "settings": { "text": "Már tart" }, "conditions": [{ "kind": "date", "from": "2026-12-18T09:00", "to": "" }], "children": [] },
+    { "id": "cnd004", "type": "text", "settings": { "text": "Lejárt" }, "conditions": [{ "kind": "date", "from": "", "to": "2026-12-18T12:00" }], "children": [] },
+    { "id": "cnd005", "type": "text", "settings": { "text": "Még nem" }, "conditions": [{ "kind": "date", "from": "2026-12-24T00:00", "to": "" }], "children": [] },
+    { "id": "cnd006", "type": "block", "settings": {}, "conditions": [{ "kind": "field", "key": "fields.price", "op": "filled" }], "children": [
+      { "id": "cnd007", "type": "text", "settings": { "text": "Van ár" }, "children": [] }
+    ] },
+    { "id": "cnd008", "type": "text", "settings": { "text": "Nincs alcím" }, "conditions": [{ "kind": "field", "key": "fields.subtitle", "op": "empty" }], "children": [] },
+    { "id": "cnd009", "type": "text", "settings": { "text": "Hibás feltétel nem rejt el" }, "conditions": [{ "kind": "nincs" }, { "kind": "date", "from": "rossz" }], "children": [] }
+  ],
+  "media": {},
+  "locale": "en",
+  "now": "2026-12-18T12:00",
+  "data": {
+    "fields.price": { "kind": "text", "value": "12 000 Ft" },
+    "fields.subtitle": { "kind": "text", "value": " " }
+  }
+}

@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Builder\Blocks;
+
+use App\Builder\Elements\ElementRegistry;
+use App\Content\Models\Entry;
+use Closure;
+
+/**
+ * The words of the builder content for search and replace (M13.2): the
+ * text, long text, rich text, list and link settings of every element. A
+ * value bound to the entry's data is not a text and stays as it is.
+ */
+final readonly class BlockText
+{
+    private const array TYPES = ['text', 'textarea', 'richtext', 'list', 'link'];
+
+    public function __construct(private ElementRegistry $elements) {}
+
+    /** @param  Closure(array<string, string>, string, bool): string  $visit */
+    public function walk(Entry $entry, Closure $visit): void
+    {
+        if (is_array($entry->blocks) && $entry->blocks !== []) {
+            $entry->blocks = $this->nodes($entry->blocks, $visit);
+        }
+    }
+
+    /**
+     * @param  array<mixed>  $nodes
+     * @param  Closure(array<string, string>, string, bool): string  $visit
+     * @return list<mixed>
+     */
+    private function nodes(array $nodes, Closure $visit): array
+    {
+        foreach ($nodes as $index => $node) {
+            if (! is_array($node)) {
+                continue;
+            }
+
+            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+
+            foreach ($definition === null ? [] : $definition->settings as $setting) {
+                $key = $setting['key'];
+                $type = $setting['type'];
+                $value = $node['settings'][$key] ?? null;
+
+                if (! in_array($type, self::TYPES, true) || $value === null) {
+                    continue;
+                }
+
+                $where = ['part' => 'blocks', 'element' => (string) $node['type'], 'setting' => $key];
+
+                if (is_string($value) && $type !== 'link' && $type !== 'list') {
+                    $node['settings'][$key] = $visit($where, $value, $type === 'richtext');
+                } elseif ($type === 'list' && is_array($value)) {
+                    $node['settings'][$key] = array_map(fn (mixed $item): mixed => is_string($item) ? $visit($where, $item, false) : $item, $value);
+                } elseif ($type === 'link' && is_array($value) && is_string($value['url'] ?? null)) {
+                    $node['settings'][$key]['url'] = $visit($where, $value['url'], false);
+                }
+            }
+
+            if (is_array($node['children'] ?? null)) {
+                $node['children'] = $this->nodes($node['children'], $visit);
+            }
+
+            $nodes[$index] = $node;
+        }
+
+        return array_values($nodes);
+    }
+}

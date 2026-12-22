@@ -1,0 +1,21 @@
+{
+    "type": "withdrawal-link",
+    "group": "shop",
+    "icon": "undo-2",
+    "nestable": false,
+    "tags": [
+        "p",
+        "div",
+        "span"
+    ],
+    "defaultTag": "p",
+    "settings": [
+        {
+            "key": "link",
+            "type": "embed",
+            "source": "withdrawal",
+            "default": "site",
+            "client": false
+        }
+    ]
+}

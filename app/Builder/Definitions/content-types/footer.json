@@ -1,0 +1,23 @@
+{
+    "key": "footer",
+    "label": {
+        "singular": "Lábléc",
+        "plural": "Láblécek"
+    },
+    "icon": "panel-bottom",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": [
+        {
+            "key": "conditions",
+            "type": "content_types",
+            "label": "Hol jelenjen meg",
+            "help": "Üresen hagyva mindenhol. Ha egy típushoz külön lábléc tartozik, az az erősebb.",
+            "multiple": true,
+            "editable_by": "developer"
+        }
+    ]
+}

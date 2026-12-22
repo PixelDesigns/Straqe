@@ -1,0 +1,152 @@
+/** One element of the tree, as stored in the "blocks" of an entry. */
+export type BuilderNode = {
+    id: string;
+    type: string;
+    tag?: string;
+    label?: string;
+    /** Locked for clients: they cannot change it or anything in it (ClientTree). */
+    locked?: boolean;
+    settings: Record<string, unknown>;
+    /** "base", ":hover", "@tablet", "@tablet:hover" … → property → value */
+    style: Record<string, Record<string, string>>;
+    /** Ids of global classes, in order. */
+    classes?: string[];
+    cssId?: string;
+    attributes?: { name: string; value: string }[];
+    css?: string;
+    /** Display conditions (M12.3), builder/conditions.ts. */
+    conditions?: unknown[];
+    /** How it comes in on scrolling (M12.4), builder/animation.ts. */
+    animation?: unknown;
+    children?: BuilderNode[];
+};
+
+export type BuilderMedia = {
+    url: string;
+    alt: string;
+    width: number | null;
+    height: number | null;
+    srcset: string;
+};
+
+export type RenderContext = {
+    media: Record<string, BuilderMedia>;
+    /** Marks every element with data-bid for the canvas. */
+    editor?: boolean;
+    /** Names of the global classes by id. */
+    classes?: Record<string, string>;
+    /** Trees of the global sections by entry id, the entry's own under "@content". */
+    sections?: Record<string, BuilderNode[]>;
+    /** What a template shows of the entry (DynamicData on the server). */
+    data?: Record<string, DynamicValue>;
+    /** The results of the list elements by element id (QueryRunner on the server). */
+    queries?: Record<string, QueryResult>;
+    /** The lists of the menus by menu id, drawn by the server (MenuMarkup). */
+    menus?: Record<string, string>;
+    /** What the modules draw, by "kind:id" (EmbedMarkup on the server). */
+    embeds?: Record<string, string>;
+    /** The language prefix of the public addresses ("/en"), '' for the default language. */
+    prefix?: string;
+    /** The language switcher's list, drawn by the server (LanguageMarkup). */
+    languages?: string;
+    /** The social icons' list, drawn by the server (SocialMarkup). */
+    social?: string;
+    /** The page shared by the share element, both URL-encoded. */
+    share?: { url: string; title: string };
+    /** The language drawn, for the language conditions. */
+    locale?: string;
+    /** The site time "YYYY-MM-DDTHH:MM", for the date conditions. */
+    now?: string;
+};
+
+/** What the server found for one list element. */
+export type QueryResult = {
+    items: Record<string, DynamicValue>[];
+    empty: boolean;
+    links: { label: string; url: string; current: boolean }[];
+    label: string;
+};
+
+/** The settings of a list element: what to list, in which order, how many. */
+export type QuerySettings = {
+    /** A content type, or "current": the entries of the archive or search page. */
+    source: string;
+    order: 'newest' | 'oldest' | 'title' | 'title_desc';
+    limit: number;
+    paginate: boolean;
+    terms?: string[];
+};
+
+export type DynamicKind = 'text' | 'html' | 'media' | 'url' | 'module';
+export type DynamicValue = { kind: DynamicKind; value: string };
+/** One thing of an entry a template can show, for the picker. */
+export type DynamicSource = { key: string; label: string; kind: DynamicKind };
+
+export type SettingDefinition = {
+    key: string;
+    type:
+        | 'text'
+        | 'textarea'
+        | 'richtext'
+        | 'code'
+        | 'list'
+        | 'select'
+        | 'toggle'
+        | 'icon'
+        | 'media'
+        | 'link'
+        | 'entry'
+        | 'query'
+        | 'menu'
+        | 'embed'
+        | 'module';
+    options?: string[];
+    /** For "embed": what kind a module draws (a "form"); for "module": the key of its data. */
+    source?: string;
+    /** For "entry": the content types it may point to. */
+    to?: string[];
+    accept?: ('image' | 'video' | 'audio' | 'document')[];
+    /** Name in the panel; the built-in ones come from the language file. */
+    label?: string;
+    /** false: not for clients even if it holds content (image sizes). */
+    client?: boolean;
+    default?: unknown;
+};
+
+/** A child made with a new element (ElementDefinition.starter). */
+export type StarterNode = {
+    type: string;
+    settings?: Record<string, unknown>;
+    children?: StarterNode[];
+};
+
+export type ElementDefinition = {
+    type: string;
+    group: string;
+    icon: string;
+    nestable: boolean;
+    tags: string[];
+    defaultTag: string;
+    settings: SettingDefinition[];
+    developerOnly?: boolean;
+    /** Key of the setting whose entry gives the children (global section). */
+    embeds?: string;
+    /** One of the site's own elements, with its own name. */
+    site?: boolean;
+    /** Only inside its parent (an accordion's item, a tab): not in the element list. */
+    hidden?: boolean;
+    /** What a new one starts with (an accordion's first items). */
+    starter?: StarterNode[];
+    /** Repeats its children for every entry of its query (the list element). */
+    loop?: boolean;
+    label?: string | null;
+    template: string;
+    css: string;
+};
+
+export type StyleProperty = {
+    name: string;
+    group: string;
+    kind: 'keyword' | 'length' | 'number' | 'color' | 'text' | 'image';
+    values?: string[];
+};

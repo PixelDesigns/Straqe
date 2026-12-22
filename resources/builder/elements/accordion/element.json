@@ -1,0 +1,20 @@
+{
+    "type": "accordion",
+    "group": "action",
+    "icon": "accordion",
+    "nestable": true,
+    "tags": ["div", "section"],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "faq",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        }
+    ],
+    "starter": [
+        { "type": "accordion-item", "settings": { "summary": "Első kérdés" }, "children": [{ "type": "text", "settings": { "text": "A válasz szövege." } }] },
+        { "type": "accordion-item", "settings": { "summary": "Második kérdés" }, "children": [{ "type": "text", "settings": { "text": "A válasz szövege." } }] }
+    ]
+}

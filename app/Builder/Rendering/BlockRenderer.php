@@ -1,0 +1,306 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Builder\Rendering;
+
+use App\Builder\Elements\ElementDefinition;
+use App\Builder\Elements\ElementRegistry;
+use App\Builder\Elements\Icons;
+
+/**
+ * Turns the element tree into HTML. The settings are escaped here, before the
+ * template sees them, so a template cannot forget it. The same steps are in
+ * resources/js/builder/render.ts; the parity tests compare the two.
+ */
+final readonly class BlockRenderer
+{
+    /** Global sections inside global sections, at most this deep. */
+    public const int MAX_EMBEDDED = 5;
+
+    /** The entry's own tree, drawn by the template-content element. */
+    public const string CONTENT = '@content';
+
+    public function __construct(private ElementRegistry $elements, private TemplateRenderer $templates) {}
+
+    /**
+     * @param  list<array<string, mixed>>  $tree
+     * @param  list<string>  $within  global sections being drawn, so one cannot hold itself
+     */
+    public function render(array $tree, RenderContext $context, array $within = []): string
+    {
+        return implode('', array_map(fn (array $node): string => $this->node($node, $context, $within), $tree));
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @param  list<string>  $within
+     */
+    private function node(array $node, RenderContext $context, array $within): string
+    {
+        $definition = $this->elements->find((string) ($node['type'] ?? ''));
+
+        // The id goes into class names and selectors as it is.
+        if ($definition === null || ! self::isId($node['id'] ?? null)) {
+            return '';
+        }
+
+        // Its display conditions (M12.3): a failed one leaves it out, with all inside it.
+        if (! Conditions::pass($node, $context)) {
+            return '';
+        }
+
+        /** @var list<array<string, mixed>> $children */
+        $children = is_array($node['children'] ?? null) ? $node['children'] : [];
+        $tag = is_string($node['tag'] ?? null) && in_array($node['tag'], $definition->tags, true) ? $node['tag'] : $definition->defaultTag;
+        /** @var array<string, mixed> $settings */
+        $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
+
+        return $this->templates->render($definition->template, [
+            'id' => (string) $node['id'],
+            'prefix' => $context->prefix,
+            'languages' => $context->languages,
+            'social' => $context->social,
+            'share_url' => $context->share['url'],
+            'share_title' => $context->share['title'],
+            'tag' => $tag,
+            'attrs' => $this->attributes($node, $definition, $context),
+            's' => $this->settings($definition, $settings, $context),
+            'children' => match (true) {
+                $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
+                $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
+                $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
+                $definition->nestable => $this->render($children, $context, $within),
+                default => '',
+            },
+        ]);
+    }
+
+    /**
+     * The children once for every entry the server found for the list
+     * (RenderContext::$queries), each with that entry's data; a note when
+     * there is none, and the page numbers when there are more pages.
+     *
+     * @param  list<array<string, mixed>>  $children
+     * @param  array<string, mixed>  $settings
+     * @param  list<string>  $within
+     */
+    private function loop(string $id, array $children, array $settings, RenderContext $context, array $within): string
+    {
+        $query = $context->queries[$id] ?? null;
+
+        if ($query === null) {
+            return '';
+        }
+
+        if ($query['items'] === []) {
+            $empty = is_string($settings['empty'] ?? null) ? $settings['empty'] : '';
+
+            return $empty === '' ? '' : '<p class="b-query-empty">'.Html::escape($empty).'</p>';
+        }
+
+        $html = '';
+
+        foreach ($query['items'] as $item) {
+            $html .= $this->render($children, $context->withData($item), $within);
+        }
+
+        if (count($query['links']) > 1) {
+            $html .= '<nav class="b-pagination" aria-label="'.Html::escape($query['label']).'">';
+
+            foreach ($query['links'] as $link) {
+                $html .= $link['current']
+                    ? '<span aria-current="page">'.Html::escape($link['label']).'</span>'
+                    : '<a href="'.Html::escape($link['url']).'">'.Html::escape($link['label']).'</a>';
+            }
+
+            $html .= '</nav>';
+        }
+
+        return $html;
+    }
+
+    /** @param list<string> $within */
+    private function embedded(mixed $sectionId, RenderContext $context, array $within): string
+    {
+        if (! is_string($sectionId) || in_array($sectionId, $within, true) || count($within) >= self::MAX_EMBEDDED) {
+            return '';
+        }
+
+        return $this->render($context->sections[$sectionId] ?? [], $context->embedded(), [...$within, $sectionId]);
+    }
+
+    /**
+     * The texts of a module's page its element changes (ModuleText): its
+     * settings of the same name; the rest keep their own.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    public static function texts(string $html, array $settings): string
+    {
+        if (! str_contains($html, '<!--cms-text:')) {
+            return $html;
+        }
+
+        return (string) preg_replace_callback('/<!--cms-text:([a-z]+)-->(.*?)<!--\/cms-text-->/s', function (array $match) use ($settings): string {
+            $text = $settings[$match[1]] ?? null;
+
+            return is_string($text) && trim($text) !== '' ? Html::escape(trim($text)) : $match[2];
+        }, $html);
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     * @return array<string, mixed>
+     */
+    private function settings(ElementDefinition $definition, array $settings, RenderContext $context): array
+    {
+        $prepared = [];
+
+        foreach ($definition->settings as $setting) {
+            $value = self::dynamic($settings[$setting['key']] ?? null, $setting['type'], $context);
+            $default = $setting['default'] ?? null;
+
+            $prepared[$setting['key']] = match ($setting['type']) {
+                'text' => Html::escape(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
+                'textarea' => str_replace("\n", '<br>', Html::escape(str_replace("\r\n", "\n", is_string($value) ? $value : ''))),
+                // Cleaned when they are saved (BlockValidator).
+                'richtext', 'code' => is_string($value) ? $value : '',
+                'list' => array_values(array_map(fn (mixed $item): string => Html::escape((string) $item), array_filter(is_array($value) ? $value : [], is_string(...)))),
+                'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : (is_string($default) ? $default : ($setting['options'][0] ?? '')),
+                'toggle' => is_bool($value) ? $value : $default === true,
+                'icon' => Icons::svg(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
+                'media' => is_string($value) ? $this->media($value, $context) : null,
+                'link' => $this->link($value),
+                'entry' => is_string($value) ? $value : null,
+                // Run by the server before drawing (RenderContext::$queries).
+                'query' => null,
+                // Drawn by the server before the page (MenuMarkup).
+                'menu' => is_string($value) ? ($context->menus[$value] ?? '') : '',
+                // Drawn by its module (EmbedMarkup); nothing when the module is off.
+                'embed' => ($id = $value ?? $default) !== null && is_string($id) ? self::texts($context->embeds[($setting['source'] ?? '').':'.$id] ?? '', $settings) : '',
+                // A module's own part of the entry or list drawn (TypeView).
+                'module' => ($found = $context->data[$setting['source'] ?? ''] ?? null) !== null && $found['kind'] === 'module' ? $found['value'] : '',
+                default => null,
+            };
+        }
+
+        if ($definition->type === 'video') {
+            $source = $settings['source'] ?? null;
+            $url = $settings['url'] ?? null;
+            $prepared['embed'] = self::embed(is_string($source) ? $source : '', is_string($url) ? $url : '');
+        }
+
+        return $prepared;
+    }
+
+    /**
+     * A value bound to the entry ({"dynamic": "fields.ugyfel"}) becomes what
+     * the setting would hold, if the kinds fit; anything else stays as it is.
+     */
+    public static function dynamic(mixed $value, string $type, RenderContext $context): mixed
+    {
+        if (! is_array($value) || ! is_string($value['dynamic'] ?? null)) {
+            return $value;
+        }
+
+        $data = $context->data[$value['dynamic']] ?? null;
+
+        if ($data === null) {
+            return null;
+        }
+
+        return match (true) {
+            in_array($type, ['text', 'textarea'], true) && in_array($data['kind'], ['text', 'url'], true) => $data['value'],
+            $type === 'richtext' && $data['kind'] === 'html' => $data['value'],
+            $type === 'richtext' && $data['kind'] === 'text' => $data['value'] === '' ? '' : '<p>'.Html::escape($data['value']).'</p>',
+            $type === 'media' && $data['kind'] === 'media' => $data['value'],
+            $type === 'link' && $data['kind'] === 'url' => ['url' => $data['value']],
+            default => null,
+        };
+    }
+
+    /** @return array{url: string, alt: string, width: int|null, height: int|null, srcset: string}|null */
+    private function media(string $id, RenderContext $context): ?array
+    {
+        $media = $context->media[$id] ?? null;
+
+        return $media === null ? null : [
+            'url' => Html::escape($media['url']),
+            'alt' => Html::escape($media['alt']),
+            'width' => $media['width'],
+            'height' => $media['height'],
+            'srcset' => Html::escape($media['srcset']),
+        ];
+    }
+
+    /** @return array{href: string, extra: string}|null */
+    private function link(mixed $value): ?array
+    {
+        if (! is_array($value)) {
+            return null;
+        }
+
+        $href = is_string($value['url'] ?? null) ? Html::safeHref($value['url']) : null;
+
+        return $href === null ? null : [
+            'href' => Html::escape($href),
+            'extra' => ($value['target'] ?? null) === '_blank' ? ' target="_blank" rel="noopener"' : '',
+        ];
+    }
+
+    public static function isId(mixed $id): bool
+    {
+        return is_string($id) && preg_match('/^[a-z0-9]{4,12}$/', $id) === 1;
+    }
+
+    /** Privacy-friendly players: YouTube without cookies, Vimeo without tracking. */
+    public static function embed(string $source, string $url): ?string
+    {
+        if ($source === 'youtube' && preg_match('/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/', $url, $match) === 1) {
+            return "https://www.youtube-nocookie.com/embed/{$match[1]}";
+        }
+
+        if ($source === 'vimeo' && preg_match('/vimeo\.com\/(?:video\/)?(\d+)/', $url, $match) === 1) {
+            return "https://player.vimeo.com/video/{$match[1]}?dnt=1";
+        }
+
+        return null;
+    }
+
+    /** @param array<string, mixed> $node */
+    private function attributes(array $node, ElementDefinition $definition, RenderContext $context): string
+    {
+        $id = (string) ($node['id'] ?? '');
+        $html = '';
+        $cssId = $node['cssId'] ?? null;
+
+        if (is_string($cssId) && Html::isCssId($cssId)) {
+            $html .= " id=\"{$cssId}\"";
+        }
+
+        $classes = '';
+
+        foreach (is_array($node['classes'] ?? null) ? $node['classes'] : [] as $class) {
+            $name = is_string($class) ? ($context->classes[$class] ?? null) : null;
+            $classes .= $name !== null && preg_match('/^[a-z][a-z0-9-]{0,59}$/', $name) === 1 ? " c-{$name}" : '';
+        }
+
+        $html .= " class=\"b-{$definition->type} e-{$id}{$classes}\"";
+
+        foreach (is_array($node['attributes'] ?? null) ? $node['attributes'] : [] as $attribute) {
+            $name = is_array($attribute) ? ($attribute['name'] ?? null) : null;
+            $attribute = is_array($attribute) ? $attribute : [];
+
+            if (is_string($name) && Html::isAttributeName($name)) {
+                $value = $attribute['value'] ?? null;
+                $html .= ' '.$name.'="'.Html::escape(is_string($value) ? $value : '').'"';
+            }
+        }
+
+        // How it comes in on scrolling (M12.4).
+        $html .= Animation::attributes($node['animation'] ?? null);
+
+        return $context->editor ? $html." data-bid=\"{$id}\"".(Conditions::clean($node['conditions'] ?? null) !== [] ? ' data-conditional' : '') : $html;
+    }
+}

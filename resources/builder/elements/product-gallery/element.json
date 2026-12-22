@@ -1,0 +1,18 @@
+{
+    "type": "product-gallery",
+    "group": "shop",
+    "icon": "images",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "gallery",
+            "type": "module",
+            "source": "shop.gallery",
+            "client": false
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "tree": [
+        {
+            "id": "aaaa47",
+            "type": "video",
+            "settings": {
+                "source": "media",
+                "video": "01jfx7k2m3n4p5q6r7s8t9v0wy"
+            },
+            "style": {}
+        }
+    ],
+    "media": {
+        "01jfx7k2m3n4p5q6r7s8t9v0wx": {
+            "url": "/media/2026/12/foto.jpg",
+            "alt": "Nap & ég \"idézőjel\"",
+            "width": 2560,
+            "height": 1707,
+            "srcset": "/media/2026/12/foto-640x427.jpg 640w, /media/2026/12/foto.jpg 2560w"
+        },
+        "01jfx7k2m3n4p5q6r7s8t9v0wy": {
+            "url": "/media/2026/12/film.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    }
+}

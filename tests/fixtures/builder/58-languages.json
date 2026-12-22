@@ -1,0 +1,38 @@
+{
+  "tree": [
+    {
+      "id": "lang01",
+      "type": "language-switcher",
+      "settings": {},
+      "children": []
+    },
+    {
+      "id": "lang02",
+      "type": "language-switcher",
+      "tag": "div",
+      "settings": {
+        "show": "both",
+        "layout": "dropdown",
+        "label": "Language"
+      },
+      "style": {
+        "base": {
+          "gap": "1rem"
+        }
+      },
+      "children": []
+    },
+    {
+      "id": "srch01",
+      "type": "search-form",
+      "settings": {
+        "placeholder": "Search…",
+        "button": "Search"
+      },
+      "children": []
+    }
+  ],
+  "media": {},
+  "prefix": "/en",
+  "languages": "<ul class=\"b-lang-list\"><li class=\"b-lang-item\"><a class=\"b-lang-link\" href=\"/rolunk\" hreflang=\"hu\" lang=\"hu\"><span class=\"b-lang-code\">HU</span><span class=\"b-lang-name\">Magyar</span></a></li><li class=\"b-lang-item is-current\"><a class=\"b-lang-link\" href=\"/en/rolunk\" hreflang=\"en\" lang=\"en\" aria-current=\"true\"><span class=\"b-lang-code\">EN</span><span class=\"b-lang-name\">English</span></a></li></ul>"
+}

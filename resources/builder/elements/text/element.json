@@ -1,0 +1,22 @@
+{
+    "type": "text",
+    "group": "text",
+    "icon": "text",
+    "nestable": false,
+    "tags": [
+        "p",
+        "div",
+        "span"
+    ],
+    "defaultTag": "p",
+    "settings": [
+        {
+            "key": "text",
+            "type": "textarea"
+        },
+        {
+            "key": "link",
+            "type": "link"
+        }
+    ]
+}

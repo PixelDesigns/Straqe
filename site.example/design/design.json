@@ -1,0 +1,39 @@
+{
+    "colors": [
+        { "key": "primary", "label": "Elsődleges", "value": "#2563eb" },
+        { "key": "text", "label": "Szöveg", "value": "#1f1f1f" },
+        { "key": "muted", "label": "Halvány szöveg", "value": "#6b6b6b" },
+        { "key": "background", "label": "Háttér", "value": "#ffffff" },
+        { "key": "surface", "label": "Felület", "value": "#f5f5f5" }
+    ],
+    "variables": [
+        { "key": "space-s", "label": "Kis térköz", "value": "0.75rem" },
+        { "key": "space-m", "label": "Közepes térköz", "value": "1.5rem" },
+        {
+            "key": "space-l",
+            "label": "Nagy térköz",
+            "value": "clamp(2.5rem, 6vw, 5rem)"
+        },
+        {
+            "key": "text-l",
+            "label": "Nagy szöveg",
+            "value": "clamp(1.25rem, 2vw, 1.5rem)"
+        },
+        {
+            "key": "text-xl",
+            "label": "Címsor",
+            "value": "clamp(2rem, 5vw, 3.5rem)"
+        },
+        { "key": "radius", "label": "Lekerekítés", "value": "0.5rem" }
+    ],
+    "fonts": [],
+    "base": {
+        "body": {
+            "base": {
+                "color": "var(--color-text)",
+                "background-color": "var(--color-background)"
+            }
+        },
+        "a": { "base": { "color": "var(--color-primary)" } }
+    }
+}

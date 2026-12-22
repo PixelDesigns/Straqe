@@ -1,0 +1,19 @@
+{
+    "type": "container",
+    "group": "layout",
+    "icon": "container",
+    "nestable": true,
+    "tags": [
+        "div",
+        "section",
+        "article",
+        "aside",
+        "nav",
+        "header",
+        "footer",
+        "ul",
+        "ol"
+    ],
+    "defaultTag": "div",
+    "settings": []
+}

@@ -1,0 +1,20 @@
+{
+    "type": "global-section",
+    "group": "other",
+    "icon": "global-section",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "embeds": "section",
+    "settings": [
+        {
+            "key": "section",
+            "type": "entry",
+            "to": [
+                "global_section"
+            ]
+        }
+    ]
+}

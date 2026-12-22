@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Builder\Styles;
+
+/** Breakpoints, states and the CSS properties the builder offers (resources/builder/config.json). */
+final class StyleCatalog
+{
+    /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>}|null */
+    private ?array $config = null;
+
+    public function __construct(private readonly string $file) {}
+
+    /** @return list<array{key: string, max: int}> */
+    public function breakpoints(): array
+    {
+        return $this->config()['breakpoints'];
+    }
+
+    /** @return list<string> elements the design system can style (body, h1 …), in their order */
+    public function baseSelectors(): array
+    {
+        return $this->config()['baseSelectors'];
+    }
+
+    /**
+     * Parts of the elements with a style of their own on the Design page
+     * (the fields of a form): their class is ".b-{part}".
+     *
+     * @return list<string>
+     */
+    public function styleParts(): array
+    {
+        return $this->config()['styleParts'];
+    }
+
+    /** @return list<string> */
+    public function states(): array
+    {
+        return $this->config()['states'];
+    }
+
+    /** @return array<string, array{name: string, group: string, kind: string, values?: list<string>}> in the order of the file */
+    public function properties(): array
+    {
+        $properties = [];
+
+        foreach ($this->config()['properties'] as $property) {
+            $properties[$property['name']] = $property;
+        }
+
+        return $properties;
+    }
+
+    /**
+     * "base", ":hover", "@tablet", "@tablet:hover" … in the order they are written.
+     *
+     * @return list<string>
+     */
+    public function variantKeys(): array
+    {
+        $keys = ['base', ...$this->states()];
+
+        foreach ($this->breakpoints() as $breakpoint) {
+            $keys[] = "@{$breakpoint['key']}";
+
+            foreach ($this->states() as $state) {
+                $keys[] = "@{$breakpoint['key']}{$state}";
+            }
+        }
+
+        return $keys;
+    }
+
+    /** @return array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>} */
+    private function config(): array
+    {
+        /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>} */
+        return $this->config ??= json_decode((string) file_get_contents($this->file), true, flags: JSON_THROW_ON_ERROR);
+    }
+}

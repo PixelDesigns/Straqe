@@ -1,0 +1,20 @@
+{
+    "type": "block",
+    "group": "layout",
+    "icon": "block",
+    "nestable": true,
+    "tags": [
+        "div",
+        "article",
+        "aside",
+        "figure",
+        "li",
+        "header",
+        "footer",
+        "nav",
+        "ul",
+        "ol"
+    ],
+    "defaultTag": "div",
+    "settings": []
+}

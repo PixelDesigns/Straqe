@@ -1,0 +1,438 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Builder\Blocks;
+
+use App\Builder\Elements\ElementDefinition;
+use App\Builder\Elements\ElementRegistry;
+use App\Builder\Elements\Icons;
+use App\Builder\Models\StyleClass;
+use App\Builder\Rendering\Animation;
+use App\Builder\Rendering\Conditions;
+use App\Builder\Rendering\Html;
+use App\Builder\Styles\StyleCatalog;
+use App\Builder\Styles\StyleValue;
+use App\Builder\Templates\DynamicData;
+use App\Builder\Templates\QueryRunner;
+use App\Content\Fields\HtmlCleaner;
+use App\Content\Models\Entry;
+use App\Content\Models\EntryStatus;
+use App\Media\Models\Media;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+
+/**
+ * Checks an element tree sent by the browser and returns it in the stored
+ * form: unknown keys dropped, HTML cleaned, every style value checked.
+ * A value that would be dropped silently is reported instead, so the
+ * developer sees why a style does not appear.
+ */
+final class BlockValidator
+{
+    /** Setting types that can show a value of the entry (DynamicData). */
+    private const array DYNAMIC_TYPES = ['text', 'textarea', 'richtext', 'media', 'link'];
+
+    public const int MAX_ELEMENTS = 3000;
+
+    private const int MAX_DEPTH = 30;
+
+    private const array LIMITS = ['text' => 2000, 'textarea' => 20000, 'richtext' => 200000, 'code' => 100000];
+
+    /** @var list<string> */
+    private array $problems = [];
+
+    /** @var array<string, true> */
+    private array $ids = [];
+
+    /** @var list<string> */
+    private array $mediaIds = [];
+
+    /** @var list<string> the global classes that exist, unknown ones are dropped */
+    private array $classIds = [];
+
+    private ?HtmlSanitizer $codeSanitizer = null;
+
+    public function __construct(
+        private readonly ElementRegistry $elements,
+        private readonly StyleCatalog $catalog,
+        private readonly HtmlCleaner $cleaner,
+    ) {}
+
+    /**
+     * @return list<array<string, mixed>>
+     *
+     * @throws ValidationException
+     */
+    public function validate(mixed $tree): array
+    {
+        $this->problems = [];
+        $this->ids = [];
+        $this->mediaIds = [];
+        $this->classIds = array_values(array_map(strval(...), StyleClass::query()->pluck('id')->all()));
+
+        $nodes = $this->nodes(is_array($tree) ? $tree : [], 0);
+
+        if (count($this->ids) > self::MAX_ELEMENTS) {
+            $this->problems[] = __('builder.errors.too_many', ['max' => self::MAX_ELEMENTS]);
+        }
+
+        if ($this->problems !== []) {
+            throw ValidationException::withMessages(['blocks' => array_values(array_unique($this->problems))]);
+        }
+
+        // Files deleted in the meantime are left out, like in the fields.
+        /** @var list<string> $existing */
+        $existing = Media::query()->whereKey(array_unique($this->mediaIds))->pluck('id')->all();
+
+        return $this->dropMissingMedia($nodes, $existing);
+    }
+
+    /**
+     * @param  array<mixed>  $nodes
+     * @return list<array<string, mixed>>
+     */
+    private function nodes(array $nodes, int $depth): array
+    {
+        if ($depth > self::MAX_DEPTH) {
+            $this->problems[] = __('builder.errors.too_deep', ['max' => self::MAX_DEPTH]);
+
+            return [];
+        }
+
+        $clean = [];
+
+        foreach (array_values($nodes) as $node) {
+            if (is_array($node)) {
+                $clean[] = $this->node($node, $depth);
+            }
+        }
+
+        return array_values(array_filter($clean));
+    }
+
+    /**
+     * @param  array<mixed>  $node
+     * @return array<string, mixed>|null
+     */
+    private function node(array $node, int $depth): ?array
+    {
+        $id = $node['id'] ?? null;
+        $definition = $this->elements->find(is_string($node['type'] ?? null) ? $node['type'] : '');
+
+        if (! is_string($id) || preg_match('/^[a-z0-9]{4,12}$/', $id) !== 1 || isset($this->ids[$id])) {
+            $this->problems[] = __('builder.errors.bad_id');
+
+            return null;
+        }
+
+        if ($definition === null) {
+            $this->problems[] = __('builder.errors.unknown_type', ['type' => (string) ($node['type'] ?? '')]);
+
+            return null;
+        }
+
+        $this->ids[$id] = true;
+        $label = is_string($node['label'] ?? null) ? mb_substr(trim($node['label']), 0, 60) : '';
+        $name = $label !== '' ? $label : $definition->type;
+        $clean = ['id' => $id, 'type' => $definition->type];
+
+        if ($label !== '') {
+            $clean['label'] = $label;
+        }
+
+        // Locked for clients (ClientTree); only true is kept.
+        if (($node['locked'] ?? false) === true) {
+            $clean['locked'] = true;
+        }
+
+        if (is_string($node['tag'] ?? null) && in_array($node['tag'], $definition->tags, true) && $node['tag'] !== $definition->defaultTag) {
+            $clean['tag'] = $node['tag'];
+        }
+
+        $classes = array_values(array_unique(array_filter(is_array($node['classes'] ?? null) ? $node['classes'] : [], fn (mixed $id): bool => is_string($id) && in_array($id, $this->classIds, true))));
+
+        if ($classes !== []) {
+            $clean['classes'] = $classes;
+        }
+
+        $clean['settings'] = (object) $this->settings($definition, is_array($node['settings'] ?? null) ? $node['settings'] : [], $name);
+        $clean['style'] = (object) $this->style(is_array($node['style'] ?? null) ? $node['style'] : [], $name);
+        $this->extras($clean, $node, $name);
+        $conditions = Conditions::clean($node['conditions'] ?? null);
+
+        if ($conditions !== []) {
+            $clean['conditions'] = $conditions;
+        }
+
+        $animation = Animation::clean($node['animation'] ?? null);
+
+        if ($animation !== null) {
+            $clean['animation'] = $animation;
+        }
+
+        if ($definition->nestable) {
+            $clean['children'] = $this->nodes(is_array($node['children'] ?? null) ? $node['children'] : [], $depth + 1);
+        }
+
+        return $clean;
+    }
+
+    /**
+     * @param  array<mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function settings(ElementDefinition $definition, array $values, string $name): array
+    {
+        $clean = [];
+
+        foreach ($definition->settings as $setting) {
+            $value = $values[$setting['key']] ?? null;
+
+            if ($value === null) {
+                continue;
+            }
+
+            // Bound to the entry in a template: the key is kept, the value comes when drawn.
+            if (is_array($value) && array_key_exists('dynamic', $value)) {
+                if (in_array($setting['type'], self::DYNAMIC_TYPES, true) && is_string($value['dynamic']) && preg_match(DynamicData::KEY, $value['dynamic']) === 1) {
+                    $clean[$setting['key']] = ['dynamic' => $value['dynamic']];
+                }
+
+                continue;
+            }
+
+            $limit = self::LIMITS[$setting['type']] ?? 0;
+
+            if ($limit > 0 && (! is_string($value) || mb_strlen($value) > $limit)) {
+                $this->problems[] = __('builder.errors.too_long', ['element' => $name]);
+
+                continue;
+            }
+
+            $normalized = match ($setting['type']) {
+                'text', 'textarea' => $value,
+                'richtext' => $this->cleaner->clean((string) $value),
+                'code' => $this->code((string) $value),
+                'list' => is_array($value) ? array_slice(array_values(array_map(fn (mixed $item): string => mb_substr((string) $item, 0, 2000), array_filter($value, is_string(...)))), 0, 200) : null,
+                'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : null,
+                'toggle' => is_bool($value) ? $value : null,
+                'icon' => is_string($value) && Icons::has($value) ? $value : null,
+                'media' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberMedia($value) : null,
+                'link' => $this->link($value),
+                'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
+                'query' => is_array($value) ? self::query($value) : null,
+                'menu' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $value : null,
+                // A form's id, or a page of a module ("checkout" of the shop-page embed).
+                'embed' => is_string($value) && preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $value) === 1 ? $value : null,
+                default => null,
+            };
+
+            if ($normalized !== null) {
+                $clean[$setting['key']] = $normalized;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * @param  array<mixed>  $style
+     * @return array<string, array<string, string>>
+     */
+    private function style(array $style, string $name): array
+    {
+        $properties = $this->catalog->properties();
+        $clean = [];
+
+        foreach ($this->catalog->variantKeys() as $key) {
+            $values = $style[$key] ?? null;
+
+            if (! is_array($values)) {
+                continue;
+            }
+
+            foreach ($values as $property => $value) {
+                $value = is_string($value) ? trim($value) : '';
+
+                if ($value === '') {
+                    continue;
+                }
+
+                if (! isset($properties[$property]) || ! StyleValue::isValid($properties[$property], $value)) {
+                    $this->problems[] = __('builder.errors.bad_style', ['element' => $name, 'property' => (string) $property, 'value' => mb_substr($value, 0, 60)]);
+
+                    continue;
+                }
+
+                if (str_starts_with($value, 'media:')) {
+                    $this->rememberMedia(substr($value, 6));
+                }
+
+                $clean[$key][$property] = $value;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * CSS id, custom attributes and custom CSS.
+     *
+     * @param  array<string, mixed>  $clean
+     * @param  array<mixed>  $node
+     */
+    private function extras(array &$clean, array $node, string $name): void
+    {
+        $cssId = $node['cssId'] ?? '';
+
+        if (is_string($cssId) && $cssId !== '') {
+            Html::isCssId($cssId) ? $clean['cssId'] = $cssId : $this->problems[] = __('builder.errors.bad_css_id', ['element' => $name]);
+        }
+
+        $attributes = [];
+
+        foreach (array_slice(is_array($node['attributes'] ?? null) ? $node['attributes'] : [], 0, 20) as $attribute) {
+            $attributeName = is_array($attribute) ? ($attribute['name'] ?? '') : '';
+
+            if (! is_string($attributeName) || $attributeName === '') {
+                continue;
+            }
+
+            if (! Html::isAttributeName($attributeName)) {
+                $this->problems[] = __('builder.errors.bad_attribute', ['element' => $name, 'name' => mb_substr($attributeName, 0, 40)]);
+
+                continue;
+            }
+
+            $attributes[] = ['name' => $attributeName, 'value' => mb_substr(is_string($attribute['value'] ?? null) ? $attribute['value'] : '', 0, 500)];
+        }
+
+        if ($attributes !== []) {
+            $clean['attributes'] = $attributes;
+        }
+
+        $css = $node['css'] ?? '';
+
+        if (is_string($css) && trim($css) !== '') {
+            StyleValue::isSafeCss($css) ? $clean['css'] = $css : $this->problems[] = __('builder.errors.bad_css', ['element' => $name]);
+        }
+    }
+
+    /** @return array{url: string, target: string}|null */
+    private function link(mixed $value): ?array
+    {
+        if (! is_array($value) || ! is_string($value['url'] ?? null) || trim($value['url']) === '') {
+            return null;
+        }
+
+        return [
+            'url' => mb_substr(trim($value['url']), 0, 2000),
+            'target' => ($value['target'] ?? null) === '_blank' ? '_blank' : '_self',
+        ];
+    }
+
+    /** HTML of the developer, without anything that could run (spec 10). */
+    private function code(string $html): string
+    {
+        $this->codeSanitizer ??= new HtmlSanitizer(
+            (new HtmlSanitizerConfig)
+                ->allowSafeElements()
+                ->allowAttribute('class', '*')
+                ->allowAttribute('id', '*')
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->withMaxInputLength(-1),
+        );
+
+        return trim($this->codeSanitizer->sanitize($html));
+    }
+
+    /**
+     * What a list element lists (QueryRunner): a content type or this page's
+     * entries, an order, how many, page numbers, terms.
+     *
+     * @param  array<mixed>  $value
+     * @return array{source: string, order: string, limit: int, paginate: bool, terms?: list<string>}|null
+     */
+    private static function query(array $value): ?array
+    {
+        $source = $value['source'] ?? null;
+
+        if (! is_string($source) || preg_match('/^(current|[a-z][a-z0-9_-]{0,39})$/', $source) !== 1) {
+            return null;
+        }
+
+        $terms = array_values(array_unique(array_filter(is_array($value['terms'] ?? null) ? $value['terms'] : [], fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1)));
+        $query = [
+            'source' => $source,
+            'order' => in_array($value['order'] ?? null, QueryRunner::ORDERS, true) ? (string) $value['order'] : 'newest',
+            'limit' => max(1, min(QueryRunner::MAX_LIMIT, is_numeric($value['limit'] ?? null) ? (int) $value['limit'] : 10)),
+            'paginate' => ($value['paginate'] ?? false) === true,
+        ];
+
+        /** @var list<string> $terms */
+        return $terms === [] ? $query : [...$query, 'terms' => array_slice($terms, 0, 20)];
+    }
+
+    /** @param list<string> $types */
+    private function rememberEntry(string $id, array $types): ?string
+    {
+        // Loops (a global section showing itself) are stopped when drawing.
+        return Entry::query()->whereKey($id)->whereIn('type', $types)->whereNot('status', EntryStatus::Trash)->exists() ? $id : null;
+    }
+
+    private function rememberMedia(string $id): string
+    {
+        $this->mediaIds[] = $id;
+
+        return $id;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $nodes
+     * @param  list<string>  $existing
+     * @return list<array<string, mixed>>
+     */
+    private function dropMissingMedia(array $nodes, array $existing): array
+    {
+        foreach ($nodes as &$node) {
+            /** @var array<string, mixed> $settings */
+            $settings = (array) $node['settings'];
+
+            $definition = $this->elements->find((string) $node['type']);
+
+            foreach ($definition === null ? [] : $definition->settings as $setting) {
+                $value = $settings[$setting['key']] ?? null;
+
+                if ($setting['type'] === 'media' && is_string($value) && ! in_array($value, $existing, true)) {
+                    unset($settings[$setting['key']]);
+                }
+            }
+
+            $node['settings'] = (object) $settings;
+
+            /** @var array<string, array<string, string>> $style */
+            $style = (array) $node['style'];
+
+            foreach ($style as $key => $values) {
+                $image = $values['background-image'] ?? null;
+
+                if ($image !== null && str_starts_with($image, 'media:') && ! in_array(substr($image, 6), $existing, true)) {
+                    unset($style[$key]['background-image']);
+                }
+            }
+
+            $node['style'] = (object) array_filter($style);
+
+            if (isset($node['children']) && is_array($node['children'])) {
+                /** @var list<array<string, mixed>> $children */
+                $children = $node['children'];
+                $node['children'] = $this->dropMissingMedia($children, $existing);
+            }
+        }
+
+        return $nodes;
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "key": "page",
+    "label": { "singular": "Oldal", "plural": "Oldalak" },
+    "icon": "file-text",
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/" },
+    "supports": ["revisions", "scheduling", "author", "password", "builder"],
+    "taxonomies": [],
+    "fields": [
+        {
+            "key": "tartalom",
+            "type": "richtext",
+            "label": "Tartalom",
+            "editable_by": "client"
+        }
+    ]
+}

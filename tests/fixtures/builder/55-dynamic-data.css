@@ -1,0 +1,7 @@
+.b-richtext>:first-child{margin-top:0}.b-richtext>:last-child{margin-bottom:0}
+.b-image{display:block;max-width:100%;height:auto}
+.b-button{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border:0;border-radius:.375rem;background:#2f2f2f;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+.b-template-content{display:flex;flex-direction:column;width:100%}
+.e-tpl002{color:#555}
+.e-tpl009{gap:2rem}
+@media (max-width:478px){.e-own001{font-size:1.5rem}}

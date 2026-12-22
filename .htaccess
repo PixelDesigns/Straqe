@@ -1,0 +1,19 @@
+# BEGIN CMS
+# Updates replace this block. Put your own rules outside of it.
+# Layout "B": the whole application sits inside the web root. Every request is
+# sent to public/, so nothing else in this folder can be reached from the web.
+Options -Indexes
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+# END CMS

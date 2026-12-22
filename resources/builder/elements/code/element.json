@@ -1,0 +1,15 @@
+{
+    "type": "code",
+    "group": "other",
+    "icon": "code",
+    "nestable": false,
+    "tags": ["div"],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "html",
+            "type": "code"
+        }
+    ],
+    "developerOnly": true
+}

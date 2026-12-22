@@ -1,0 +1,282 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Content\Schema;
+
+use App\Core\Modules\ModuleState;
+use Illuminate\Contracts\Cache\Repository;
+use JsonException;
+
+/**
+ * Reads the definitions from the files: the built-in ones first, then those of
+ * the site. A site file with the key of a built-in type extends it. A broken
+ * file is left out and reported, the others keep working.
+ */
+final class SchemaRepository
+{
+    private const string CACHE_KEY = 'cms.schema';
+
+    private ?Schema $schema = null;
+
+    /** @var array{string, Schema}|null the full schema with its fingerprint */
+    private ?array $loaded = null;
+
+    /** @param string $sitePath folder with the "schema" directory of the site */
+    public function __construct(
+        private readonly Repository $cache,
+        private readonly SchemaValidator $validator,
+        private readonly string $sitePath,
+        private readonly SchemaFolders $folders = new SchemaFolders,
+        private readonly ?ModuleState $modules = null,
+    ) {}
+
+    /** Without the content types that are switched off, and the taxonomies only they used. */
+    public function get(): Schema
+    {
+        return $this->schema ??= $this->withoutDisabled($this->load());
+    }
+
+    /** Everything defined, also what is switched off (for the Modules page). */
+    public function all(): Schema
+    {
+        return $this->load();
+    }
+
+    /** Where a type comes from: "core", "module" or "site". */
+    public function origin(string $typeKey): string
+    {
+        foreach ([[$this->builtInPath()], $this->folders->all(), [$this->sitePath.'/schema']] as $index => $roots) {
+            foreach ($roots as $root) {
+                if (is_file("{$root}/content-types/{$typeKey}.json")) {
+                    return ['core', 'module', 'site'][$index];
+                }
+            }
+        }
+
+        return 'site';
+    }
+
+    private function withoutDisabled(Schema $schema): Schema
+    {
+        $disabled = $this->modules?->disabledTypes() ?? [];
+
+        if ($disabled === []) {
+            return $schema;
+        }
+
+        $types = array_diff_key($schema->types, array_flip($disabled));
+        $used = array_merge([], ...array_values(array_map(fn (ContentType $type): array => $type->taxonomies, $types)));
+        $usedByDisabled = array_merge([], ...array_values(array_map(fn (ContentType $type): array => $type->taxonomies, array_intersect_key($schema->types, array_flip($disabled)))));
+        $taxonomies = array_filter(
+            $schema->taxonomies,
+            fn (Taxonomy $taxonomy): bool => in_array($taxonomy->key, $used, true) || ! in_array($taxonomy->key, $usedByDisabled, true),
+        );
+
+        return new Schema($types, $taxonomies, $schema->problems);
+    }
+
+    public function refresh(): void
+    {
+        $this->schema = null;
+        $this->loaded = null;
+        $this->cache->forget(self::CACHE_KEY);
+    }
+
+    private function load(): Schema
+    {
+        $fingerprint = $this->fingerprint();
+
+        if ($this->loaded !== null && $this->loaded[0] === $fingerprint) {
+            return $this->loaded[1];
+        }
+
+        /** @var array{fingerprint: string, types: array<string, array<string, mixed>>, taxonomies: array<string, array<string, mixed>>, problems: list<array{file: string, message: string}>}|null $cached */
+        $cached = $this->cache->get(self::CACHE_KEY);
+
+        if (! is_array($cached) || $cached['fingerprint'] !== $fingerprint) {
+            $cached = ['fingerprint' => $fingerprint, ...$this->read()];
+            $this->cache->forever(self::CACHE_KEY, $cached);
+        }
+
+        $schema = new Schema(
+            array_map(ContentType::from(...), $cached['types']),
+            array_map(Taxonomy::from(...), $cached['taxonomies']),
+            $cached['problems'],
+        );
+        $this->loaded = [$fingerprint, $schema];
+
+        return $schema;
+    }
+
+    /** @return array{types: array<string, array<string, mixed>>, taxonomies: array<string, array<string, mixed>>, problems: list<array{file: string, message: string}>} */
+    private function read(): array
+    {
+        $problems = [];
+        $types = $this->readFolder('content-types', $this->validator->contentType(...), $problems);
+        $taxonomies = $this->readFolder('taxonomies', $this->validator->taxonomy(...), $problems);
+
+        foreach ($types as $key => $type) {
+            // These are reported too, but the rest of the type stays usable.
+            /** @var list<string> $wanted */
+            $wanted = $type['taxonomies'] ?? [];
+            $types[$key]['taxonomies'] = array_values(array_intersect($wanted, array_keys($taxonomies)));
+
+            foreach (array_diff($wanted, array_keys($taxonomies)) as $missing) {
+                $problems[] = ['file' => "content-types/{$key}.json", 'message' => (string) __('schema.unknown_taxonomy', ['key' => $missing])];
+            }
+
+            /** @var list<array<string, mixed>> $fields */
+            $fields = $type['fields'] ?? [];
+
+            foreach ($this->references($fields) as [$name, $kind, $target]) {
+                if (! array_key_exists($target, $kind === 'relation' ? $types : $taxonomies)) {
+                    $problems[] = ['file' => "content-types/{$key}.json", 'message' => (string) __("schema.unknown_{$kind}_target", ['at' => $name, 'key' => $target])];
+                }
+
+                if ($kind === 'terms' && in_array($target, $wanted, true)) {
+                    $problems[] = ['file' => "content-types/{$key}.json", 'message' => (string) __('schema.taxonomy_twice', ['at' => $name, 'key' => $target])];
+                }
+            }
+        }
+
+        return compact('types', 'taxonomies', 'problems');
+    }
+
+    /**
+     * @param  callable(array<mixed>, string): list<string>  $validate
+     * @param  list<array{file: string, message: string}>  $problems
+     * @return array<string, array<string, mixed>>
+     */
+    private function readFolder(string $folder, callable $validate, array &$problems): array
+    {
+        $definitions = [];
+
+        foreach ($this->roots() as $root) {
+            foreach ($this->files("{$root}/{$folder}") as $file) {
+                $name = basename($file, '.json');
+
+                try {
+                    $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+                } catch (JsonException $exception) {
+                    $problems[] = ['file' => "{$folder}/{$name}.json", 'message' => (string) __('schema.bad_json', ['reason' => $exception->getMessage()])];
+
+                    continue;
+                }
+
+                if (! is_array($data)) {
+                    $problems[] = ['file' => "{$folder}/{$name}.json", 'message' => (string) __('schema.not_an_object', ['at' => '{}'])];
+
+                    continue;
+                }
+
+                if (isset($definitions[$name])) {
+                    $data = $this->extend($definitions[$name], $data);
+                }
+
+                $found = $validate($data, $name);
+
+                foreach ($found as $message) {
+                    $problems[] = ['file' => "{$folder}/{$name}.json", 'message' => $message];
+                }
+
+                if ($found === []) {
+                    /** @var array<string, mixed> $data */
+                    $definitions[$name] = $data;
+                }
+            }
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * The site's settings win. Fields with the same key are replaced in their
+     * place, new ones go to the end.
+     *
+     * @param  array<string, mixed>  $base
+     * @param  array<mixed>  $site
+     * @return array<mixed>
+     */
+    private function extend(array $base, array $site): array
+    {
+        if (! is_array($site['fields'] ?? null) || ! is_array($base['fields'] ?? null)) {
+            return [...$base, ...$site];
+        }
+
+        $fields = array_column($base['fields'], null, 'key');
+
+        foreach ($site['fields'] as $field) {
+            $key = is_array($field) ? ($field['key'] ?? null) : null;
+
+            if (is_string($key)) {
+                $fields[$key] = $field;
+            } else {
+                $fields[] = $field;
+            }
+        }
+
+        return [...$base, ...$site, 'fields' => array_values($fields)];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @return list<array{string, string, string}> name, field type, target
+     */
+    private function references(array $fields, string $path = ''): array
+    {
+        $found = [];
+
+        foreach ($fields as $field) {
+            $name = $path.$field['key'];
+
+            if ($field['type'] === 'relation') {
+                foreach ((array) $field['to'] as $target) {
+                    $found[] = [$name, 'relation', (string) $target];
+                }
+            } elseif ($field['type'] === 'terms') {
+                $found[] = [$name, 'terms', (string) $field['taxonomy']];
+            } elseif (is_array($field['fields'] ?? null)) {
+                /** @var list<array<string, mixed>> $nested */
+                $nested = $field['fields'];
+                $found = [...$found, ...$this->references($nested, $name.'.')];
+            }
+        }
+
+        return $found;
+    }
+
+    /** Changes whenever a file is added, removed or saved. */
+    private function fingerprint(): string
+    {
+        $parts = [];
+
+        foreach ($this->roots() as $root) {
+            foreach (['content-types', 'taxonomies'] as $folder) {
+                foreach ($this->files("{$root}/{$folder}") as $file) {
+                    $parts[] = $file.filemtime($file).filesize($file);
+                }
+            }
+        }
+
+        // The validator itself may have learned something new in an update.
+        return hash('xxh128', implode('|', $parts).@filemtime(__DIR__.'/SchemaValidator.php'));
+    }
+
+    /** @return list<string> */
+    private function files(string $folder): array
+    {
+        return is_dir($folder) ? (glob($folder.'/*.json') ?: []) : [];
+    }
+
+    /** @return list<string> */
+    private function roots(): array
+    {
+        return [$this->builtInPath(), ...$this->folders->all(), $this->sitePath.'/schema'];
+    }
+
+    private function builtInPath(): string
+    {
+        return dirname(__DIR__).'/Definitions';
+    }
+}

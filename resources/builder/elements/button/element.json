@@ -1,0 +1,18 @@
+{
+    "type": "button",
+    "group": "action",
+    "icon": "button",
+    "nestable": false,
+    "tags": ["a"],
+    "defaultTag": "a",
+    "settings": [
+        {
+            "key": "text",
+            "type": "text"
+        },
+        {
+            "key": "link",
+            "type": "link"
+        }
+    ]
+}

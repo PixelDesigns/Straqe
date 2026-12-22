@@ -1,0 +1,23 @@
+.b-service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+}
+.service-card__icon {
+    width: 3rem;
+    height: 3rem;
+}
+.service-card__title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.service-card__text {
+    margin: 0;
+}
+.service-card__link {
+    margin-top: auto;
+    font-weight: 600;
+}

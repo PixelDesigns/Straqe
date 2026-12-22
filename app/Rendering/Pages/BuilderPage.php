@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Rendering\Pages;
+
+use App\Builder\Blocks\BlockTree;
+use App\Builder\Blocks\BuilderMedia;
+use App\Builder\Blocks\BuilderSections;
+use App\Builder\Design\DesignSystem;
+use App\Builder\Design\StyleClasses;
+use App\Builder\Rendering\BlockRenderer;
+use App\Builder\Rendering\Conditions;
+use App\Builder\Rendering\RenderContext;
+use App\Builder\Styles\StyleCompiler;
+use App\Builder\Templates\DynamicData;
+use App\Builder\Templates\EmbedMarkup;
+use App\Builder\Templates\FaqSchema;
+use App\Builder\Templates\LanguageMarkup;
+use App\Builder\Templates\ListContext;
+use App\Builder\Templates\MenuMarkup;
+use App\Builder\Templates\QueryRunner;
+use App\Builder\Templates\ShareTarget;
+use App\Builder\Templates\SocialMarkup;
+use App\Content\Locales;
+use App\Content\Models\Entry;
+use App\Content\PublicUrls;
+use App\Content\Schema\ContentType;
+use App\Content\Views\ModulePage;
+use App\Content\Views\ModulePages;
+use App\Core\Settings\SiteTime;
+use App\Rendering\Cache\PageCache;
+use Closure;
+
+/**
+ * The builder's part of a page (BUILDER.md, FRONTEND.md 3. and 5.): header
+ * and footer of the type, the content from a template, the entry's own
+ * tree, or nothing (then the default look fills in), the results of the
+ * list elements, and the CSS in the order of D-060. Used only while the
+ * Builder module is on.
+ */
+final readonly class BuilderPage
+{
+    public function __construct(
+        private BuilderSections $sections,
+        private BlockRenderer $renderer,
+        private StyleCompiler $styles,
+        private DesignSystem $design,
+        private StyleClasses $classes,
+        private BuilderMedia $media,
+        private DynamicData $data,
+        private QueryRunner $queries,
+    ) {}
+
+    /**
+     * An entry's page.
+     *
+     * @param  bool  $drafts  also unpublished headers, footers and templates (preview)
+     * @param  (Closure(): string)|null  $fallback  the default look when the builder has no content for it
+     * @param  ListContext|null  $list  what the page lists itself (the search page)
+     */
+    public function render(Entry $entry, ContentType $type, bool $drafts, ?Closure $fallback = null, ?ListContext $list = null): RenderedPage
+    {
+        $template = $this->sections->templateFor($entry, publishedOnly: ! $drafts);
+        /** @var list<array<string, mixed>> $own */
+        $own = $type->supports('builder') ? ($entry->blocks ?? []) : [];
+        /** @var list<array<string, mixed>> $main */
+        $main = $template === null ? $own : ($template->blocks ?? []);
+
+        // Its own public address, also in the preview: the menu marks it, a form is sent there.
+        $path = (string) app(PublicUrls::class)->entry($entry);
+
+        return $this->compose($type->key, $path, $main, $template === null ? null : $own, $template === null ? [] : $this->data->values($entry, $type), $list, $drafts, $fallback, $entry);
+    }
+
+    /**
+     * A list's page: an archive or the pages of a term, with the list
+     * template of the type or taxonomy ($key, e.g. "taxonomy:category").
+     *
+     * @param  array<string, array{kind: string, value: string}>  $data  the list's own title, address, description
+     * @param  Closure(): string  $fallback
+     */
+    public function renderList(string $key, string $frameType, array $data, ListContext $list, bool $drafts, Closure $fallback): RenderedPage
+    {
+        $template = $this->sections->archiveTemplateFor($key, publishedOnly: ! $drafts);
+        /** @var list<array<string, mixed>> $main */
+        $main = $template === null ? [] : ($template->blocks ?? []);
+
+        return $this->compose($frameType, ($list->url)(1), $main, null, $data, $list, $drafts, $fallback);
+    }
+
+    /**
+     * A module's page (the cart) in its builder template, the page itself
+     * where its element embeds it; null when it has no template.
+     */
+    public function renderModule(ModulePage $module, string $path, Closure $fallback): ?RenderedPage
+    {
+        $template = $module->embed === null ? null : $this->sections->moduleTemplateFor($module->embed, publishedOnly: true);
+
+        if ($template === null) {
+            return null;
+        }
+
+        $pages = app(ModulePages::class);
+        $pages->show($module);
+
+        try {
+            /** @var list<array<string, mixed>> $main */
+            $main = $template->blocks ?? [];
+
+            return $this->compose('page', $path, $main, null, [], null, false, $fallback);
+        } finally {
+            $pages->show(null);
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $main
+     * @param  list<array<string, mixed>>|null  $own  the entry's tree for the template-content element
+     * @param  array<string, array{kind: string, value: string}>  $data
+     * @param  (Closure(): string)|null  $fallback
+     */
+    private function compose(string $frameType, string $path, array $main, ?array $own, array $data, ?ListContext $list, bool $drafts, ?Closure $fallback, ?Entry $entry = null): RenderedPage
+    {
+        $header = $this->sections->frameFor('header', $frameType, publishedOnly: ! $drafts);
+        $footer = $this->sections->frameFor('footer', $frameType, publishedOnly: ! $drafts);
+        /** @var list<array<string, mixed>> $headerTree */
+        $headerTree = $header === null ? [] : ($header->blocks ?? []);
+        /** @var list<array<string, mixed>> $footerTree */
+        $footerTree = $footer === null ? [] : ($footer->blocks ?? []);
+        $all = [...$headerTree, ...$main, ...$footerTree];
+        $sections = [
+            ...$this->sections->treesFor([...$all, ...($own ?? [])]),
+            ...($own === null ? [] : [BuilderSections::CONTENT => $own]),
+        ];
+        $everything = [...$all, ...array_merge([], ...array_values($sections))];
+        $queries = $this->queries->run($everything, $list);
+        $bound = [$data, ...array_merge([], ...array_column($queries, 'items'))];
+        $mediaIds = BlockTree::mediaIds($everything);
+
+        foreach ($bound as $values) {
+            foreach ($values as $value) {
+                if ($value['kind'] === 'media' && $value['value'] !== '') {
+                    $mediaIds[] = $value['value'];
+                }
+            }
+        }
+
+        $media = $this->media->forIds(array_values(array_unique($mediaIds)));
+        $menus = app(MenuMarkup::class)->forTree($everything, $path);
+        $embeds = app(EmbedMarkup::class)->forTree($everything, $path);
+        $context = new RenderContext($media, classes: $this->classes->names(), sections: $sections, data: $data, queries: $queries, menus: $menus, embeds: $embeds,
+            prefix: app(PublicUrls::class)->prefix(), languages: app(LanguageMarkup::class)->render($entry, $list->versions ?? []),
+            social: app(SocialMarkup::class)->render(), share: ShareTarget::of($path, $entry?->title),
+            locale: app(Locales::class)->current(), now: $now = app(SiteTime::class)->toInput(now()));
+
+        // A date condition that flips later: the stored pages go then (M12.3).
+        $flips = Conditions::nextChange([...$all, ...array_merge([], ...array_values($sections))], $now);
+
+        if ($flips !== null) {
+            app(PageCache::class)->expireAt($flips);
+        }
+
+        return new RenderedPage(
+            header: $this->renderer->render($headerTree, $context),
+            main: $main === [] && $fallback !== null ? $fallback() : $this->renderer->render($main, $context),
+            footer: $this->renderer->render($footerTree, $context),
+            defaultsCss: $this->styles->compileDefaults($all, $sections),
+            designCss: $this->design->css(),
+            pageCss: $this->styles->compileElements($all, $media, $sections),
+            schema: FaqSchema::from($main),
+        );
+    }
+}

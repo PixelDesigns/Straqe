@@ -1,0 +1,34 @@
+{
+    "key": "szolgaltatas",
+    "label": { "singular": "Szolgáltatás", "plural": "Szolgáltatások" },
+    "icon": "wrench",
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/szolgaltatasok" },
+    "supports": ["revisions"],
+    "fields": [
+        {
+            "key": "leiras",
+            "type": "richtext",
+            "label": "Leírás",
+            "editable_by": "client"
+        },
+        {
+            "key": "ar",
+            "type": "number",
+            "label": "Induló ár (Ft)",
+            "min": 0,
+            "indexed": true,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "kiemelt",
+            "type": "toggle",
+            "label": "Kiemelt",
+            "indexed": true,
+            "editable_by": "client",
+            "width": "half"
+        }
+    ]
+}

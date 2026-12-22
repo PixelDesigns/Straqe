@@ -1,0 +1,19 @@
+{
+    "type": "form",
+    "group": "action",
+    "icon": "form",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "form",
+            "type": "embed",
+            "source": "form",
+            "client": false
+        }
+    ]
+}

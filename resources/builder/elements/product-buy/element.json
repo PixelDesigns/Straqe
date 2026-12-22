@@ -1,0 +1,18 @@
+{
+    "type": "product-buy",
+    "group": "shop",
+    "icon": "shopping-bag",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "buy",
+            "type": "module",
+            "source": "shop.buy",
+            "client": false
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "type": "icon",
+    "group": "media",
+    "icon": "icon",
+    "nestable": false,
+    "tags": ["span", "div"],
+    "defaultTag": "span",
+    "settings": [
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "star"
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": ""
+        }
+    ]
+}

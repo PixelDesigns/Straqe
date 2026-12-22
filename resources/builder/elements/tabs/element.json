@@ -1,0 +1,19 @@
+{
+    "type": "tabs",
+    "group": "action",
+    "icon": "tabs",
+    "nestable": true,
+    "tags": ["div", "section"],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Fülek"
+        }
+    ],
+    "starter": [
+        { "type": "tab", "settings": { "name": "Első fül" }, "children": [{ "type": "text", "settings": { "text": "Az első fül tartalma." } }] },
+        { "type": "tab", "settings": { "name": "Második fül" }, "children": [{ "type": "text", "settings": { "text": "A második fül tartalma." } }] }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "tree": [
+        {
+            "id": "aaaa54",
+            "type": "button",
+            "settings": {
+                "text": "tel",
+                "link": {
+                    "url": "tel:+3612345678"
+                }
+            },
+            "style": {}
+        },
+        {
+            "id": "aaaa55",
+            "type": "button",
+            "settings": {
+                "text": "hash",
+                "link": {
+                    "url": "#kapcsolat"
+                }
+            },
+            "style": {}
+        },
+        {
+            "id": "aaaa56",
+            "type": "button",
+            "settings": {
+                "text": "proto",
+                "link": {
+                    "url": "//evil.test"
+                }
+            },
+            "style": {}
+        },
+        {
+            "id": "aaaa57",
+            "type": "button",
+            "settings": {
+                "text": "data",
+                "link": {
+                    "url": "data:text/html,x"
+                }
+            },
+            "style": {}
+        }
+    ],
+    "media": {
+        "01jfx7k2m3n4p5q6r7s8t9v0wx": {
+            "url": "/media/2026/12/foto.jpg",
+            "alt": "Nap & ég \"idézőjel\"",
+            "width": 2560,
+            "height": 1707,
+            "srcset": "/media/2026/12/foto-640x427.jpg 640w, /media/2026/12/foto.jpg 2560w"
+        },
+        "01jfx7k2m3n4p5q6r7s8t9v0wy": {
+            "url": "/media/2026/12/film.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    }
+}

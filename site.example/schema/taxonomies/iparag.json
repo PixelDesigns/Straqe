@@ -1,0 +1,15 @@
+{
+    "key": "iparag",
+    "label": { "singular": "Iparág", "plural": "Iparágak" },
+    "hierarchical": true,
+    "public": true,
+    "url": { "prefix": "/iparag" },
+    "fields": [
+        {
+            "key": "szin",
+            "type": "color",
+            "label": "Szín",
+            "editable_by": "client"
+        }
+    ]
+}

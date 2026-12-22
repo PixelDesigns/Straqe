@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+/** Administrators may search and replace over all content (M13.2); developers may anything. */
+return new class extends Migration
+{
+    private const string GRANTED = 'replace.run';
+
+    public function up(): void
+    {
+        $this->change(fn (array $capabilities): array => array_values(array_unique([...$capabilities, self::GRANTED])));
+    }
+
+    public function down(): void
+    {
+        $this->change(fn (array $capabilities): array => array_values(array_diff($capabilities, [self::GRANTED])));
+    }
+
+    /** @param Closure(array<mixed>): array<mixed> $change */
+    private function change(Closure $change): void
+    {
+        foreach (DB::table('roles')->where('key', 'admin')->get() as $role) {
+            DB::table('roles')->where('id', $role->id)->update([
+                'capabilities' => json_encode($change((array) json_decode((string) $role->capabilities, true))),
+            ]);
+        }
+    }
+};

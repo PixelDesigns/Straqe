@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Rendering\Consent;
+
+use App\Content\Locales;
+use App\Content\PublicUrls;
+use App\Core\Leads\LeadSources;
+use App\Core\Settings\Settings;
+
+/**
+ * The measuring codes of the site and the cookie banner that lets them in
+ * (D-095): Google Consent Mode v2 "denied" until the visitor agrees, then
+ * "granted"; Meta Pixel and the site's own code only after agreeing.
+ */
+final readonly class Tracking
+{
+    public const array MODES = ['basic', 'advanced'];
+
+    public const array CATEGORIES = ['statistics', 'marketing'];
+
+    public function __construct(private Settings $settings, private Locales $locales, private PublicUrls $urls) {}
+
+    public function ga4(): string
+    {
+        $id = strtoupper(trim($this->settings->string('tracking.ga4')));
+
+        return preg_match('/^G-[A-Z0-9]{4,20}$/', $id) === 1 ? $id : '';
+    }
+
+    public function gtm(): string
+    {
+        $id = strtoupper(trim($this->settings->string('tracking.gtm')));
+
+        return preg_match('/^GTM-[A-Z0-9]{4,12}$/', $id) === 1 ? $id : '';
+    }
+
+    public function pixel(): string
+    {
+        $id = trim($this->settings->string('tracking.meta_pixel'));
+
+        return preg_match('/^\d{6,20}$/', $id) === 1 ? $id : '';
+    }
+
+    /** "advanced": the Google tag loads before consent, without cookies; "basic": only after. */
+    public function mode(): string
+    {
+        $mode = $this->settings->string('consent.mode');
+
+        return in_array($mode, self::MODES, true) ? $mode : 'basic';
+    }
+
+    /** @return array{code: string, category: string} the site's own code, kept for after consent */
+    public function custom(): array
+    {
+        $category = $this->settings->string('tracking.custom_category');
+
+        return [
+            'code' => trim($this->settings->string('tracking.custom_code')),
+            'category' => in_array($category, self::CATEGORIES, true) ? $category : 'marketing',
+        ];
+    }
+
+    /** @return list<string> the categories something is waiting for */
+    public function categories(): array
+    {
+        $custom = $this->custom();
+
+        return array_values(array_filter([
+            $this->ga4() !== '' || $this->gtm() !== '' || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
+            $this->pixel() !== '' || $this->gtm() !== '' || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
+        ]));
+    }
+
+    /** Whether the banner is shown: something is waiting for consent, or it is switched on anyway. */
+    public function active(): bool
+    {
+        return $this->categories() !== [] || $this->settings->get('consent.always') === true;
+    }
+
+    /** A new number makes every visitor choose again: changed codes, changed texts. */
+    public function version(): int
+    {
+        return max(1, $this->settings->integer('consent.version'));
+    }
+
+    /** @return array{title: string, text: string} the banner's text in the language drawn */
+    public function texts(): array
+    {
+        $saved = $this->settings->get('consent.texts');
+        $mine = is_array($saved) && is_array($saved[$this->locales->current()] ?? null) ? $saved[$this->locales->current()] : [];
+
+        return [
+            'title' => is_string($mine['title'] ?? null) && $mine['title'] !== '' ? $mine['title'] : (string) __('public.consent_title'),
+            'text' => is_string($mine['text'] ?? null) && $mine['text'] !== '' ? $mine['text'] : (string) __('public.consent_text'),
+        ];
+    }
+
+    /** The privacy notice in the language drawn, if one is picked and published. */
+    public function privacyUrl(): ?string
+    {
+        return $this->urls->page('consent.privacy_page');
+    }
+}

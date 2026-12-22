@@ -1,0 +1,60 @@
+{
+  "design": {
+    "colors": [
+      {
+        "key": "primary",
+        "value": "#2563eb"
+      }
+    ],
+    "variables": [
+      {
+        "key": "radius",
+        "value": "0.5rem"
+      }
+    ],
+    "fonts": [
+      {
+        "key": "body",
+        "family": "Inter",
+        "fallback": "sans-serif",
+        "files": [
+          {
+            "media": "01jfxfontaaaaaaaaaaaaaaaaa",
+            "weight": "400",
+            "style": "italic"
+          }
+        ]
+      }
+    ],
+    "base": {
+      "body": {
+        "base": {
+          "font-family": "var(--font-body)"
+        }
+      }
+    }
+  },
+  "classes": [
+    {
+      "id": "01jfxaaaaaaaaaaaaaaaaaaaaa",
+      "name": "kerek",
+      "style": {
+        "base": {
+          "border-radius": "var(--radius)"
+        },
+        "@mobile": {
+          "border-radius": "0"
+        }
+      },
+      "css": null
+    }
+  ],
+  "media": {
+    "01jfxfontaaaaaaaaaaaaaaaaa": {
+      "url": "/media/2026/12/inter.woff2"
+    },
+    "01jfxfontbbbbbbbbbbbbbbbbb": {
+      "url": "/media/2026/12/inter-bold.woff2"
+    }
+  }
+}

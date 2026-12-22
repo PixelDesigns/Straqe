@@ -1,0 +1,33 @@
+{
+  "tree": [
+    {
+      "id": "sld001",
+      "type": "slider",
+      "settings": { "per_view": "3", "autoplay": "5s" },
+      "style": { "base": { "--slider-gap": "2rem" } },
+      "children": [
+        { "id": "sld002", "type": "block", "settings": {}, "children": [{ "id": "sld003", "type": "heading", "settings": { "text": "Első" }, "children": [] }] },
+        { "id": "sld004", "type": "block", "settings": {}, "children": [] }
+      ]
+    },
+    {
+      "id": "sld005",
+      "type": "slider",
+      "settings": { "arrows": false, "dots": false, "label": "Vélemények" },
+      "children": []
+    },
+    {
+      "id": "pop001",
+      "type": "popup",
+      "settings": { "button": "Ajánlatot kérek", "label": "Ajánlatkérés" },
+      "children": [{ "id": "pop002", "type": "text", "settings": { "text": "Hívj minket!" }, "children": [] }]
+    },
+    {
+      "id": "pop003",
+      "type": "popup",
+      "settings": { "trigger": "delay", "delay": "10s", "once": false },
+      "children": []
+    }
+  ],
+  "media": {}
+}

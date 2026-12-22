@@ -1,0 +1,9 @@
+{
+    "type": "divider",
+    "group": "other",
+    "icon": "divider",
+    "nestable": false,
+    "tags": ["hr"],
+    "defaultTag": "hr",
+    "settings": []
+}

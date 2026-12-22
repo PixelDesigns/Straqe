@@ -1,0 +1,38 @@
+{
+    "key": "type_template",
+    "label": {
+        "singular": "Tartalomtípus-sablon",
+        "plural": "Tartalomtípus-sablonok"
+    },
+    "icon": "layout-template",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": [
+        {
+            "key": "kind",
+            "type": "select",
+            "label": "Mire",
+            "options": {
+                "single": "Egy bejegyzés oldala",
+                "archive": "A lista (archívum) oldala"
+            },
+            "default": "single",
+            "required": true,
+            "editable_by": "developer",
+            "width": "half"
+        },
+        {
+            "key": "for_type",
+            "type": "content_types",
+            "label": "Melyik tartalomtípusé",
+            "help": "Egy bejegyzés oldalánál a típus minden bejegyzése ezzel jelenik meg, ha a bejegyzés nem választ másikat. A lista oldalánál a típus archívuma (pl. /referenciak) vagy egy taxonómia kifejezéseinek oldala.",
+            "required": true,
+            "taxonomies": true,
+            "editable_by": "developer",
+            "width": "half"
+        }
+    ]
+}

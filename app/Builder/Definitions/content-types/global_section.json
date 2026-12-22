@@ -1,0 +1,14 @@
+{
+    "key": "global_section",
+    "label": {
+        "singular": "Globális szekció",
+        "plural": "Globális szekciók"
+    },
+    "icon": "blocks",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": []
+}

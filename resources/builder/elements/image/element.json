@@ -1,0 +1,38 @@
+{
+    "type": "image",
+    "group": "media",
+    "icon": "image",
+    "nestable": false,
+    "tags": [
+        "img"
+    ],
+    "defaultTag": "img",
+    "settings": [
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "alt",
+            "type": "text"
+        },
+        {
+            "key": "sizes",
+            "type": "text",
+            "default": "100vw",
+            "client": false
+        },
+        {
+            "key": "loading",
+            "type": "select",
+            "options": [
+                "lazy",
+                "eager"
+            ],
+            "default": "lazy"
+        }
+    ]
+}

@@ -1,0 +1,1 @@
+.b-tabs-list{display:flex;flex-wrap:wrap;gap:.25rem;margin:0 0 1rem;border-bottom:1px solid rgba(0,0,0,.12)}.b-tabs-button{margin-bottom:-1px;padding:.625rem 1rem;border:0;border-bottom:2px solid transparent;background:none;color:inherit;font:inherit;cursor:pointer}.b-tabs-button[aria-selected=true]{border-bottom-color:currentColor;font-weight:600}

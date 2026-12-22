@@ -1,0 +1,13 @@
+{
+    "type": "shop-page",
+    "group": "shop",
+    "icon": "shopping-cart",
+    "nestable": false,
+    "tags": ["div", "section", "main"],
+    "defaultTag": "div",
+    "settings": [
+        { "key": "page", "type": "embed", "source": "shop-page", "client": false },
+        { "key": "message", "type": "text" },
+        { "key": "button", "type": "text" }
+    ]
+}

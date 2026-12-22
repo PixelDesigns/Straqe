@@ -1,0 +1,42 @@
+{
+  "tree": [
+    {
+      "id": "menu01",
+      "type": "menu",
+      "settings": {
+        "menu": "01jfmenu0000000000000000aa",
+        "collapse": "tablet"
+      },
+      "style": {
+        "base": {
+          "gap": "1rem"
+        }
+      },
+      "children": []
+    },
+    {
+      "id": "menu02",
+      "type": "menu",
+      "tag": "div",
+      "settings": {
+        "menu": "01jfmenu0000000000000000aa",
+        "direction": "vertical",
+        "collapse": "never",
+        "toggle": "Navigáció"
+      },
+      "children": []
+    },
+    {
+      "id": "menu03",
+      "type": "menu",
+      "settings": {
+        "menu": "01jfmenu0000000000000000bb"
+      },
+      "children": []
+    }
+  ],
+  "media": {},
+  "menus": {
+    "01jfmenu0000000000000000aa": "<ul class=\"b-menu-list\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"/\" aria-current=\"page\">Kezdőlap</a></li><li class=\"b-menu-item has-children\"><a class=\"b-menu-link\" href=\"/szolgaltatasok\">Szolgáltatások &amp; árak</a><ul class=\"b-menu-sub\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Külső</a></li></ul></li><li class=\"b-menu-item\"><span class=\"b-menu-link\">Csak felirat</span></li><li class=\"b-menu-item has-children\"><button class=\"b-menu-link\" type=\"button\">Csoport</button><ul class=\"b-menu-sub\"><li class=\"b-menu-item\"><a class=\"b-menu-link\" href=\"/a\">A</a></li></ul></li></ul>"
+  }
+}

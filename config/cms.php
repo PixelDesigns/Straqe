@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Path
+    |--------------------------------------------------------------------------
+    |
+    | URL prefix of the admin area, configurable per installation. Keep in
+    | sync with the "home" and "prefix" options in config/fortify.php, which
+    | read the same environment variable.
+    |
+    */
+
+    'admin_path' => trim((string) env('ADMIN_PATH', 'admin'), '/'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Path
+    |--------------------------------------------------------------------------
+    |
+    | Absolute path of the web root when it lives outside the application
+    | (layout "A", see docs/INSTALLATION.md). Web requests detect it on their own,
+    | but cron jobs need it to find the media folder and the built assets.
+    |
+    */
+
+    'public_path' => env('CMS_PUBLIC_PATH'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Media Path
+    |--------------------------------------------------------------------------
+    |
+    | Folder of the uploaded files. Empty means "media" in the web root, which
+    | is what the addresses on the site expect. The tests use a temporary one.
+    |
+    */
+
+    'media_path' => env('CMS_MEDIA_PATH'),
+
+    // Addresses of the proxies in front of the site (Cloudflare …), with commas; the real visitor's address is only believed from them.
+    'trusted_proxies' => (string) env('CMS_TRUSTED_PROXIES', ''),
+
+    // The tests want the optional modules too (config/modules.php).
+    'optional_modules' => (bool) env('CMS_OPTIONAL_MODULES', false),
+
+    // Where the backups are (M14); empty: storage/app/private/backups.
+    'backup_path' => env('CMS_BACKUP_PATH'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site Path
+    |--------------------------------------------------------------------------
+    |
+    | Folder with the definitions of this site (spec 5.3), absolute or inside
+    | the application. Development and the tests use "site.example".
+    |
+    */
+
+    'site_path' => env('CMS_SITE_PATH', 'site'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Module State
+    |--------------------------------------------------------------------------
+    |
+    | Which modules and content types are switched off (config/modules.php).
+    | A file, so it is known before anything else starts, without a query.
+    |
+    */
+
+    /*
+    | Finished pages as files, served by the .htaccess (FRONTEND.md 4.).
+    | Empty: "cache" in the web root, wherever that is (layout "A" has it
+    | outside the application). The tests use a folder of their own, relative
+    | to the project.
+    */
+    'page_cache' => is_string(env('CMS_PAGE_CACHE')) && env('CMS_PAGE_CACHE') !== '' ? base_path((string) env('CMS_PAGE_CACHE')) : null,
+
+    /* robots.txt, written from Settings → SEO; empty: in the web root. The tests use a file of their own. */
+    'robots_file' => is_string(env('CMS_ROBOTS_FILE')) && env('CMS_ROBOTS_FILE') !== '' ? base_path((string) env('CMS_ROBOTS_FILE')) : null,
+
+    'modules_file' => is_string(env('CMS_MODULES_FILE')) && env('CMS_MODULES_FILE') !== ''
+        ? base_path((string) env('CMS_MODULES_FILE'))
+        : storage_path('app/private/modules.json'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Installation Files
+    |--------------------------------------------------------------------------
+    |
+    | The marker that locks the installer, and the code it asks for.
+    |
+    */
+
+    'installed_file' => env('CMS_INSTALLED_FILE', storage_path('app/private/installed.json')),
+    'install_code_file' => storage_path('app/private/install-code.txt'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Settings Cache
+    |--------------------------------------------------------------------------
+    |
+    | The file store by default, so reading the settings needs no database.
+    |
+    */
+
+    'settings_cache_store' => env('CMS_SETTINGS_CACHE_STORE', 'file'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Release Public Key
+    |--------------------------------------------------------------------------
+    |
+    | Updates are only accepted when they are signed with the matching secret
+    | key (scripts/release-key.php). Not an environment variable on purpose.
+    |
+    */
+
+    'release_public_key' => 'x6fK0siOwQrzEh/hWm+O/WaUTUsvb3pVrDkd8L+l2vA=',
+
+];

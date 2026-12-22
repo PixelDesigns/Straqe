@@ -1,0 +1,403 @@
+.shop {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+}
+.shop h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1.2;
+}
+.shop h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+}
+.shop p {
+    margin: 0 0 0.75rem;
+}
+.shop-cols {
+    display: grid;
+    gap: 2rem;
+}
+.shop-note {
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    background: #fff6dd;
+    color: #5c4200;
+}
+.shop-error {
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    background: #fdecea;
+    color: #8f1d14;
+}
+.shop-thanks {
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
+    background: #e8f5ea;
+    color: #17522a;
+}
+.shop-lines {
+    width: 100%;
+    border-collapse: collapse;
+}
+.shop-lines td,
+.shop-lines th {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: left;
+    vertical-align: middle;
+}
+.shop-lines th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #555;
+}
+.shop-lines td:first-child,
+.shop-lines th:first-child {
+    padding-left: 0;
+}
+.shop-lines td:last-child,
+.shop-lines th:last-child {
+    padding-right: 0;
+    text-align: right;
+}
+.shop-lines img {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border-radius: 0.375rem;
+}
+.shop-lines a {
+    color: inherit;
+}
+.shop-variant {
+    display: block;
+    font-size: 0.875rem;
+    color: #555;
+}
+.shop-sum td {
+    border-bottom: 0;
+}
+.shop-total {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.shop-vat {
+    font-size: 0.875rem;
+    color: #555;
+}
+/* Weak on purpose: the Design's element styles of the form fields and the
+   button (.b-form-input, .b-button) win over them. */
+:where(
+    .shop input[type='text'],
+    .shop input[type='email'],
+    .shop input[type='tel'],
+    .shop input[type='password'],
+    .shop input[type='number'],
+    .shop textarea
+) {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #bbb;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+.shop input[type='number'] {
+    width: 5.5rem;
+}
+.shop [aria-invalid='true'] {
+    border-color: #b42318;
+}
+.shop-fields {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    border: 0;
+}
+.shop-fields legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.shop-field {
+    display: grid;
+    gap: 0.25rem;
+}
+.shop-field > span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.shop-field small {
+    color: #b42318;
+}
+.shop-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+}
+.shop-choice {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.25rem 0.75rem;
+    align-items: start;
+    padding: 0.875rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+.shop-choice:has(:checked) {
+    border-color: #1f1f1f;
+    box-shadow: inset 0 0 0 1px #1f1f1f;
+}
+.shop-choice small {
+    grid-column: 2/-1;
+    color: #555;
+    white-space: pre-line;
+}
+.shop-check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+.shop-other {
+    display: none;
+}
+.shop-check:has(:checked) + .shop-other {
+    display: grid;
+    gap: 1rem;
+}
+.shop-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+}
+:where(.shop button, .shop .shop-button) {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid #1f1f1f;
+    border-radius: 0.375rem;
+    background: #1f1f1f;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.shop button.shop-quiet {
+    background: transparent;
+    color: #1f1f1f;
+}
+.shop button.shop-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #555;
+    font-weight: 400;
+    text-decoration: underline;
+}
+.shop-box {
+    padding: 1.25rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+}
+.shop-pre {
+    white-space: pre-line;
+}
+.shop dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.375rem 1rem;
+    margin: 0;
+}
+.shop dt {
+    color: #555;
+}
+.shop dd {
+    margin: 0;
+}
+@supports not selector(:has(a)) {
+    .shop-other {
+        display: grid;
+        gap: 1rem;
+    }
+}
+@media (min-width: 768px) {
+    .shop-cols {
+        grid-template-columns: 1fr 20rem;
+        gap: 3rem;
+    }
+    .shop-half {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+}
+@media (max-width: 767px) {
+    .shop-half {
+        display: grid;
+        gap: 1rem;
+    }
+    .shop-cart thead {
+        display: none;
+    }
+    .shop-cart tbody tr {
+        display: grid;
+        grid-template-columns: 4rem 1fr auto;
+        gap: 0.25rem 0.75rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+    .shop-cart td {
+        padding: 0;
+        border: 0;
+    }
+    .shop-cart .shop-unit {
+        display: none;
+    }
+    .shop-cart .shop-name {
+        grid-column: 2/-1;
+    }
+    .shop-cart .shop-quantity {
+        grid-column: 2;
+    }
+}
+.shop-narrow {
+    max-width: 40rem;
+}
+.shop-cols > aside {
+    align-self: start;
+}
+.shop-choice[hidden] {
+    display: none;
+}
+:where(.shop select) {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #bbb;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+.shop-logo {
+    justify-self: start;
+    padding: 0.25rem;
+    border-radius: 0.375rem;
+    background: #fff;
+}
+.shop-logo img {
+    display: block;
+}
+.shop-invoices {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+}
+.shop-point {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+}
+.shop-point[hidden] {
+    display: none;
+}
+.shop-point p {
+    margin: 0;
+}
+.shop-point-map {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 2.75rem 0.5rem 0.5rem;
+    background: rgba(0, 0, 0, 0.6);
+}
+.shop-point-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+.shop-point-map button {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.5rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.shop-check[hidden] {
+    display: none;
+}
+.shop-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    margin: 0 0 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e5e5e5;
+}
+.shop-tabs a {
+    color: inherit;
+}
+.shop-tabs a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: none;
+}
+.shop-tabs form {
+    margin-left: auto;
+}
+.shop-address {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+.shop-address p {
+    margin: 0;
+}
+.shop-coupon {
+    display: grid;
+    gap: 0.375rem;
+    max-width: 24rem;
+    margin-top: 1rem;
+}
+.shop-coupon p {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 0;
+}
+.shop-coupon-row {
+    display: flex;
+    gap: 0.5rem;
+}
+.shop-coupon-row input {
+    flex: 1;
+    text-transform: uppercase;
+}
+.shop button.shop-default {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    border: 0;
+}
+.shop-intro:empty {
+    display: none;
+}

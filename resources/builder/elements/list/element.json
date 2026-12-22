@@ -1,0 +1,14 @@
+{
+    "type": "list",
+    "group": "text",
+    "icon": "list",
+    "nestable": false,
+    "tags": ["ul", "ol"],
+    "defaultTag": "ul",
+    "settings": [
+        {
+            "key": "items",
+            "type": "list"
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "type": "template-content",
+    "group": "other",
+    "icon": "template-content",
+    "nestable": false,
+    "tags": [
+        "div",
+        "main",
+        "article"
+    ],
+    "defaultTag": "div",
+    "embeds": "@content",
+    "developerOnly": true,
+    "settings": []
+}

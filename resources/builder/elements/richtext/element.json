@@ -1,0 +1,14 @@
+{
+    "type": "richtext",
+    "group": "text",
+    "icon": "richtext",
+    "nestable": false,
+    "tags": ["div", "article"],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "html",
+            "type": "richtext"
+        }
+    ]
+}

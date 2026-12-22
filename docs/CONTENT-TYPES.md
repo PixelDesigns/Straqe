@@ -1,0 +1,134 @@
+# Tartalomtípusok és mezők
+
+Egy új tartalomtípushoz elég egy JSON-fájl, kódot nem kell írni. A fájl mentése után a típus azonnal megjelenik az adminban.
+
+```
+site/schema/
+├── content-types/    egy fájl = egy tartalomtípus, például referencia.json
+└── taxonomies/       egy fájl = egy taxonómia, például iparag.json
+```
+
+A helyi fejlesztői példány a `site.example/` mappát használja (`CMS_SITE_PATH` a `.env` fájlban).
+
+Ha valami hibás, az **Admin → Rendszer → Tartalomtípusok** oldal megmondja, melyik fájlban és hol. A hibás típus kimarad, a többi működik tovább.
+
+## Legegyszerűbb példa
+
+`site/schema/content-types/munkatars.json`
+
+```json
+{
+    "key": "munkatars",
+    "label": { "singular": "Munkatárs", "plural": "Munkatársak" },
+    "icon": "users",
+    "url": { "prefix": "/csapat" },
+    "fields": [
+        { "key": "beosztas", "type": "text", "label": "Beosztás", "required": true },
+        { "key": "bemutatkozas", "type": "richtext", "label": "Bemutatkozás" }
+    ]
+}
+```
+
+A `key` egyezzen meg a fájl nevével. Minden más beállításra példa: `site.example/schema/content-types/referencia.json`.
+
+## A típus beállításai
+
+| Beállítás | Jelentés | Ha kimarad |
+|---|---|---|
+| `key` | egyedi kulcs, később ne változtasd meg | kötelező |
+| `label.singular`, `label.plural` | felirat egyes és többes számban | kötelező |
+| `icon` | menüikon, lásd lent | `file-text` |
+| `hierarchical` | lehet-e szülője, és rendezhető-e fában | `false` |
+| `public` | van-e webcíme | `true` |
+| `url.prefix` | a webcím eleje | `/` |
+| `supports` | `revisions`, `scheduling`, `author`, `password`, `builder` (a fejlesztő builderrel rakhatja össze) | `["revisions"]` |
+| `taxonomies` | az oldalsávban választható taxonómiák | nincs |
+| `fields` | a mezők | nincs |
+| `access` | egyetlen jog minden művelethez (pl. `developer.builder`); ilyenkor a típus nem jelenik meg a szerepkörök jogai között | nincs |
+| `menu` | egy modul menüszekciójának kulcsa (pl. `templates`), ahová a típus listája kerül | saját almenü |
+
+Ikonok: `file-text`, `newspaper`, `briefcase`, `wrench`, `users`, `star`, `heart`, `house`, `building`, `map-pin`, `calendar`, `image`, `video`, `book-open`, `folder`, `graduation`, `handshake`, `megaphone`, `quote`, `package`, `shopping-bag`, `utensils`, `circle-help`, `tag`, `mail`.
+
+## Minden mező közös beállításai
+
+| Beállítás | Jelentés | Ha kimarad |
+|---|---|---|
+| `key`, `type`, `label` | kulcs, típus, felirat | kötelező |
+| `help` | segítő szöveg a mező alatt | nincs |
+| `required` | közzétételhez kötelező (piszkozat nélküle is menthető) | `false` |
+| `default` | új bejegyzés kezdőértéke | üres |
+| `editable_by` | `client`: az ügyfél is szerkeszti; `developer`: csak a fejlesztő látja | `client` |
+| `indexed` | oszlopként megjeleníthető és rendezhető a listában | `false` |
+| `width` | `full`, `half` vagy `third` | `full` |
+
+## Mezőtípusok
+
+| Típus | Saját beállításai | Indexelhető |
+|---|---|---|
+| `text` | `max` | igen |
+| `textarea` | `max` | nem |
+| `richtext` | – | nem |
+| `number` | `min`, `max`, `step` | igen |
+| `toggle` | – | igen |
+| `select` | `options` (`{ "kulcs": "Felirat" }`), `multiple` | igen |
+| `date`, `datetime` | – | igen |
+| `email`, `url` | – | igen |
+| `link` | – (belső bejegyzés vagy webcím, felirat, új lap) | nem |
+| `color` | – | nem |
+| `media` | `multiple`, `accept` (`image`, `video`, `audio`, `document`) | nem |
+| `relation` | `to` (típusok listája), `multiple` | nem |
+| `terms` | `taxonomy`, `multiple` | nem |
+| `content_types` | `multiple` (a site nyilvános tartalomtípusai közül választ, pl. hol jelenjen meg egy fejléc) | igen |
+| `group` | `fields` | az almezői igen |
+| `repeater` | `fields`, `min_items`, `max_items` | nem |
+
+A `media` mező a médiatárból választ, és feltölteni is lehet belőle. Az `accept` szűkíti, milyen fájl választható (például `["image"]`); üresen bármilyen. A mező az azonosítókat tárolja, így egy kicserélt fájl mindenhol frissül, egy törölt pedig a következő mentéskor kiesik.
+
+## Képméretek (`site/config/media.json`)
+
+A feltöltött képekből a rendszer a háttérben elkészíti az itt megadott méreteket, az eredeti formátumban és WebP-ben, AVIF-ben is, ha a szerver tudja. Ha a fájl hiányzik, az alábbi értékek érvényesek:
+
+```json
+{
+    "max_dimension": 2560,
+    "formats": ["webp", "avif"],
+    "quality": { "jpg": 82, "png": 90, "webp": 80, "avif": 60 },
+    "sizes": {
+        "thumbnail": { "width": 400, "height": 400, "crop": true },
+        "small": { "width": 640 },
+        "medium": { "width": 1024 },
+        "large": { "width": 1600 },
+        "xlarge": { "width": 2400 }
+    }
+}
+```
+
+- `max_dimension`: ennél nagyobb eredeti képet a rendszer lekicsinyít.
+- `crop: true`: pontosan ekkora lesz, a fókuszpont körül kivágva. Enélkül a kép arányos marad, és legfeljebb ekkora.
+- A `thumbnail` méret mindig létezik, mert az admin rácsnézete ezt használja. A méretei átírhatók.
+- A kép saját méreténél nagyobb arányos méret nem készül.
+- Módosítás után a Rendszer → Rendszerállapot oldal jelzi, ha a fájl hibás. A már feltöltött képek a régi méretekkel maradnak.
+
+## Beépített típus bővítése
+
+A `page` (Oldal) és a `post` (Blogbejegyzés) a magban van. Ha a `site/` mappában is van `page.json`, akkor annak beállításai felülírják a beépítettet, az új mezői pedig a végére kerülnek. Elég azt megadni, ami eltér:
+
+```json
+{
+    "fields": [
+        { "key": "alcim", "type": "text", "label": "Alcím" }
+    ]
+}
+```
+
+## Kikapcsolás
+
+Egy típus a Rendszer → Modulok oldalon kikapcsolható, a fájl törlése nélkül. Kikapcsolva eltűnik a menüből, a címei 404-et adnak, de a bejegyzései megmaradnak. A Blogbejegyzés a Blog modulhoz tartozik, az Oldal a rendszeré, ezek ott nem szerepelnek típusként.
+
+## Későbbi módosítás
+
+- **Új mező:** bármikor felvehető, a régi bejegyzésekben üres lesz.
+- **Mező törlése:** az értéke az adott bejegyzés következő mentésekor törlődik. Az előzményekben megmarad.
+- **`indexed` bekapcsolása vagy új `url.prefix`:** utána indítsd el az **Újraépítést** a Tartalomtípusok oldalon.
+- **A `key` átnevezése:** a régi tartalom nem vándorol át magától. Előtte készíts mentést, és a régi adatokat migrációval vidd át.
+- **A fájl törlése:** a tartalom megmarad az adatbázisban, de nem látszik, amíg a fájl vissza nem kerül.

@@ -1,0 +1,69 @@
+{
+    "type": "video",
+    "group": "media",
+    "icon": "video",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "media",
+                "youtube",
+                "vimeo"
+            ],
+            "default": "media"
+        },
+        {
+            "key": "video",
+            "type": "media",
+            "accept": [
+                "video"
+            ]
+        },
+        {
+            "key": "url",
+            "type": "text"
+        },
+        {
+            "key": "title",
+            "type": "text"
+        },
+        {
+            "key": "poster",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "notice",
+            "type": "text",
+            "default": "A videó a lejátszáskor töltődik be a szolgáltató oldaláról."
+        },
+        {
+            "key": "play",
+            "type": "text",
+            "default": "Videó lejátszása"
+        },
+        {
+            "key": "controls",
+            "type": "toggle",
+            "default": true
+        },
+        {
+            "key": "autoplay",
+            "type": "toggle",
+            "default": false
+        },
+        {
+            "key": "loop",
+            "type": "toggle",
+            "default": false
+        }
+    ]
+}

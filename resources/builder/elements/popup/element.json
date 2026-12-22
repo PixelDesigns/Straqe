@@ -1,0 +1,49 @@
+{
+    "type": "popup",
+    "group": "action",
+    "icon": "popup",
+    "nestable": true,
+    "tags": ["dialog"],
+    "defaultTag": "dialog",
+    "settings": [
+        {
+            "key": "trigger",
+            "type": "select",
+            "options": ["button", "delay"],
+            "default": "button",
+            "client": false
+        },
+        {
+            "key": "button",
+            "type": "text",
+            "default": "Megnyitás"
+        },
+        {
+            "key": "delay",
+            "type": "select",
+            "options": ["3s", "5s", "10s", "30s"],
+            "default": "5s",
+            "client": false
+        },
+        {
+            "key": "once",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Felugró ablak"
+        },
+        {
+            "key": "close",
+            "type": "text",
+            "default": "Bezárás"
+        }
+    ],
+    "starter": [
+        { "type": "heading", "settings": { "text": "Felugró ablak" } },
+        { "type": "text", "settings": { "text": "Ide jön a tartalom." } }
+    ]
+}

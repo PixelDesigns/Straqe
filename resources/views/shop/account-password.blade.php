@@ -1,0 +1,2 @@
+{{-- A password field: what was typed never comes back into the page. --}}
+<label class="shop-field"><span class="b-form-label">{{ __("shop_public.fields.{$name}") }}</span><input class="b-form-input" type="password" name="{{ $name }}" autocomplete="{{ $autocomplete }}" maxlength="200" required @isset($errors[$name]) aria-invalid="true" aria-describedby="shop-error-{{ $name }}" @endisset>@isset($errors[$name])<small id="shop-error-{{ $name }}">{{ $errors[$name] }}</small>@endisset</label>

@@ -1,0 +1,29 @@
+{
+    "type": "social",
+    "group": "action",
+    "icon": "share-2",
+    "nestable": false,
+    "tags": [
+        "nav",
+        "div"
+    ],
+    "defaultTag": "nav",
+    "settings": [
+        {
+            "key": "show",
+            "type": "select",
+            "options": [
+                "icon",
+                "both",
+                "text"
+            ],
+            "default": "icon",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Közösségi oldalaink"
+        }
+    ]
+}

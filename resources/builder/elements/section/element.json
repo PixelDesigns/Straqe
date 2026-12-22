@@ -1,0 +1,9 @@
+{
+    "type": "section",
+    "group": "layout",
+    "icon": "section",
+    "nestable": true,
+    "tags": ["section", "div", "header", "footer", "main", "article", "aside"],
+    "defaultTag": "section",
+    "settings": []
+}

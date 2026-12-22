@@ -1,0 +1,136 @@
+{
+    "key": "referencia",
+    "label": { "singular": "Referencia", "plural": "Referenciák" },
+    "icon": "briefcase",
+    "hierarchical": false,
+    "public": true,
+    "url": { "prefix": "/referenciak" },
+    "supports": ["revisions", "scheduling", "author", "password"],
+    "taxonomies": ["iparag"],
+    "fields": [
+        {
+            "key": "ugyfel",
+            "type": "text",
+            "label": "Ügyfél neve",
+            "required": true,
+            "indexed": true,
+            "max": 120,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "ev",
+            "type": "number",
+            "label": "Év",
+            "indexed": true,
+            "min": 1990,
+            "max": 2100,
+            "step": 1,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
+            "key": "leiras",
+            "type": "richtext",
+            "label": "Leírás",
+            "editable_by": "client"
+        },
+        {
+            "key": "galeria",
+            "type": "media",
+            "label": "Galéria",
+            "multiple": true,
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "atadas",
+            "type": "date",
+            "label": "Átadás napja",
+            "indexed": true,
+            "editable_by": "client",
+            "width": "third"
+        },
+        {
+            "key": "bemutato",
+            "type": "datetime",
+            "label": "Bemutató időpontja",
+            "editable_by": "client",
+            "width": "third"
+        },
+        {
+            "key": "allapot",
+            "type": "select",
+            "label": "Projekt állapota",
+            "options": { "folyamatban": "Folyamatban", "kesz": "Kész" },
+            "default": "kesz",
+            "indexed": true,
+            "editable_by": "client",
+            "width": "third"
+        },
+        {
+            "key": "weboldal",
+            "type": "link",
+            "label": "Weboldal",
+            "editable_by": "client"
+        },
+        {
+            "key": "kapcsolat",
+            "type": "group",
+            "label": "Kapcsolattartó",
+            "editable_by": "client",
+            "fields": [
+                {
+                    "key": "nev",
+                    "type": "text",
+                    "label": "Név",
+                    "editable_by": "client",
+                    "width": "half"
+                },
+                {
+                    "key": "email",
+                    "type": "email",
+                    "label": "E-mail-cím",
+                    "editable_by": "client",
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "eredmenyek",
+            "type": "repeater",
+            "label": "Eredmények",
+            "max_items": 6,
+            "editable_by": "client",
+            "fields": [
+                {
+                    "key": "szam",
+                    "type": "text",
+                    "label": "Szám",
+                    "required": true,
+                    "width": "third"
+                },
+                {
+                    "key": "szoveg",
+                    "type": "text",
+                    "label": "Szöveg",
+                    "width": "third"
+                }
+            ]
+        },
+        {
+            "key": "kapcsolodo",
+            "type": "relation",
+            "label": "Kapcsolódó szolgáltatások",
+            "to": ["szolgaltatas"],
+            "multiple": true,
+            "editable_by": "developer"
+        },
+        {
+            "key": "hatterszin",
+            "type": "color",
+            "label": "Háttérszín",
+            "editable_by": "developer"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "key": "section_template",
+    "label": {
+        "singular": "Szekciósablon",
+        "plural": "Szekciósablonok"
+    },
+    "icon": "layout-template",
+    "hierarchical": false,
+    "public": false,
+    "supports": ["revisions", "builder"],
+    "access": "developer.builder",
+    "menu": "templates",
+    "fields": [
+        {
+            "key": "client",
+            "type": "toggle",
+            "label": "Az ügyfél is beillesztheti",
+            "help": "Bekapcsolva az ügyfél a saját oldalaira is beteheti (másolatként).",
+            "editable_by": "developer"
+        }
+    ]
+}

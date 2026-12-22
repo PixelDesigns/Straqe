@@ -1,0 +1,12 @@
+{
+    "type": "cart-link",
+    "group": "shop",
+    "icon": "shopping-cart",
+    "nestable": false,
+    "tags": ["div", "span"],
+    "defaultTag": "div",
+    "settings": [
+        { "key": "cart", "type": "embed", "source": "cart", "default": "site", "client": false },
+        { "key": "show", "type": "select", "options": ["both", "icon", "text"], "default": "both", "client": false }
+    ]
+}

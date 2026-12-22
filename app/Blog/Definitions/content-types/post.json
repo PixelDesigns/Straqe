@@ -1,0 +1,26 @@
+{
+    "key": "post",
+    "label": { "singular": "Blogbejegyzés", "plural": "Blogbejegyzések" },
+    "icon": "newspaper",
+    "hierarchical": false,
+    "public": true,
+    "url": { "prefix": "/blog" },
+    "supports": ["revisions", "scheduling", "author", "password"],
+    "taxonomies": ["category", "tag"],
+    "fields": [
+        {
+            "key": "kivonat",
+            "type": "textarea",
+            "label": "Kivonat",
+            "help": "Rövid összefoglaló a listákhoz.",
+            "max": 400,
+            "editable_by": "client"
+        },
+        {
+            "key": "tartalom",
+            "type": "richtext",
+            "label": "Tartalom",
+            "editable_by": "client"
+        }
+    ]
+}

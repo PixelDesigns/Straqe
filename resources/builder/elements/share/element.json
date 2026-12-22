@@ -1,0 +1,69 @@
+{
+    "type": "share",
+    "group": "action",
+    "icon": "share",
+    "nestable": false,
+    "tags": [
+        "div",
+        "nav"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "facebook",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "linkedin",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "x",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "email",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "copy",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "show",
+            "type": "select",
+            "options": [
+                "icon",
+                "both",
+                "text"
+            ],
+            "default": "icon",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": "Megosztás"
+        },
+        {
+            "key": "copy_label",
+            "type": "text",
+            "default": "Link másolása"
+        },
+        {
+            "key": "copied_label",
+            "type": "text",
+            "default": "Link kimásolva"
+        }
+    ]
+}

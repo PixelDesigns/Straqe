@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { X } from '@lucide/vue';
+import { computed, ref, useId } from 'vue';
+import { elementsByType, states } from '@/builder/definitions';
+import { breakpointLabel, stateLabel } from '@/builder/labels';
+import type { BuilderNode } from '@/builder/types';
+import NativeSelect from '@/components/NativeSelect.vue';
+import { useBuilder } from '@/composables/useBuilder';
+import { t } from '@/lib/i18n';
+import { elementDefaults } from '@/builder/styleLayout';
+import StyleMapEditor from './StyleMapEditor.vue';
+
+const props = defineProps<{ node: BuilderNode }>();
+const builder = useBuilder();
+const id = useId();
+const newClass = ref('');
+const classError = ref(false);
+
+const stateOptions = ['', ...states].map((state) => ({
+    value: state,
+    label: stateLabel(state),
+}));
+const nodeClasses = computed(() =>
+    (props.node.classes ?? [])
+        .map((classId) =>
+            builder.classes.value.find((item) => item.id === classId),
+        )
+        .filter((item) => item !== undefined),
+);
+const target = computed(() =>
+    builder.styleTarget.value
+        ? builder.classes.value.find(
+              (item) => item.id === builder.styleTarget.value,
+          )
+        : undefined,
+);
+/** What the element type sets by itself, shown where nothing is set. */
+const defaults = computed(() =>
+    elementDefaults(elementsByType[props.node.type]?.css ?? ''),
+);
+const available = computed(() =>
+    builder.classes.value
+        .filter((item) => !(props.node.classes ?? []).includes(item.id))
+        .map((item) => item.name),
+);
+
+function add(): void {
+    classError.value = !builder.addClass(newClass.value);
+
+    if (!classError.value) {
+        newClass.value = '';
+    }
+}
+</script>
+
+<template>
+    <div class="space-y-3 p-3">
+        <div class="grid gap-1.5">
+            <label :for="`${id}-class`" class="text-sm font-medium">{{
+                t('builder.classes')
+            }}</label>
+            <div class="flex flex-wrap gap-1.5">
+                <button
+                    type="button"
+                    class="rounded-md border px-2 py-0.5 text-xs aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    :aria-pressed="builder.styleTarget.value === null"
+                    @click="builder.styleTarget.value = null"
+                >
+                    {{ t('builder.this_element') }}
+                </button>
+                <span
+                    v-for="item in nodeClasses"
+                    :key="item.id"
+                    class="inline-flex items-center overflow-hidden rounded-md border text-xs"
+                    :class="{
+                        'border-primary': builder.styleTarget.value === item.id,
+                    }"
+                >
+                    <button
+                        type="button"
+                        class="px-2 py-0.5 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                        :aria-pressed="builder.styleTarget.value === item.id"
+                        :title="t('builder.edit_class', { name: item.name })"
+                        @click="builder.styleTarget.value = item.id"
+                    >
+                        .c-{{ item.name }}
+                    </button>
+                    <button
+                        type="button"
+                        class="border-l px-1 py-0.5 text-muted-foreground hover:text-destructive"
+                        :aria-label="
+                            t('builder.remove_class', { name: item.name })
+                        "
+                        @click="builder.removeClass(item.id)"
+                    >
+                        <X class="size-3" />
+                    </button>
+                </span>
+            </div>
+            <form class="flex gap-1.5" @submit.prevent="add">
+                <input
+                    :id="`${id}-class`"
+                    v-model="newClass"
+                    :list="`${id}-classes`"
+                    :placeholder="t('builder.class_placeholder')"
+                    :aria-invalid="classError || undefined"
+                    spellcheck="false"
+                    autocomplete="off"
+                    class="h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                    @input="classError = false"
+                />
+                <datalist :id="`${id}-classes`">
+                    <option
+                        v-for="name in available"
+                        :key="name"
+                        :value="name"
+                    />
+                </datalist>
+            </form>
+            <p v-if="classError" class="text-xs text-destructive">
+                {{ t('builder.class_name_help') }}
+            </p>
+        </div>
+
+        <div class="grid gap-1.5">
+            <label :for="`${id}-state`" class="text-sm font-medium">{{
+                t('builder.state')
+            }}</label>
+            <NativeSelect
+                :id="`${id}-state`"
+                v-model="builder.state.value"
+                :options="stateOptions"
+            />
+            <p class="text-xs text-muted-foreground">
+                {{
+                    t('builder.editing_target', {
+                        target: target
+                            ? `.c-${target.name}`
+                            : t('builder.this_element'),
+                        breakpoint: breakpointLabel(builder.breakpoint.value),
+                        state: stateLabel(builder.state.value),
+                    })
+                }}
+            </p>
+        </div>
+
+        <StyleMapEditor
+            :key="target?.id ?? node.id"
+            :style-map="target ? target.style : node.style"
+            :breakpoint="builder.breakpoint.value"
+            :state="builder.state.value"
+            :design="builder.design"
+            :defaults="defaults"
+        />
+    </div>
+</template>

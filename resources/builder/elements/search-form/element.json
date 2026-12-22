@@ -1,0 +1,22 @@
+{
+    "type": "search-form",
+    "group": "action",
+    "icon": "search-form",
+    "nestable": false,
+    "tags": [
+        "form"
+    ],
+    "defaultTag": "form",
+    "settings": [
+        {
+            "key": "placeholder",
+            "type": "text",
+            "default": "Keresés…"
+        },
+        {
+            "key": "button",
+            "type": "text",
+            "default": "Keresés"
+        }
+    ]
+}

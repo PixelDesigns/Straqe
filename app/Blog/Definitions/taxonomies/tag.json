@@ -1,0 +1,7 @@
+{
+    "key": "tag",
+    "label": { "singular": "Címke", "plural": "Címkék" },
+    "hierarchical": false,
+    "public": true,
+    "url": { "prefix": "/cimke" }
+}

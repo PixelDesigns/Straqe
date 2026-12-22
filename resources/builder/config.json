@@ -1,0 +1,293 @@
+{
+    "styleParts": ["form-input", "form-label"],
+    "breakpoints": [
+        { "key": "tablet", "max": 991 },
+        { "key": "mobile_landscape", "max": 767 },
+        { "key": "mobile", "max": 478 }
+    ],
+    "states": [":hover", ":focus-visible", ":active"],
+    "baseSelectors": ["body", "h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "blockquote", "ul", "ol"],
+    "units": [
+        "px",
+        "rem",
+        "em",
+        "%",
+        "vw",
+        "vh",
+        "svh",
+        "dvh",
+        "ch",
+        "fr",
+        "deg",
+        "s",
+        "ms"
+    ],
+    "groups": [
+        "layout",
+        "flex",
+        "grid",
+        "position",
+        "size",
+        "spacing",
+        "typography",
+        "background",
+        "border",
+        "effects"
+    ],
+    "properties": [
+        {
+            "name": "display",
+            "group": "layout",
+            "kind": "keyword",
+            "values": [
+                "block",
+                "flex",
+                "grid",
+                "inline",
+                "inline-block",
+                "inline-flex",
+                "inline-grid",
+                "contents",
+                "none"
+            ]
+        },
+        {
+            "name": "flex-direction",
+            "group": "flex",
+            "kind": "keyword",
+            "values": ["row", "row-reverse", "column", "column-reverse"]
+        },
+        {
+            "name": "flex-wrap",
+            "group": "flex",
+            "kind": "keyword",
+            "values": ["nowrap", "wrap", "wrap-reverse"]
+        },
+        {
+            "name": "justify-content",
+            "group": "flex",
+            "kind": "keyword",
+            "values": [
+                "flex-start",
+                "center",
+                "flex-end",
+                "space-between",
+                "space-around",
+                "space-evenly",
+                "stretch",
+                "start",
+                "end"
+            ]
+        },
+        {
+            "name": "align-items",
+            "group": "flex",
+            "kind": "keyword",
+            "values": [
+                "stretch",
+                "flex-start",
+                "center",
+                "flex-end",
+                "baseline",
+                "start",
+                "end"
+            ]
+        },
+        {
+            "name": "align-content",
+            "group": "flex",
+            "kind": "keyword",
+            "values": [
+                "stretch",
+                "flex-start",
+                "center",
+                "flex-end",
+                "space-between",
+                "space-around",
+                "start",
+                "end"
+            ]
+        },
+        {
+            "name": "align-self",
+            "group": "flex",
+            "kind": "keyword",
+            "values": [
+                "auto",
+                "stretch",
+                "flex-start",
+                "center",
+                "flex-end",
+                "baseline",
+                "start",
+                "end"
+            ]
+        },
+        { "name": "gap", "group": "flex", "kind": "length" },
+        { "name": "row-gap", "group": "flex", "kind": "length" },
+        { "name": "column-gap", "group": "flex", "kind": "length" },
+        { "name": "flex-grow", "group": "flex", "kind": "number" },
+        { "name": "flex-shrink", "group": "flex", "kind": "number" },
+        { "name": "flex-basis", "group": "flex", "kind": "length" },
+        { "name": "order", "group": "flex", "kind": "number" },
+        { "name": "grid-template-columns", "group": "grid", "kind": "text" },
+        { "name": "grid-template-rows", "group": "grid", "kind": "text" },
+        {
+            "name": "grid-auto-flow",
+            "group": "grid",
+            "kind": "keyword",
+            "values": ["row", "column", "dense", "row dense", "column dense"]
+        },
+        { "name": "grid-column", "group": "grid", "kind": "text" },
+        { "name": "grid-row", "group": "grid", "kind": "text" },
+        {
+            "name": "justify-items",
+            "group": "grid",
+            "kind": "keyword",
+            "values": ["stretch", "start", "center", "end"]
+        },
+        {
+            "name": "justify-self",
+            "group": "grid",
+            "kind": "keyword",
+            "values": ["auto", "stretch", "start", "center", "end"]
+        },
+        {
+            "name": "position",
+            "group": "position",
+            "kind": "keyword",
+            "values": ["static", "relative", "absolute", "fixed", "sticky"]
+        },
+        { "name": "inset", "group": "position", "kind": "length" },
+        { "name": "top", "group": "position", "kind": "length" },
+        { "name": "right", "group": "position", "kind": "length" },
+        { "name": "bottom", "group": "position", "kind": "length" },
+        { "name": "left", "group": "position", "kind": "length" },
+        { "name": "z-index", "group": "position", "kind": "number" },
+        {
+            "name": "overflow",
+            "group": "position",
+            "kind": "keyword",
+            "values": ["visible", "hidden", "clip", "auto", "scroll"]
+        },
+        { "name": "width", "group": "size", "kind": "length" },
+        { "name": "min-width", "group": "size", "kind": "length" },
+        { "name": "max-width", "group": "size", "kind": "length" },
+        { "name": "height", "group": "size", "kind": "length" },
+        { "name": "min-height", "group": "size", "kind": "length" },
+        { "name": "max-height", "group": "size", "kind": "length" },
+        { "name": "aspect-ratio", "group": "size", "kind": "text" },
+        {
+            "name": "object-fit",
+            "group": "size",
+            "kind": "keyword",
+            "values": ["fill", "contain", "cover", "none", "scale-down"]
+        },
+        { "name": "object-position", "group": "size", "kind": "text" },
+        { "name": "margin-top", "group": "spacing", "kind": "length" },
+        { "name": "margin-right", "group": "spacing", "kind": "length" },
+        { "name": "margin-bottom", "group": "spacing", "kind": "length" },
+        { "name": "margin-left", "group": "spacing", "kind": "length" },
+        { "name": "padding-top", "group": "spacing", "kind": "length" },
+        { "name": "padding-right", "group": "spacing", "kind": "length" },
+        { "name": "padding-bottom", "group": "spacing", "kind": "length" },
+        { "name": "padding-left", "group": "spacing", "kind": "length" },
+        { "name": "font-family", "group": "typography", "kind": "text" },
+        { "name": "font-size", "group": "typography", "kind": "length" },
+        {
+            "name": "font-weight",
+            "group": "typography",
+            "kind": "keyword",
+            "values": [
+                "100",
+                "200",
+                "300",
+                "400",
+                "500",
+                "600",
+                "700",
+                "800",
+                "900",
+                "normal",
+                "bold"
+            ]
+        },
+        {
+            "name": "font-style",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["normal", "italic"]
+        },
+        { "name": "line-height", "group": "typography", "kind": "length" },
+        { "name": "letter-spacing", "group": "typography", "kind": "length" },
+        { "name": "color", "group": "typography", "kind": "color" },
+        {
+            "name": "text-align",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["left", "center", "right", "justify", "start", "end"]
+        },
+        {
+            "name": "text-transform",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["none", "uppercase", "lowercase", "capitalize"]
+        },
+        {
+            "name": "text-decoration",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["none", "underline", "line-through", "overline"]
+        },
+        {
+            "name": "white-space",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["normal", "nowrap", "pre-line", "pre-wrap"]
+        },
+        {
+            "name": "text-wrap",
+            "group": "typography",
+            "kind": "keyword",
+            "values": ["wrap", "nowrap", "balance", "pretty"]
+        },
+        { "name": "background-color", "group": "background", "kind": "color" },
+        { "name": "background-image", "group": "background", "kind": "image" },
+        {
+            "name": "background-size",
+            "group": "background",
+            "kind": "keyword",
+            "values": ["auto", "cover", "contain"]
+        },
+        {
+            "name": "background-position",
+            "group": "background",
+            "kind": "text"
+        },
+        {
+            "name": "background-repeat",
+            "group": "background",
+            "kind": "keyword",
+            "values": ["repeat", "no-repeat", "repeat-x", "repeat-y"]
+        },
+        { "name": "border-width", "group": "border", "kind": "length" },
+        {
+            "name": "border-style",
+            "group": "border",
+            "kind": "keyword",
+            "values": ["none", "solid", "dashed", "dotted", "double"]
+        },
+        { "name": "border-color", "group": "border", "kind": "color" },
+        { "name": "border-radius", "group": "border", "kind": "length" },
+        { "name": "box-shadow", "group": "effects", "kind": "text" },
+        { "name": "opacity", "group": "effects", "kind": "number" },
+        { "name": "transform", "group": "effects", "kind": "text" },
+        { "name": "transition", "group": "effects", "kind": "text" },
+        {
+            "name": "cursor",
+            "group": "effects",
+            "kind": "keyword",
+            "values": ["auto", "default", "pointer", "text", "not-allowed"]
+        }
+    ]
+}

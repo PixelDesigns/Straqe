@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'actions' => [
+        'auth' => [
+            'login' => 'Belépés',
+            'logout' => 'Kilépés',
+            'failed' => 'Sikertelen belépés',
+            'lockout' => 'Belépés átmenetileg letiltva',
+            'password_reset' => 'Jelszó visszaállítása',
+            'password_changed' => 'Jelszó módosítása',
+            'two_factor_enabled' => 'Kétlépcsős azonosítás bekapcsolása',
+            'two_factor_disabled' => 'Kétlépcsős azonosítás kikapcsolása',
+            'two_factor_failed' => 'Hibás kétlépcsős kód',
+            'unknown_admin' => 'Ismeretlen változás a teljes jogú fiókoknál',
+        ],
+        'user' => [
+            'invited' => 'Felhasználó meghívása',
+            'invitation_accepted' => 'Meghívó elfogadása',
+            'updated' => 'Felhasználó módosítása',
+            'disabled' => 'Felhasználó letiltása',
+            'enabled' => 'Felhasználó engedélyezése',
+            'deleted' => 'Felhasználó törlése',
+            'two_factor_reset' => 'Kétlépcsős azonosítás visszaállítása',
+        ],
+        'entry' => [
+            'published' => 'Bejegyzés közzététele',
+            'unpublished' => 'Bejegyzés visszavonása',
+            'trashed' => 'Bejegyzés a lomtárba',
+            'untrashed' => 'Bejegyzés visszaállítása a lomtárból',
+            'deleted' => 'Bejegyzés végleges törlése',
+            'revision_restored' => 'Korábbi változat visszaállítása',
+            'translated' => 'Fordítás készítése',
+            'duplicated' => 'Bejegyzés duplikálása',
+            'replaced' => 'Keresés és csere',
+            'expired' => 'Bejegyzés lejárt',
+        ],
+        'term' => [
+            'deleted' => 'Kategória vagy címke törlése',
+            'translated' => 'Kategória vagy címke fordítása',
+        ],
+        'role' => [
+            'created' => 'Szerepkör létrehozása',
+            'updated' => 'Szerepkör módosítása',
+            'deleted' => 'Szerepkör törlése',
+        ],
+        'media' => [
+            'uploaded' => 'Fájl feltöltése',
+            'replaced' => 'Fájl cseréje',
+            'deleted' => 'Fájl törlése',
+        ],
+        'module' => [
+            'enabled' => 'Modul bekapcsolása',
+            'disabled' => 'Modul kikapcsolása',
+            'type_enabled' => 'Tartalomtípus bekapcsolása',
+            'type_disabled' => 'Tartalomtípus kikapcsolása',
+        ],
+        'settings' => [
+            'integrations' => 'Integrációs kulcsok módosítása',
+            'updated' => 'Beállítások módosítása',
+        ],
+        'product' => [
+            'updated' => 'Termék árának, készletének módosítása',
+        ],
+        'coupon' => [
+            'created' => 'Kupon létrehozása',
+            'updated' => 'Kupon módosítása',
+            'deleted' => 'Kupon törlése',
+        ],
+        'order' => [
+            'status' => 'Rendelés állapotának módosítása',
+            'payment' => 'Rendelés fizetésének módosítása',
+            'refund' => 'Visszatérítés',
+            'invoice' => 'Számla kiállítása',
+            'storno' => 'Számla sztornózása',
+            'withdrawal' => 'Elállás kezelése',
+        ],
+        'form' => [
+            'created' => 'Űrlap létrehozása',
+            'updated' => 'Űrlap módosítása',
+            'deleted' => 'Űrlap törlése',
+            'submissions_deleted' => 'Beküldések törlése',
+            'translated' => 'Űrlap fordítása',
+        ],
+        'menu' => [
+            'created' => 'Menü létrehozása',
+            'updated' => 'Menü módosítása',
+            'deleted' => 'Menü törlése',
+            'translated' => 'Menü fordítása',
+        ],
+        'backup' => [
+            'started' => 'Mentés indítása',
+            'deleted' => 'Mentés törlése',
+            'downloaded' => 'Mentés letöltése',
+            'restore_started' => 'Visszaállítás indítása',
+            'restored' => 'Mentés visszaállítva',
+            'uploaded' => 'Mentés feltöltése',
+            'connected' => 'Mentési fiók csatlakoztatása',
+            'disconnected' => 'Mentési fiók leválasztása',
+        ],
+        'redirect' => [
+            'created' => 'Átirányítás létrehozása',
+            'updated' => 'Átirányítás módosítása',
+            'deleted' => 'Átirányítás törlése',
+            'imported' => 'Átirányítások importálása',
+        ],
+        'system' => [
+            'installed' => 'Rendszer telepítése',
+            'update_started' => 'Frissítés indítása',
+            'updated' => 'Sikeres frissítés',
+            'update_failed' => 'Sikertelen frissítés',
+            'cache_cleared' => 'Gyorsítótár ürítése',
+        ],
+    ],
+    'sections' => [
+        'seo' => 'SEO',
+        'general' => 'alapbeállítások',
+        'mail' => 'e-mail',
+        'security' => 'biztonság',
+        'content' => 'tartalom',
+        'media' => 'médiatár',
+        'design' => 'design rendszer',
+        'shop' => 'webshop',
+    ],
+];

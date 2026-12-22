@@ -1,0 +1,20 @@
+{
+    "label": "Szolgáltatáskártya",
+    "tags": ["article", "div"],
+    "settings": [
+        {
+            "key": "icon",
+            "type": "media",
+            "label": "Ikon",
+            "accept": ["image"]
+        },
+        {
+            "key": "title",
+            "type": "text",
+            "label": "Cím",
+            "default": "Szolgáltatás"
+        },
+        { "key": "text", "type": "textarea", "label": "Leírás" },
+        { "key": "link", "type": "link", "label": "Tovább gomb hivatkozása" }
+    ]
+}

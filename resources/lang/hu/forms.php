@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'card' => ['title' => 'Űrlapok', 'note' => 'olvasatlan beküldés'],
+    'title' => 'Űrlapok',
+    'saved' => 'Az űrlapot elmentettük.',
+    'defaults' => [
+        'submit' => 'Küldés',
+        'success' => 'Köszönjük, az üzenetedet megkaptuk. Hamarosan válaszolunk.',
+        'name' => 'Név',
+        'email' => 'E-mail-cím',
+        'message' => 'Üzenet',
+        'notify_subject' => 'Új beküldés: {urlap}',
+        'notify_body' => "Új beküldés érkezett a(z) „{urlap}” űrlapon ({oldal}).\n\n{minden_mezo}",
+        'confirm_subject' => 'Megkaptuk az üzenetedet',
+        'confirm_body' => 'Köszönjük, az üzenetedet megkaptuk, hamarosan válaszolunk.',
+    ],
+    'mail' => [
+        'files' => 'Csatolt fájlok (bejelentkezés után tölthetők le):',
+        'open' => 'Megnyitás az adminban',
+    ],
+    'newsletter' => [
+        'mailchimp_key' => 'A Mailchimp API-kulcs végén ott kell lennie az adatközpontnak (pl. …-us21).',
+        'no_key' => 'Ehhez a szolgáltatóhoz nincs API-kulcs megadva (Beállítások → Integrációk).',
+        'no_email' => 'A beküldésben nincs e-mail-cím.',
+        'pending' => 'Feliratkoztatás folyamatban',
+        'ok' => 'Feliratkoztatva',
+        'error' => 'Nem sikerült: :message',
+        'unreachable' => 'A szolgáltató most nem érhető el. Próbáld újra később.',
+    ],
+    'export' => [
+        'date' => 'Dátum',
+        'page' => 'Oldal',
+    ],
+    'submissions_deleted' => '{1} :count beküldést töröltünk.|[2,*] :count beküldést töröltünk.',
+    'errors' => [
+        'too_many' => 'Egy űrlapon legfeljebb :max mező lehet.',
+        'type' => 'Ismeretlen mezőtípus.',
+        'key' => 'A(z) „:label” mező azonosítója hibás vagy ismétlődik: csak kisbetű, szám és aláhúzás lehet, betűvel kezdve.',
+        'label' => 'Minden mezőnek kell felirat.',
+        'options' => 'A(z) „:label” mezőnek legalább egy lehetőség kell (legfeljebb 100).',
+        'formula' => 'A(z) „:label” képlete hibás, vagy olyan mezőre hivatkozik, ami nincs fölötte.',
+        'condition' => 'A(z) „:label” mező feltétele hibás: csak az űrlap egy másik mezőjére vonatkozhat.',
+    ],
+    'public' => [
+        'no_room' => 'Most nem tudunk több fájlt fogadni. Próbáld később, vagy küldd el e-mailben.',
+        'trap' => 'Ezt a mezőt hagyd üresen',
+        'choose' => 'Válassz…',
+        'yes' => 'Igen',
+        'invalid' => 'Nézd át a pirossal jelölt mezőket.',
+        'too_many' => 'Túl sok beküldés érkezett innen. Próbáld újra egy perc múlva.',
+        'file_limits' => ':types · legfeljebb :size MB',
+        'captcha' => 'Erősítsd meg, hogy nem vagy robot, majd küldd el újra.',
+        'last_name' => 'Vezetéknév',
+        'next' => 'Tovább',
+        'back' => 'Vissza',
+        'step' => '{n}. lépés / {total}',
+        'first_name' => 'Keresztnév',
+        'file_content' => 'A(z) :attribute tartalma nem egyezik a fájl típusával.',
+    ],
+    'privacy_source' => 'Honnan érkezett',
+    'privacy_label' => 'Űrlap-beküldések',
+];
