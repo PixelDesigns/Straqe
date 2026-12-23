@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ee775a57ffe344f83f254dda1b24590",
+    "content-hash": "648a218fc6feff8a7496be5d6ae175eb",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1381,69 +1381,6 @@
                 }
             ],
             "time": "2026-12-03T15:25:38+00:00"
-        },
-        {
-            "name": "keepsuit/liquid",
-            "version": "v1.0.0-beta.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/keepsuit/php-liquid.git",
-                "reference": "355b7d5464f6266374d037c695e65d5c921eab8e"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/keepsuit/php-liquid/zipball/355b7d5464f6266374d037c695e65d5c921eab8e",
-                "reference": "355b7d5464f6266374d037c695e65d5c921eab8e",
-                "shasum": ""
-            },
-            "require": {
-                "brick/math": "^0.14.3 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
-                "ext-mbstring": "*",
-                "php": "^8.2"
-            },
-            "require-dev": {
-                "laravel/pint": "^1.2",
-                "pestphp/pest": "^3.0 || ^4.0",
-                "pestphp/pest-plugin-arch": "^3.0 || ^4.0",
-                "phpbench/phpbench": "^1.4",
-                "phpstan/extension-installer": "^1.3",
-                "phpstan/phpstan": "^2.0",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/tally": "^1.0",
-                "spatie/invade": "^2.0",
-                "spatie/ray": "^1.28",
-                "spatie/temporary-directory": "^2.3",
-                "symfony/console": "^7.0 || ^8.0",
-                "symfony/var-exporter": "^7.0 || ^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Keepsuit\\Liquid\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabio Capucci",
-                    "email": "f.capucci@keepsuit.com",
-                    "role": "Developer"
-                }
-            ],
-            "description": "PHP implementation of liquid markup language",
-            "homepage": "https://github.com/keepsuit/php-liquid",
-            "keywords": [
-                "keepsuit",
-                "liquid"
-            ],
-            "support": {
-                "issues": "https://github.com/keepsuit/php-liquid/issues",
-                "source": "https://github.com/keepsuit/php-liquid/tree/v1.0.0-beta.1"
-            },
-            "time": "2026-12-15T14:54:48+00:00"
         },
         {
             "name": "laravel/fortify",
@@ -10504,9 +10441,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "keepsuit/liquid": 10
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

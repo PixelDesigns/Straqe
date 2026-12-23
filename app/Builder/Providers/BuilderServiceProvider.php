@@ -7,7 +7,7 @@ namespace App\Builder\Providers;
 use App\Builder\Blocks\BlockText;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Elements\ElementRegistry;
-use App\Builder\Rendering\LiquidRenderer;
+use App\Builder\Rendering\TemplateEngine;
 use App\Builder\Rendering\TemplateRenderer;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Templates\TemplateChoice;
@@ -43,7 +43,7 @@ class BuilderServiceProvider extends ServiceProvider
             );
         });
         $this->app->singleton(StyleCatalog::class, fn (): StyleCatalog => new StyleCatalog(resource_path('builder/config.json')));
-        $this->app->singleton(TemplateRenderer::class, LiquidRenderer::class);
+        $this->app->singleton(TemplateRenderer::class, TemplateEngine::class);
 
         // Global sections, section templates, headers, footers: entries of their own.
         $this->app->make(SchemaFolders::class)->add(dirname(__DIR__).'/Definitions');

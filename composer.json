@@ -7,7 +7,6 @@
         "php": "^8.4",
         "inertiajs/inertia-laravel": "^3.0",
         "intervention/image": "^4.4",
-        "keepsuit/liquid": "1.0.0-beta.1",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "phpseclib/phpseclib": "^4.0",

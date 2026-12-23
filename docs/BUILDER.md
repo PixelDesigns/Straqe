@@ -158,7 +158,7 @@ Fejlesztői oldal az adminban: **Design**.
 
 ## 11. Technika
 
-- **Sablonmotor:** `keepsuit/liquid` (PHP) és `liquidjs` (JS), egy saját `TemplateRenderer` felület mögött. Automatikus escape bekapcsolva, csak engedélyezett tagek és szűrők (D-049).
+- **Sablonmotor (D-134):** saját motor PHP-ban (`TemplateEngine`) és TS-ben (`builder/template.ts`), a Liquid egy részével; közös mintáik a `tests/fixtures/builder-templates`. *Korábban:* `keepsuit/liquid` (PHP) és `liquidjs` (JS), egy saját `TemplateRenderer` felület mögött. Automatikus escape bekapcsolva, csak engedélyezett tagek és szűrők (D-049).
 - **CSS-generátor:** saját kód PHP-ben és TypeScriptben, közös tesztadatokkal. A paritástesztek közös mintákon futtatják mindkettőt, és bájtra azonos kimenetet várnak.
 - **Húzd-és-ejtsd, szerkezetfa, színválasztó:** saját kód. A szín a palettából vagy natív színválasztóval adható meg. Az egyéni CSS mezője egyelőre sima szövegdoboz, kódszerkesztő csak külön jóváhagyással kerül be.
 - **Jogok:** `builder.edit` (tartalom), `developer.builder` (stílus, osztályok, design, sablonok, kód elem).
@@ -218,6 +218,7 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Fejléc és lábléc:** a „Hol jelenjen meg” mező (`content_types`) üresen mindenhol, kitöltve csak a megadott típusoknál; a típusra szóló az erősebb, azon belül a legutóbb módosított (`BuilderSections::frameFor`). A builder vásznán az oldal fölött és alatt látszik (a piszkozat is), kattintásra felajánlja a megnyitását. A nyilvános oldalon csak a közzétett számít (M5).
 - **Saját elemek** a `site/components/{kulcs}/` mappából: `component.json` (`label`, opcionálisan `tags`, `nestable`, `developerOnly`, `settings` saját `label`-lel; a feliratok nyelvenként is megadhatók: `{ "hu": "…", "en": "…" }`), `template.liquid`, `style.css` (osztály: `.b-{kulcs}`). A szerver tölti be (`ElementRegistry`), a böngésző a builder oldallal kapja meg (`registerSiteElements`), így a kiadott buildet nem kell újrafordítani. A hibásat kihagyja, és a builder megmondja, mi a baj vele. Minta: `site.example/components/service-card`.
 - **Liquid-tipp:** az üres szöveg Liquidben igaz, ezért szöveges beállításnál `{% if s.text != "" %}` kell, nem `{% if s.text %}`.
+- **Mit tud a sablonnyelv (D-134):** kiírás (`{{ s.title }}`, `{{ s.title | default: "…" }}`), `if` / `elsif` / `else`, `unless`, `for item in s.items` (`forloop.index`, `first`, `last`, `length`), `assign`, `comment`; feltételben `==`, `!=`, számoknál `<`, `>`, `<=`, `>=`, `and`, `or`; listánál `.size`, `.first`, `.last`. Más szűrő vagy tag (`include`, `render`, `contains`, `upcase` …) hibát ad: az elem kimarad, és a builder megnevezi.
 - **Paritás:** az `53-global-sections` és az `54-site-element` minta.
 
 ## 12d. Tartalomtípus-sablonok (M4.4)

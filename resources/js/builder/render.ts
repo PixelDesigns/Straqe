@@ -2,9 +2,8 @@ import { localized } from './localized';
 import { animationAttributes } from './animation';
 import { cleanConditions, passesConditions } from './conditions';
 import { iconSvg } from './iconSet';
-import { Liquid } from 'liquidjs';
-import type { Template } from 'liquidjs';
 import { elementsByType } from './definitions';
+import { renderTemplate } from './template';
 import {
     escapeHtml,
     phpTrim,
@@ -20,19 +19,6 @@ import type { BuilderNode, ElementDefinition, RenderContext } from './types';
  * App\Builder\Rendering\BlockRenderer. The settings are escaped here, so the
  * templates get safe values.
  */
-const engine = new Liquid({ cache: true });
-const parsed = new Map<string, Template[]>();
-
-function template(text: string): Template[] {
-    let found = parsed.get(text);
-
-    if (!found) {
-        found = engine.parse(text);
-        parsed.set(text, found);
-    }
-
-    return found;
-}
 
 /** Global sections inside global sections, at most this deep (BlockRenderer::MAX_EMBEDDED). */
 export const MAX_EMBEDDED = 5;
@@ -157,7 +143,7 @@ export function renderNode(
             : definition.defaultTag;
     const children = Array.isArray(node.children) ? node.children : [];
 
-    return engine.renderSync(template(definition.template), {
+    return renderTemplate(definition.template, {
         id: node.id,
         prefix: context.prefix ?? '',
         // Like BlockRenderer: on the canvas an empty element may draw a place to click.
