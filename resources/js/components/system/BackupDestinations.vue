@@ -287,10 +287,6 @@ async function test(place: Place): Promise<void> {
                                     value: 'ftps',
                                     label: t('backups.remote.protocols.ftps'),
                                 },
-                                {
-                                    value: 'ftp',
-                                    label: t('backups.remote.protocols.ftp'),
-                                },
                             ]"
                             @update:model-value="changeProtocol"
                         />
@@ -377,7 +373,7 @@ async function test(place: Place): Promise<void> {
                             autocomplete="off"
                             spellcheck="false"
                             placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
-                            class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                         />
                     </FormField>
                     <Label

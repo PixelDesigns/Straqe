@@ -83,7 +83,8 @@
     --destructive: #c13f3c;
     --destructive-foreground: rgb(161 47 47);
     --border: #e1e1e1;
-    --input: #d6d6d6;
+    /* The edge of a field is how it is found on the page: 3:1 against the background (WCAG 1.4.11). */
+    --input: #8c8c8c;
     --ring: #116dff;
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
@@ -123,7 +124,7 @@
     --destructive: #e5675f;
     --destructive-foreground: rgb(253 177 170);
     --border: #3c3c3c;
-    --input: #3c3c3c;
+    --input: #757575;
     --ring: #808080;
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -142,7 +143,7 @@
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border outline-ring;
     }
 
     body {

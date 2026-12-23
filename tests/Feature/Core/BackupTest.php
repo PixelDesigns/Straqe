@@ -6,6 +6,7 @@ use App\Content\Entries\EntryService;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Backup\Backup;
 use App\Core\Backup\BackupArchive;
+use App\Core\Backup\BackupPassword;
 use App\Core\Backup\BackupService;
 use App\Core\Backup\BackupStorage;
 use App\Core\Backup\Jobs\RunBackup;
@@ -180,3 +181,32 @@ test('only a safe backup of this version or older is taken', function (string $n
     'not in a folder' => ['names', ['manifest.json' => '{"format":1,"cms":"0.0.1"}', 'database.sql' => '', 'index.php' => 'x'], 'names'],
     'newer version' => ['newer', ['manifest.json' => '{"format":1,"cms":"99.0.0"}', 'database.sql' => ''], 'newer'],
 ]);
+
+test('with a password the database and the files are unreadable without it; the manifest tells so', function (): void {
+    $this->actingAs($this->admin)->put('/admin/system/backups/schedule', ['schedule' => 'off', 'keep' => 7, 'password' => 'rovid'])->assertSessionHasErrors('password');
+    $this->put('/admin/system/backups/schedule', ['schedule' => 'off', 'keep' => 7, 'password' => 'egy-hosszu-jelszo-2026'])->assertSessionHasNoErrors();
+    // The password never goes back to the browser, only that there is one.
+    $this->get('/admin/system/backups')->assertOk()->assertInertia(fn ($page) => $page->where('schedule.encrypted', true))->assertDontSee('egy-hosszu-jelszo-2026');
+
+    $this->post('/admin/system/backups')->assertRedirect();
+    $path = app(BackupService::class)->path(Backup::query()->sole());
+    $zip = new ZipArchive;
+    $zip->open($path);
+
+    expect(json_decode((string) $zip->getFromName('manifest.json'), true)['encrypted'])->toBeTrue()
+        ->and($zip->getFromName('database.sql'))->toBeFalse()
+        ->and($zip->getFromName('files/media/2026/12/kep.jpg'))->toBeFalse();
+
+    $zip->setPassword('egy-hosszu-jelszo-2026');
+    expect($zip->getFromName('files/media/2026/12/kep.jpg'))->toBe('JPEG')
+        ->and((string) $zip->getFromName('database.sql'))->toContain('CREATE TABLE');
+    $zip->close();
+
+    // The site's own password opens it; another one, or none, is told in words.
+    expect(BackupArchive::check($path, 'egy-hosszu-jelszo-2026'))->toBeArray()
+        ->and(BackupArchive::check($path, 'masik-jelszo-123456'))->toBe('password')
+        ->and(BackupArchive::check($path))->toBe('password');
+
+    $this->put('/admin/system/backups/schedule', ['schedule' => 'off', 'keep' => 7, 'remove_password' => true])->assertSessionHasNoErrors();
+    expect(app(BackupPassword::class)->isSet())->toBeFalse();
+});

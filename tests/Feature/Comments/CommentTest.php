@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Comments\CommentData;
 use App\Comments\Mail\NewComment;
 use App\Comments\Mail\ReplyToComment;
 use App\Comments\Models\Comment;
@@ -146,4 +147,21 @@ test('a page that is not a blog post has no comments, and none can be sent to it
 
     $this->get('/'.ltrim((string) $page->fresh()->path, '/'))->assertOk()->assertDontSee('id="hozzaszolasok"', false);
     $this->post('/'.ltrim((string) $page->fresh()->path, '/'), ['_embed' => 'comments:'.$page->id, 'name' => 'X', 'email' => 'x@y.hu', 'body' => 'x', '_elapsed' => '9000'])->assertNotFound();
+});
+
+test('the e-mail address is asked only for the notice; spam goes after a month', function (): void {
+    ($this->send)(['email' => ''])->assertRedirect();
+    expect(Comment::query()->sole()->email)->toBe('');
+
+    RateLimiter::clear('comment:127.0.0.1');
+    ($this->send)(['email' => '', 'notify' => '1'])->assertStatus(422)->assertSee('aria-describedby="hozzaszolas-hiba-email"', false);
+    expect(Comment::query()->count())->toBe(1);
+
+    // No address: nobody's data to find, and it is not everybody's who left it empty.
+    expect(app(PersonalData::class)->find('')['comments']['items'])->toBe([]);
+
+    $spam = Comment::query()->sole();
+    $spam->forceFill(['status' => Comment::SPAM])->save();
+    $this->travel(CommentData::SPAM_DAYS + 1)->days();
+    expect(app(CommentData::class)->forgetSpam())->toBe(1)->and(Comment::query()->count())->toBe(0);
 });

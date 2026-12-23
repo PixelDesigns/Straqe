@@ -91,7 +91,8 @@ final readonly class Reminders
 
     public static function hash(string $email): string
     {
-        return hash('sha256', mb_strtolower(trim($email)));
+        // Keyed with the site's own secret: a list of addresses cannot be tried against it elsewhere.
+        return hash_hmac('sha256', mb_strtolower(trim($email)), config()->string('app.key'));
     }
 
     private function find(string $token): ?Cart

@@ -20,6 +20,7 @@ return [
         'old_invitations' => 'Old invitations not accepted',
         'powerful_roles' => 'Custom roles with powerful permissions',
         'api_keys' => 'API keys',
+        'privacy_page' => 'Privacy notice',
         'cron' => 'Last run of cron',
         'schema' => 'Content type definitions',
         'failed_jobs' => 'Failed background tasks',
@@ -40,6 +41,7 @@ return [
         'image_formats' => 'Image formats',
     ],
     'values' => [
+        'set' => 'set',
         'nobody' => 'none',
         'all_present' => 'all present',
         'missing' => 'missing',
@@ -60,6 +62,7 @@ return [
         'old_invitations' => 'The invitation is more than :days days old. Resend it, or delete the account.',
         'powerful_roles' => "These permissions concern other people's accounts, the whole database or personal data. Check whether they are really needed.",
         'api_keys' => 'Nobody has used these keys for :days days. Revoke the ones that are not needed (Integrations → API).',
+        'privacy_page' => 'The forms, the comments or the shop ask visitors for data, but no page is picked as the privacy notice (Search and measuring → Cookies and tracking). Without it nothing links to it under the forms.',
         'cron' => 'Cron has not run for more than :minutes minutes. Check it in cPanel → Cron Jobs.',
         'schema' => 'There is a faulty or incomplete definition file. The details are on the System → Content types page.',
         'failed_jobs' => 'Some background tasks failed, for example sending an e-mail. The details are in the storage/logs folder.',

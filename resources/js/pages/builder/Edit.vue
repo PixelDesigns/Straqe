@@ -501,7 +501,7 @@ function shortcut(
                     :key="size.key"
                     variant="ghost"
                     size="icon-sm"
-                    class="aria-pressed:bg-accent"
+                    class="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     :aria-pressed="builder.breakpoint.value === size.key"
                     :title="breakpointLabel(size.key)"
                     :aria-label="breakpointLabel(size.key)"

@@ -75,7 +75,7 @@ function dragStart(event: DragEvent, type: string): void {
                     :key="element.type"
                     type="button"
                     draggable="true"
-                    class="flex flex-col items-center gap-1 rounded-md border bg-background px-2 py-2.5 text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    class="flex flex-col items-center gap-1 rounded-md border bg-background px-2 py-2.5 text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                     :title="
                         t('builder.add', { name: elementLabel(element.type) })
                     "
@@ -100,7 +100,7 @@ function dragStart(event: DragEvent, type: string): void {
                 <li v-for="item in visibleTemplates" :key="item.id">
                     <button
                         type="button"
-                        class="flex w-full items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        class="flex w-full items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         :title="t('builder.sections.insert_template')"
                         @click="builder.insertTemplate(item.id)"
                     >
@@ -122,7 +122,7 @@ function dragStart(event: DragEvent, type: string): void {
                 <li v-for="item in builder.globalSections.value" :key="item.id">
                     <button
                         type="button"
-                        class="flex w-full items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        class="flex w-full items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         :title="t('builder.sections.insert_global')"
                         @click="builder.insertGlobal(item.id)"
                     >

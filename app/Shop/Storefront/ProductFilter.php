@@ -71,7 +71,8 @@ final readonly class ProductFilter
             $html .= '<fieldset><legend>'.e(__('shop_public.price')).'</legend><div class="b-product-filter-price">';
 
             foreach (['ar_tol' => $range[0], 'ar_ig' => $range[1]] as $key => $amount) {
-                $html .= '<input type="text" inputmode="decimal" name="'.$key.'" value="'.e($asked[$key] ?? '').'" placeholder="'.e(Price::format($amount, $this->shop->currency(), $this->locales->current())).'" aria-label="'.e(__("shop_public.{$key}")).'">';
+                // A label that stays: the example in the field goes away with the first key.
+                $html .= '<label><span>'.e(__("shop_public.{$key}")).'</span><input type="text" inputmode="decimal" name="'.$key.'" value="'.e($asked[$key] ?? '').'" placeholder="'.e(Price::format($amount, $this->shop->currency(), $this->locales->current())).'"></label>';
             }
 
             $html .= '</div></fieldset>';

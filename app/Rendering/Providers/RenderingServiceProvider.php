@@ -20,16 +20,22 @@ use App\Core\Access\CapabilityRegistry;
 use App\Core\Backup\Restored;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
+use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
+use App\Core\Modules\Modules;
 use App\Core\Modules\ModulesChanged;
 use App\Core\Modules\ModuleState;
 use App\Core\Navigation\Navigation;
+use App\Core\Privacy\Disclosures;
+use App\Core\Security\SecurityReview;
 use App\Core\Settings\Settings;
 use App\Core\Settings\SettingsChanged;
+use App\Core\System\Check;
 use App\Core\System\MaintenanceRan;
 use App\Media\Models\Media;
 use App\Rendering\Api\ApiController;
 use App\Rendering\Cache\PageCache;
+use App\Rendering\Consent\Tracking;
 use App\Rendering\Http\Controllers\CacheController;
 use App\Rendering\Http\Controllers\ConsentSettingsController;
 use App\Rendering\Http\Controllers\LlmsController;
@@ -67,6 +73,27 @@ final class RenderingServiceProvider extends ServiceProvider
     public function boot(EntryExtensions $extensions, Navigation $navigation, Settings $settings, CapabilityRegistry $capabilities): void
     {
         $this->emptyCacheOnChanges();
+        // Data is asked of visitors, and no page tells them what happens to it (GDPR 13.).
+        $this->callAfterResolving(SecurityReview::class, fn (SecurityReview $review) => $review->extend(function () use ($settings): Check {
+            $asking = array_values(array_filter(['forms', 'comments', 'shop'], fn (string $module): bool => $this->app->make(Modules::class)->isEnabled($module)));
+            $missing = $asking !== [] && $settings->string('consent.privacy_page') === '' && ! (in_array('shop', $asking, true) && $settings->string('shop.privacy_page') !== '' && $asking === ['shop']);
+
+            return SecurityReview::check('privacy_page', $missing, $missing ? (string) __('system.values.missing') : (string) __('system.values.set'));
+        }));
+        // What these put into a visitor's browser, for the privacy notice (Disclosures).
+        $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(function (): array {
+            $tracking = $this->app->make(Tracking::class);
+
+            return array_values(array_filter([
+                $tracking->active() ? Disclosures::item('storage', 'consent', 'cms_consent') : null,
+                $tracking->ga4() !== '' ? Disclosures::item('storage', 'ga4', '_ga, _ga_*', 'statistics') : null,
+                $tracking->gtm() !== '' ? Disclosures::item('service', 'gtm', 'Google Tag Manager', $tracking->gtmCategory() === 'statistics' ? 'statistics' : 'marketing') : null,
+                $tracking->pixel() !== '' ? Disclosures::item('storage', 'pixel', '_fbp, _fbc', 'marketing') : null,
+                $this->app->make(LeadSources::class)->enabled() ? Disclosures::item('storage', 'lead', 'cms_lead, cms_gclid', 'marketing') : null,
+                Disclosures::item('storage', 'password', 'cms_page_*'),
+                Disclosures::item('service', 'video', 'YouTube / Vimeo', 'action'),
+            ]));
+        }));
         $capabilities->register('redirects', ['redirects.manage']);
         $navigation->register('site', 'redirects', 'site.redirects', 'redirects', 'redirects.manage', 136, section: 'marketing');
         // The 404 log keeps 90 days.
@@ -92,6 +119,8 @@ final class RenderingServiceProvider extends ServiceProvider
             $settings->define($key, '');
         }
         $settings->define('tracking.custom_category', 'marketing');
+        // A container may hold advertising tags: by default it waits for the marketing consent.
+        $settings->define('tracking.gtm_category', 'marketing');
         $settings->define('consent.mode', 'basic');
         $settings->define('consent.always', false);
         $settings->define('consent.texts', []);

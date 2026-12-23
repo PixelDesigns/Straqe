@@ -225,10 +225,10 @@ final readonly class FormSubmitter
     }
 
     /**
-     * With a newsletter field only if it is ticked; a form without one (a
-     * plain sign-up form) signs up every sender.
+     * Only who asked for it (GDPR): with a newsletter field if it is ticked,
+     * without one only when the form is marked as a sign-up form.
      *
-     * @param  array{provider: string, list: string, double_optin: bool, tags: list<string>, template: string}  $newsletter
+     * @param  array{provider: string, list: string, signup: bool, double_optin: bool, tags: list<string>, template: string}  $newsletter
      */
     private function subscribe(Form $form, Submission $submission, array $newsletter): void
     {
@@ -238,7 +238,7 @@ final readonly class FormSubmitter
 
         $field = collect($submission->data)->firstWhere('type', 'newsletter');
 
-        if ($field !== null && $field['value'] === '') {
+        if ($field === null ? ! $newsletter['signup'] : $field['value'] === '') {
             return;
         }
 

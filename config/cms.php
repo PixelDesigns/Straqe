@@ -51,6 +51,9 @@ return [
     // Where the backups are (M14); empty: storage/app/private/backups.
     'backup_path' => env('CMS_BACKUP_PATH'),
 
+    // Who asked to be forgotten, outside the database and the backups (Core\Privacy\ErasureLedger).
+    'erasure_ledger' => is_string(env('CMS_ERASURE_LEDGER')) && env('CMS_ERASURE_LEDGER') !== '' ? base_path((string) env('CMS_ERASURE_LEDGER')) : storage_path('app/private/erasures.json'),
+
     /*
     |--------------------------------------------------------------------------
     | Site Path

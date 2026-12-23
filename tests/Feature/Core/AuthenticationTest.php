@@ -179,3 +179,11 @@ test('letters with a reset link are limited, and the answer does not tell it', f
 
     Notification::assertSentToTimes($user, ResetPassword::class, 5);
 });
+
+test('who is signed in can ask to stay; the page tells how long a session lasts', function (): void {
+    $this->get('/admin/session/keep')->assertRedirect('/admin/login');
+
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/admin/session/keep')->assertNoContent();
+    $this->get('/admin')->assertInertia(fn ($page) => $page->where('sessionMinutes', (int) config('session.lifetime')));
+});

@@ -42,8 +42,6 @@ function drop(event: DragEvent): void {
     <div class="flex min-h-full flex-col p-2">
         <ul
             v-if="builder.tree.value.length"
-            role="tree"
-            :aria-multiselectable="builder.asDeveloper || undefined"
             :aria-label="t('builder.structure_tab')"
         >
             <StructureNode

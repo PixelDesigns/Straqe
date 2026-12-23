@@ -25,6 +25,7 @@ const url = (path = ''): string => joinAdminUrl(base, path);
 export const urls = {
     dashboard: url(),
     login: url('login'),
+    sessionKeep: url('session/keep'),
     logout: url('logout'),
     forgotPassword: url('forgot-password'),
     resetPassword: url('reset-password'),

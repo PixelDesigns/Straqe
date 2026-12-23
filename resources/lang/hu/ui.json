@@ -37,7 +37,8 @@
         "selected": "{count} kijelölve",
         "select_all": "Összes kijelölése",
         "select_item": "Kijelölés: {name}",
-        "fix_errors": "Nem mentettük el. Javítsd a pirossal jelölt mezőket."
+        "fix_errors": "Nem mentettük el. Javítsd a pirossal jelölt mezőket.",
+        "notifications": "Értesítések"
     },
     "nav": {
         "breadcrumb": "Morzsamenü",
@@ -616,7 +617,9 @@
         "share": "Megosztó link",
         "share_days": "A link érvényessége",
         "share_for": "{days} napig",
-        "unused_only": "Csak a nem használtak"
+        "unused_only": "Csak a nem használtak",
+        "focal_x": "Vízszintesen (%)",
+        "focal_y": "Függőlegesen (%)"
     },
     "media_settings": {
         "title": "Médiatár beállításai",
@@ -1176,7 +1179,8 @@
             "wrap_container": "Becsomagolás konténerbe",
             "wrap_block": "Becsomagolás blokkba",
             "unwrap": "Kicsomagolás",
-            "copy": "Másolás"
+            "copy": "Másolás",
+            "toggle": "Hozzáadás a kijelöléshez vagy kivétel"
         },
         "entry_template": {
             "title": "Sablon",
@@ -1507,7 +1511,8 @@
             "formula_none": "nincs fölötte számítható mező",
             "decimals": "Tizedesjegyek",
             "prefix": "Előtte (pl. €)",
-            "suffix": "Utána (pl. Ft)"
+            "suffix": "Utána (pl. Ft)",
+            "autocomplete": "Mit tartalmaz (a böngésző kitölti)"
         },
         "unread_count": "{count} új",
         "edit_form": "Űrlap szerkesztése",
@@ -1566,7 +1571,9 @@
             "ok": "feliratkoztatva",
             "pending": "folyamatban",
             "error": "nem sikerült ({message})",
-            "tags_example": "weboldal, ajánlatkérés"
+            "tags_example": "weboldal, ajánlatkérés",
+            "signup": "Ez feliratkozó űrlap: mindenki feliratkozik, aki elküldi",
+            "signup_help": "Csak akkor kapcsold be, ha az űrlap egyértelműen hírlevélre szól. Kapcsolati űrlapnál a „Hírlevél” mezőt add hozzá: ott csak az iratkozik fel, aki bejelöli. Feliratkozó űrlapnál a megerősítő e-mail mindig kimegy."
         },
         "captcha_on": "Captcha ezen az űrlapon ({provider})",
         "captcha_none": "Captcha: előbb állítsd be a Beállítások → Integrációk oldalon",
@@ -1589,6 +1596,17 @@
                 "gt": "nagyobb, mint",
                 "lt": "kisebb, mint"
             }
+        },
+        "autocomplete": {
+            "organization": "Cégnév",
+            "street-address": "Utca, házszám",
+            "postal-code": "Irányítószám",
+            "address-level2": "Település",
+            "country-name": "Ország",
+            "given-name": "Keresztnév",
+            "family-name": "Vezetéknév",
+            "bday": "Születési dátum",
+            "url": "Webcím"
         }
     },
     "integrations": {
@@ -1682,7 +1700,8 @@
         "custom_category": "Melyik hozzájárulás kell hozzá",
         "categories": {
             "statistics": "Statisztika",
-            "marketing": "Marketing"
+            "marketing": "Marketing",
+            "any": "Bármelyik (statisztika vagy marketing)"
         },
         "gcm_title": "Google Consent Mode v2",
         "gcm_text": "A Google minden oldalon a legelső szkriptként „tiltva” alapállapotot kap, a választás után pedig frissítést. Így a GA4, a Google Ads és a Tag Manager a hozzájárulás szerint működik, a Google felé megfelelő jelzésekkel.",
@@ -1690,7 +1709,9 @@
         "gcm_marketing": "Marketing → ad_storage, ad_user_data, ad_personalization, personalization_storage",
         "gcm_always": "Mindig engedélyezett (szükséges): functionality_storage, security_storage",
         "gcm_event": "A Tag Manager a választáskor a cms_consent_update eseményt kapja (cms_consent_statistics, cms_consent_marketing), erre indítható trigger.",
-        "gtm_developer": "A Tag Managert csak fejlesztő állíthatja, mert bármilyen kódot betölthet."
+        "gtm_developer": "A Tag Managert csak fejlesztő állíthatja, mert bármilyen kódot betölthet.",
+        "gtm_category": "A Tag Manager ehhez a hozzájáruláshoz kötött",
+        "gtm_category_help": "A konténer csak ezután töltődik be. Ha hirdetési címke is van benne, maradjon a marketing."
     },
     "analytics": {
         "title": "Statisztika",
@@ -1758,7 +1779,16 @@
         "retention": "Automatikus törlés",
         "retention_help": "A beállított időnél régebbi tételek éjszaka maguktól törlődnek, a fájlokkal együtt. A tevékenységnapló 2 évig, benne az IP-cím 90 napig marad meg.",
         "forever": "Soha (megmarad)",
-        "months": "{count} hónap után"
+        "months": "{count} hónap után",
+        "disclosures": "A tájékoztatóhoz: sütik és külső szolgáltatások",
+        "disclosures_help": "A mostani beállítások szerint ezeket tárolja az oldal a látogató böngészőjében, és ezek a külső szolgáltatók kapnak adatot. Az adatkezelési és a sütitájékoztatóba ezt a listát érdemes átvenni. A tárhelyszolgáltató, a levelezőszolgáltató és a külső mentési tárhely nincs benne: azokat te tudod.",
+        "disclosure_storage": "Sütik és a böngésző tárolója",
+        "disclosure_services": "Külső szolgáltatások",
+        "disclosure_name": "Név",
+        "disclosure_purpose": "Mire való",
+        "disclosure_kept": "Meddig",
+        "disclosure_basis": "Mikor kerül oda",
+        "disclosure_none": "Nincs ilyen."
     },
     "comments": {
         "title": "Hozzászólások",
@@ -1909,7 +1939,7 @@
         "restore": "Visszaállítás",
         "restore_title": "Visszaállítod ezt a mentést?",
         "restore_text": "A webhely a {date} állapotra áll vissza: az adatbázis, a feltöltött fájlok és a site mappa is. Előtte a rendszer menti a mostani állapotot (a listában „Visszaállítás előtti” néven találod). Néhány percig az oldal karbantartási módban lesz, utána mindenkinek újra be kell jelentkeznie.",
-        "password": "A jelszavad, megerősítésként",
+        "password": "A mentések jelszava",
         "restore_start": "Visszaállítás indítása",
         "restoring_title": "Visszaállítás folyamatban",
         "restoring_text": "Ne zárd be ezt a lapot. A háttérben, darabolva halad; ha bezárod, akkor is befejeződik.",
@@ -1947,8 +1977,7 @@
             "protocol": "Protokoll",
             "protocols": {
                 "sftp": "SFTP (ajánlott)",
-                "ftps": "FTPS",
-                "ftp": "FTP (titkosítás nélkül)"
+                "ftps": "FTPS"
             },
             "host": "Szerver",
             "port": "Port",
@@ -2008,7 +2037,10 @@
                 "copy": "Másolás",
                 "copied": "Kimásolva"
             }
-        }
+        },
+        "password_set": "Be van állítva (új jelszó megadásával cserélhető)",
+        "password_help": "Ha megadod, a mentés adatbázisa és fájljai titkosítva kerülnek a ZIP-be (AES-256): a külső tárhelyen és letöltve is csak ezzel a jelszóval olvashatók. Legalább 12 karakter. Őrizd meg jelszókezelőben: nélküle a mentés nem állítható vissza, és mi sem tudjuk megmondani. A korábban készült mentéseket nem változtatja meg.",
+        "password_remove": "A jelszó törlése (az új mentések titkosítás nélkül készülnek)"
     },
     "shop": {
         "products": "Termékek",
@@ -2579,5 +2611,14 @@
             "lazy_lcp": "A képernyő tetején lévő képnél a Betöltés beállítás legyen „Azonnal”."
         },
         "unseen": "A böngésző nem rajzolta ki az oldalt, ezért nincs mit mérni. Maradjon elöl ez a lap a mérés alatt, és próbáld újra."
+    },
+    "session": {
+        "soon_title": "Hamarosan kilépsz",
+        "soon_text": "Régóta nem történt semmi ezen a lapon, ezért két percen belül kiléptet a rendszer. A mentetlen munkád elveszne.",
+        "stay": "Maradok belépve",
+        "over_title": "A munkameneted lejárt",
+        "over_text": "Lépj be újra egy másik lapon, aztán itt folytathatod: amit ezen a lapon szerkesztettél, megvan.",
+        "login": "Belépés új lapon",
+        "resume": "Beléptem, folytatom"
     }
 }

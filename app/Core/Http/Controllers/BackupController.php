@@ -7,6 +7,7 @@ namespace App\Core\Http\Controllers;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Backup\Backup;
 use App\Core\Backup\BackupArchive;
+use App\Core\Backup\BackupPassword;
 use App\Core\Backup\BackupRestore;
 use App\Core\Backup\BackupService;
 use App\Core\Backup\BackupStorage;
@@ -55,6 +56,7 @@ final readonly class BackupController
             'schedule' => [
                 'schedule' => $this->settings->string('backup.schedule'),
                 'keep' => $this->settings->integer('backup.keep'),
+                'encrypted' => app(BackupPassword::class)->isSet(),
             ],
             // A backup holds everything twice for a while: the space left matters.
             'free' => ($free = @disk_free_space(storage_path())) === false ? null : (int) $free,
@@ -171,7 +173,7 @@ final readonly class BackupController
     public function uploaded(Request $request, BackupStorage $storage, ActivityLogger $log): RedirectResponse
     {
         $part = $storage->root().'/upload-'.$this->user($request)->id.'.part';
-        $checked = BackupArchive::check($part);
+        $checked = BackupArchive::check($part, app(BackupPassword::class)->get());
 
         if (is_string($checked)) {
             File::delete($part);
@@ -196,8 +198,18 @@ final readonly class BackupController
         $data = $request->validate([
             'schedule' => ['required', Rule::in(['off', 'daily', 'weekly'])],
             'keep' => ['required', 'integer', 'min:1', 'max:60'],
+            // Empty: as it was. The password itself never goes back to the browser.
+            'password' => ['nullable', 'string', 'min:12', 'max:200'],
+            'remove_password' => ['boolean'],
         ]);
         $this->settings->set(['backup.schedule' => $data['schedule'], 'backup.keep' => (int) $data['keep']]);
+
+        if ($request->boolean('remove_password')) {
+            $this->settings->set([BackupPassword::SETTING => '']);
+        } elseif (is_string($data['password'] ?? null) && $data['password'] !== '') {
+            $this->settings->set([BackupPassword::SETTING => $data['password']]);
+        }
+
         $this->backups->prune();
         $log->log('settings.updated', meta: ['section' => 'backups']);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.settings_saved')]);

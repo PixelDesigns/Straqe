@@ -26,7 +26,8 @@ final readonly class FtpDestination implements Destination
     /** The private key for SFTP, instead of the password. */
     public const string KEY = 'backup.ftp_key';
 
-    public const array PROTOCOLS = ['sftp', 'ftps', 'ftp'];
+    /** Plain FTP is not among them (D-132): it would send a whole database and the passwords in the clear. */
+    public const array PROTOCOLS = ['sftp', 'ftps'];
 
     private const int TIMEOUT = 20;
 
@@ -51,7 +52,8 @@ final readonly class FtpDestination implements Destination
         $stored = $this->settings->get(self::SETTING);
         $stored = is_array($stored) ? $stored : [];
         $text = fn (string $name): string => is_string($stored[$name] ?? null) ? $stored[$name] : '';
-        $protocol = in_array($stored['protocol'] ?? null, self::PROTOCOLS, true) ? (string) $stored['protocol'] : 'sftp';
+        // An old setting may still say "ftp": it is kept as it is, and refused when a copy would go.
+        $protocol = in_array($stored['protocol'] ?? null, [...self::PROTOCOLS, 'ftp'], true) ? (string) $stored['protocol'] : 'sftp';
 
         return [
             'enabled' => ($stored['enabled'] ?? false) === true,
@@ -198,7 +200,13 @@ final readonly class FtpDestination implements Destination
         }
 
         $config = $this->config();
-        $ftp = $config['protocol'] === 'ftps' ? @ftp_ssl_connect($config['host'], $config['port'], self::TIMEOUT) : @ftp_connect($config['host'], $config['port'], self::TIMEOUT);
+
+        // Only over TLS: plain FTP would send a whole database and its password in the clear (D-132).
+        if ($config['protocol'] !== 'ftps') {
+            throw DestinationException::because('insecure');
+        }
+
+        $ftp = @ftp_ssl_connect($config['host'], $config['port'], self::TIMEOUT);
 
         if ($ftp === false) {
             throw DestinationException::because('connection', $config['host'].':'.$config['port'], transient: true);

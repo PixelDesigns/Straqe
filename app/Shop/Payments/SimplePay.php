@@ -75,7 +75,6 @@ final readonly class SimplePay implements Gateway
                 'city' => $billing['city'],
                 'zip' => $billing['zip'],
                 'address' => $billing['address'],
-                'phone' => (string) $order->phone,
             ],
         ]);
         $id = $answer['transactionId'] ?? null;

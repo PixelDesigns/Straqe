@@ -66,7 +66,7 @@ function picked([item]: MediaSummary[]): void {
                 v-model="form.description"
                 rows="3"
                 maxlength="320"
-                class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
             />
         </FormField>
         <div

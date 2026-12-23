@@ -30,6 +30,7 @@ declare module '@inertiajs/core' {
             formats: SiteFormats;
             sidebarOpen: boolean;
             adminIcon: string;
+            sessionMinutes: number;
             /** The sign-in pages in the site's look (M11.5); null when signed in. */
             brand: {
                 name: string;

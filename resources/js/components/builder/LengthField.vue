@@ -69,6 +69,7 @@ function blurred(): void {
 <template>
     <input
         :id="id"
+        :aria-label="id ? undefined : label"
         :value="text"
         :class="inputClass"
         :placeholder="placeholder"
@@ -86,7 +87,7 @@ function blurred(): void {
         :disabled="custom"
         :aria-label="t('builder.unit', { name: label })"
         :title="t('builder.unit', { name: label })"
-        class="h-6 shrink-0 cursor-pointer appearance-none rounded bg-transparent px-1 text-right text-xs text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+        class="h-6 shrink-0 cursor-pointer appearance-none rounded bg-transparent px-1 text-right text-xs text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
         @change="picked(($event.target as HTMLSelectElement).value)"
     >
         <option v-if="custom" value="*">—</option>

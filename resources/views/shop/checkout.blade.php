@@ -26,7 +26,7 @@
                 @include('shop.field', ['name' => 'name', 'autocomplete' => 'name', 'max' => 100])
                 <div class="shop-half">
                     @include('shop.field', ['name' => 'email', 'type' => 'email', 'autocomplete' => 'email', 'max' => 254])
-                    @include('shop.field', ['name' => 'phone', 'type' => 'tel', 'autocomplete' => 'tel', 'max' => 40])
+                    @include('shop.field', ['name' => 'phone', 'type' => 'tel', 'autocomplete' => 'tel', 'max' => 40, 'optional' => ! $basket->needsShipping])
                 </div>
             </fieldset>
             <fieldset class="shop-fields">

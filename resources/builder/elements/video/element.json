@@ -64,6 +64,7 @@
             "key": "loop",
             "type": "toggle",
             "default": false
-        }
+        },
+        { "key": "captions", "type": "media", "accept": ["document"], "client": false }
     ]
 }

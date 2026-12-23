@@ -80,14 +80,21 @@ test('brevo with double opt-in uses the confirmation template', function (): voi
         && $request->data()['templateId'] === 7 && $request->data()['includeListIds'] === [42]);
 });
 
-test('without the tick nobody is signed up; a form without the field signs up everyone', function (): void {
+test('nobody is signed up without asking for it: a tick, or a form marked as a sign-up form', function (): void {
     Queue::fake();
     ($this->configure)('mailerlite');
     ($this->send)()->assertOk();
     Queue::assertNotPushed(SubscribeToNewsletter::class);
     expect(Submission::query()->sole()->newsletter)->toBeNull();
 
+    // A contact form with a service set and no field: its senders asked for nothing.
     ($this->configure)('mailerlite', withField: false);
+    ($this->send)()->assertOk();
+    Queue::assertNotPushed(SubscribeToNewsletter::class);
+
+    // A sign-up form: everybody, and always with the confirming e-mail.
+    ($this->configure)('mailerlite', ['signup' => true, 'double_optin' => false], withField: false);
+    expect($this->form->settings['newsletter']['double_optin'] ?? null)->toBeTrue();
     ($this->send)()->assertOk();
     Queue::assertPushed(SubscribeToNewsletter::class, 1);
 });

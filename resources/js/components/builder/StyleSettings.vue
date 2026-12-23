@@ -95,7 +95,7 @@ function add(): void {
                     </button>
                     <button
                         type="button"
-                        class="border-l px-1 py-0.5 text-muted-foreground hover:text-destructive"
+                        class="flex size-6 items-center justify-center border-l text-muted-foreground hover:text-destructive"
                         :aria-label="
                             t('builder.remove_class', { name: item.name })
                         "
@@ -114,7 +114,7 @@ function add(): void {
                     :aria-invalid="classError || undefined"
                     spellcheck="false"
                     autocomplete="off"
-                    class="h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                    class="h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-invalid:border-destructive"
                     @input="classError = false"
                 />
                 <datalist :id="`${id}-classes`">

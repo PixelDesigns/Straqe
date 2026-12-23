@@ -65,6 +65,8 @@ final readonly class BlockRenderer
             'prefix' => $context->prefix,
             // On the builder's canvas: an element with nothing to show yet may draw a place to click.
             'editor' => $context->editor,
+            // The language of the page, for what names it in the markup (the captions of a video).
+            'lang' => substr($context->locale, 0, 2),
             'languages' => $context->languages,
             'social' => $context->social,
             'share_url' => $context->share['url'],

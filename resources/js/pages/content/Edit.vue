@@ -601,7 +601,7 @@ const sidebarTaxonomies = computed(() =>
                     v-slot="{ field }"
                 >
                     <div
-                        class="flex items-center rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                        class="flex items-center rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring"
                     >
                         <span
                             class="max-w-1/2 truncate pl-3 text-sm text-muted-foreground"

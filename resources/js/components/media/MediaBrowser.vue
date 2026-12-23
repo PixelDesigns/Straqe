@@ -393,7 +393,7 @@ defineExpose({
                         :key="option.value"
                         variant="ghost"
                         size="icon"
-                        class="aria-pressed:bg-accent"
+                        class="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                         :aria-pressed="view === option.value"
                         :title="option.label"
                         :aria-label="option.label"
@@ -446,7 +446,7 @@ defineExpose({
                 <li v-for="item in items" :key="item.id" class="group relative">
                     <button
                         type="button"
-                        class="block w-full overflow-hidden rounded-lg border text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="block w-full overflow-hidden rounded-lg border text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                         :class="{
                             'ring-2 ring-primary': selected.includes(item.id),
                         }"
@@ -469,7 +469,7 @@ defineExpose({
                             mode === 'library' &&
                             (upload.can.edit || upload.can.delete)
                         "
-                        class="absolute top-1.5 left-1.5 rounded bg-background/90 p-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+                        class="absolute top-1 left-1 flex size-7 items-center justify-center rounded bg-background/90 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100"
                         :class="{ 'opacity-100': selected.includes(item.id) }"
                     >
                         <Checkbox

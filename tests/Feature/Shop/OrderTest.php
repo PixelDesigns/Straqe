@@ -13,12 +13,15 @@ use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartItem;
 use App\Shop\Cart\CartService;
 use App\Shop\Mail\NewOrderMail;
+use App\Shop\Mail\OrderLinkMail;
 use App\Shop\Mail\OrderMail;
 use App\Shop\Models\Variant;
 use App\Shop\Orders\Order;
+use App\Shop\Orders\OrderAccess;
 use App\Shop\Products\ProductService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function (): void {
@@ -391,4 +394,40 @@ test('the addresses of the shop are taken', function (): void {
     expect($page->path)->toBe('/kosar-2');
     $this->get('/kosar/valami')->assertNotFound();
     $this->get('/penztar')->assertRedirect('/kosar');
+});
+
+test('an old order shows only its state through the link; a key sent to its address opens it for a day', function (): void {
+    ($this->buy)(($this->product)('Bögre', '1000', 5), details: ['payment_method' => 'transfer']);
+    $order = Order::query()->sole();
+    Mail::fake();
+    $url = "/rendeles/{$order->token}";
+    $this->get($url)->assertOk()->assertSee('Bögre');
+
+    $this->travel(OrderAccess::DAYS + 1)->days();
+    $this->get($url)->assertOk()->assertSee($order->number)->assertSee('Link kérése e-mailben')
+        ->assertDontSee('Bögre')->assertDontSee($order->name);
+    // Neither its invoices nor a payment through the bare link.
+    $this->get("{$url}/szamla/1")->assertRedirect($url);
+
+    // A form of another site sends nothing; three letters an hour at most.
+    $this->post("{$url}/megnyitas", [], ['Origin' => 'https://evil.example'])->assertRedirect();
+    Mail::assertNothingQueued();
+
+    foreach (range(1, 5) as $try) {
+        $this->post("{$url}/megnyitas")->assertRedirect("{$url}?megnyitas=1");
+    }
+
+    Mail::assertQueued(OrderLinkMail::class, 3);
+    $this->get("{$url}?megnyitas=1")->assertOk()->assertSee('elküldtük a linket');
+
+    $key = app(OrderAccess::class)->key($order);
+    $this->get("{$url}?kulcs={$key}")->assertOk()->assertSee('Bögre');
+    $this->get("{$url}?kulcs=".substr($key, 0, -1).'0')->assertOk()->assertDontSee('Bögre');
+
+    // A day later the key is over; a new secret (anonymising) ends every key at once.
+    $fresh = app(OrderAccess::class)->key($order);
+    $order->forceFill(['token' => Str::random(40)])->save();
+    $this->get("/rendeles/{$order->token}?kulcs={$fresh}")->assertOk()->assertDontSee('Bögre');
+    $this->travel(OrderAccess::KEY_HOURS + 1)->hours();
+    $this->get("{$url}?kulcs={$key}")->assertNotFound();
 });

@@ -83,6 +83,7 @@ return [
     'privacy_last_login' => 'Utolsó belépés',
     'privacy_order' => 'Rendelés: :number',
     'privacy_withdrawal' => 'Elállás: :number',
+    'privacy_cart' => 'Megkezdett, le nem adott rendelés',
     'privacy_custom' => 'Megadott egyedi adat',
     'privacy_source' => 'Honnan érkezett',
     'privacy_items' => 'Termékek',

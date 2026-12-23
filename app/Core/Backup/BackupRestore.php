@@ -70,7 +70,7 @@ final readonly class BackupRestore
             return null;
         }
 
-        $checked = BackupArchive::check($this->storage->path($backup));
+        $checked = BackupArchive::check($this->storage->path($backup), app(BackupPassword::class)->get());
 
         if (is_string($checked)) {
             throw new RuntimeException($checked);
@@ -360,6 +360,8 @@ final readonly class BackupRestore
         if ($backup === null || $zip->open($this->storage->path($backup), ZipArchive::RDONLY) !== true) {
             throw new RuntimeException('The backup file cannot be opened.');
         }
+
+        app(BackupPassword::class)->unlock($zip);
 
         return $zip;
     }

@@ -6,6 +6,8 @@ export type FormFieldDefinition = {
     required: boolean;
     width: 'full' | 'half' | 'third';
     placeholder?: string;
+    /** What it holds of the sender, for the browser to fill in (an HTML autocomplete token). */
+    autocomplete?: string;
     help?: string;
     default?: string;
     options?: string[];

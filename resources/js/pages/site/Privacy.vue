@@ -20,9 +20,17 @@ type Item = {
 };
 type Found = { key: string; label: string; items: Item[] }[];
 
+type Disclosure = {
+    name: string;
+    purpose: string;
+    kept: string;
+    basis: string;
+};
+
 const props = defineProps<{
     sources: { key: string; label: string; retention: number }[];
     months: number[];
+    disclosures: Record<'storage' | 'services', Disclosure[]>;
 }>();
 
 defineOptions({
@@ -268,5 +276,63 @@ function saveRetention(): void {
                 t('common.save')
             }}</Button>
         </form>
+
+        <section class="space-y-4 rounded-xl border bg-card p-5">
+            <div>
+                <h2 class="font-medium">{{ t('privacy.disclosures') }}</h2>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    {{ t('privacy.disclosures_help') }}
+                </p>
+            </div>
+            <div
+                v-for="group in ['storage', 'services'] as const"
+                :key="group"
+                class="overflow-x-auto"
+            >
+                <table class="w-full text-left text-sm">
+                    <caption class="mb-1 text-left font-medium">
+                        {{ t(`privacy.disclosure_${group}`) }}
+                    </caption>
+                    <thead class="text-xs text-muted-foreground">
+                        <tr>
+                            <th scope="col" class="py-1 pr-3 font-normal">
+                                {{ t('privacy.disclosure_name') }}
+                            </th>
+                            <th scope="col" class="py-1 pr-3 font-normal">
+                                {{ t('privacy.disclosure_purpose') }}
+                            </th>
+                            <th scope="col" class="py-1 pr-3 font-normal">
+                                {{ t('privacy.disclosure_kept') }}
+                            </th>
+                            <th scope="col" class="py-1 font-normal">
+                                {{ t('privacy.disclosure_basis') }}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="item in disclosures[group]"
+                            :key="item.name + item.purpose"
+                            class="border-t align-top"
+                        >
+                            <td class="py-1.5 pr-3 font-mono text-xs">
+                                {{ item.name }}
+                            </td>
+                            <td class="py-1.5 pr-3">{{ item.purpose }}</td>
+                            <td class="py-1.5 pr-3">{{ item.kept }}</td>
+                            <td class="py-1.5">{{ item.basis }}</td>
+                        </tr>
+                        <tr v-if="disclosures[group].length === 0">
+                            <td
+                                colspan="4"
+                                class="border-t py-1.5 text-muted-foreground"
+                            >
+                                {{ t('privacy.disclosure_none') }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </template>

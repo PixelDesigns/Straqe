@@ -35,7 +35,7 @@ function choose(key: string): void {
         <select
             :value="chosen"
             :aria-label="propertyLabel(name)"
-            class="h-8 min-w-0 cursor-pointer rounded-md border border-transparent bg-muted/70 px-2.5 text-[13px] outline-none hover:border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            class="h-8 min-w-0 cursor-pointer rounded-md border border-input bg-muted/70 px-2.5 text-[13px] outline-none hover:border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
             @change="choose(($event.target as HTMLSelectElement).value)"
         >
             <option value="">{{ t('builder.clips.none') }}</option>

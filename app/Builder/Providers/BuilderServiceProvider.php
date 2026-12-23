@@ -19,6 +19,7 @@ use App\Content\Schema\SchemaFolders;
 use App\Core\Access\CapabilityRegistry;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
+use App\Core\Privacy\Disclosures;
 use App\Core\Settings\Settings;
 use Closure;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,8 @@ class BuilderServiceProvider extends ServiceProvider
 
     public function boot(EntryExtensions $extensions, Settings $settings, Navigation $navigation, CapabilityRegistry $capabilities): void
     {
+        // A popup remembers in the browser when it was closed (Disclosures).
+        $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(fn (): array => [Disclosures::item('storage', 'popup', 'cms-popup-*')]));
         $settings->define(DesignSystem::SETTING);
         // Clients edit the content of builder pages; the rest stays with developer.builder.
         $capabilities->register('builder', [self::CONTENT]);

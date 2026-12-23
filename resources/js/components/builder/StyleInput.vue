@@ -49,9 +49,9 @@ const mediaId = computed(() =>
     value.value.startsWith('media:') ? value.value.slice(6) : null,
 );
 const box =
-    'flex h-8 min-w-0 items-center gap-2 rounded-md border border-transparent bg-muted/70 px-2.5 text-[13px] hover:border-input focus-within:border-ring focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/40 has-aria-invalid:border-destructive';
+    'flex h-8 min-w-0 items-center gap-2 rounded-md border border-input bg-muted/70 px-2.5 text-[13px] hover:border-input focus-within:border-ring focus-within:bg-background focus-within:ring-2 focus-within:ring-ring has-aria-invalid:border-destructive';
 const input =
-    'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70';
+    'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground';
 
 function picked([item]: MediaSummary[]): void {
     if (item) {

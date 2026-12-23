@@ -29,8 +29,10 @@ use App\Shop\Downloads\Downloads;
 use App\Shop\Invoicing\Invoice;
 use App\Shop\Invoicing\InvoiceException;
 use App\Shop\Invoicing\Invoices;
+use App\Shop\Mail\OrderLinkMail;
 use App\Shop\Models\Variant;
 use App\Shop\Orders\Order;
+use App\Shop\Orders\OrderAccess;
 use App\Shop\Orders\OrderException;
 use App\Shop\Orders\OrderLine;
 use App\Shop\Orders\OrderService;
@@ -49,6 +51,7 @@ use App\Shop\Tax\Vies;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -71,6 +74,11 @@ final readonly class ShopPages
 
     /** "/rendeles/{token}/fizetes": a POST goes to the provider's page, and the customer comes back here. */
     public const string PAY = 'fizetes';
+
+    /** Asking for a key to an old order, under the order's address. */
+    public const string OPEN = 'megnyitas';
+
+    private const int LINKS_PER_HOUR = 3;
 
     /** "/letoltes/{token}": a bought file. */
     public const string DOWNLOAD = 'letoltes';
@@ -106,6 +114,7 @@ final readonly class ShopPages
         private Reminders $reminders,
         private LeadSources $leads,
         private Downloads $downloads,
+        private OrderAccess $access,
     ) {}
 
     public function cart(Request $request, string $rest): ModulePage|RedirectResponse|null
@@ -154,6 +163,15 @@ final readonly class ShopPages
         [$token, $what] = [...explode('/', $rest, 2), ''];
         $order = preg_match('/^[A-Za-z0-9]{40}$/', $token) === 1 ? Order::query()->with('lines')->where('token', $token)->first() : null;
 
+        // After a while the link alone shows the state only (OrderAccess): the rest for the account, or with a key sent by e-mail.
+        $open = $order !== null && $this->access->isOpen($order, $request, $this->customers->current($request));
+        $key = $order === null ? null : $this->access->carried($order, $request);
+        $carry = $key === null ? '' : '?'.OrderAccess::PARAM.'='.$key;
+
+        if ($order !== null && ! $open) {
+            return $what === self::OPEN && $request->isMethod('POST') ? $this->sendLink($request, $order) : ($request->isMethod('GET') && $what === '' ? $this->locked($request, $order) : $this->to(self::ORDER."/{$order->token}"));
+        }
+
         if ($order !== null && str_starts_with($what, self::INVOICE.'/') && $request->isMethod('GET')) {
             return $this->invoice($order, substr($what, strlen(self::INVOICE) + 1));
         }
@@ -180,15 +198,44 @@ final readonly class ShopPages
                 'canPay' => $this->payments->canPay($order),
                 'back' => $request->query(self::PAY),
                 'statement' => $this->statement($order->payment_key),
-                'payUrl' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::PAY),
+                'payUrl' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::PAY).$carry,
                 'invoices' => Invoice::query()->where('order_id', $order->id)->whereIn('status', [Invoice::ISSUED, Invoice::CANCELLED])->orderBy('id')->get()
-                    ->map(fn (Invoice $invoice): array => ['number' => (string) $invoice->number, 'storno' => $invoice->kind === Invoice::STORNO, 'url' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::INVOICE."/{$invoice->id}")])->all(),
+                    ->map(fn (Invoice $invoice): array => ['number' => (string) $invoice->number, 'storno' => $invoice->kind === Invoice::STORNO, 'url' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::INVOICE."/{$invoice->id}").$carry])->all(),
                 'invoiceError' => $request->query(self::INVOICE) === 'hiba',
                 'downloads' => $order->payment_status === 'paid' ? $this->downloads->links($order) : [],
             ]),
             private: true,
             embed: ShopPageEmbed::key('order'),
         );
+    }
+
+    /** An old order through its link alone: its number and state, and a way to ask for the rest. */
+    private function locked(Request $request, Order $order): ModulePage
+    {
+        return new ModulePage(
+            (string) __('shop_public.order.title', ['number' => $order->number]),
+            $this->view('order-locked', [
+                'order' => $order,
+                'days' => OrderAccess::DAYS,
+                'sent' => $request->query(self::OPEN) === '1',
+                'openUrl' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::OPEN),
+                'account' => $order->customer_id === null ? null : $this->urls->to('/'.AccountPages::PATH),
+            ]),
+            private: true,
+        );
+    }
+
+    /** The key goes to the address of the order only: whoever asks learns nothing by asking. */
+    private function sendLink(Request $request, Order $order): RedirectResponse
+    {
+        $limit = "shop-order-link:{$order->id}";
+
+        if (SameOrigin::passes($request) && $order->email !== '' && ! RateLimiter::tooManyAttempts($limit, self::LINKS_PER_HOUR)) {
+            RateLimiter::hit($limit, 3600);
+            Mail::to($order->email)->locale($order->locale)->queue(new OrderLinkMail($order->id));
+        }
+
+        return redirect($this->urls->to('/'.self::ORDER."/{$order->token}").'?'.self::OPEN.'=1', 303);
     }
 
     /** A bought file; a link that is used up or old says so. */
@@ -404,7 +451,8 @@ final readonly class ShopPages
             $validator = Validator::make($typed, [
                 'email' => ['required', 'email', 'max:254'],
                 'name' => ['required', 'max:100'],
-                'phone' => ['required', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/'],
+                // A carrier asks for it; for a download or a service it is the customer's choice (data minimisation).
+                'phone' => [$basket->needsShipping ? 'required' : 'nullable', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/'],
                 'company' => ['max:150'],
                 'tax_number' => ['max:30', 'required_with:company', function (string $attribute, mixed $value, \Closure $fail) use ($typed): void {
                     if ($typed['country'] === 'HU' && is_string($value) && $value !== '' && ! HungarianTaxNumber::isValid($value)) {

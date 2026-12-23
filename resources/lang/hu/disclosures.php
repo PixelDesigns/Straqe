@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+// What the site keeps in a browser and which services get data (Core\Privacy\Disclosures).
+return [
+    'basis' => [
+        'necessary' => 'Szükséges (hozzájárulás nélkül)',
+        'statistics' => 'Statisztikai hozzájárulás',
+        'marketing' => 'Marketing-hozzájárulás',
+        'action' => 'A látogató saját lépésére',
+        'contract' => 'A szerződés teljesítése, jogi kötelezettség',
+    ],
+    'consent' => [
+        'purpose' => 'A sütikről hozott választás megjegyzése.',
+        'kept' => '6 hónap',
+    ],
+    'ga4' => [
+        'purpose' => 'Google Analytics: látogatottsági statisztika (Google Ireland Ltd.).',
+        'kept' => 'legfeljebb 2 év',
+    ],
+    'gtm' => [
+        'purpose' => 'Google Tag Manager: a benne beállított mérő- és hirdetési címkék betöltése (Google Ireland Ltd.).',
+        'kept' => 'a címkéktől függ',
+    ],
+    'pixel' => [
+        'purpose' => 'Meta Pixel: hirdetések mérése és célzása (Meta Platforms Ireland Ltd.).',
+        'kept' => '3 hónap',
+    ],
+    'lead' => [
+        'purpose' => 'Honnan érkezett a látogató (kampány, hivatkozó oldal), egy űrlaphoz vagy rendeléshez csatolva.',
+        'kept' => 'a böngésző bezárásáig; a hirdetés-azonosító 90 napig',
+    ],
+    'popup' => [
+        'purpose' => 'Egy felugró ablak bezárásának napja, hogy ne nyíljon meg újra.',
+        'kept' => 'a beállított gyakoriság szerint',
+    ],
+    'cart' => [
+        'purpose' => 'A kosár azonosítója és a benne lévő tételek száma.',
+        'kept' => '30 nap',
+    ],
+    'customer' => [
+        'purpose' => 'A belépett vevő munkamenete.',
+        'kept' => '30 nap',
+    ],
+    'captcha' => [
+        'purpose' => 'Robotok kiszűrése az űrlapokon; csak akkor töltődik be, amikor a látogató az űrlaphoz nyúl.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'newsletter' => [
+        'purpose' => 'Hírlevél-feliratkozók kezelése: név és e-mail-cím.',
+        'kept' => 'a leiratkozásig',
+    ],
+    'payment' => [
+        'purpose' => 'Online fizetés: a rendelés összege, a vevő neve, e-mail-címe és számlázási címe.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'invoice' => [
+        'purpose' => 'Számla kiállítása: a vevő neve, címe, adószáma és a rendelés tételei.',
+        'kept' => '8 év (számviteli kötelezettség)',
+    ],
+    'pickup' => [
+        'purpose' => 'Csomagpont választása a szolgáltató térképén; csak kattintásra töltődik be.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'video' => [
+        'purpose' => 'YouTube- vagy Vimeo-videó lejátszása; csak a lejátszás gombra töltődik be.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'password' => [
+        'purpose' => 'Jelszóval védett oldal megnyitásának megjegyzése.',
+        'kept' => 'a böngésző bezárásáig',
+    ],
+];

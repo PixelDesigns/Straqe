@@ -11,6 +11,19 @@ import {
     type FormFieldDefinition,
 } from './types';
 
+/** The same list as FormDefinition::AUTOCOMPLETE. */
+const autocompleteTokens = [
+    'organization',
+    'street-address',
+    'postal-code',
+    'address-level2',
+    'country-name',
+    'given-name',
+    'family-name',
+    'bday',
+    'url',
+] as const;
+
 /** The settings of one field of the form editor, by its type. */
 const props = defineProps<{
     field: EditedField;
@@ -178,6 +191,24 @@ function link(part: 'url' | 'text', value: string | number): void {
                 @update:model-value="text('placeholder', $event)"
             />
         </label>
+        <label v-if="has('text', 'date')" class="grid gap-1 text-sm">
+            {{ t('forms.field.autocomplete') }}
+            <NativeSelect
+                :model-value="field.autocomplete ?? ''"
+                :options="[
+                    { value: '', label: t('common.none') },
+                    ...autocompleteTokens.map((token) => ({
+                        value: token,
+                        label: t(`forms.autocomplete.${token}`),
+                    })),
+                ]"
+                @update:model-value="
+                    $event
+                        ? (field.autocomplete = String($event))
+                        : delete field.autocomplete
+                "
+            />
+        </label>
         <label
             v-if="has('text', 'hidden', 'number', 'email', 'tel')"
             class="grid gap-1 text-sm"
@@ -276,7 +307,7 @@ function link(part: 'url' | 'text', value: string | number): void {
             <textarea
                 v-model="options"
                 rows="4"
-                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
             />
             <span class="text-xs text-muted-foreground">{{
                 t('forms.field.options_help')
@@ -289,7 +320,7 @@ function link(part: 'url' | 'text', value: string | number): void {
                 :value="field.text ?? ''"
                 rows="4"
                 maxlength="5000"
-                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                 @input="
                     text('text', ($event.target as HTMLTextAreaElement).value)
                 "

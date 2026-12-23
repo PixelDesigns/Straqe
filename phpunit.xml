@@ -28,6 +28,7 @@
         <env name="CMS_SITE_PATH" value="site.example"/>
         <!-- No test may write a backup into the real storage folder. -->
         <env name="CMS_BACKUP_PATH" value="storage/framework/testing/backups"/>
+        <env name="CMS_ERASURE_LEDGER" value="storage/framework/testing/erasures.json"/>
         <env name="CMS_OPTIONAL_MODULES" value="true"/>
         <env name="CMS_MODULES_FILE" value="storage/framework/testing/modules.json"/>
         <env name="CMS_PAGE_CACHE" value="storage/framework/testing/page-cache"/>

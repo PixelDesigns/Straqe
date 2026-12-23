@@ -22,11 +22,14 @@ final class PersonalData
 
     public function __construct(private readonly Settings $settings) {}
 
-    /** @param  Closure(): PersonalDataSource  $source  made only when needed */
-    public function register(string $key, Closure $source): void
+    /**
+     * @param  Closure(): PersonalDataSource  $source  made only when needed
+     * @param  int  $months  how long it keeps its items until the site says otherwise (0: for ever)
+     */
+    public function register(string $key, Closure $source, int $months = 0): void
     {
         $this->sources[$key] = $source;
-        $this->settings->define("privacy.retention.{$key}", 0);
+        $this->settings->define("privacy.retention.{$key}", $months);
     }
 
     /** @return array<string, PersonalDataSource> */
@@ -49,9 +52,17 @@ final class PersonalData
         return array_map(fn (PersonalDataSource $source): array => ['label' => $source->label(), 'items' => $source->find(self::normal($email))], $this->sources());
     }
 
-    /** @return array<string, int> how many items went, by source */
-    public function erase(string $email): array
+    /**
+     * @param  bool  $record  false when an erasure is only repeated after a restore
+     * @return array<string, int> how many items went, by source
+     */
+    public function erase(string $email, bool $record = true): array
     {
+        // Remembered outside the database: an older backup would bring the person back (ErasureLedger).
+        if ($record) {
+            app(ErasureLedger::class)->record(self::normal($email));
+        }
+
         return array_map(fn (PersonalDataSource $source): int => $source->erase(self::normal($email)), $this->sources());
     }
 

@@ -5,6 +5,7 @@ import {
     ChevronRight,
     Copy,
     GripVertical,
+    ListPlus,
     Lock,
     Trash2,
 } from '@lucide/vue';
@@ -107,15 +108,13 @@ function drop(event: DragEvent): void {
 </script>
 
 <template>
-    <li
-        role="treeitem"
-        :aria-expanded="hasChildren ? open : undefined"
-        :aria-selected="isSelected"
-    >
+    <li>
         <div
             class="group relative flex h-8 items-center gap-1 rounded-md pr-1 text-sm"
             :class="[
-                isSelected ? 'bg-accent font-medium' : 'hover:bg-accent/60',
+                isSelected
+                    ? 'bg-accent font-medium shadow-[inset_3px_0_0_var(--ring)]'
+                    : 'hover:bg-accent/60',
                 dropAt === 'inside' && 'ring-2 ring-primary ring-inset',
             ]"
             :style="{ paddingLeft: `${depth * 0.875 + 0.25}rem` }"
@@ -138,6 +137,7 @@ function drop(event: DragEvent): void {
                 type="button"
                 class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-background"
                 :aria-label="t(open ? 'builder.collapse' : 'builder.expand')"
+                :aria-expanded="open"
                 @click="open = !open"
             >
                 <ChevronRight
@@ -155,6 +155,7 @@ function drop(event: DragEvent): void {
                 type="button"
                 class="flex min-w-0 flex-1 items-center gap-1.5 text-left outline-none focus-visible:underline"
                 :data-node="node.id"
+                :aria-pressed="isSelected"
                 @click="pick"
             >
                 <component
@@ -174,6 +175,17 @@ function drop(event: DragEvent): void {
             <div
                 class="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex"
             >
+                <button
+                    v-if="builder.asDeveloper"
+                    type="button"
+                    class="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-background hover:text-foreground aria-pressed:text-primary"
+                    :title="t('builder.selection.toggle')"
+                    :aria-label="`${t('builder.selection.toggle')}: ${name}`"
+                    :aria-pressed="isSelected"
+                    @click="builder.toggleSelected(node.id)"
+                >
+                    <ListPlus class="size-3.5" />
+                </button>
                 <button
                     v-for="by in [-1, 1] as const"
                     v-show="canRestructure"
@@ -212,7 +224,7 @@ function drop(event: DragEvent): void {
                 </button>
             </div>
         </div>
-        <ul v-if="hasChildren && open" role="group">
+        <ul v-if="hasChildren && open">
             <StructureNode
                 v-for="child in node.children"
                 :key="child.id"

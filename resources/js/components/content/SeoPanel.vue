@@ -145,7 +145,7 @@ const counter = (length: number, max: number): string =>
                     maxlength="320"
                     rows="3"
                     :placeholder="t('seo.auto_description')"
-                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                 />
             </div>
 

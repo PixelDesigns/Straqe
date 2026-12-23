@@ -153,6 +153,27 @@
             "type": "gallery",
             "settings": {},
             "children": []
+        },
+        {
+            "id": "vid071",
+            "type": "video",
+            "settings": {
+                "video": "01jfmedka00000000000000003",
+                "captions": "01jfmedka00000000000000004",
+                "autoplay": true,
+                "title": "Bemutató <film>"
+            },
+            "children": []
+        },
+        {
+            "id": "vid072",
+            "type": "video",
+            "settings": {
+                "video": "01jfmedka00000000000000003",
+                "controls": false,
+                "autoplay": true
+            },
+            "children": []
         }
     ],
     "media": {
@@ -172,6 +193,13 @@
         },
         "01jfmedka00000000000000003": {
             "url": "/media/2026/12/film.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        },
+        "01jfmedka00000000000000004": {
+            "url": "/media/2026/12/film.vtt",
             "alt": "",
             "width": null,
             "height": null,

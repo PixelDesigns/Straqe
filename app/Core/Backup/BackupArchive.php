@@ -15,9 +15,10 @@ use ZipArchive;
 final class BackupArchive
 {
     /**
+     * @param  string  $password  the password of this site's backups, for an encrypted one
      * @return array{manifest: array<string, mixed>, entries: int}|string the manifest, or what is wrong (a key of core.restore.invalid)
      */
-    public static function check(string $path): array|string
+    public static function check(string $path, string $password = ''): array|string
     {
         $zip = new ZipArchive;
 
@@ -36,6 +37,21 @@ final class BackupArchive
                 if (self::where((string) $zip->getNameIndex($i)) === null) {
                     return 'names';
                 }
+            }
+
+            // Encrypted with another password than this site's: nothing of it could be read.
+            if (($manifest['encrypted'] ?? false) === true) {
+                if ($password !== '') {
+                    $zip->setPassword($password);
+                }
+
+                $database = $password === '' ? false : $zip->getStream('database.sql');
+
+                if ($database === false || fread($database, 16) === false) {
+                    return 'password';
+                }
+
+                fclose($database);
             }
 
             if (version_compare((string) ($manifest['cms'] ?? '0'), Installation::version(), '>')) {

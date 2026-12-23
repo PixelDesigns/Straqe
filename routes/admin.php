@@ -32,6 +32,8 @@ Route::middleware(['guest', 'signed'])->controller(InvitationController::class)-
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    // "Stay signed in": any answer of the server starts the session's clock again; nothing is read or changed.
+    Route::get('session/keep', fn () => response()->noContent())->name('session.keep');
     Route::get('dashboard/analytics', [AnalyticsController::class, 'report'])->middleware('can:analytics.view')->name('dashboard.analytics');
     Route::middleware('can:settings.general')->controller(AnalyticsController::class)->group(function (): void {
         Route::get('site/analytics', 'show')->name('site.analytics');

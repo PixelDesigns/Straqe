@@ -32,7 +32,7 @@
         @foreach ($addresses as $address)
             <div class="shop-box shop-address">
                 <p>{{ $address->line() }}</p>
-                <form action="{{ $link('cimek') }}" method="post"><input type="hidden" name="id" value="{{ $address->id }}"><input type="hidden" name="action" value="delete"><button type="submit" class="shop-link">{{ __('shop_public.cart.remove') }}</button></form>
+                <form action="{{ $link('cimek') }}" method="post"><input type="hidden" name="id" value="{{ $address->id }}"><input type="hidden" name="action" value="delete"><button type="submit" class="shop-link" aria-label="{{ __('shop_public.cart.remove') }}: {{ $address->line() }}" data-confirm="{{ __('shop_public.delete_address') }}" onclick="return confirm(this.getAttribute('data-confirm'))">{{ __('shop_public.cart.remove') }}</button></form>
             </div>
         @endforeach
         <form action="{{ $link('cimek') }}" method="post" class="shop-fields shop-narrow" novalidate>

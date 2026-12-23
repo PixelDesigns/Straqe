@@ -121,7 +121,7 @@ function saveLook(): void {
                 rows="3"
                 maxlength="500"
                 aria-describedby="mail-footer-help"
-                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
             />
             <p id="mail-footer-help" class="text-sm text-muted-foreground">
                 {{ t('site.mail_footer_help') }}

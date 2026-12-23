@@ -18,12 +18,12 @@
                         <tr>
                             <td>@if ($picture = $pictures[$line->media ?? ''] ?? null)<img src="{{ $picture['url'] }}" @if ($picture['srcset'] !== '') srcset="{{ $picture['srcset'] }}" sizes="4rem" @endif alt="">@endif</td>
                             <td class="shop-name"><a href="{{ $line->url }}">{{ $line->name }}</a>@if ($line->variant !== '')<span class="shop-variant">{{ $line->variant }}</span>@endif @include('shop.custom', ['custom' => $line->custom])</td>
-                            <td class="shop-unit">{{ $price($line->unitGross) }}</td>
+                            <td class="shop-unit" data-label="{{ __('shop_public.cart.unit') }}">{{ $price($line->unitGross) }}</td>
                             <td class="shop-quantity">
                                 <input class="b-form-input" type="number" name="quantities[{{ $line->key }}]" value="{{ $line->quantity }}" min="0" max="{{ $line->most ?? 999 }}" aria-label="{{ __('shop_public.cart.quantity') }}: {{ $line->name }} {{ $line->variant }}">
                                 <button class="shop-link" type="submit" name="remove" value="{{ $line->key }}" formnovalidate aria-label="{{ __('shop_public.cart.remove') }}: {{ $line->name }} {{ $line->variant }}">{{ __('shop_public.cart.remove') }}</button>
                             </td>
-                            <td>{{ $price($line->gross) }}</td>
+                            <td data-label="{{ __('shop_public.cart.sum') }}">{{ $price($line->gross) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

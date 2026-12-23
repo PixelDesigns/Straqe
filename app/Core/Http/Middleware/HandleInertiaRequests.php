@@ -41,6 +41,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // For the warning before the session runs out (SessionGuard.vue).
+            'sessionMinutes' => $user instanceof User ? (int) config('session.lifetime') : 0,
             'auth' => [
                 'user' => $user instanceof User ? [
                     'id' => $user->id,

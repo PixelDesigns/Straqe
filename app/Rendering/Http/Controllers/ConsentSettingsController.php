@@ -36,6 +36,7 @@ final readonly class ConsentSettingsController
                 'always' => $settings->get('consent.always') === true,
                 'custom_code' => $settings->string('tracking.custom_code'),
                 'custom_category' => app(Tracking::class)->custom()['category'],
+                'gtm_category' => app(Tracking::class)->gtmCategory(),
                 'privacy_page' => $page?->id,
                 'texts' => (object) (is_array($texts) ? $texts : []),
             ],
@@ -60,6 +61,7 @@ final readonly class ConsentSettingsController
             'always' => ['boolean'],
             'custom_code' => ['nullable', 'string', 'max:20000'],
             'custom_category' => ['required', 'in:'.implode(',', Tracking::CATEGORIES)],
+            'gtm_category' => ['nullable', 'in:any,'.implode(',', Tracking::CATEGORIES)],
             'privacy_page' => ['nullable', 'ulid'],
             'texts' => ['array'],
             'texts.*.title' => ['nullable', 'string', 'max:120'],
@@ -85,6 +87,8 @@ final readonly class ConsentSettingsController
             'consent.privacy_page' => $request->filled('privacy_page') && Entry::query()->whereKey($request->string('privacy_page')->toString())->exists() ? $request->string('privacy_page')->toString() : '',
             'consent.texts' => $texts,
             'tracking.custom_category' => $request->string('custom_category')->toString(),
+            // Not sent: it stays as it was (marketing, until somebody changes it).
+            'tracking.gtm_category' => $request->string('gtm_category')->toString() ?: app(Tracking::class)->gtmCategory(),
         ];
 
         // Script that runs on every page: only a developer may set it. A Tag

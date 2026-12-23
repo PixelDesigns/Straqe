@@ -87,6 +87,7 @@ async function check(): Promise<void> {
                 </p>
                 <textarea
                     v-model="form.credentials"
+                    :aria-label="t('analytics.key')"
                     rows="5"
                     spellcheck="false"
                     autocomplete="off"
@@ -95,7 +96,7 @@ async function check(): Promise<void> {
                             ? t('analytics.key_replace')
                             : '{ &quot;type&quot;: &quot;service_account&quot;, … }'
                     "
-                    class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                 />
                 <span
                     v-if="form.errors.credentials"

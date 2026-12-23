@@ -36,6 +36,8 @@ export async function requestJson<T>(
                 ? { headers }
                 : { method, headers, body: JSON.stringify(body ?? {}) };
         const response = await fetch(url, init);
+        // The server answered: the session's clock starts again (SessionGuard.vue).
+        window.dispatchEvent(new Event('cms:server'));
         const data = (await response.json()) as T & {
             errors?: Record<string, string[]>;
             message?: string;

@@ -62,14 +62,23 @@ final readonly class Tracking
         ];
     }
 
+    /** Which consent lets the Tag Manager container in: "statistics", "marketing", or "any" of the two. */
+    public function gtmCategory(): string
+    {
+        $category = $this->settings->string('tracking.gtm_category');
+
+        return in_array($category, [...self::CATEGORIES, 'any'], true) ? $category : 'marketing';
+    }
+
     /** @return list<string> the categories something is waiting for */
     public function categories(): array
     {
         $custom = $this->custom();
+        $gtm = $this->gtm() === '' ? '' : $this->gtmCategory();
 
         return array_values(array_filter([
-            $this->ga4() !== '' || $this->gtm() !== '' || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
-            $this->pixel() !== '' || $this->gtm() !== '' || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
+            $this->ga4() !== '' || in_array($gtm, ['statistics', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
+            $this->pixel() !== '' || in_array($gtm, ['marketing', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
         ]));
     }
 

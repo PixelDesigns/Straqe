@@ -58,7 +58,12 @@ final readonly class Captcha
         return $this->settings->string('captcha.site_key');
     }
 
-    /** The widget and its script, for a form that asks for it. */
+    /**
+     * The widget, for a form that asks for it. The service's script is only
+     * named here (data-cms-captcha): the form loads it when the visitor
+     * first touches the form, so a page view alone sends nothing to the
+     * service (ePrivacy 5(3), audit 2026-12).
+     */
     public function markup(): string
     {
         $provider = $this->provider();
@@ -72,12 +77,10 @@ final readonly class Captcha
 
         // v3 has no widget: the send script asks for a token first.
         if ($provider === 'recaptcha_v3') {
-            return '<input type="hidden" name="g-recaptcha-response" value="" data-recaptcha-v3="'.$key.'">'
-                .'<script src="'.$script.$key.'" async defer></script>';
+            return '<input type="hidden" name="g-recaptcha-response" value="" data-recaptcha-v3="'.$key.'" data-cms-captcha="'.$script.$key.'">';
         }
 
-        return '<div class="b-form-captcha '.self::PROVIDERS[$provider]['widget'].'" data-sitekey="'.$key.'"></div>'
-            .'<script src="'.$script.'" async defer></script>';
+        return '<div class="b-form-captcha '.self::PROVIDERS[$provider]['widget'].'" data-sitekey="'.$key.'" data-cms-captcha="'.$script.'"></div>';
     }
 
     /**

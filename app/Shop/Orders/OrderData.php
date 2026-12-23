@@ -66,7 +66,24 @@ final readonly class OrderData implements PersonalDataSource
             'files' => [],
         ]);
 
-        return [...$orders->all(), ...$withdrawals->all()];
+        // What was typed at a checkout and not ordered yet: encrypted, so each has to be opened.
+        $carts = [];
+
+        Cart::query()->whereNotNull('checkout')->eachById(function (Cart $cart) use ($email, &$carts): void {
+            $typed = $cart->checkout ?? [];
+
+            if (mb_strtolower((string) ($typed['email'] ?? '')) === $email) {
+                $carts[] = [
+                    'id' => (string) $cart->id,
+                    'title' => (string) __('shop.privacy_cart'),
+                    'date' => $cart->updated_at?->format('Y-m-d H:i') ?? '',
+                    'fields' => array_filter(array_map(fn (mixed $value): string => is_scalar($value) ? (string) $value : '', array_intersect_key($typed, array_flip(['name', 'email', 'phone', 'company', 'tax_number', 'country', 'zip', 'city', 'address', 'note']))), fn (string $value): bool => $value !== ''),
+                    'files' => [],
+                ];
+            }
+        });
+
+        return [...$orders->all(), ...$withdrawals->all(), ...$carts];
     }
 
     public function erase(string $email): int
@@ -83,6 +100,12 @@ final readonly class OrderData implements PersonalDataSource
         });
 
         return $this->reduce(Order::query()->where('email', $email)) + Withdrawal::query()->where('email', $email)->delete();
+    }
+
+    /** The years the law asks an invoice's data for are over: such an order goes, whatever the site keeps. */
+    public function expire(): int
+    {
+        return $this->reduce(Order::query()->where('created_at', '<', now()->subYears(self::KEPT_YEARS)));
     }
 
     public function purge(CarbonInterface $before): int

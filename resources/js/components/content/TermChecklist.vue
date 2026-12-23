@@ -68,6 +68,7 @@ async function add(): Promise<void> {
 <template>
     <NativeSelect
         v-if="!multiple"
+        :aria-label="taxonomy.singular"
         :model-value="ids[0] ?? ''"
         :options="[
             { value: '', label: t('common.none') },

@@ -37,7 +37,8 @@
         "selected": "{count} selected",
         "select_all": "Select all",
         "select_item": "Select: {name}",
-        "fix_errors": "Not saved. Please fix the fields marked in red."
+        "fix_errors": "Not saved. Please fix the fields marked in red.",
+        "notifications": "Notifications"
     },
     "nav": {
         "breadcrumb": "Breadcrumb",
@@ -616,7 +617,9 @@
         "share": "Share link",
         "share_days": "How long the link works",
         "share_for": "for {days} days",
-        "unused_only": "Only the unused ones"
+        "unused_only": "Only the unused ones",
+        "focal_x": "Across (%)",
+        "focal_y": "Down (%)"
     },
     "media_settings": {
         "title": "Media library settings",
@@ -1176,7 +1179,8 @@
             "wrap_container": "Wrap in a container",
             "wrap_block": "Wrap in a block",
             "unwrap": "Unwrap",
-            "copy": "Copy"
+            "copy": "Copy",
+            "toggle": "Add to the selection or take out"
         },
         "entry_template": {
             "title": "Template",
@@ -1507,7 +1511,8 @@
             "formula_none": "no field above it to calculate with",
             "decimals": "Decimals",
             "prefix": "Before it (e.g. €)",
-            "suffix": "After it (e.g. pcs)"
+            "suffix": "After it (e.g. pcs)",
+            "autocomplete": "What it holds (the browser fills it in)"
         },
         "unread_count": "{count} new",
         "edit_form": "Edit form",
@@ -1566,7 +1571,9 @@
             "ok": "subscribed",
             "pending": "in progress",
             "error": "failed ({message})",
-            "tags_example": "website, quote request"
+            "tags_example": "website, quote request",
+            "signup": "This is a sign-up form: everybody who sends it is signed up",
+            "signup_help": "Switch it on only when the form is clearly for the newsletter. On a contact form add the \"Newsletter\" field: there only those who tick it are signed up. A sign-up form always sends the confirming e-mail."
         },
         "captcha_on": "Captcha on this form ({provider})",
         "captcha_none": "Captcha: set it up on the Settings → Integrations page first",
@@ -1589,6 +1596,17 @@
                 "gt": "is more than",
                 "lt": "is less than"
             }
+        },
+        "autocomplete": {
+            "organization": "Company",
+            "street-address": "Street address",
+            "postal-code": "Postcode",
+            "address-level2": "Town",
+            "country-name": "Country",
+            "given-name": "First name",
+            "family-name": "Family name",
+            "bday": "Date of birth",
+            "url": "Web address"
         }
     },
     "integrations": {
@@ -1682,7 +1700,8 @@
         "custom_category": "Which consent it needs",
         "categories": {
             "statistics": "Statistics",
-            "marketing": "Marketing"
+            "marketing": "Marketing",
+            "any": "Either (statistics or marketing)"
         },
         "gcm_title": "Google Consent Mode v2",
         "gcm_text": "On every page the very first script tells Google the default “denied”, and an update after the choice. This way GA4, Google Ads and Tag Manager follow the consent, with the right signals sent to Google.",
@@ -1690,7 +1709,9 @@
         "gcm_marketing": "Marketing → ad_storage, ad_user_data, ad_personalization, personalization_storage",
         "gcm_always": "Always allowed (necessary): functionality_storage, security_storage",
         "gcm_event": "On the choice Tag Manager gets the cms_consent_update event (cms_consent_statistics, cms_consent_marketing), which can start a trigger.",
-        "gtm_developer": "Only a developer can set Tag Manager, because it can load any code."
+        "gtm_developer": "Only a developer can set Tag Manager, because it can load any code.",
+        "gtm_category": "Tag Manager waits for this consent",
+        "gtm_category_help": "The container loads only after it. If it holds advertising tags too, keep it on marketing."
     },
     "analytics": {
         "title": "Statistics",
@@ -1758,7 +1779,16 @@
         "retention": "Automatic deletion",
         "retention_help": "Items older than the time set are deleted at night by themselves, with their files. The activity log is kept for 2 years, the IP address in it for 90 days.",
         "forever": "Never (kept)",
-        "months": "after {count} months"
+        "months": "after {count} months",
+        "disclosures": "For the notice: cookies and outside services",
+        "disclosures_help": "As the site is set up now, it keeps these in a visitor's browser, and these outside services get data. The list belongs into the privacy and the cookie notice. The hosting company, the mail service and an outside place for backups are not in it: those you know.",
+        "disclosure_storage": "Cookies and the browser's storage",
+        "disclosure_services": "Outside services",
+        "disclosure_name": "Name",
+        "disclosure_purpose": "What for",
+        "disclosure_kept": "How long",
+        "disclosure_basis": "When it gets there",
+        "disclosure_none": "None."
     },
     "comments": {
         "title": "Comments",
@@ -1909,7 +1939,7 @@
         "restore": "Restore",
         "restore_title": "Restore this backup?",
         "restore_text": "The site goes back to its state of {date}: the database, the uploaded files and the site folder too. The system saves the present state first (you find it in the list as “Before restoring”). The site is in maintenance mode for a few minutes, then everyone has to log in again.",
-        "password": "Your password, to confirm",
+        "password": "Password of the backups",
         "restore_start": "Start restoring",
         "restoring_title": "Restoring",
         "restoring_text": "Do not close this tab. It goes on in the background, in pieces; if you do close it, it still finishes.",
@@ -1947,8 +1977,7 @@
             "protocol": "Protocol",
             "protocols": {
                 "sftp": "SFTP (recommended)",
-                "ftps": "FTPS",
-                "ftp": "FTP (without encryption)"
+                "ftps": "FTPS"
             },
             "host": "Server",
             "port": "Port",
@@ -2008,7 +2037,10 @@
                 "copy": "Copy",
                 "copied": "Copied"
             }
-        }
+        },
+        "password_set": "Set (type a new one to change it)",
+        "password_help": "With one, the database and the files go into the ZIP encrypted (AES-256): at an outside place and downloaded they can be read only with this password. At least 12 characters. Keep it in a password manager: without it a backup cannot be restored, and nobody can tell it to you. Backups made earlier do not change.",
+        "password_remove": "Remove the password (new backups are made without encryption)"
     },
     "shop": {
         "products": "Products",
@@ -2579,5 +2611,14 @@
             "lazy_lcp": "For the image at the top of the screen set Loading to “At once”."
         },
         "unseen": "The browser did not draw the page, so there is nothing to measure. Keep this tab in front while measuring, and try again."
+    },
+    "session": {
+        "soon_title": "You are about to be signed out",
+        "soon_text": "Nothing has happened on this tab for a long time, so you will be signed out within two minutes. Unsaved work would be lost.",
+        "stay": "Stay signed in",
+        "over_title": "Your session is over",
+        "over_text": "Sign in again on another tab, then carry on here: what you edited on this tab is still here.",
+        "login": "Sign in on a new tab",
+        "resume": "I am signed in, carry on"
     }
 }

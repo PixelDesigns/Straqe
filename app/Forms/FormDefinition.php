@@ -38,6 +38,9 @@ final class FormDefinition
 
     public const array WIDTHS = ['full', 'half', 'third'];
 
+    /** The HTML autocomplete tokens a text or date field may carry. */
+    public const array AUTOCOMPLETE = ['organization', 'street-address', 'postal-code', 'address-level2', 'country-name', 'given-name', 'family-name', 'bday', 'url'];
+
     public const int MAX_FIELDS = 60;
 
     public const int MAX_OPTIONS = 100;
@@ -86,6 +89,11 @@ final class FormDefinition
                 'required' => ($field['required'] ?? false) === true && ! in_array($type, ['hidden', 'content', 'newsletter', 'step', 'calculation'], true),
                 'width' => in_array($field['width'] ?? null, self::WIDTHS, true) ? $field['width'] : 'full',
             ];
+
+            // What a plain field holds of the sender, for the browser to fill in (WCAG 1.3.5).
+            if (in_array($type, ['text', 'date'], true) && in_array($field['autocomplete'] ?? null, self::AUTOCOMPLETE, true)) {
+                $item['autocomplete'] = $field['autocomplete'];
+            }
 
             foreach (['placeholder' => 200, 'help' => 500, 'default' => 500] as $name => $max) {
                 if (($value = self::text($field[$name] ?? null, $max)) !== '') {
@@ -217,7 +225,7 @@ final class FormDefinition
     /**
      * @param  array<mixed>  $settings
      * @param  string|null  $locale  of the form, for the texts that are not set: not of the admin who edits it
-     * @return array{submit: string, success: string, redirect: string, notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}, captcha: bool, newsletter: array{provider: string, list: string, double_optin: bool, tags: list<string>, template: string}}
+     * @return array{submit: string, success: string, redirect: string, notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}, captcha: bool, newsletter: array{provider: string, list: string, signup: bool, double_optin: bool, tags: list<string>, template: string}}
      */
     public static function settings(array $settings, ?string $locale = null): array
     {
@@ -256,7 +264,9 @@ final class FormDefinition
             'newsletter' => [
                 'provider' => in_array($newsletter['provider'] ?? null, array_keys(Newsletters::PROVIDERS), true) ? (string) $newsletter['provider'] : '',
                 'list' => self::text($newsletter['list'] ?? null, 100),
-                'double_optin' => ($newsletter['double_optin'] ?? true) !== false,
+                // A form that is itself the sign-up: everybody who sends it is signed up, and confirms it by e-mail.
+                'signup' => ($newsletter['signup'] ?? false) === true,
+                'double_optin' => ($newsletter['double_optin'] ?? true) !== false || ($newsletter['signup'] ?? false) === true,
                 'tags' => array_slice(array_values(array_unique(array_filter(array_map(fn (mixed $tag): string => self::text($tag, 50), $tags)))), 0, 10),
                 'template' => ctype_digit((string) ($newsletter['template'] ?? '')) ? (string) $newsletter['template'] : '',
             ],

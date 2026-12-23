@@ -38,9 +38,11 @@ afterEach(fn () => File::deleteDirectory(config()->string('cms.page_cache')));
 test('the form shows the widget of the chosen service', function (string $provider, string $expected): void {
     ($this->use)($provider);
 
-    expect($this->get($this->path)->assertOk()->getContent())->toContain($expected)->toContain('nyilvanos-kulcs');
+    expect($this->get($this->path)->assertOk()->getContent())->toContain($expected)->toContain('nyilvanos-kulcs')
+        ->not->toContain('<script src="https://');
 })->with([
-    'turnstile' => ['turnstile', '<div class="b-form-captcha cf-turnstile" data-sitekey="nyilvanos-kulcs"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'],
+    // The service's script is only named: the form fetches it at the visitor's first touch, a page view sends nothing to the service.
+    'turnstile' => ['turnstile', '<div class="b-form-captcha cf-turnstile" data-sitekey="nyilvanos-kulcs" data-cms-captcha="https://challenges.cloudflare.com/turnstile/v0/api.js"></div>'],
     'hcaptcha' => ['hcaptcha', 'class="b-form-captcha h-captcha"'],
     'recaptcha v2' => ['recaptcha_v2', 'class="b-form-captcha g-recaptcha"'],
     'recaptcha v3' => ['recaptcha_v3', 'https://www.google.com/recaptcha/api.js?render=nyilvanos-kulcs'],
@@ -94,4 +96,17 @@ test('the secret is kept encrypted, never shown, and dropped when the service ch
 
     $this->actingAs($admin)->put('/admin/site/integrations', ['captcha' => ['provider' => 'hcaptcha', 'site_key' => 'site', 'secret' => '']]);
     expect(app(Settings::class)->string('captcha.secret'))->toBe('');
+});
+
+test('a field can say what it holds, and a required group of boxes says so in words', function (): void {
+    app(FormService::class)->update($this->form, 'Kapcsolat', [
+        ['key' => 'irsz', 'type' => 'text', 'label' => 'Irányítószám', 'autocomplete' => 'postal-code'],
+        ['key' => 'varos', 'type' => 'text', 'label' => 'Város', 'autocomplete' => 'on"><script>'],
+        ['key' => 'temak', 'type' => 'checkboxes', 'label' => 'Témák', 'options' => ['A', 'B'], 'required' => true],
+    ], ['captcha' => false], $this->developer);
+
+    expect($this->get($this->path)->assertOk()->getContent())
+        ->toContain('autocomplete="postal-code"')
+        ->not->toContain('autocomplete="on')
+        ->toContain('<span class="b-form-sr"> (kötelező)</span></legend>');
 });

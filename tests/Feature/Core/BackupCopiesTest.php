@@ -161,7 +161,19 @@ test('a server that does not answer is told in words', function (string $protoco
 
     $this->actingAs($this->admin)->postJson('/admin/system/backups/test/ftp')->assertOk()
         ->assertJson(['ok' => false])->assertJsonPath('message', fn (string $message): bool => str_starts_with($message, __('core.backups.remote_errors.connection')));
-})->with(['sftp', 'ftp', 'ftps']);
+})->with(['sftp', 'ftps']);
+
+test('plain FTP is refused: a whole database does not travel in the clear', function (): void {
+    app(Settings::class)->set([
+        FtpDestination::SETTING => ['enabled' => true, 'protocol' => 'ftp', 'host' => '127.0.0.1', 'port' => 1, 'username' => 'cms', 'path' => ''],
+        FtpDestination::PASSWORD => 'x',
+    ]);
+
+    $this->actingAs($this->admin)->postJson('/admin/system/backups/test/ftp')->assertOk()
+        ->assertJson(['ok' => false, 'message' => __('core.backups.remote_errors.insecure')]);
+    // And it cannot be chosen any more.
+    $this->put('/admin/system/backups/ftp', ['enabled' => true, 'protocol' => 'ftp', 'host' => 'pelda.hu', 'port' => 21, 'username' => 'cms', 'password' => 'x', 'path' => ''])->assertSessionHasErrors('protocol');
+});
 
 test('the places are for those who manage the backups', function (): void {
     $this->actingAs(User::factory()->role(Role::EDITOR)->create());

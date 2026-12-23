@@ -60,6 +60,7 @@ type MailSettings = { enabled: boolean; subject: string; body: string };
 type NewsletterSettings = {
     provider: string;
     list: string;
+    signup: boolean;
     double_optin: boolean;
     tags: string[];
     template: string;
@@ -424,7 +425,7 @@ async function destroy(): Promise<void> {
                             v-model="settings.success"
                             rows="3"
                             maxlength="1000"
-                            class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                         />
                     </label>
                 </div>
@@ -488,7 +489,7 @@ async function destroy(): Promise<void> {
                                 v-model="settings.notify.body"
                                 rows="5"
                                 maxlength="5000"
-                                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                             />
                         </label>
                     </template>
@@ -538,7 +539,7 @@ async function destroy(): Promise<void> {
                                 v-model="settings.confirm.body"
                                 rows="5"
                                 maxlength="5000"
-                                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                class="rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                             />
                         </label>
                     </template>
@@ -578,6 +579,30 @@ async function destroy(): Promise<void> {
                                     })),
                                 ]"
                             />
+                        </label>
+                        <label
+                            v-if="
+                                settings.newsletter.provider &&
+                                !hasNewsletterField
+                            "
+                            class="flex items-start gap-2 text-sm sm:col-span-2"
+                        >
+                            <Checkbox
+                                class="mt-0.5"
+                                :model-value="settings.newsletter.signup"
+                                @update:model-value="
+                                    settings.newsletter.signup = $event === true
+                                "
+                            />
+                            <span>
+                                {{ t('forms.newsletter.signup') }}
+                                <span
+                                    class="block text-xs text-muted-foreground"
+                                    >{{
+                                        t('forms.newsletter.signup_help')
+                                    }}</span
+                                >
+                            </span>
                         </label>
                         <label
                             v-if="settings.newsletter.provider"

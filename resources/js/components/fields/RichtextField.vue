@@ -233,7 +233,7 @@ const buttons = computed(() => {
 
 <template>
     <div
-        class="rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+        class="rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring"
         :class="{ 'border-destructive': $attrs['aria-invalid'] }"
     >
         <div
@@ -251,7 +251,7 @@ const buttons = computed(() => {
                 :aria-label="button.label"
                 :aria-pressed="button.active"
                 :disabled="button.disabled"
-                class="aria-pressed:bg-accent"
+                class="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 @mousedown.prevent
                 @click="button.run"
             >

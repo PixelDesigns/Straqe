@@ -20,6 +20,7 @@ return [
         'old_invitations' => 'Régi, el nem fogadott meghívók',
         'powerful_roles' => 'Saját szerepkörök erős joggal',
         'api_keys' => 'API-kulcsok',
+        'privacy_page' => 'Adatkezelési tájékoztató',
         'cron' => 'Cron utolsó futása',
         'schema' => 'Tartalomtípus-definíciók',
         'failed_jobs' => 'Hibás háttérfeladatok',
@@ -40,6 +41,7 @@ return [
         'image_formats' => 'Képformátumok',
     ],
     'values' => [
+        'set' => 'be van állítva',
         'nobody' => 'nincs ilyen',
         'all_present' => 'mind megvan',
         'missing' => 'hiányzik',
@@ -60,6 +62,7 @@ return [
         'old_invitations' => 'A meghívó több mint :days napos. Küldd újra, vagy töröld a fiókot.',
         'powerful_roles' => 'Ezek a jogok mások fiókját, a teljes adatbázist vagy személyes adatokat érintenek. Nézd meg, valóban kellenek-e.',
         'api_keys' => 'Ezeket a kulcsokat :days napja senki nem használta. Vond vissza, amelyik nem kell (Integrációk → API).',
+        'privacy_page' => 'Az űrlapok, a hozzászólások vagy a bolt adatot kér a látogatótól, de nincs kiválasztva az adatkezelési tájékoztató oldala (Kereső és mérés → Sütik és mérőkódok). Enélkül az űrlapok alatt nincs rá link.',
         'cron' => 'A cron több mint :minutes perce nem futott. Ellenőrizd a cPanel → Cron Jobs menüben.',
         'schema' => 'Hibás vagy hiányos definíciós fájl van. A részletek a Rendszer → Tartalomtípusok oldalon.',
         'failed_jobs' => 'Néhány háttérfeladat nem sikerült, például egy e-mail küldése. A részletek a storage/logs mappában vannak.',

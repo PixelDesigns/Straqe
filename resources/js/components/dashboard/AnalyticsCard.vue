@@ -202,7 +202,9 @@ const share = (value: number, list: number[]): number => {
                         />
                         {{
                             t('analytics.change', {
-                                percent: String(Math.abs(tile.change)),
+                                percent:
+                                    (tile.change >= 0 ? '+' : '−') +
+                                    String(Math.abs(tile.change)),
                             })
                         }}
                     </p>

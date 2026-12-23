@@ -167,7 +167,7 @@ function attributes(): { name: string; value: string }[] {
                 rows="8"
                 spellcheck="false"
                 placeholder="%root% { }"
-                class="w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                class="w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                 @input="
                     setOptional(
                         'css',

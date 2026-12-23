@@ -32,6 +32,8 @@ final class FileTypes
         'odt' => ['kind' => MediaKind::Document, 'mimes' => ['application/vnd.oasis.opendocument.text', ...self::OFFICE_FALLBACK]],
         'ods' => ['kind' => MediaKind::Document, 'mimes' => ['application/vnd.oasis.opendocument.spreadsheet', ...self::OFFICE_FALLBACK]],
         'txt' => ['kind' => MediaKind::Document, 'mimes' => ['text/plain']],
+        // Captions of a video (WebVTT): plain text, shown by the browser's own player.
+        'vtt' => ['kind' => MediaKind::Document, 'mimes' => ['text/vtt', 'text/plain']],
         'csv' => ['kind' => MediaKind::Document, 'mimes' => ['text/csv', 'text/plain', 'application/csv']],
         'zip' => ['kind' => MediaKind::Document, 'mimes' => ['application/zip']],
         'mp4' => ['kind' => MediaKind::Video, 'mimes' => ['video/mp4']],
@@ -52,7 +54,7 @@ final class FileTypes
 
     /** Allowed on a new site. ZIP is not, because nobody can see what is inside. */
     public const array DEFAULT_ALLOWED = [
-        'jpg', 'png', 'gif', 'webp', 'avif', 'svg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'pptx', 'odt', 'ods', 'txt', 'csv', 'mp4', 'webm', 'mp3', 'm4a', 'ogg', 'wav', 'woff2',
+        'jpg', 'png', 'gif', 'webp', 'avif', 'svg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'pptx', 'odt', 'ods', 'txt', 'csv', 'vtt', 'mp4', 'webm', 'mp3', 'm4a', 'ogg', 'wav', 'woff2',
     ];
 
     /** @return list<string> */

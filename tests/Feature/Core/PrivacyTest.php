@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Backup\Restored;
 use App\Core\Models\ActivityLogEntry;
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Core\Privacy\ErasureLedger;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
 use App\Forms\FormService;
@@ -124,5 +126,42 @@ test('only those with the privacy right reach the tools', function (): void {
     }
 
     $this->actingAs($this->admin)->get('/admin/site/privacy')->assertOk()
-        ->assertInertia(fn ($page) => $page->where('sources', fn ($sources): bool => collect($sources)->firstWhere('key', 'forms')['retention'] === 0));
+        ->assertInertia(fn ($page) => $page->where('sources', fn ($sources): bool => // Sends are kept for two years unless the site says otherwise.
+        collect($sources)->firstWhere('key', 'forms')['retention'] === 24));
+});
+
+test('the page lists what the site keeps in a browser and who gets data, as it is set up now', function (): void {
+    $names = fn (): array => collect($this->actingAs($this->admin)->get('/admin/site/privacy')->assertOk()->viewData('page')['props']['disclosures'])
+        ->map(fn (array $items): array => array_column($items, 'name'))->all();
+
+    expect($names()['storage'])->not->toContain('_ga, _ga_*')->not->toContain('cms_consent')
+        ->and($names()['services'])->not->toContain('Google Tag Manager');
+
+    app(Settings::class)->set(['tracking.ga4' => 'G-ABC1234567', 'tracking.gtm' => 'GTM-ABC1234']);
+
+    expect($names()['storage'])->toContain('_ga, _ga_*')->toContain('cms_consent')
+        ->and($names()['services'])->toContain('Google Tag Manager');
+});
+
+test('who was erased stays erased when an older backup comes back', function (): void {
+    $ledger = app(ErasureLedger::class);
+    File::delete(config()->string('cms.erasure_ledger'));
+    $erased = [];
+
+    app(PersonalData::class)->erase('Anna@Pelda.hu');
+
+    // Kept outside the database, and not as plain text.
+    expect((string) file_get_contents(config()->string('cms.erasure_ledger')))->not->toContain('anna@pelda.hu');
+    expect($ledger->replay(function (string $email) use (&$erased): void {
+        $erased[] = $email;
+    }))->toBe(1)->and($erased)->toBe(['anna@pelda.hu']);
+
+    // A restore does them again, without writing them down a second time.
+    event(new Restored);
+    expect($ledger->replay(fn (string $email) => null))->toBe(1);
+
+    $this->travel(ErasureLedger::DAYS + 1)->days();
+    $ledger->prune();
+    expect($ledger->replay(fn (string $email) => null))->toBe(0);
+    File::delete(config()->string('cms.erasure_ledger'));
 });

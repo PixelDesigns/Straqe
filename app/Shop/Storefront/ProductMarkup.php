@@ -106,7 +106,8 @@ final readonly class ProductMarkup
 
         if (count($pictures) > 1) {
             $html .= '<ul class="b-product-thumbs">'.implode('', array_map(fn (array $picture, int $index): string => '<li><a href="'.e($picture['url']).'"'.($index === 0 ? ' aria-current="true"' : '').'>'
-                .$this->image($picture, $entry->title, '6rem', lazy: true).'</a></li>', $pictures, array_keys($pictures))).'</ul>';
+                // Each small picture with a name of its own: "Blue shirt – 2 / 6", not the same link six times.
+                .$this->image($picture, $entry->title.' – '.($index + 1).' / '.count($pictures), '6rem', lazy: true).'</a></li>', $pictures, array_keys($pictures))).'</ul>';
         }
 
         return '<div class="b-product-pictures" data-cms-gallery="'.$entry->translation_group.'">'.$html.'</div>';

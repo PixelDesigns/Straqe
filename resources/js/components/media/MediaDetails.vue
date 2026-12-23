@@ -162,6 +162,17 @@ async function save(): Promise<void> {
     }
 }
 
+/** The same point typed in, for who cannot click on the picture (WCAG 2.1.1). */
+function setFocalAxis(axis: 0 | 1, typed: string | number): void {
+    if (typed === '' || Number.isNaN(Number(typed))) {
+        return;
+    }
+
+    const share = Math.min(100, Math.max(0, Number(typed))) / 100;
+    const [x, y] = focal.value ?? [0.5, 0.5];
+    focal.value = axis === 0 ? [share, y] : [x, share];
+}
+
 function setFocal(event: MouseEvent): void {
     const image = event.currentTarget as HTMLElement;
     const box = image.getBoundingClientRect();
@@ -314,6 +325,31 @@ function replaceWith(event: Event): void {
                         >
                             {{ t('media.focal_reset') }}
                         </Button>
+                    </div>
+                    <div v-if="canFocus" class="flex items-end gap-3 text-sm">
+                        <label
+                            v-for="axis in [0, 1] as const"
+                            :key="axis"
+                            class="grid gap-1"
+                        >
+                            {{
+                                t(
+                                    axis === 0
+                                        ? 'media.focal_x'
+                                        : 'media.focal_y',
+                                )
+                            }}
+                            <Input
+                                type="number"
+                                min="0"
+                                max="100"
+                                class="w-24"
+                                :model-value="
+                                    focal ? Math.round(focal[axis] * 100) : ''
+                                "
+                                @update:model-value="setFocalAxis(axis, $event)"
+                            />
+                        </label>
                     </div>
                 </div>
 

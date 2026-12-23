@@ -79,7 +79,8 @@ final readonly class CommentEmbed implements EmbedSource
 
         $validator = Validator::make($old, [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:254'],
+            // Needed only to send the notice of an answer (data minimisation).
+            'email' => [$old['notify'] ? 'required' : 'nullable', 'string', 'email', 'max:254'],
             'body' => ['required', 'string', 'max:5000'],
         ], [], [
             'name' => __('public.comments_name'),

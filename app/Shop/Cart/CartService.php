@@ -36,6 +36,9 @@ final readonly class CartService
 
     public const int DAYS = 30;
 
+    /** The hours the data typed at a checkout stays without an order. */
+    public const int TYPED_HOURS = 48;
+
     public const int MAX_LINES = 50;
 
     public const int MAX_QUANTITY = 999;
@@ -197,6 +200,9 @@ final readonly class CartService
     /** Carts nobody came back to, with what was typed at their checkout. */
     public function purge(): int
     {
+        // What was typed at a checkout that was left: kept longer only for who asked for a reminder.
+        Cart::query()->whereNotNull('checkout')->whereNull('remind_from')->where('updated_at', '<', now()->subHours(self::TYPED_HOURS))->update(['checkout' => null]);
+
         return Cart::query()->where('updated_at', '<', now()->subDays(self::DAYS))->delete();
     }
 

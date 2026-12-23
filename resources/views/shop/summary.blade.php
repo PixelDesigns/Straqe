@@ -18,6 +18,10 @@
             @foreach ($about as $text)
                 <p class="shop-note" style="margin-top:1rem">{{ $text }}</p>
             @endforeach
+            @if (app(\App\Core\Leads\LeadSources::class)->enabled())
+                {{-- This page carries no measuring code, so the script that sends the lead source is not here either: this one only passes on what the visitor's browser kept with marketing consent (D-123). --}}
+                <script>(function(){function ok(){try{var m=document.cookie.match(/(?:^|; )cms_consent=([^;]+)/);return !!(m&&JSON.parse(decodeURIComponent(m[1])).m)}catch(e){return false}}document.addEventListener('submit',function(e){var f=e.target;if(!f.matches||!f.matches('[data-cms-lead]')||!ok())return;var s={};try{s=JSON.parse(sessionStorage.getItem('cms_lead')||'{}')}catch(x){}if(!s.gclid){try{var g=JSON.parse(localStorage.getItem('cms_gclid')||'null');if(g&&Date.now()-g.t<7776e6)s.gclid=g.v}catch(x){}}if(!Object.keys(s).length)return;var i=f.querySelector('input[name=cms_lead]');if(!i){i=document.createElement('input');i.type='hidden';i.name='cms_lead';f.appendChild(i)}i.value=JSON.stringify(s)},true)})()</script>
+            @endif
             <form action="{{ $link('penztar/osszegzes') }}" method="post" data-cms-lead>
                 <input type="hidden" name="total" value="{{ $quote->gross() }}">
                 <p class="shop-vat" style="margin-top:1.5rem">{{ __('shop_public.withdrawal.right') }} {!! $withdrawal !!}</p>

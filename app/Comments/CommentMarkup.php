@@ -94,7 +94,7 @@ final readonly class CommentMarkup
             .'<input type="hidden" name="_elapsed" value="">'
             .'<div class="cms-comment-hp" aria-hidden="true"><label>'.self::e(__('forms.public.trap')).'<input type="text" name="_website" tabindex="-1" autocomplete="off"></label></div>'
             .'<label>'.self::e(__('public.comments_name')).'<input type="text" name="name" maxlength="100" autocomplete="name" required value="'.$value('name').'"'.$invalid('name').'></label>'.$error('name')
-            .'<label>'.self::e(__('public.comments_email')).'<input type="email" name="email" maxlength="254" autocomplete="email" required value="'.$value('email').'"'.$invalid('email').'></label>'.$error('email')
+            .'<label>'.self::e(__('public.comments_email')).'<input type="email" name="email" maxlength="254" autocomplete="email" value="'.$value('email').'"'.$invalid('email').'></label>'.$error('email')
             .'<label>'.self::e(__('public.comments_body')).'<textarea name="body" rows="5" maxlength="5000" required'.$invalid('body').'>'.$value('body').'</textarea></label>'.$error('body')
             .'<label class="cms-comment-check"><input type="checkbox" name="notify" value="1"'.(($old['notify'] ?? false) ? ' checked' : '').'>'.self::e(__('public.comments_notify')).'</label>'
             .($privacy === null ? '' : '<p class="cms-comment-note">'.self::e(__('public.comments_privacy')).' <a href="'.self::e($privacy).'">'.self::e(__('public.comments_privacy_link')).'</a></p>')

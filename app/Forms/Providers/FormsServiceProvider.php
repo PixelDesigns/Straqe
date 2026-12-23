@@ -10,8 +10,10 @@ use App\Core\Backup\BackupFolders;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Navigation\Navigation;
+use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
+use App\Forms\Captcha;
 use App\Forms\FormDefinition;
 use App\Forms\FormEmbed;
 use App\Forms\FormFiles;
@@ -42,7 +44,15 @@ class FormsServiceProvider extends ServiceProvider
         $capabilities->register('forms', ['forms.manage', 'forms.submissions']);
         $navigation->register('content', 'forms', 'forms.index', 'clipboard-list', 'forms.submissions', 950);
         // The sends are personal data: found, exported, erased and purged with the privacy tools.
-        $this->app->make(PersonalData::class)->register('forms', fn (): SubmissionData => $this->app->make(SubmissionData::class));
+        $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(fn (): array => [
+            ...(($captcha = $this->app->make(Captcha::class)->provider()) === '' ? [] : [Disclosures::item('service', 'captcha', match ($captcha) {
+                'turnstile' => 'Cloudflare Turnstile',
+                'hcaptcha' => 'hCaptcha',
+                default => 'Google reCAPTCHA',
+            }, 'action')]),
+            ...array_map(fn (string $provider): array => Disclosures::item('service', 'newsletter', ucfirst($provider), 'action'), $this->app->make(Newsletters::class)->configured()),
+        ]));
+        $this->app->make(PersonalData::class)->register('forms', fn (): SubmissionData => $this->app->make(SubmissionData::class), months: 24);
         // The builder's Form element shows them; a visitor's send goes to the page it came from.
         $embeds->add(FormEmbed::KIND, $this->app->make(FormEmbed::class));
 

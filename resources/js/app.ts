@@ -7,6 +7,12 @@ import BuilderLayout from '@/layouts/BuilderLayout.vue';
 import InstallLayout from '@/layouts/InstallLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { loadLanguage } from '@/lib/i18n';
+import { toast } from 'vue-sonner';
+
+// An error message stays until it is closed: a slow reader or a screen reader must not miss it (WCAG 2.2.1).
+const shortError = toast.error;
+toast.error = (message, options) =>
+    shortError(message, { duration: Infinity, closeButton: true, ...options });
 
 // The build is shared by every installation, so the name comes from the page.
 const appName =

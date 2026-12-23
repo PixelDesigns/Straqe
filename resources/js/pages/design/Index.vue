@@ -419,7 +419,7 @@ function importFile(event: Event): void {
                         />
                         <div
                             v-else
-                            class="flex h-9 min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-transparent pr-1 pl-3 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                            class="flex h-9 min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-transparent pr-1 pl-3 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring"
                         >
                             <LengthField
                                 v-model="row.value"

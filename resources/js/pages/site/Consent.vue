@@ -23,6 +23,7 @@ const props = defineProps<{
         always: boolean;
         custom_code: string;
         custom_category: 'statistics' | 'marketing';
+        gtm_category: 'statistics' | 'marketing' | 'any';
         privacy_page: string | null;
         texts: Texts;
     };
@@ -59,7 +60,7 @@ function pickPrivacy(entry: EntryOption): void {
 }
 
 const textareaClass =
-    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring';
 
 function save(): void {
     form.put(urls.consent, { preserveScroll: true });
@@ -107,6 +108,29 @@ function save(): void {
                         class="text-xs text-muted-foreground"
                         >{{ t('consent.gtm_developer') }}</span
                     >
+                </label>
+                <label v-if="form.gtm" class="grid gap-1 text-sm">
+                    {{ t('consent.gtm_category') }}
+                    <NativeSelect
+                        v-model="form.gtm_category"
+                        :options="[
+                            {
+                                value: 'marketing',
+                                label: t('consent.categories.marketing'),
+                            },
+                            {
+                                value: 'statistics',
+                                label: t('consent.categories.statistics'),
+                            },
+                            {
+                                value: 'any',
+                                label: t('consent.categories.any'),
+                            },
+                        ]"
+                    />
+                    <span class="text-xs text-muted-foreground">{{
+                        t('consent.gtm_category_help')
+                    }}</span>
                 </label>
                 <label class="grid gap-1 text-sm">
                     Meta Pixel
@@ -233,6 +257,7 @@ function save(): void {
             </p>
             <textarea
                 v-model="form.custom_code"
+                :aria-label="t('consent.custom')"
                 rows="6"
                 :class="[textareaClass, 'font-mono']"
                 spellcheck="false"

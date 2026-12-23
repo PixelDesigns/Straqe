@@ -95,7 +95,7 @@ async function restore(): Promise<void> {
                 <li v-for="revision in revisions" :key="revision.id">
                     <button
                         type="button"
-                        class="w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm hover:bg-accent aria-[current=true]:bg-accent"
+                        class="w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm hover:bg-accent aria-[current=true]:bg-accent aria-[current=true]:shadow-[inset_3px_0_0_var(--ring)]"
                         :aria-current="selected === revision.id"
                         @click="show(revision.id, against)"
                     >

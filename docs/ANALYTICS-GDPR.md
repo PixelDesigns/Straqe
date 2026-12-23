@@ -101,6 +101,15 @@ Egy ügyféloldalnak kell egy sütisáv, amely csak hozzájárulás után engedi
 - **Törlés:** a beküldéssel együtt, illetve a rendelés anonimizálásakor vagy törlésekor (GDPR) törlődik.
 - **Google Ads offline konverziók:** CSV a Google formátumában (`Parameters:TimeZone=…`, kattintásazonosító, konverzió neve, ideje a webhely időzónájában, értéke és pénzneme), a Google Ads → Konverziók → Feltöltés menübe.
 
+## 6e. Az átvilágítás után (D-131, D-132)
+
+- **Tag Manager:** mindkét módban hozzájárulásra tölt be; a `tracking.gtm_category` mondja meg, melyikre (alapból marketing; lehet statisztika vagy bármelyik).
+- **A választás** időbélyeget kap a sütiben; ha az oldalon nincs „Sütibeállítások” link, a rendszer kis gombot tesz ki.
+- **Megőrzés:** forrásonkénti alapérték (beküldések 24 hónap); a spam 30 nap után, a 8 évnél régebbi rendelés mindig törlődik.
+- **Átláthatóság:** az Adatvédelem oldal két táblázata (sütik és tároló; külső szolgáltatások) a mostani beállításokból (`Core\Privacy\Disclosures`; a modulok maguk jelentik be). A tárhely, a levelező és a külső mentési hely nincs benne.
+- **Biztonsági áttekintés:** jelez, ha az űrlapok, a hozzászólások vagy a bolt be van kapcsolva, és nincs adatkezelési oldal kiválasztva.
+- **Napló:** a hibás belépésnél maszkolt cím; a `cache` tábla lejárt sorai és a 30 napnál régebbi sikertelen feladatok éjszaka törlődnek.
+
 ## 7. Elfogadási feltételek (M10.1–M10.3)
 
 - [x] Sütielfogadás előtt a GA4, a GTM és a Meta Pixel nem tölt be (basic mód), a Consent Mode alapállapota „denied”; elfogadás után „granted”, elutasítás után nem tölt be; a választás megmarad és újra megnyitható.

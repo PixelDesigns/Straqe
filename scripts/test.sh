@@ -12,7 +12,7 @@ group() {
     local folder="storage/framework/testing/$name"
     mkdir -p "$folder"
     TEST_TOKEN="$name" DB_DATABASE="$database" CMS_PAGE_CACHE="$folder/page-cache" CMS_ROBOTS_FILE="$folder/robots.txt" \
-        CMS_MODULES_FILE="$folder/modules.json" CMS_BACKUP_PATH="$folder/backups" \
+        CMS_MODULES_FILE="$folder/modules.json" CMS_BACKUP_PATH="$folder/backups" CMS_ERASURE_LEDGER="$folder/erasures.json" \
         php vendor/bin/pest "$@" > "$LOGS/$name.log" 2>&1
     echo $? > "$LOGS/$name.exit"
     rm -rf "$folder"

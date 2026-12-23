@@ -6,8 +6,10 @@ namespace App\Core\Providers;
 
 use App\Core\Access\CapabilityRegistry;
 use App\Core\Backup\BackupFolders;
+use App\Core\Backup\BackupPassword;
 use App\Core\Backup\Destinations\FtpDestination;
 use App\Core\Backup\Destinations\S3Destination;
+use App\Core\Backup\Restored;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Http\Controllers\BackupController;
@@ -22,6 +24,8 @@ use App\Core\Models\User;
 use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\ModuleState;
 use App\Core\Navigation\Navigation;
+use App\Core\Privacy\Disclosures;
+use App\Core\Privacy\ErasureLedger;
 use App\Core\Privacy\PersonalData;
 use App\Core\Security\AccountAlerts;
 use App\Core\Security\AdminWatch;
@@ -30,6 +34,7 @@ use App\Core\Settings\RuntimeConfiguration;
 use App\Core\Settings\Settings;
 use App\Core\System\Check;
 use App\Core\System\CheckStatus;
+use App\Core\System\MaintenanceRan;
 use App\Core\System\SystemHealth;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -69,6 +74,11 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(PersonalData::class);
         $this->app->singleton(SystemHealth::class);
         $this->app->singleton(SecurityReview::class);
+        $this->app->singleton(Disclosures::class);
+        $this->app->singleton(ErasureLedger::class, fn (): ErasureLedger => new ErasureLedger(config()->string('cms.erasure_ledger')));
+        // A backup made before somebody was erased holds them still: after a restore the erasures are done again.
+        Event::listen(Restored::class, fn () => $this->app->make(ErasureLedger::class)->replay(fn (string $email): array => $this->app->make(PersonalData::class)->erase($email, record: false)));
+        Event::listen(MaintenanceRan::class, fn () => $this->app->make(ErasureLedger::class)->prune());
         $this->app->singleton(DashboardCards::class);
         $this->app->singleton(Settings::class, fn (): Settings => new Settings(
             Cache::store(config()->string('cms.settings_cache_store')),
@@ -181,6 +191,7 @@ class CoreServiceProvider extends ServiceProvider
         $settings->define('system.exposed', '');
         $settings->define('backup.schedule', 'daily');
         $settings->define('backup.keep', 7);
+        $settings->define(BackupPassword::SETTING, '', encrypted: true, autoload: false);
         // Copies elsewhere (M14.3); the secrets encrypted, never sent back to the browser.
         $settings->define(S3Destination::SETTING, []);
         $settings->define(S3Destination::SECRET, '', encrypted: true, autoload: false);

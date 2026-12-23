@@ -316,7 +316,14 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
     padding: 2.75rem 0.5rem 0.5rem;
+    border: 0;
     background: rgba(0, 0, 0, 0.6);
 }
 .shop-point-map iframe {
@@ -400,4 +407,11 @@
 }
 .shop-intro:empty {
     display: none;
+}
+@media (max-width: 767px) {
+    .shop-cart td[data-label]::before {
+        content: attr(data-label) ': ';
+        color: #555;
+        font-size: 0.8125rem;
+    }
 }

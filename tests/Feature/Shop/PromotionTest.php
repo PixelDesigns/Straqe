@@ -14,6 +14,7 @@ use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
 use App\Core\System\MinutePassed;
 use App\Shop\Cart\Cart;
+use App\Shop\Cart\Reminders;
 use App\Shop\Coupons\Coupon;
 use App\Shop\Invoicing\InvoiceLine;
 use App\Shop\Mail\CartReminderMail;
@@ -210,7 +211,8 @@ test('the reminder of a cart left: only to who asked, once, with the way back an
     ($this->visit)('GET', '/penztar')->assertSee('name="remind"', false);
     ($this->visit)('POST', '/penztar', [...$this->details, 'remind' => '1'])->assertRedirect('/penztar/osszegzes');
     $cart = Cart::query()->sole();
-    expect($cart->remind_from)->not->toBeNull()->and($cart->email_hash)->toBe(hash('sha256', 'vevo@example.com'));
+    expect($cart->remind_from)->not->toBeNull()// Keyed with the site's secret: not the plain hash anybody could compute.
+        ->and($cart->email_hash)->toBe(Reminders::hash('Vevo@Example.com'))->not->toBe(hash('sha256', 'vevo@example.com'));
 
     // Somebody else did not ask.
     $other = $this->first = $this->cookies;

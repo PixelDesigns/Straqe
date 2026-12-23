@@ -162,6 +162,7 @@ export function renderNode(
         prefix: context.prefix ?? '',
         // Like BlockRenderer: on the canvas an empty element may draw a place to click.
         editor: context.editor === true,
+        lang: (context.locale ?? '').slice(0, 2),
         languages: context.languages ?? '',
         social: context.social ?? '',
         share_url: context.share?.url ?? '',

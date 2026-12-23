@@ -6,17 +6,21 @@ use App\Content\Entries\EntryService;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\SchemaRepository;
+use App\Core\Leads\LeadSources;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
 use App\Core\System\MaintenanceRan;
+use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartItem;
+use App\Shop\Cart\CartService;
 use App\Shop\Custom\Upload;
 use App\Shop\Downloads\Download;
 use App\Shop\Mail\OrderMail;
 use App\Shop\Models\Variant;
 use App\Shop\Orders\Order;
+use App\Shop\Orders\OrderData;
 use App\Shop\Products\ProductService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
@@ -212,4 +216,23 @@ test('the shop sets how long and how many times', function (): void {
     $this->put('/admin/shop/settings', $form)->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('shop.downloads'))->toBe(['days' => 14, 'count' => 10]);
     $this->put('/admin/shop/settings', [...$form, 'download_days' => 0])->assertSessionHasErrors('download_days');
+});
+
+test('for a download the phone is the customer\'s choice; what was typed and not ordered is not kept long', function (): void {
+    $book = ($this->product)('E-könyv', ['kind' => 'download', 'downloads' => ['vedett']]);
+    ($this->visit)('POST', '/kosar', ['variant' => $book->id, 'quantity' => '1']);
+    app(Settings::class)->set([LeadSources::SETTING => true]);
+
+    ($this->visit)('POST', '/penztar', ['email' => 'vevo@example.com', 'name' => 'Kiss Anna', 'phone' => '', 'zip' => '1111', 'city' => 'Budapest', 'address' => 'Fő u. 1.', 'shipping_method' => '', 'payment_method' => 'transfer'])->assertRedirect('/penztar/osszegzes');
+    // The page has no measuring code: the source the browser kept with consent is passed on by a script of its own.
+    ($this->visit)('GET', '/penztar/osszegzes')->assertOk()->assertSee("sessionStorage.getItem('cms_lead')", false)->assertSee('cms_consent=', false);
+
+    $cart = Cart::query()->sole();
+    expect($cart->checkout['email'] ?? null)->toBe('vevo@example.com')
+        ->and(app(OrderData::class)->find('vevo@example.com'))->toHaveCount(1);
+
+    // Two days on it is still a cart, but nobody's data.
+    $this->travel(CartService::TYPED_HOURS + 1)->hours();
+    app(CartService::class)->purge();
+    expect($cart->fresh()?->checkout)->toBeNull();
 });

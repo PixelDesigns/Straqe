@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,8 @@ final readonly class PrivacyController
                 'retention' => $this->data->retention($key),
             ])->values(),
             'months' => PersonalData::RETENTION_MONTHS,
+            // For the privacy notice: what the site keeps in a browser and who gets data, as it is set up now.
+            'disclosures' => app(Disclosures::class)->all(),
         ]);
     }
 

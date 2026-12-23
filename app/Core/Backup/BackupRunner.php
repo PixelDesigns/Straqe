@@ -32,7 +32,7 @@ final readonly class BackupRunner
     /** Already packed: stored as they are, it is much quicker. */
     private const array STORED = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'mp4', 'webm', 'mov', 'mp3', 'zip', 'gz', 'pdf', 'woff', 'woff2', 'docx', 'xlsx', 'odt', 'ods'];
 
-    public function __construct(private BackupFolders $folders, private BackupStorage $storage) {}
+    public function __construct(private BackupFolders $folders, private BackupStorage $storage, private BackupPassword $password) {}
 
     /** @return bool whether it is finished */
     public function step(Backup $backup, float $deadline): bool
@@ -122,6 +122,7 @@ final readonly class BackupRunner
 
             $entry = "files/{$name}/{$relative}";
             $zip->addFile($path, $entry);
+            $this->password->protect($zip, $entry);
 
             if (in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::STORED, true)) {
                 $zip->setCompressionName($entry, ZipArchive::CM_STORE);
@@ -152,9 +153,12 @@ final readonly class BackupRunner
         $zip = $this->open($backup);
 
         $zip->addFile($work.'/database.sql', 'database.sql');
+        $this->password->protect($zip, 'database.sql');
 
         $zip->addFromString('manifest.json', (string) json_encode([
             'format' => 1,
+            // The database and the files are readable only with the password of the site that made it.
+            'encrypted' => $this->password->isSet(),
             'cms' => trim((string) @file_get_contents(base_path('VERSION'))),
             'created_at' => now()->toIso8601String(),
             'site' => config('app.url'),

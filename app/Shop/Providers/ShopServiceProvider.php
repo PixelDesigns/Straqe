@@ -19,6 +19,7 @@ use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
+use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
 use App\Core\Settings\SettingsChanged;
@@ -34,6 +35,7 @@ use App\Shop\Downloads\Downloads;
 use App\Shop\Http\Controllers\PaymentController;
 use App\Shop\Import\ProductImport;
 use App\Shop\Import\ShopImport;
+use App\Shop\Invoicing\Invoicers;
 use App\Shop\Invoicing\Invoices;
 use App\Shop\Invoicing\InvoicingSettings;
 use App\Shop\Orders\OrderChanged;
@@ -106,12 +108,27 @@ class ShopServiceProvider extends ServiceProvider
         $embeds->add(WithdrawalEmbed::KIND, $this->app->make(WithdrawalEmbed::class));
         // Each page of the shop in a builder template.
         $embeds->add(ShopPageEmbed::KIND, $this->app->make(ShopPageEmbed::class));
+        $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(function (): array {
+            $shop = $this->app->make(ShopSettings::class);
+            $payments = $shop->payments();
+            $invoicer = (string) ($this->app->make(Settings::class)->get('shop.invoicing')['provider'] ?? '');
+            $carriers = array_values(array_unique(array_filter(array_map(fn (array $method): string => $method['enabled'] && in_array($method['kind'], PickupPoints::CARRIERS, true) ? $method['kind'] : '', $shop->shipping()))));
+
+            return [
+                Disclosures::item('storage', 'cart', 'cms_cart, cms_cart_count', 'action'),
+                Disclosures::item('storage', 'customer', 'cms_customer', 'action'),
+                ...array_map(fn (string $key): array => Disclosures::item('service', 'payment', ucfirst($key), 'contract'), array_values(array_filter(array_keys(Gateways::ALL), fn (string $key): bool => ($payments[$key]['enabled'] ?? false) === true))),
+                ...(isset(Invoicers::ALL[$invoicer]) ? [Disclosures::item('service', 'invoice', $invoicer === 'szamlazz' ? 'Számlázz.hu' : 'Billingo', 'contract')] : []),
+                ...array_map(fn (string $carrier): array => Disclosures::item('service', 'pickup', $carrier === 'gls' ? 'GLS' : ucfirst($carrier), 'action'), $carriers),
+            ];
+        }));
         $this->app->make(PersonalData::class)->register('orders', fn (): OrderData => $this->app->make(OrderData::class));
         $this->app->make(PersonalData::class)->register('customers', fn (): CustomerData => $this->app->make(CustomerData::class));
         Event::listen(function (MaintenanceRan $event): void {
             $this->app->make(CartService::class)->purge();
             $this->app->make(PickupPoints::class)->refreshAll();
             $this->app->make(CustomerService::class)->purge();
+            $this->app->make(OrderData::class)->expire();
             $this->app->make(CustomData::class)->purge();
             ProductImport::purge();
         });

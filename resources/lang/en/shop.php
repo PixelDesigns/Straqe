@@ -83,6 +83,7 @@ return [
     'privacy_last_login' => 'Last login',
     'privacy_order' => 'Order: :number',
     'privacy_withdrawal' => 'Withdrawal: :number',
+    'privacy_cart' => 'A checkout started and not ordered',
     'privacy_custom' => 'Personalisation given',
     'privacy_source' => 'Where they came from',
     'privacy_items' => 'Products',

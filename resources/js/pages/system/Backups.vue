@@ -48,7 +48,11 @@ const props = defineProps<{
         created_at: string;
         finished_at: string | null;
     }[];
-    schedule: { schedule: 'off' | 'daily' | 'weekly'; keep: number };
+    schedule: {
+        schedule: 'off' | 'daily' | 'weekly';
+        keep: number;
+        encrypted: boolean;
+    };
     free: number | null;
     destinations: BackupPlaces;
     can: { restore: boolean };
@@ -63,7 +67,12 @@ defineOptions({
 });
 
 const formats = useFormats();
-const form = useForm({ ...props.schedule });
+const form = useForm({
+    schedule: props.schedule.schedule,
+    keep: props.schedule.keep,
+    password: '',
+    remove_password: false,
+});
 const kinds: Record<Kind, string> = {
     manual: t('backups.kinds.manual'),
     scheduled: t('backups.kinds.scheduled'),
@@ -380,7 +389,10 @@ async function remove(id: string, created: string): Promise<void> {
         <form
             class="grid gap-4 rounded-lg border p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
             @submit.prevent="
-                form.put(`${urls.backups}/schedule`, { preserveScroll: true })
+                form.put(`${urls.backups}/schedule`, {
+                    preserveScroll: true,
+                    onSuccess: () => form.reset('password', 'remove_password'),
+                })
             "
         >
             <label class="grid gap-1 text-sm">
@@ -407,6 +419,43 @@ async function remove(id: string, created: string): Promise<void> {
                     :aria-invalid="!!form.errors.keep"
                 />
             </label>
+            <div class="grid gap-1 text-sm sm:col-span-3">
+                <label class="grid gap-1" for="backup-password">
+                    {{ t('backups.password') }}
+                </label>
+                <Input
+                    id="backup-password"
+                    v-model="form.password"
+                    type="password"
+                    autocomplete="new-password"
+                    class="sm:max-w-sm"
+                    :placeholder="
+                        schedule.encrypted ? t('backups.password_set') : ''
+                    "
+                    aria-describedby="backup-password-help"
+                    :aria-invalid="!!form.errors.password"
+                />
+                <p
+                    v-if="form.errors.password"
+                    role="alert"
+                    class="text-xs text-destructive"
+                >
+                    {{ form.errors.password }}
+                </p>
+                <p
+                    id="backup-password-help"
+                    class="text-xs text-muted-foreground"
+                >
+                    {{ t('backups.password_help') }}
+                </p>
+                <label
+                    v-if="schedule.encrypted"
+                    class="flex items-center gap-2 text-sm"
+                >
+                    <input v-model="form.remove_password" type="checkbox" />
+                    {{ t('backups.password_remove') }}
+                </label>
+            </div>
             <Button
                 type="submit"
                 variant="outline"

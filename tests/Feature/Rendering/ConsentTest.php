@@ -82,7 +82,7 @@ test('a preview of the admin runs no measuring code', function (): void {
 
 test('saving changed codes asks every visitor again; wrong ids are refused', function (): void {
     $admin = User::factory()->admin()->create();
-    $valid = ['ga4' => 'g-abc1234567', 'gtm' => '', 'meta_pixel' => '', 'mode' => 'basic', 'custom_category' => 'marketing', 'texts' => []];
+    $valid = ['ga4' => 'g-abc1234567', 'gtm' => '', 'meta_pixel' => '', 'mode' => 'basic', 'custom_category' => 'marketing', 'gtm_category' => 'marketing', 'texts' => []];
 
     $this->actingAs($admin)->put('/admin/site/consent', $valid)->assertSessionHasNoErrors();
     expect(app(Settings::class)->string('tracking.ga4'))->toBe('G-ABC1234567')->and(app(Settings::class)->integer('consent.version'))->toBe(2);
@@ -95,7 +95,7 @@ test('saving changed codes asks every visitor again; wrong ids are refused', fun
 
 test('the own code is a developer\'s; the page is for those with the right', function (): void {
     $admin = User::factory()->admin()->create();
-    $valid = ['ga4' => '', 'gtm' => '', 'meta_pixel' => '', 'mode' => 'basic', 'custom_category' => 'marketing', 'texts' => [], 'custom_code' => '<script>x()</script>'];
+    $valid = ['ga4' => '', 'gtm' => '', 'meta_pixel' => '', 'mode' => 'basic', 'custom_category' => 'marketing', 'gtm_category' => 'marketing', 'texts' => [], 'custom_code' => '<script>x()</script>'];
 
     $this->actingAs($admin)->put('/admin/site/consent', $valid);
     expect(app(Settings::class)->string('tracking.custom_code'))->toBe('');
@@ -122,9 +122,16 @@ test('Tag Manager waits for consent in both modes', function (): void {
         File::deleteDirectory(config()->string('cms.page_cache'));
 
         expect($this->get($this->page->path)->getContent())
-            ->toContain('<script type="text/plain" data-cms-consent="any">(function(w,d,s,l,i)')
+            // A container may hold advertising tags: it waits for the marketing consent unless the site says otherwise.
+            ->toContain('<script type="text/plain" data-cms-consent="marketing">(function(w,d,s,l,i)')
             ->not->toContain('<script>(function(w,d,s,l,i)');
     }
+
+    app(Settings::class)->set(['tracking.gtm_category' => 'any']);
+    File::deleteDirectory(config()->string('cms.page_cache'));
+    expect($this->get($this->page->path)->getContent())
+        ->toContain('<script type="text/plain" data-cms-consent="any">(function(w,d,s,l,i)')
+        ->toContain('<input type="checkbox" name="statistics">');
 });
 
 test('the choice carries its time, and it can always be opened again', function (): void {

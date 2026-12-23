@@ -18,6 +18,12 @@ Döntések (2026-12-18, D-106): helyben + letöltés, S3-kompatibilis tároló, 
 
 Kimarad: a rendszer kódja (azt a kiadási csomag adja), az `.env` (jelszavak), a gyorsítótár, a munkamenetek, a sor és maga a mentéslista. A titkosított beállítások az `APP_KEY`-jel titkosítottak: ugyanarra a telepítésre (vagy ugyanazzal a kulccsal) állítható vissza.
 
+## 2b. Védelem (D-132)
+
+- **Jelszó:** a Mentések oldal beállításainál megadható (legalább 12 karakter, titkosított beállítás, a böngészőbe nem kerül vissza). Ilyenkor az adatbázis és a fájlok AES-256-tal titkosítva kerülnek a ZIP-be (`BackupPassword`); a `manifest.json` olvasható marad, és jelzi (`encrypted`). Visszaállításhoz az oldalnak ugyanazt a jelszót kell ismernie; más jelszónál a feltöltés szavakkal megmondja. A korábbi mentések nem változnak. Ha a tárhely zip-bővítménye nem tud titkosítani, a mentés hibával megáll (nem készül látszólag védett mentés).
+- **Külső tárhely:** SFTP vagy FTPS; a sima FTP nem választható, és egy régi ilyen beállítás hibát jelez.
+- **Törlési kérések:** egy visszaállítás visszahozná a mentés után törölt személyek adatait. Ezért a törlések az adatbázison és a mentéseken kívül, titkosítva megmaradnak 2 évig (`ErasureLedger`, `storage/app/private/erasures.json`), és a visszaállítás végén újra lefutnak.
+
 ## 3. Részek
 
 | Rész | Tartalom |
