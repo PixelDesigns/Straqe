@@ -1,0 +1,11 @@
+{
+    "tree": [
+        {
+            "id": "crumb1",
+            "type": "breadcrumbs",
+            "settings": {},
+            "style": {}
+        }
+    ],
+    "media": {}
+}

@@ -1,0 +1,128 @@
+{
+    "tree": [
+        {
+            "id": "rep001",
+            "type": "repeater",
+            "tag": "ul",
+            "settings": {
+                "rows": {
+                    "dynamic": "fields.eredmenyek"
+                }
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "num001",
+                    "type": "heading",
+                    "tag": "h3",
+                    "settings": {
+                        "text": {
+                            "dynamic": "row.szam"
+                        }
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "txt001",
+                    "type": "text",
+                    "settings": {
+                        "text": "{row.szoveg} – {title}"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "img001",
+                    "type": "image",
+                    "settings": {
+                        "image": {
+                            "dynamic": "row.kep"
+                        }
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "rep002",
+            "type": "repeater",
+            "settings": {
+                "rows": {
+                    "dynamic": "fields.ures"
+                },
+                "empty": "Nincs <sor>"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "num002",
+                    "type": "heading",
+                    "settings": {
+                        "text": {
+                            "dynamic": "row.szam"
+                        }
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "rep003",
+            "type": "repeater",
+            "settings": {},
+            "style": {},
+            "children": [
+                {
+                    "id": "num003",
+                    "type": "heading",
+                    "settings": {
+                        "text": "Nincs kötve"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "rep004",
+            "type": "repeater",
+            "settings": {
+                "rows": {
+                    "dynamic": "title"
+                }
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "num004",
+                    "type": "heading",
+                    "settings": {
+                        "text": "Nem sorok"
+                    },
+                    "style": {}
+                }
+            ]
+        }
+    ],
+    "media": {
+        "01hzzzzzzzzzzzzzzzzzzzzzz1": {
+            "url": "/media/a.jpg",
+            "alt": "A kép",
+            "width": 800,
+            "height": 600,
+            "srcset": ""
+        }
+    },
+    "data": {
+        "title": {
+            "kind": "text",
+            "value": "Pék Kft."
+        },
+        "fields.eredmenyek": {
+            "kind": "rows",
+            "value": "[{\"row.szam\":{\"kind\":\"text\",\"value\":\"120 <db>\"},\"row.szoveg\":{\"kind\":\"text\",\"value\":\"elégedett ügyfél\"},\"row.kep\":{\"kind\":\"media\",\"value\":\"01hzzzzzzzzzzzzzzzzzzzzzz1\"}},{\"row.szam\":{\"kind\":\"text\",\"value\":\"15 év\"},\"row.szoveg\":{\"kind\":\"text\",\"value\":\"\"},\"row.kep\":{\"kind\":\"media\",\"value\":\"\"}}]"
+        },
+        "fields.ures": {
+            "kind": "rows",
+            "value": ""
+        }
+    }
+}

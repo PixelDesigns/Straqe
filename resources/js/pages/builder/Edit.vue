@@ -45,6 +45,7 @@ import { createBuilder, provideBuilder } from '@/composables/useBuilder';
 import type {
     Breakpoint,
     Frame,
+    QueryType,
     SavedSection,
     SectionTemplate,
     TemplateData,
@@ -87,13 +88,15 @@ const props = defineProps<{
     /** false: client mode (BUILDER.md 9.). */
     asDeveloper: boolean;
     queries: Record<string, QueryResult> | [];
-    queryTypes: { key: string; label: string }[];
+    queryTypes: QueryType[];
+    shownEntry: string | null;
     typeSources: Record<string, DynamicSource[]> | [];
     menus: { id: string; name: string; html: string }[];
     embeds: Record<string, { id: string; name: string; html: string }[]> | [];
     /** The language prefix of the entry's addresses ("/en") and its language switcher's list. */
     prefix: string;
     languages: string;
+    breadcrumbs: string;
     /** The social icons' list and the page the share element shares. */
     social: string;
     share: { url: string; title: string };
@@ -135,12 +138,14 @@ const builder = createBuilder(
             : null,
         queries: Array.isArray(props.queries) ? {} : props.queries,
         queryTypes: props.queryTypes,
+        shownEntry: props.shownEntry,
         typeSources: Array.isArray(props.typeSources) ? {} : props.typeSources,
         menus: props.menus,
         embeds: Array.isArray(props.embeds) ? {} : props.embeds,
         locale: props.entry.locale,
         prefix: props.prefix,
         languages: props.languages,
+        breadcrumbs: props.breadcrumbs,
         social: props.social,
         share: props.share,
     },

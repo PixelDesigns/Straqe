@@ -48,6 +48,7 @@ Blog, builder, forms, languages, comments, projects, services, shop and API are 
 - Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
 - Reusable components and sections, templates for headers, footers, content types and shop pages
 - Gallery with a lightbox, icons on buttons, captions, overlays and video backgrounds; data of an entry inside any text ("From {fields.price}")
+- Lists of entries anywhere: related or hand-picked ones, filtered and ordered by fields, with page numbers or a "Load more" button; breadcrumbs; the rows of a repeater field in a template
 - Privacy by default: consent for every measuring code, a list of cookies and processors for the notice, retention limits, encrypted backups
 - Popups with rules of their own: where, when (delay, scroll, exit intent, any link), how often, on which device and between which dates
 - Mega menu, slide-in mobile menu, a header that changes on scrolling; slider with fade, endless turning, thumbnails and video; staggered, line-by-line and scroll-linked animations

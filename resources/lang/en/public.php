@@ -22,6 +22,7 @@ return [
     'view_help' => 'Opens the published page in a new tab.',
     'cache_cleared' => 'The cache has been emptied. The pages are made again on the next visit.',
     'pagination' => 'Pagination',
+    'load_more' => 'Load more',
     'required' => 'required',
     'lightbox' => 'Enlarged picture',
     'lightbox_close' => 'Close',

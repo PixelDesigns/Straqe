@@ -1,0 +1,26 @@
+{
+    "type": "repeater",
+    "group": "other",
+    "icon": "repeater",
+    "nestable": true,
+    "tags": [
+        "div",
+        "ul",
+        "ol",
+        "section"
+    ],
+    "defaultTag": "div",
+    "rows": "rows",
+    "settings": [
+        {
+            "key": "rows",
+            "type": "rows",
+            "client": false
+        },
+        {
+            "key": "empty",
+            "type": "text",
+            "default": ""
+        }
+    ]
+}

@@ -22,11 +22,12 @@ use App\Core\Settings\SiteTime;
  * Kinds: text (shown as text), html (cleaned rich text), media (a file id),
  * gallery (the file ids of a field of several, with commas),
  * url (an address for links), module (HTML drawn by a module, for its own
- * elements; TypeView).
+ * elements; TypeView), rows (the rows of a repeater field as JSON: a list
+ * of such maps with the keys "row.{sub-field}", for the repeater element).
  */
 final readonly class DynamicData
 {
-    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop)\.[a-z][a-z0-9_]{0,39})$/';
+    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop|row)\.[a-z][a-z0-9_]{0,39})$/';
 
     private const array TEXT_FIELDS = ['text', 'textarea', 'email', 'number', 'select', 'toggle', 'color', 'date', 'datetime', 'relation', 'terms', 'content_types'];
 
@@ -34,7 +35,7 @@ final readonly class DynamicData
 
     /**
      * @param  bool  $whole  false for one of a list
-     * @return list<array{key: string, label: string, kind: string}>
+     * @return list<array{key: string, label: string, kind: string, rows?: list<array{key: string, label: string, kind: string}>}>
      */
     public function sources(ContentType $type, bool $whole = true): array
     {
@@ -60,7 +61,13 @@ final readonly class DynamicData
         foreach ($type->fields as $field) {
             $kind = self::kind($field);
 
-            if ($kind !== null) {
+            if ($kind === 'rows') {
+                // What one row can show, for the elements inside the repeater element.
+                $sources[] = ['key' => "fields.{$field->key}", 'label' => $field->label, 'kind' => $kind, 'rows' => array_map(
+                    fn (FieldDefinition $sub): array => ['key' => "row.{$sub->key}", 'label' => (string) $sub->label, 'kind' => (string) self::kind($sub)],
+                    self::rowFields($field),
+                )];
+            } elseif ($kind !== null) {
                 $sources[] = ['key' => "fields.{$field->key}", 'label' => $field->label, 'kind' => $kind];
             }
         }
@@ -68,7 +75,7 @@ final readonly class DynamicData
         // What a module knows of it: the price of a product.
         $sources = [...$sources, ...($this->views->of($type->key)?->sources($whole) ?? [])];
 
-        /** @var list<array{key: string, label: string, kind: string}> */
+        /** @var list<array{key: string, label: string, kind: string, rows?: list<array{key: string, label: string, kind: string}>}> */
         return array_map(fn (array $source): array => [...$source, 'label' => (string) $source['label']], $sources);
     }
 
@@ -118,12 +125,85 @@ final readonly class DynamicData
             $field->type === 'richtext' => 'html',
             $field->type === 'media' => $field->isMultiple() ? 'gallery' : 'media',
             $field->type === 'url', $field->type === 'link' => 'url',
+            // A repeater with something to show in its rows.
+            $field->type === 'repeater' && self::rowFields($field) !== [] => 'rows',
             default => null,
         };
     }
 
+    /** @return list<FieldDefinition> the sub-fields of a repeater a row can show (no rows inside rows) */
+    private static function rowFields(FieldDefinition $field): array
+    {
+        return array_values(array_filter($field->fields, fn (FieldDefinition $sub): bool => $sub->type !== 'repeater' && self::kind($sub) !== null));
+    }
+
+    /**
+     * The file ids among the values of an entry, those inside the rows too.
+     *
+     * @param  array<string, array{kind: string, value: string}>  $values
+     * @return list<string>
+     */
+    public static function mediaIds(array $values): array
+    {
+        $ids = [];
+
+        foreach ($values as $value) {
+            if (in_array($value['kind'], ['media', 'gallery'], true)) {
+                array_push($ids, ...array_filter(explode(',', $value['value'])));
+            }
+
+            foreach ($value['kind'] === 'rows' ? self::rows($value['value']) : [] as $row) {
+                array_push($ids, ...self::mediaIds($row));
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The rows of a "rows" value, each like the values of an entry.
+     *
+     * @return list<array<string, array{kind: string, value: string}>>
+     */
+    public static function rows(string $json): array
+    {
+        $rows = $json === '' ? [] : json_decode($json, true);
+        $clean = [];
+
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $values = [];
+
+            foreach (is_array($row) ? $row : [] as $key => $value) {
+                if (is_string($key) && is_array($value) && is_string($value['kind'] ?? null) && is_string($value['value'] ?? null)) {
+                    $values[$key] = ['kind' => $value['kind'], 'value' => $value['value']];
+                }
+            }
+
+            $clean[] = $values;
+        }
+
+        return $clean;
+    }
+
     private function value(FieldDefinition $field, string $kind, mixed $value): string
     {
+        if ($kind === 'rows') {
+            $rows = [];
+
+            foreach (is_array($value) ? $value : [] as $row) {
+                $values = [];
+
+                foreach (self::rowFields($field) as $sub) {
+                    $subKind = (string) self::kind($sub);
+                    $values["row.{$sub->key}"] = ['kind' => $subKind, 'value' => $this->value($sub, $subKind, is_array($row) ? ($row[$sub->key] ?? null) : null)];
+                }
+
+                $rows[] = $values;
+            }
+
+            return $rows === [] ? '' : (string) json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
         return match (true) {
             // A date has no time zone, a date and time is stored in UTC.
             $field->type === 'date' => is_string($value) && strtotime($value) !== false ? date('Y. m. d.', (int) strtotime($value)) : '',

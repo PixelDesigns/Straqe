@@ -1,0 +1,1 @@
+{% if crumbs != "" %}<{{ tag }}{{ attrs }} data-separator="{{ s.separator }}" aria-label="{{ s.label }}"><ol class="b-crumbs">{% if s.show_home %}<li><a href="{% if prefix != "" %}{{ prefix }}{% else %}/{% endif %}">{{ s.home }}</a></li>{% endif %}{{ crumbs }}</ol></{{ tag }}>{% elsif editor %}<{{ tag }}{{ attrs }} data-empty></{{ tag }}>{% endif %}

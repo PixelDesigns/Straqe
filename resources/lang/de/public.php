@@ -22,6 +22,7 @@ return [
     'view_help' => 'Öffnet die veröffentlichte Seite in einem neuen Tab.',
     'cache_cleared' => 'Der Cache wurde geleert. Die Seiten werden beim nächsten Besuch neu erstellt.',
     'pagination' => 'Seitennavigation',
+    'load_more' => 'Mehr laden',
     'required' => 'erforderlich',
     'lightbox' => 'Vergrößertes Bild',
     'lightbox_close' => 'Schließen',

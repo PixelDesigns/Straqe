@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Rendering\Pages;
 
+use App\Content\Breadcrumbs;
 use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
 use App\Content\Models\Entry;
-use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Views\TypeViews;
@@ -42,7 +42,8 @@ final readonly class SeoHead
         private TypeViews $views,
     ) {}
 
-    public function forEntry(Entry $entry, ContentType $type): PageHead
+    /** @param int $number which page of the lists on it ("/oldal/2") */
+    public function forEntry(Entry $entry, ContentType $type, int $number = 1): PageHead
     {
         $seo = is_array($entry->seo) ? $entry->seo : [];
         $isHome = $this->pages->isHome($entry);
@@ -72,6 +73,22 @@ final readonly class SeoHead
         // A product with its price, from its module.
         $own = $this->views->of($type->key)?->schema($entry, $url, fn (string $address): string => str_starts_with($address, 'http') ? $address : $this->absolute($address));
         $graph = $own === null ? $graph : [...$graph, $own];
+
+        // A later page of its lists is a page of its own, like those of an archive.
+        if ($number > 1) {
+            return new PageHead(
+                title: $this->withSiteName("{$entry->title} ({$number}.)", false),
+                description: $description,
+                canonical: $this->absolute(rtrim($path, '/').'/'.ListPages::NUMBER.'/'.$number),
+                noindex: ($seo['noindex'] ?? false) === true || $this->hidden(),
+                type: 'website',
+                image: $image,
+                schema: $this->site(),
+                feed: $this->feed(),
+                locale: $this->locale(),
+                siteName: $this->settings->string('site.name'),
+            );
+        }
 
         return new PageHead(
             title: self::text($seo['title'] ?? null) ?: $this->withSiteName($entry->title, $isHome),
@@ -185,26 +202,14 @@ final readonly class SeoHead
     /** @return array<string, mixed> home, the type's archive, the parents, the entry */
     private function breadcrumbs(Entry $entry, ContentType $type, string $url): array
     {
-        $items = [['name' => $this->settings->string('site.name'), 'url' => $this->absolute($this->urls->to('/'))]];
-
-        $archive = $this->urls->archive($type, $entry->locale);
-
-        if ($archive !== null) {
-            $items[] = ['name' => $type->plural, 'url' => $this->absolute($archive)];
-        }
-
-        $parents = [];
-
-        for ($parent = $entry->parent; $parent !== null && count($parents) < 10; $parent = $parent->parent) {
-            // A draft above it is nobody's business.
-            if ($parent->status !== EntryStatus::Published || ($parent->password ?? '') !== '') {
-                continue;
-            }
-
-            array_unshift($parents, ['name' => $parent->title, 'url' => $this->absolute((string) $this->urls->entry($parent))]);
-        }
-
-        $items = [...$items, ...$parents, ['name' => $entry->title, 'url' => $url]];
+        // The same way the breadcrumbs element shows (Content\Breadcrumbs), with whole addresses.
+        $above = array_slice(app(Breadcrumbs::class)->of($entry, $type), 0, -1);
+        $items = [
+            ['name' => $this->settings->string('site.name'), 'url' => $this->absolute($this->urls->to('/'))],
+            ...array_map(fn (array $item): array => ['name' => $item['name'], 'url' => $this->absolute($item['url'])], $above),
+            // The page itself under the address it was asked for.
+            ['name' => $entry->title, 'url' => $url],
+        ];
 
         return [
             '@type' => 'BreadcrumbList',

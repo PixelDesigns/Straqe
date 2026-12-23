@@ -42,6 +42,10 @@ return [
         'bad_setting' => 'the setting “:key” is faulty (its key, type or options).',
         'bad_template' => 'template.liquid is faulty: :error',
     ],
+    'breadcrumbs' => [
+        'sample_parent' => 'Parent page',
+        'sample_page' => 'Title of the page',
+    ],
     'dynamic' => [
         'title' => 'Title',
         'url' => 'Web address',

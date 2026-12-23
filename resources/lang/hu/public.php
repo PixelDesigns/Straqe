@@ -21,6 +21,7 @@ return [
     'view_help' => 'A közzétett oldal megnyitása új lapon.',
     'cache_cleared' => 'A gyorsítótár kiürült. Az oldalak a következő látogatáskor újra elkészülnek.',
     'pagination' => 'Lapozás',
+    'load_more' => 'Több betöltése',
     'required' => 'kötelező',
     'lightbox' => 'Kép nagyban',
     'lightbox_close' => 'Bezárás',

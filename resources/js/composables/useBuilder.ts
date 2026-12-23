@@ -64,6 +64,12 @@ export type TemplateData = {
     data: Record<string, DynamicValue>;
 };
 
+export type QueryType = {
+    key: string;
+    label: string;
+    fields?: { key: string; label: string; type: string }[];
+};
+
 export type SectionData = {
     /** Trees of the global sections the page shows, by entry id. */
     sections: Record<string, BuilderNode[]>;
@@ -73,8 +79,10 @@ export type SectionData = {
     template?: TemplateData | null;
     /** The results of the lists, by element id (QueryRunner on the server). */
     queries?: Record<string, QueryResult>;
-    /** The types a list element can list. */
-    queryTypes?: { key: string; label: string }[];
+    /** The types a list element can list, with the fields it can filter and order by. */
+    queryTypes?: QueryType[];
+    /** The entry the canvas shows, for the lists of related entries. */
+    shownEntry?: string | null;
     /** What an entry of each type can show: the bindings inside a list. */
     typeSources?: Record<string, DynamicSource[]>;
     /** Every menu of the site, with its list drawn by the server (MenuMarkup). */
@@ -86,6 +94,8 @@ export type SectionData = {
     prefix?: string;
     /** The language switcher's list for this page, drawn by the server. */
     languages?: string;
+    /** The items of the breadcrumbs element for the page the canvas shows. */
+    breadcrumbs?: string;
     /** The social icons' list and the page the share element shares. */
     social?: string;
     share?: { url: string; title: string };
@@ -752,6 +762,8 @@ export function createBuilder(
                 : result.data.data;
             Object.assign(sections, result.data.sections);
             Object.assign(media, result.data.media);
+            // The lists of related entries follow the sample.
+            void refreshQueries();
         }
     }
 
@@ -791,6 +803,7 @@ export function createBuilder(
         }>('POST', urls.builderQueries, {
             blocks: toPlain(tree.value),
             template: template?.entryId ?? '',
+            entry: template?.sampleId ?? sectionData.shownEntry ?? '',
             locale: sectionData.locale ?? '',
         });
 
@@ -810,6 +823,22 @@ export function createBuilder(
 
         while (found?.parent) {
             const parent = found.parent;
+            const rows = elementsByType[parent.type]?.rows;
+
+            if (rows) {
+                // Inside a repeater element: what one row can show, beside what is around it.
+                const around =
+                    sourcesInside(parent.id) ?? template?.sources ?? [];
+                const bound = parent.settings[rows] as
+                    | { dynamic?: string }
+                    | undefined;
+
+                return [
+                    ...(around.find((source) => source.key === bound?.dynamic)
+                        ?.rows ?? []),
+                    ...around,
+                ];
+            }
 
             if (elementsByType[parent.type]?.loop) {
                 const query = parent.settings.query as
@@ -907,6 +936,7 @@ export function createBuilder(
         /** The language of the page, not of the admin around it. */
         locale: sectionData.locale ?? '',
         languageMarkup: sectionData.languages ?? '',
+        breadcrumbMarkup: sectionData.breadcrumbs ?? '',
         socialMarkup: sectionData.social ?? '',
         share: sectionData.share ?? { url: '', title: '' },
         queryTypes,

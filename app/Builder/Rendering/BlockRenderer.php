@@ -7,6 +7,7 @@ namespace App\Builder\Rendering;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Elements\Icons;
+use App\Builder\Templates\DynamicData;
 use App\Core\Language\LocalizedText;
 
 /**
@@ -23,7 +24,7 @@ final readonly class BlockRenderer
     public const string CONTENT = '@content';
 
     /** Data named inside a text; the keys are those of DynamicData::KEY. */
-    private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop)\.[a-z][a-z0-9_]{0,39})\}/';
+    private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|row)\.[a-z][a-z0-9_]{0,39})\}/';
 
     public function __construct(private ElementRegistry $elements, private TemplateRenderer $templates) {}
 
@@ -69,6 +70,7 @@ final readonly class BlockRenderer
             'lang' => substr($context->locale, 0, 2),
             'languages' => $context->languages,
             'social' => $context->social,
+            'crumbs' => $context->breadcrumbs,
             'share_url' => $context->share['url'],
             'share_title' => $context->share['title'],
             'tag' => $tag,
@@ -76,12 +78,43 @@ final readonly class BlockRenderer
             's' => $this->settings($definition, $settings, $context),
             'children' => match (true) {
                 $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
+                $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
                 $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
                 $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
                 $definition->nestable => $this->render($children, $context, $within),
                 default => '',
             },
         ]);
+    }
+
+    /**
+     * The children once for every row of the repeater field the element is
+     * bound to: the row's data beside that of the entry; a note when there
+     * is no row.
+     *
+     * @param  list<array<string, mixed>>  $children
+     * @param  array<string, mixed>  $settings
+     * @param  list<string>  $within
+     */
+    private function rows(mixed $bound, array $children, array $settings, RenderContext $context, array $within): string
+    {
+        $key = is_array($bound) && is_string($bound['dynamic'] ?? null) ? $bound['dynamic'] : '';
+        $data = $context->data[$key] ?? null;
+        $rows = $data !== null && $data['kind'] === 'rows' ? DynamicData::rows($data['value']) : [];
+
+        if ($rows === []) {
+            $empty = is_string($settings['empty'] ?? null) ? $settings['empty'] : '';
+
+            return $empty === '' ? '' : '<p class="b-query-empty">'.Html::escape($empty).'</p>';
+        }
+
+        $html = '';
+
+        foreach ($rows as $row) {
+            $html .= $this->render($children, $context->withData([...$context->data, ...$row]), $within);
+        }
+
+        return $html;
     }
 
     /**
@@ -114,7 +147,8 @@ final readonly class BlockRenderer
         }
 
         if (count($query['links']) > 1) {
-            $html .= '<nav class="b-pagination" aria-label="'.Html::escape($query['label']).'">';
+            $more = $query['more'] ?? '';
+            $html .= '<nav class="b-pagination" aria-label="'.Html::escape($query['label']).'"'.($more === '' ? '' : ' data-cms-more="'.Html::escape($more).'"').'>';
 
             foreach ($query['links'] as $link) {
                 $html .= $link['current']
@@ -189,6 +223,8 @@ final readonly class BlockRenderer
                 'entry' => is_string($value) ? $value : null,
                 // Run by the server before drawing (RenderContext::$queries).
                 'query' => null,
+                // Only names the field whose rows repeat the children.
+                'rows' => null,
                 // Drawn by the server before the page (MenuMarkup).
                 'menu' => is_string($value) ? ($context->menus[$value] ?? '') : '',
                 // Drawn by its module (EmbedMarkup); nothing when the module is off.

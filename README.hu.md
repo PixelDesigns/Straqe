@@ -44,6 +44,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 - Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
 - Galéria képnagyítóval, ikon a gombon, képaláírás, átfedés és videó a háttérben; a bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”)
+- Bejegyzéslista bárhol: kapcsolódó vagy kézzel válogatott bejegyzések, szűrés és rendezés mező szerint, oldalszámokkal vagy „Több betöltése” gombbal; morzsamenü; ismétlődő mező sorai a sablonban
 - Adatvédelem alapból: minden mérőkód hozzájáruláshoz kötött, sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
 - Felugró ablakok saját szabályokkal: hol, mikor (késleltetve, görgetésre, kilépési szándékra, bármely hivatkozásról), milyen gyakran, melyik eszközön és mettől meddig
 - Megamenü, beúszó mobilmenü, görgetésre változó fejléc; diavetítő áttűnéssel, végtelenített lapozással, bélyegképekkel és videóval; egymás utáni, soronkénti és görgetéshez kötött animációk

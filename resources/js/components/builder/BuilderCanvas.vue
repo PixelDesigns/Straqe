@@ -112,6 +112,7 @@ function paint(): void {
             embeds: builder.embedMarkup,
             prefix: builder.prefix,
             languages: builder.languageMarkup,
+            breadcrumbs: builder.breadcrumbMarkup,
             social: builder.socialMarkup,
             share: builder.share,
             locale: builder.locale,

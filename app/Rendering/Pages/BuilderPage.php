@@ -13,6 +13,7 @@ use App\Builder\Rendering\BlockRenderer;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\RenderContext;
 use App\Builder\Styles\StyleCompiler;
+use App\Builder\Templates\BreadcrumbMarkup;
 use App\Builder\Templates\DynamicData;
 use App\Builder\Templates\EmbedMarkup;
 use App\Builder\Templates\FaqSchema;
@@ -108,7 +109,8 @@ final readonly class BuilderPage
             /** @var list<array<string, mixed>> $main */
             $main = $template->blocks ?? [];
 
-            return $this->compose('page', $path, $main, null, [], null, false, $fallback);
+            // Its name, for a title bound in the template and for the breadcrumbs.
+            return $this->compose('page', $path, $main, null, ['title' => ['kind' => 'text', 'value' => $module->title]], null, false, $fallback);
         } finally {
             $pages->show(null);
         }
@@ -144,16 +146,12 @@ final readonly class BuilderPage
             ...($own === null ? [] : [BuilderSections::CONTENT => $own]),
         ];
         $everything = [...$all, ...array_merge([], ...array_values($sections))];
-        $queries = $this->queries->run($everything, $list);
+        $queries = $this->queries->run($everything, $list, $entry);
         $bound = [$data, ...array_merge([], ...array_column($queries, 'items'))];
         $mediaIds = BlockTree::mediaIds($everything);
 
         foreach ($bound as $values) {
-            foreach ($values as $value) {
-                if (in_array($value['kind'], ['media', 'gallery'], true) && $value['value'] !== '') {
-                    array_push($mediaIds, ...explode(',', $value['value']));
-                }
-            }
+            array_push($mediaIds, ...DynamicData::mediaIds($values));
         }
 
         $media = $this->media->forIds(array_values(array_unique($mediaIds)));
@@ -162,10 +160,13 @@ final readonly class BuilderPage
         $context = new RenderContext($media, classes: $this->classes->names(), sections: $sections, data: $data, queries: $queries, menus: $menus, embeds: $embeds,
             prefix: app(PublicUrls::class)->prefix(), languages: app(LanguageMarkup::class)->render($entry, $list->versions ?? []),
             social: app(SocialMarkup::class)->render(), share: ShareTarget::of($path, $entry?->title),
-            locale: app(Locales::class)->current(), now: $now = app(SiteTime::class)->toInput(now()));
+            locale: app(Locales::class)->current(), now: $now = app(SiteTime::class)->toInput(now()),
+            breadcrumbs: app(BreadcrumbMarkup::class)->render($entry, $data['title']['value'] ?? null));
 
-        // A date condition that flips later: the stored pages go then (M12.3).
+        // A date condition that flips later: the stored pages go then (M12.3). So does a list by "today".
         $flips = Conditions::nextChange([...$all, ...array_merge([], ...array_values($sections))], $now);
+        $midnight = $this->queries->nextChange($everything);
+        $flips = $midnight !== null && ($flips === null || strcmp($midnight, $flips) < 0) ? $midnight : $flips;
 
         if ($flips !== null) {
             app(PageCache::class)->expireAt($flips);

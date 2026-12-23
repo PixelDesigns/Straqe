@@ -12,7 +12,12 @@ import {
     isElementId,
     safeHref as safeHrefOf,
 } from './html';
-import type { BuilderNode, ElementDefinition, RenderContext } from './types';
+import type {
+    BuilderNode,
+    DynamicValue,
+    ElementDefinition,
+    RenderContext,
+} from './types';
 
 /**
  * The element tree as HTML, step by step like
@@ -87,7 +92,7 @@ export function dynamic(
 
 /** Data named inside a text; the same pattern as BlockRenderer::TOKEN. */
 export const TOKEN =
-    /\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop)\.[a-z][a-z0-9_]{0,39})\}/g;
+    /\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|row)\.[a-z][a-z0-9_]{0,39})\}/g;
 
 /** Like BlockRenderer::tokens(): {title}, {fields.price} inside a text. */
 export function tokens(
@@ -151,6 +156,7 @@ export function renderNode(
         lang: (context.locale ?? '').slice(0, 2),
         languages: context.languages ?? '',
         social: context.social ?? '',
+        crumbs: context.breadcrumbs ?? '',
         share_url: context.share?.url ?? '',
         share_title: context.share?.title ?? '',
         tag,
@@ -158,17 +164,25 @@ export function renderNode(
         s: prepareSettings(definition, settings, context),
         children: definition.loop
             ? loop(node.id, children, settings, context, within)
-            : definition.embeds
-              ? embedded(
-                    definition.embeds === CONTENT
-                        ? CONTENT
-                        : settings[definition.embeds],
+            : definition.rows
+              ? rows(
+                    settings[definition.rows],
+                    children,
+                    settings,
                     context,
                     within,
                 )
-              : definition.nestable
-                ? renderTree(children, context, within)
-                : '',
+              : definition.embeds
+                ? embedded(
+                      definition.embeds === CONTENT
+                          ? CONTENT
+                          : settings[definition.embeds],
+                      context,
+                      within,
+                  )
+                : definition.nestable
+                  ? renderTree(children, context, within)
+                  : '',
     }) as string;
 }
 
@@ -201,7 +215,8 @@ function loop(
     }
 
     if (query.links.length > 1) {
-        html += `<nav class="b-pagination" aria-label="${escapeHtml(query.label)}">`;
+        const more = query.more ?? '';
+        html += `<nav class="b-pagination" aria-label="${escapeHtml(query.label)}"${more === '' ? '' : ` data-cms-more="${escapeHtml(more)}"`}>`;
 
         for (const link of query.links) {
             html += link.current
@@ -210,6 +225,75 @@ function loop(
         }
 
         html += '</nav>';
+    }
+
+    return html;
+}
+
+/** Like DynamicData::rows(): the rows of a "rows" value, each like the values of an entry. */
+export function rowsOf(json: string): Record<string, DynamicValue>[] {
+    let parsed: unknown = [];
+
+    try {
+        parsed = json === '' ? [] : JSON.parse(json);
+    } catch {
+        return [];
+    }
+
+    return (Array.isArray(parsed) ? parsed : []).map((row: unknown) => {
+        const values: Record<string, DynamicValue> = {};
+
+        for (const [key, value] of Object.entries(isRecord(row) ? row : {})) {
+            if (
+                isRecord(value) &&
+                typeof value.kind === 'string' &&
+                typeof value.value === 'string'
+            ) {
+                values[key] = {
+                    kind: value.kind as DynamicValue['kind'],
+                    value: value.value,
+                };
+            }
+        }
+
+        return values;
+    });
+}
+
+/**
+ * Like BlockRenderer::rows(): the children once for every row of the
+ * repeater field the element is bound to, the row's data beside the entry's.
+ */
+function rows(
+    bound: unknown,
+    children: BuilderNode[],
+    settings: Record<string, unknown>,
+    context: RenderContext,
+    within: string[],
+): string {
+    const key =
+        isRecord(bound) && typeof bound.dynamic === 'string'
+            ? bound.dynamic
+            : '';
+    const data = context.data?.[key];
+    const found = data && data.kind === 'rows' ? rowsOf(data.value) : [];
+
+    if (found.length === 0) {
+        const empty = typeof settings.empty === 'string' ? settings.empty : '';
+
+        return empty === ''
+            ? ''
+            : `<p class="b-query-empty">${escapeHtml(empty)}</p>`;
+    }
+
+    let html = '';
+
+    for (const row of found) {
+        html += renderTree(
+            children,
+            { ...context, data: { ...context.data, ...row } },
+            within,
+        );
     }
 
     return html;

@@ -279,6 +279,20 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Paritás:** `71-gallery`, `72-tokens`.
 - **Hátravan az M17.3-ból:** látható morzsamenü; bejegyzéslista (aktuális kihagyása, kapcsolódók, kézi válogatás, mező szerinti szűrés és rendezés, lapozás és „Több betöltése”); ismétlődő mező sorai a sablonban.
 
+
+## 12i. Morzsamenü, bejegyzéslista, ismétlődő mező (M17.3 második fele, D-135)
+
+- **Morzsamenü** (`breadcrumbs`): `nav` + `ol`, az utolsó tétel `aria-current="page"`. Beállítások: a kezdőlap mutatása és neve, elválasztó (`data-separator`, CSS-ből, a felolvasó nem olvassa fel), felirat. Az út: kezdőlap → a típus archívuma (ha van) → a közzétett szülőoldalak → az oldal; listánál a lista neve, modul-oldalnál (kosár) a modul címe. A vásznon a szerkesztett oldal útja látszik, ahol nincs oldal (fejléc), ott minta.
+- **Bejegyzéslista**, új beállítások (`QueryExtras.vue`, `QueryRunner`, `BlockValidator::query`; mentéskor csak az kerül a fába, ami mond valamit):
+  - `exclude_current`, `related`: a megnyitott bejegyzéshez képest; a vásznon a szerkesztett oldal vagy a sablon mintája az.
+  - `pick` (legfeljebb 50) és az `order: picked`.
+  - `filters` (legfeljebb 5): `{field, op, value}`, `op`: `is`, `not`, `gt`, `gte`, `lt`, `lte`; csak indexelt mező. Szám és dátum hasonlítható, szöveg és választó csak egyezik vagy nem. Dátum: `ÉÉÉÉ-HH-NN` vagy `today`.
+  - `order: field | field_desc` + `order_field` (indexelt mező).
+  - `paginate` bármely forrásnál, `more` a „Több betöltése” gombhoz.
+- **Lapozás:** `/{oldal címe}/oldal/{n}` (`PageController::numberedPage`, `ListPages::NUMBER`); a kezdőlapon `/oldal/2`. Jelszavas oldalnak nincs számozott oldala.
+- **Ismétlődő mező** (`repeater`): a `rows` beállítása csak köthető (`{"dynamic": "fields.eredmenyek"}`); a gyerekei soronként ismétlődnek, a sor adatai `row.{almező}` kulcson érhetők el, szövegben is (`{row.szam}`). Üres mezőnél az „üres” szöveg látszik.
+- **Paritás:** `73-breadcrumbs`, `74-breadcrumbs-home`, `75-list-more`, `76-repeater`.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

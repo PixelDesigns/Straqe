@@ -348,8 +348,15 @@ class EntryController
             $list->search($query, $search);
         }
 
+        // The titles of entries already chosen (a list's hand-picked ones), by their ids.
+        $ids = array_slice(array_values(array_filter($request->array('ids'), is_string(...))), 0, 50);
+
+        if ($ids !== []) {
+            $query->whereKey($ids);
+        }
+
         return response()->json([
-            'entries' => $query->orderByDesc('updated_at')->limit(20)->get(['id', 'title', 'type'])
+            'entries' => $query->orderByDesc('updated_at')->limit($ids === [] ? 20 : 50)->get(['id', 'title', 'type'])
                 ->map(fn (Entry $entry): array => [...$form->option($entry), 'url' => route('content.edit', [$entry->type, $entry->id], false)]),
         ]);
     }

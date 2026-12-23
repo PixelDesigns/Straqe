@@ -24,12 +24,15 @@ final readonly class ListPages
 {
     public const string SEARCH = '/kereses';
 
+    /** The part of an address before a page number: "/hirek/oldal/2". */
+    public const string NUMBER = 'oldal';
+
     public function __construct(private SchemaRepository $schema, private Locales $locales, private PublicUrls $urls, private ListPrefixes $lists, private TypeViews $views) {}
 
     /** @return array{0: string, 1: int}|null the address without the page number, and the page */
     public static function split(string $path): ?array
     {
-        if (preg_match('#^(.*?)/oldal/([1-9][0-9]{0,3})$#', $path, $match) === 1) {
+        if (preg_match('#^(.*?)/'.self::NUMBER.'/([1-9][0-9]{0,3})$#', $path, $match) === 1) {
             return [$match[1] === '' ? '/' : $match[1], (int) $match[2]];
         }
 

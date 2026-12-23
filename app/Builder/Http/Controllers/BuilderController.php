@@ -14,6 +14,7 @@ use App\Builder\Design\StyleClasses;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Media\VideoPoster;
+use App\Builder\Templates\BreadcrumbMarkup;
 use App\Builder\Templates\DynamicData;
 use App\Builder\Templates\EmbedMarkup;
 use App\Builder\Templates\LanguageMarkup;
@@ -32,6 +33,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
+use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
@@ -88,7 +90,9 @@ class BuilderController
             ? ($autosave->snapshot['blocks'] ?? [])
             : null;
         $content = $sample['content'];
-        $queryResults = $locales->drawing(fn (): array => app(QueryRunner::class)->run([...$blocks, ...($autosaved ?? []), ...$frameBlocks], $preview->archive($entry)['list'] ?? null));
+        // "Related" and "without this one" are about the entry the canvas shows: the sample of a template, or the page itself.
+        $shown = $sample['id'] !== null ? Entry::query()->find($sample['id']) : ($contentType->access === null ? $entry : null);
+        $queryResults = $locales->drawing(fn (): array => app(QueryRunner::class)->run([...$blocks, ...($autosaved ?? []), ...$frameBlocks], $preview->archive($entry)['list'] ?? null, $shown));
         $embedded = [
             ...$sections->treesFor([...$blocks, ...$frameBlocks, ...($autosaved ?? []), ...$content]),
             ...($template === null ? [] : [BuilderSections::CONTENT => $content]),
@@ -109,6 +113,8 @@ class BuilderController
             // The languages a display condition can name (M12.3).
             'siteLocales' => app(Locales::class)->options(),
             'languages' => $locales->drawing(fn (): string => app(LanguageMarkup::class)->render($entry)),
+            // The way to the page the canvas shows; a sample where it shows none (a header on its own).
+            'breadcrumbs' => $locales->drawing(fn (): string => $shown === null ? app(BreadcrumbMarkup::class)->sample() : app(BreadcrumbMarkup::class)->render($shown)),
             // On the canvas an empty list says where the profiles are set.
             'social' => ($social = $locales->drawing(fn (): string => app(SocialMarkup::class)->render())) !== '' ? $social : '<p class="b-social-empty">'.e(__('core.social.empty')).'</p>',
             'share' => ShareTarget::of(app(PublicUrls::class)->entry($entry), $entry->title),
@@ -129,6 +135,7 @@ class BuilderController
             // The lists of the page, run once here; the canvas asks again when they change.
             'queries' => (object) $queryResults,
             'queryTypes' => $asDeveloper ? $this->queryTypes() : [],
+            'shownEntry' => $shown?->id,
             'typeSources' => $asDeveloper ? (object) $this->typeSources() : (object) [],
             // Every menu, drawn for this page's address: the menu element only puts it in place.
             'menus' => $locales->drawing(fn (): array => $this->menus($entry)),
@@ -265,7 +272,10 @@ class BuilderController
         app(Locales::class)->use($request->string('locale')->toString());
         $template = $request->string('template')->toString();
         $entry = $template === '' ? null : Entry::query()->where('type', BuilderSections::TYPE_TEMPLATE)->find($template);
-        $results = app(Locales::class)->drawing(fn (): array => $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null)));
+        $shownId = $request->string('entry')->toString();
+        // The entry the canvas shows, for the related lists; only what a visitor could see comes back.
+        $shown = $shownId === '' ? null : Entry::query()->whereNot('status', EntryStatus::Trash)->find($shownId);
+        $results = app(Locales::class)->drawing(fn (): array => $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null), $shown));
 
         return response()->json([
             'queries' => (object) $results,
@@ -292,12 +302,20 @@ class BuilderController
         return array_values(array_unique($ids));
     }
 
-    /** @return list<array{key: string, label: string}> the types a list element can list */
+    /** @return list<array{key: string, label: string, fields: list<array{key: string, label: string, type: string}>}> the types a list element can list, with the fields a list can filter and order by */
     private function queryTypes(): array
     {
         $types = array_filter(app(SchemaRepository::class)->get()->types, fn (ContentType $type): bool => $type->public && $type->access === null);
 
-        return array_values(array_map(fn (ContentType $type): array => ['key' => $type->key, 'label' => $type->plural], $types));
+        return array_values(array_map(fn (ContentType $type): array => [
+            'key' => $type->key,
+            'label' => $type->plural,
+            'fields' => array_map(
+                fn (string $key, FieldDefinition $field): array => ['key' => $key, 'label' => (string) $field->label, 'type' => $field->type],
+                array_keys($type->indexedFields()),
+                array_values($type->indexedFields()),
+            ),
+        ], $types));
     }
 
     /** @return array<string, list<array{key: string, label: string, kind: string}>> what an entry of each type can show, for the bindings inside a list */
@@ -342,7 +360,7 @@ class BuilderController
      */
     private static function boundMedia(array $data): array
     {
-        return array_values(array_filter(array_merge([], ...array_values(array_map(fn (array $value): array => in_array($value['kind'], ['media', 'gallery'], true) ? explode(',', $value['value']) : [], $data)))));
+        return array_values(array_unique(DynamicData::mediaIds($data)));
     }
 
     /** The tree of a global section picked in the builder, with what it shows. */

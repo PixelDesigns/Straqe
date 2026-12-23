@@ -51,6 +51,8 @@ export type RenderContext = {
     languages?: string;
     /** The social icons' list, drawn by the server (SocialMarkup). */
     social?: string;
+    /** The items of the breadcrumbs element after the home page (BreadcrumbMarkup). */
+    breadcrumbs?: string;
     /** The page shared by the share element, both URL-encoded. */
     share?: { url: string; title: string };
     /** The language drawn, for the language conditions. */
@@ -65,16 +67,43 @@ export type QueryResult = {
     empty: boolean;
     links: { label: string; url: string; current: boolean }[];
     label: string;
+    /** The name of the "load more" button that stands for the page numbers, '' for none. */
+    more?: string;
 };
 
 /** The settings of a list element: what to list, in which order, how many. */
 export type QuerySettings = {
     /** A content type, or "current": the entries of the archive or search page. */
     source: string;
-    order: 'newest' | 'oldest' | 'title' | 'title_desc';
+    order:
+        | 'newest'
+        | 'oldest'
+        | 'title'
+        | 'title_desc'
+        | 'field'
+        | 'field_desc'
+        | 'picked';
     limit: number;
     paginate: boolean;
     terms?: string[];
+    /** A "load more" button instead of the page numbers. */
+    more?: boolean;
+    /** Without the entry the page shows. */
+    exclude_current?: boolean;
+    /** Only those that share a term with the entry the page shows. */
+    related?: boolean;
+    /** Hand-picked entries. */
+    pick?: string[];
+    /** By indexed fields; the value of a date may be "today". */
+    filters?: QueryFilter[];
+    /** The indexed field of the "field" orders. */
+    order_field?: string;
+};
+
+export type QueryFilter = {
+    field: string;
+    op: 'is' | 'not' | 'gt' | 'gte' | 'lt' | 'lte';
+    value: string;
 };
 
 export type DynamicKind =
@@ -83,10 +112,18 @@ export type DynamicKind =
     | 'media'
     | 'gallery'
     | 'url'
-    | 'module';
+    | 'module'
+    /** The rows of a repeater field as JSON: a list of maps like an entry's values, with "row.*" keys. */
+    | 'rows';
 export type DynamicValue = { kind: DynamicKind; value: string };
 /** One thing of an entry a template can show, for the picker. */
-export type DynamicSource = { key: string; label: string; kind: DynamicKind };
+export type DynamicSource = {
+    key: string;
+    label: string;
+    kind: DynamicKind;
+    /** Of a repeater field: what one of its rows can show. */
+    rows?: DynamicSource[];
+};
 
 export type SettingDefinition = {
     key: string;
@@ -106,7 +143,8 @@ export type SettingDefinition = {
         | 'query'
         | 'menu'
         | 'embed'
-        | 'module';
+        | 'module'
+        | 'rows';
     options?: string[];
     /** For "embed": what kind a module draws (a "form"); for "module": the key of its data. */
     source?: string;
@@ -146,6 +184,8 @@ export type ElementDefinition = {
     starter?: StarterNode[];
     /** Repeats its children for every entry of its query (the list element). */
     loop?: boolean;
+    /** Key of the setting bound to a repeater field: the children repeat for its rows. */
+    rows?: string;
     label?: string | null;
     template: string;
     css: string;

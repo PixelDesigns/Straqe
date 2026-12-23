@@ -32,7 +32,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 final class BlockValidator
 {
     /** Setting types that can show a value of the entry (DynamicData). */
-    private const array DYNAMIC_TYPES = ['text', 'textarea', 'richtext', 'media', 'gallery', 'link'];
+    private const array DYNAMIC_TYPES = ['text', 'textarea', 'richtext', 'media', 'gallery', 'link', 'rows'];
 
     /** As many pictures as a gallery may hold. */
     public const int MAX_GALLERY = 100;
@@ -356,10 +356,12 @@ final class BlockValidator
 
     /**
      * What a list element lists (QueryRunner): a content type or this page's
-     * entries, an order, how many, page numbers, terms.
+     * entries, an order, how many, page numbers, terms; and only where set:
+     * a "load more" button, without the entry shown, related ones, picked
+     * entries, filters and an order by an indexed field.
      *
      * @param  array<mixed>  $value
-     * @return array{source: string, order: string, limit: int, paginate: bool, terms?: list<string>}|null
+     * @return array<string, mixed>|null
      */
     private static function query(array $value): ?array
     {
@@ -377,8 +379,53 @@ final class BlockValidator
             'paginate' => ($value['paginate'] ?? false) === true,
         ];
 
-        /** @var list<string> $terms */
-        return $terms === [] ? $query : [...$query, 'terms' => array_slice($terms, 0, 20)];
+        if ($terms !== []) {
+            $query['terms'] = array_slice($terms, 0, 20);
+        }
+
+        foreach (['more', 'exclude_current', 'related'] as $flag) {
+            if (($value[$flag] ?? false) === true && ($flag !== 'more' || $query['paginate'])) {
+                $query[$flag] = true;
+            }
+        }
+
+        $picked = array_values(array_unique(array_filter(is_array($value['pick'] ?? null) ? $value['pick'] : [], fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1)));
+
+        if ($picked !== []) {
+            $query['pick'] = array_slice($picked, 0, QueryRunner::MAX_PICKED);
+        }
+
+        $field = '/^[a-z][a-z0-9_]{0,39}(\.[a-z][a-z0-9_]{0,39}){0,3}$/';
+        $filters = [];
+
+        foreach (is_array($value['filters'] ?? null) ? $value['filters'] : [] as $filter) {
+            if (is_array($filter) && is_string($filter['field'] ?? null) && preg_match($field, $filter['field']) === 1 && is_scalar($filter['value'] ?? null) && trim((string) $filter['value']) !== '') {
+                $filters[] = [
+                    'field' => $filter['field'],
+                    'op' => in_array($filter['op'] ?? null, QueryRunner::OPERATORS, true) ? (string) $filter['op'] : 'is',
+                    'value' => mb_substr(trim((string) $filter['value']), 0, 100),
+                ];
+            }
+        }
+
+        if ($filters !== []) {
+            $query['filters'] = array_slice($filters, 0, QueryRunner::MAX_FILTERS);
+        }
+
+        // An order that needs something the query does not have falls back to the newest.
+        if (in_array($query['order'], ['field', 'field_desc'], true)) {
+            if (is_string($value['order_field'] ?? null) && preg_match($field, $value['order_field']) === 1) {
+                $query['order_field'] = $value['order_field'];
+            } else {
+                $query['order'] = 'newest';
+            }
+        }
+
+        if ($query['order'] === 'picked' && $picked === []) {
+            $query['order'] = 'newest';
+        }
+
+        return $query;
     }
 
     /** @param list<string> $types */

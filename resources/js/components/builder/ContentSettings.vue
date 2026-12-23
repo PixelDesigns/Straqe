@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import IconPicker from './IconPicker.vue';
+import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
 import { elementsByType } from '@/builder/definitions';
@@ -190,6 +191,7 @@ const COMPATIBLE: Record<string, DynamicKind[]> = {
     media: ['media', 'gallery'],
     gallery: ['gallery', 'media'],
     link: ['url'],
+    rows: ['rows'],
 };
 
 function sourcesFor(setting: SettingDefinition): DynamicSource[] {
@@ -223,6 +225,24 @@ function setQuery(key: string, change: Partial<QuerySettings>): void {
 
 const ORDERS = ['newest', 'oldest', 'title', 'title_desc'] as const;
 
+/** The fields of the listed type a list can filter and order by. */
+function queryFields(key: string) {
+    const source = query(key).source;
+
+    return builder.queryTypes.find((type) => type.key === source)?.fields ?? [];
+}
+
+/** An order by a field or by the picking only where there is one. */
+function orders(key: string): QuerySettings['order'][] {
+    return [
+        ...ORDERS,
+        ...(queryFields(key).length > 0
+            ? (['field', 'field_desc'] as const)
+            : []),
+        ...((query(key).pick ?? []).length > 0 ? (['picked'] as const) : []),
+    ];
+}
+
 function bound(key: string): string | null {
     const found = value(key);
 
@@ -237,6 +257,11 @@ function boundLabel(key: string): string {
     const source = bound(key);
 
     return (
+        (
+            builder.sourcesInside(props.node.id) ??
+            builder.template?.sources ??
+            []
+        ).find((item) => item.key === source)?.label ??
         builder.template?.sources.find((item) => item.key === source)?.label ??
         t('builder.template.missing_source')
     );
@@ -678,6 +703,35 @@ function visible(setting: SettingDefinition): boolean {
                             {{ t('builder.embed_none') }}
                         </p>
                     </div>
+                    <div v-else-if="setting.type === 'rows'" class="grid gap-2">
+                        <NativeSelect
+                            v-if="sourcesFor(setting).length"
+                            :id="`${baseId}-${setting.key}`"
+                            model-value=""
+                            :options="[
+                                { value: '', label: t('builder.rows.choose') },
+                                ...sourcesFor(setting).map((source) => ({
+                                    value: source.key,
+                                    label: source.label,
+                                })),
+                            ]"
+                            @update:model-value="
+                                set(
+                                    setting.key,
+                                    $event ? { dynamic: String($event) } : null,
+                                )
+                            "
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            {{
+                                t(
+                                    sourcesFor(setting).length
+                                        ? 'builder.rows.help'
+                                        : 'builder.rows.none',
+                                )
+                            }}
+                        </p>
+                    </div>
                     <div v-else-if="setting.type === 'menu'" class="grid gap-2">
                         <NativeSelect
                             :id="`${baseId}-${setting.key}`"
@@ -793,7 +847,7 @@ function visible(setting: SettingDefinition): boolean {
                                 :aria-label="t('builder.query.order')"
                                 :model-value="query(setting.key).order"
                                 :options="
-                                    ORDERS.map((order) => ({
+                                    orders(setting.key).map((order) => ({
                                         value: order,
                                         label: t(
                                             `builder.query.orders.${order}`,
@@ -825,20 +879,13 @@ function visible(setting: SettingDefinition): boolean {
                                 "
                             />
                         </div>
-                        <label
-                            v-if="query(setting.key).source === 'current'"
-                            class="flex items-center gap-2 text-sm"
-                        >
-                            <Checkbox
-                                :model-value="query(setting.key).paginate"
-                                @update:model-value="
-                                    setQuery(setting.key, {
-                                        paginate: $event === true,
-                                    })
-                                "
-                            />
-                            {{ t('builder.query.paginate') }}
-                        </label>
+                        <QueryExtras
+                            v-if="query(setting.key).source !== ''"
+                            :query="query(setting.key)"
+                            :fields="queryFields(setting.key)"
+                            :base-id="`${baseId}-${setting.key}`"
+                            @change="setQuery(setting.key, $event)"
+                        />
                         <p class="text-xs text-muted-foreground">
                             {{ t('builder.query.help') }}
                         </p>

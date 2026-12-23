@@ -153,6 +153,13 @@ final readonly class PageController
         $list = $this->lists->find($base, $page, $request->query->all());
 
         if ($list === null) {
+            // A page with a list on it has later pages too: "/rolunk/oldal/2".
+            $numbered = $base !== $rest ? $this->numberedPage($request, $path, $base, $page) : null;
+
+            if ($numbered !== null) {
+                return $numbered;
+            }
+
             $this->notFoundLog->record($path, $request->headers->get('referer'));
 
             return $this->notFound();
@@ -167,6 +174,38 @@ final readonly class PageController
 
         if ($page > 1 && ! str_contains($html, 'aria-current="page">'.$page.'<')) {
             return $this->notFound();
+        }
+
+        if ($request->isMethod('GET') && $request->getQueryString() === null) {
+            $this->cache->store($path, $html, $request->attributes->getString(self::GENERATION));
+        }
+
+        return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+    }
+
+    /**
+     * A later page of the lists on an entry's page; null when the entry is
+     * not there or none of its lists has that page.
+     */
+    private function numberedPage(Request $request, string $path, string $base, int $page): Response|RedirectResponse|null
+    {
+        $found = $this->pages->find($base);
+
+        if ($found === null) {
+            return null;
+        }
+
+        [$entry, $type] = $found;
+
+        // "/oldal/1" is the page itself; a protected page has no numbered ones.
+        if ($page === 1 || $this->isProtected($entry)) {
+            return redirect((string) $this->urls->entry($entry), $page === 1 ? 301 : 302);
+        }
+
+        $html = $this->renderer->render($entry, $type, number: $page);
+
+        if (! str_contains($html, 'aria-current="page">'.$page.'<')) {
+            return null;
         }
 
         if ($request->isMethod('GET') && $request->getQueryString() === null) {

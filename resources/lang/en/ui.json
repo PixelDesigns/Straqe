@@ -745,7 +745,9 @@
             "cart-link": "Cart",
             "withdrawal-link": "Withdrawal link",
             "shop-page": "Shop page",
-            "gallery": "Gallery"
+            "gallery": "Gallery",
+            "breadcrumbs": "Breadcrumbs",
+            "repeater": "Repeater field"
         },
         "defaults": {
             "heading": "Heading",
@@ -824,7 +826,11 @@
             "images": "Pictures",
             "columns": "Columns",
             "ratio": "Aspect ratio",
-            "icon_position": "Place of the icon"
+            "icon_position": "Place of the icon",
+            "show_home": "Show the home page",
+            "home": "The name of the home page",
+            "separator": "Separator",
+            "rows": "Rows of which field"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -884,7 +890,11 @@
             "square": "Square",
             "landscape": "Landscape (4:3)",
             "portrait": "Portrait (3:4)",
-            "original": "Original"
+            "original": "Original",
+            "slash": "Slash ( / )",
+            "chevron": "Chevron ( › )",
+            "dot": "Dot ( · )",
+            "arrow": "Arrow ( → )"
         },
         "style_groups": {
             "layout": "Display",
@@ -1058,12 +1068,43 @@
             "order": "Order",
             "limit": "Number of entries (50 at most)",
             "paginate": "Pagination (page numbers under the list)",
-            "help": "The elements placed inside the list are repeated for each entry; you can bind their text and image to the details of the entry (database icon).",
+            "help": "The elements placed inside the list are repeated for each entry; you can bind their text and image to the details of the entry (database icon). Filtering and ordering work with the fields marked “indexed” in the definition of the type.",
             "orders": {
                 "newest": "Newest first",
                 "oldest": "Oldest first",
                 "title": "By title (A–Z)",
-                "title_desc": "By title (Z–A)"
+                "title_desc": "By title (Z–A)",
+                "field": "By a field (ascending)",
+                "field_desc": "By a field (descending)",
+                "picked": "In the order picked"
+            },
+            "more": "A “Load more” button instead of the page numbers",
+            "exclude_current": "Without the entry being shown",
+            "related": "Related only (a shared category or tag)",
+            "order_field": "By which field",
+            "choose_field": "— Choose a field —",
+            "filters": "Filters",
+            "add_filter": "Add a filter",
+            "remove_filter": "Remove the filter",
+            "filter_field": "Field",
+            "filter_op": "Condition",
+            "filter_value": "Value",
+            "date_placeholder": "2027-03-01 or today",
+            "date_help": "A date: YYYY-MM-DD, or “today” for the current day (upcoming events, for example).",
+            "picked": "Hand-picked entries",
+            "pick": "Add an entry",
+            "picked_help": "With picked entries the list shows only these. Among the orders you can choose “In the order picked”.",
+            "picked_unknown": "(a deleted or unavailable entry)",
+            "move_up": "Move up: {title}",
+            "move_down": "Move down: {title}",
+            "remove_picked": "Remove: {title}",
+            "ops": {
+                "is": "is",
+                "not": "is not",
+                "gt": "greater / later",
+                "gte": "at least / from",
+                "lt": "less / earlier",
+                "lte": "at most / until"
             }
         },
         "menu_choose": "Choose a menu",
@@ -1206,7 +1247,12 @@
         },
         "canvas_title": "Preview of the page",
         "move_up": "Move up",
-        "move_down": "Move down"
+        "move_down": "Move down",
+        "rows": {
+            "choose": "— Choose a field —",
+            "help": "The elements placed inside are repeated for each row of the field; you can bind their text and image to the details of the row (database icon).",
+            "none": "There is no repeater field here. The element works in the template of a content type or inside a list, if the type has such a field."
+        }
     },
     "modules": {
         "title": "Modules",

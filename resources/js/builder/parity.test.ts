@@ -66,6 +66,7 @@ test.each(samples)('%s gives the same HTML and CSS as the server', (name) => {
         prefix?: string;
         languages?: string;
         social?: string;
+        breadcrumbs?: string;
         share?: { url: string; title: string };
         locale?: string;
         now?: string;
@@ -83,6 +84,7 @@ test.each(samples)('%s gives the same HTML and CSS as the server', (name) => {
             prefix: sample.prefix,
             languages: sample.languages,
             social: sample.social,
+            breadcrumbs: sample.breadcrumbs,
             share: sample.share,
             locale: sample.locale,
             now: sample.now,

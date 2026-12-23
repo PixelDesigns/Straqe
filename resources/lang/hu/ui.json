@@ -745,7 +745,9 @@
             "cart-link": "Kosár",
             "withdrawal-link": "Elállás link",
             "shop-page": "Bolt oldala",
-            "gallery": "Galéria"
+            "gallery": "Galéria",
+            "breadcrumbs": "Morzsamenü",
+            "repeater": "Ismétlődő mező"
         },
         "defaults": {
             "heading": "Címsor",
@@ -824,7 +826,11 @@
             "images": "Képek",
             "columns": "Oszlopok",
             "ratio": "Képarány",
-            "icon_position": "Az ikon helye"
+            "icon_position": "Az ikon helye",
+            "show_home": "Kezdőlap mutatása",
+            "home": "A kezdőlap neve",
+            "separator": "Elválasztó",
+            "rows": "Melyik mező sorai"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -884,7 +890,11 @@
             "square": "Négyzet",
             "landscape": "Fekvő (4:3)",
             "portrait": "Álló (3:4)",
-            "original": "Eredeti"
+            "original": "Eredeti",
+            "slash": "Perjel ( / )",
+            "chevron": "Nyíl ( › )",
+            "dot": "Pont ( · )",
+            "arrow": "Hosszú nyíl ( → )"
         },
         "style_groups": {
             "layout": "Megjelenítés",
@@ -1058,12 +1068,43 @@
             "order": "Sorrend",
             "limit": "Darabszám (legfeljebb 50)",
             "paginate": "Lapozás (oldalszámok a lista alatt)",
-            "help": "A lista belsejébe tett elemek bejegyzésenként ismétlődnek; a szövegüket, képüket a bejegyzés adataihoz kötheted (adatbázis-ikon).",
+            "help": "A lista belsejébe tett elemek bejegyzésenként ismétlődnek; a szövegüket, képüket a bejegyzés adataihoz kötheted (adatbázis-ikon). Szűrni és rendezni a típus leírásában „indexed” jelzésű mezők szerint lehet.",
             "orders": {
                 "newest": "Legújabb elöl",
                 "oldest": "Legrégebbi elöl",
                 "title": "Cím szerint (A–Z)",
-                "title_desc": "Cím szerint (Z–A)"
+                "title_desc": "Cím szerint (Z–A)",
+                "field": "Mező szerint (növekvő)",
+                "field_desc": "Mező szerint (csökkenő)",
+                "picked": "Válogatás sorrendjében"
+            },
+            "more": "„Több betöltése” gomb az oldalszámok helyett",
+            "exclude_current": "Az éppen megnyitott bejegyzés nélkül",
+            "related": "Csak a kapcsolódók (közös kategória vagy címke)",
+            "order_field": "Melyik mező szerint",
+            "choose_field": "— Válassz mezőt —",
+            "filters": "Szűrők",
+            "add_filter": "Szűrő hozzáadása",
+            "remove_filter": "Szűrő törlése",
+            "filter_field": "Mező",
+            "filter_op": "Feltétel",
+            "filter_value": "Érték",
+            "date_placeholder": "2027-03-01 vagy today",
+            "date_help": "Dátum: ÉÉÉÉ-HH-NN, vagy „today” a mindenkori mai naphoz (pl. közelgő események).",
+            "picked": "Válogatott bejegyzések",
+            "pick": "Bejegyzés hozzáadása",
+            "picked_help": "Ha válogatsz, a lista csak ezeket mutatja. A sorrendnél választható a „Válogatás sorrendjében”.",
+            "picked_unknown": "(törölt vagy nem elérhető bejegyzés)",
+            "move_up": "Feljebb: {title}",
+            "move_down": "Lejjebb: {title}",
+            "remove_picked": "Eltávolítás: {title}",
+            "ops": {
+                "is": "egyenlő",
+                "not": "nem egyenlő",
+                "gt": "nagyobb / későbbi",
+                "gte": "legalább / ettől",
+                "lt": "kisebb / korábbi",
+                "lte": "legfeljebb / eddig"
             }
         },
         "menu_choose": "Válassz menüt",
@@ -1206,7 +1247,12 @@
         },
         "canvas_title": "Az oldal előnézete",
         "move_up": "Feljebb",
-        "move_down": "Lejjebb"
+        "move_down": "Lejjebb",
+        "rows": {
+            "choose": "— Válassz mezőt —",
+            "help": "Az elembe tett elemek a mező minden sorára megismétlődnek; a szövegüket, képüket a sor adataihoz kötheted (adatbázis-ikon).",
+            "none": "Itt nincs ismétlődő mező. Az elem egy tartalomtípus sablonjában vagy egy listában használható, ha a típusnak van ilyen mezője."
+        }
     },
     "modules": {
         "title": "Modulok",

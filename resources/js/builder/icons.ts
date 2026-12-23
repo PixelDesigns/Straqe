@@ -1,6 +1,8 @@
 import {
     AppWindow,
     Blocks,
+    ChevronsRight,
+    LayoutList,
     Code,
     Heading,
     Image,
@@ -58,6 +60,8 @@ const ICONS: Record<string, LucideIcon> = {
     'query-loop': Repeat,
     menu: Menu,
     'language-switcher': Languages,
+    breadcrumbs: ChevronsRight,
+    repeater: LayoutList,
     icon: Shapes,
     accordion: ListCollapse,
     'accordion-item': Rows3,

@@ -1,0 +1,40 @@
+{
+    "type": "breadcrumbs",
+    "group": "action",
+    "icon": "breadcrumbs",
+    "nestable": false,
+    "tags": [
+        "nav"
+    ],
+    "defaultTag": "nav",
+    "settings": [
+        {
+            "key": "show_home",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "home",
+            "type": "text",
+            "default": { "hu": "Kezdőlap", "en": "Home", "de": "Startseite" }
+        },
+        {
+            "key": "separator",
+            "type": "select",
+            "options": [
+                "slash",
+                "chevron",
+                "dot",
+                "arrow"
+            ],
+            "default": "slash",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": { "hu": "Morzsamenü", "en": "Breadcrumb", "de": "Brotkrümelnavigation" }
+        }
+    ]
+}

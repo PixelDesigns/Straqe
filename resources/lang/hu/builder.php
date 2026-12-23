@@ -42,6 +42,10 @@ return [
         'bad_setting' => 'a(z) „:key” beállítás hibás (kulcs, típus vagy választható értékek).',
         'bad_template' => 'a template.liquid hibás: :error',
     ],
+    'breadcrumbs' => [
+        'sample_parent' => 'Szülőoldal',
+        'sample_page' => 'Oldal címe',
+    ],
     'dynamic' => [
         'title' => 'Cím',
         'url' => 'Webcím',

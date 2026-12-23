@@ -33,6 +33,8 @@ final readonly class ElementDefinition
         public ?string $label = null,
         /** Repeats its children for every entry of its query (the list element). */
         public bool $loop = false,
+        /** Key of the setting bound to a repeater field: the children repeat for its rows. */
+        public ?string $rows = null,
     ) {}
 
     /**
@@ -81,6 +83,7 @@ final readonly class ElementDefinition
             ($json['site'] ?? false) === true,
             is_string($json['label'] ?? null) ? $json['label'] : null,
             ($json['loop'] ?? false) === true,
+            is_string($json['rows'] ?? null) ? $json['rows'] : null,
         );
     }
 

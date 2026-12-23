@@ -9,6 +9,7 @@ use App\Content\Embeds\Embeds;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Locales;
 use App\Content\Models\Entry;
+use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Views\ModulePage;
 use App\Content\Views\ModulePages;
@@ -42,10 +43,11 @@ final readonly class PageRenderer
     /**
      * @param  bool  $preview  unpublished parts count too, and a bar says so
      * @param  ListPage|null  $list  what the page lists itself (a page at the search address)
+     * @param  int  $number  which page of the lists on it ("/oldal/2")
      */
-    public function render(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null): string
+    public function render(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null, int $number = 1): string
     {
-        $page = $this->content($entry, $type, $preview, $list);
+        $page = $this->content($entry, $type, $preview, $list, $number);
         // What the modules put under the entry (the comments of a blog post).
         $after = app(Embeds::class)->appended($type->key, $entry->id);
 
@@ -53,17 +55,25 @@ final readonly class PageRenderer
             $page = new RenderedPage($page->header, $page->main.$after, $page->footer, $page->defaultsCss, $page->designCss, $page->pageCss, $page->schema);
         }
 
-        return $this->layout($page, $this->seo->forEntry($entry, $type), $preview);
+        return $this->layout($page, $this->seo->forEntry($entry, $type, $number), $preview);
     }
 
     /** An entry's parts without the frame: the builder's, or the default look (also for the API). */
-    public function content(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null): RenderedPage
+    public function content(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null, int $number = 1): RenderedPage
     {
         $fallback = fn (): string => $this->default->render($entry, $type);
 
         return $this->modules->isModuleEnabled('builder')
-            ? app(BuilderPage::class)->render($entry, $type, $preview, $fallback, $list === null ? null : self::context($list))
+            ? app(BuilderPage::class)->render($entry, $type, $preview, $fallback, $list === null ? self::numbers($entry, $number) : self::context($list))
             : new RenderedPage(main: $fallback());
+    }
+
+    /** The lists on an entry's page can have pages too: its address with "/oldal/2". Lists nothing itself. */
+    private static function numbers(Entry $entry, int $number): ListContext
+    {
+        $address = rtrim((string) app(PublicUrls::class)->entry($entry), '/');
+
+        return new ListContext([], fn (int $page): string => $page > 1 ? $address.'/'.ListPages::NUMBER."/{$page}" : ($address === '' ? '/' : $address), $number);
     }
 
     /** An archive, the pages of a term, or the search: its list template, or the built-in list. */
