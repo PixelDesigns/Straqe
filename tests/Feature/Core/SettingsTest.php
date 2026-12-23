@@ -54,8 +54,8 @@ test('the admin gets its own icon, from this site only', function (): void {
 
     // Empty: the built-in one again.
     $this->put('/admin/site/general', [...$general, 'icon' => ''])->assertSessionHasNoErrors();
-    $this->get('/admin')// With a mark of its content: a replaced icon shows at once, whatever the browser kept.
-        ->assertSee('href="/favicon.svg?v='.substr((string) md5_file(public_path('favicon.svg')), 0, 8).'"', false);
+    // With a mark of its content: a replaced icon shows at once, whatever the browser kept.
+    $this->get('/admin')->assertSee('href="/favicon.svg?v='.substr((string) md5_file(public_path('favicon.svg')), 0, 8).'"', false);
 });
 
 test('the mail password is encrypted, and is never sent to the browser or the log', function () use ($mail): void {
