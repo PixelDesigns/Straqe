@@ -32,11 +32,13 @@ watch(open, (isOpen) => {
 
 function pick(): void {
     const items = browser.value?.selectedItems() ?? [];
-    open.value = false;
 
+    // Before it closes: whoever opened it for one of several fields still knows for which.
     if (items.length) {
         emit('pick', items);
     }
+
+    open.value = false;
 }
 </script>
 

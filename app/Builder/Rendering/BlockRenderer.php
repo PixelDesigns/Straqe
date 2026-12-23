@@ -63,6 +63,8 @@ final readonly class BlockRenderer
         return $this->templates->render($definition->template, [
             'id' => (string) $node['id'],
             'prefix' => $context->prefix,
+            // On the builder's canvas: an element with nothing to show yet may draw a place to click.
+            'editor' => $context->editor,
             'languages' => $context->languages,
             'social' => $context->social,
             'share_url' => $context->share['url'],

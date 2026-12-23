@@ -48,29 +48,35 @@ const start = (design: Design): { design: Design } => ({
 });
 const form = useNestedForm(start(props.design));
 
-// --- Tabs: the address keeps the open one (#tipografia …) --------------------
+// --- Tabs: the address keeps the open one (#betutipusok …) -------------------
 
 const tabs = [
     'colors',
     'typography',
+    'base',
     'spacing',
     'other',
-    'base',
     'elements',
     'classes',
 ] as const;
 type Tab = (typeof tabs)[number];
 const hashes: Record<Tab, string> = {
     colors: 'szinek',
-    typography: 'tipografia',
+    typography: 'betutipusok',
     spacing: 'terkozok',
     other: 'valtozok',
-    base: 'alapstilusok',
+    base: 'tipografiai-stilusok',
     elements: 'elemstilusok',
     classes: 'osztalyok',
 };
+// A link saved with an earlier name of a tab still opens it.
+const oldHashes: Record<string, Tab> = {
+    '#tipografia': 'typography',
+    '#alapstilusok': 'base',
+};
 const fromHash = (): Tab =>
     tabs.find((item) => `#${hashes[item]}` === window.location.hash) ??
+    oldHashes[window.location.hash] ??
     'colors';
 const tab = ref<Tab>(fromHash());
 

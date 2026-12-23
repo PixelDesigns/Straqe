@@ -53,8 +53,8 @@ watch(open, (isOpen) => {
 });
 
 function pick(entry: EntryOption): void {
-    open.value = false;
     emit('pick', entry);
+    open.value = false;
 }
 </script>
 
