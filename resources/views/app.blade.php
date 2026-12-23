@@ -37,7 +37,10 @@
         @if ($adminIcon !== '')
             <link rel="icon" href="{{ $adminIcon }}">
         @else
-            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            {{-- With a mark of the file's content: a browser keeps a tab icon for long, a new one must show at once. --}}
+            @php($iconVersion = substr((string) @md5_file(public_path('favicon.svg')), 0, 8))
+            <link rel="icon" href="/favicon.svg?v={{ $iconVersion }}" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ $iconVersion }}">
         @endif
 
         @fonts

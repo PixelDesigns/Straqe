@@ -374,6 +374,7 @@ $h = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%22-24%20-54.876%20355.564%20355.564%22%3E%3Cstyle%3Epath%7Bfill:%23171717%7D%40media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23fafafa%7D%7D%3C/style%3E%3Cpath%20transform=%22translate(-102%20-185)%22%20d=%22M410.491,306.373L410.491,357.983C410.491,377.358%20402.794,395.939%20389.094,409.639C375.394,423.34%20356.812,431.036%20337.437,431.036C246.553,431.036%20103.192,431.036%20103.192,431.036L102.926,378.03L333.424,280.738L410.491,306.373Z%22/%3E%3Cpath%20transform=%22matrix(-1%200%200%20-1%20411.4173%20431.2603)%22%20d=%22M410.491,306.373L410.491,357.983C410.491,377.358%20402.794,395.939%20389.094,409.639C375.394,423.34%20356.812,431.036%20337.437,431.036C246.553,431.036%20103.192,431.036%20103.192,431.036L102.926,378.03L333.424,280.738L410.491,306.373Z%22/%3E%3C/svg%3E">
 <title><?= $h(t('Environment check')) ?></title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1000px;padding:0 1rem;color:#111827;line-height:1.5}
