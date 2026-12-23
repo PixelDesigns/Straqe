@@ -22,6 +22,9 @@
         "pestphp/pest": "^4.7",
         "pestphp/pest-plugin-laravel": "^4.1"
     },
+    "replace": {
+        "web-auth/webauthn-lib": "*"
+    },
     "autoload": {
         "psr-4": {
             "App\\": "app/",

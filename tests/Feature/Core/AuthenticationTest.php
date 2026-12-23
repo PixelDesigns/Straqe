@@ -10,6 +10,9 @@ use App\Core\Notifications\NewDeviceLogin;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Features;
+use Laravel\Passkeys\Passkeys;
 use PragmaRX\Google2FA\Google2FA;
 
 test('guests are sent to the login page', function (string $path): void {
@@ -186,4 +189,18 @@ test('who is signed in can ask to stay; the page tells how long a session lasts'
     $user = User::factory()->create();
     $this->actingAs($user)->get('/admin/session/keep')->assertNoContent();
     $this->get('/admin')->assertInertia(fn ($page) => $page->where('sessionMinutes', (int) config('session.lifetime')));
+});
+
+test('passkeys stay off: their library is left out of the package on purpose', function (): void {
+    // composer.json "replace" keeps web-auth/webauthn-lib and what only it needs out (D-133): 16 packages
+    // a release does not carry. Only the passkey routes would use them. Whoever switches the feature on
+    // takes the "replace" out first; until then this test says why the login would break.
+    expect(Features::enabled(Features::passkeys()))->toBeFalse()
+        ->and(json_decode((string) file_get_contents(base_path('composer.json')), true)['replace'] ?? null)->toBe(['web-auth/webauthn-lib' => '*'])
+        ->and(class_exists('Webauthn\\PublicKeyCredential'))->toBeFalse()
+        ->and(collect(Route::getRoutes()->getRoutes())->filter(fn ($route): bool => str_contains((string) $route->getName(), 'passkey'))->count())->toBe(0);
+
+    // What the login does use is all there.
+    expect(class_exists(Google2FA::class))->toBeTrue()
+        ->and(class_exists(Passkeys::class))->toBeTrue();
 });
