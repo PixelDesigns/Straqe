@@ -27,6 +27,7 @@
         {
             "key": "layout",
             "type": "select",
+            "visual": true,
             "options": [
                 "row",
                 "dropdown"

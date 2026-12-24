@@ -340,6 +340,20 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Kép:** `decorative` kapcsoló → `alt=""`.
 - **Betűcsalád a Stílus panelen:** legördülő lista a design betűtípusaival, a nevükkel (az érték `var(--font-{kulcs})`); az „Egyéni érték beírása…” szövegmezőre vált. Ugyanez a Design oldal stílusszerkesztőiben.
 
+## 12m. Az elemhez igazodó panelek (D-139)
+
+- **Stílusprofil:** az `element.json` `styles` kulcsa a `styleProfiles` egyik neve (`box`, `text`, `button`, `media`, `icon`, `line`; kulcs nélkül `widget`). A profil megadja a csoportok sorrendjét és a kihagyott tulajdonságokat (`without`, például a `object-fit` csak képnél). Minden profilban benne kell lennie a `layout`, `spacing`, `child`, `position` csoportnak (elrejtés töréspontonként, hely a szülőben). Új elemnél válaszd a hozzá illő profilt; új profil csak akkor kell, ha a sorrend más.
+- **Vizuális választó:** `select` beállítás `"visual": true`-val; a rajzok a `builder/mockups.ts`-ben vannak `elem.beállítás.érték` kulccsal, 48 × 36-os vásznon. A teszt elbukik, ha egy választásnak nincs rajza, vagy egy rajz gazdátlan.
+- **Tétellista:** az `item` kulcsú elemek paneljén a közvetlen gyerekek listája; egy tétel a saját tartalmi beállításait kapja helyben (`ContentSettings` `nested`). A tétel címe az első szövege (ha nincs, a benne lévő első elemé), különben a típusa és a sorszáma.
+- **`legacy` beállítás:** csak akkor látszik a panelen, ha van benne érték (a lista régi gyors tételei).
+- **Szekció hozzáadása:** a listából mindig a legfelső szintre kerül (`rootOf`).
+
+## 12n. A rendszer betűtípusai (D-140)
+
+- Jegyzék: `resources/builder/fonts.json` (család, tartalék, súlytartomány, részek fájlnévvel és `unicode-range`-dzsel); a fájlok a `public/fonts` mappában vannak, a nevükben a verzióval.
+- A designban: `{"key": "sans", "family": "Straqe Sans", "builtin": "straqe-sans", "files": []}`. A család neve a jegyzékből jön, fájlja nincs.
+- Új verzió: `scripts/build-fonts.py <források> public/fonts resources/builder/fonts.json public/fonts/straqe.css`, a `FAMILIES` verziószámát emelve; utána `UPDATE_BUILDER_FIXTURES=1 php artisan test tests/Unit/Builder`.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

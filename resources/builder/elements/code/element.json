@@ -2,6 +2,7 @@
     "type": "code",
     "group": "other",
     "icon": "code",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "div"

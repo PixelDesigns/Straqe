@@ -2,6 +2,7 @@
     "type": "divider",
     "group": "other",
     "icon": "divider",
+    "styles": "line",
     "nestable": false,
     "tags": [
         "hr"

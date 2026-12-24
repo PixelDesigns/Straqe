@@ -2,6 +2,7 @@
     "type": "list-item",
     "group": "text",
     "icon": "list-item",
+    "styles": "text",
     "nestable": false,
     "hidden": true,
     "tags": [

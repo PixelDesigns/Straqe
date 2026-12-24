@@ -135,3 +135,105 @@ test('it speaks Hungarian to a Hungarian browser and English to every other one'
     preg_match_all("/installer_t\('((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents(__DIR__.'/../../../scripts/installer/installer.php'), $match);
     expect($match[1])->not->toBeEmpty()->and(array_values(array_diff(array_map(stripslashes(...), $match[1]), array_keys(INSTALLER_HUNGARIAN))))->toBe([]);
 });
+
+/** A release unpacked in the web root, the way the file manager of a hosting does it. */
+function unpackedRelease(object $test, array $more = []): array
+{
+    $files = [...$test->files, 'vendor/autoload.php' => '<?php // autoload', 'storage/app/.gitignore' => '*', 'public/build/app.js' => '// js', 'installer.php' => '<?php // installer', '.htaccess' => "# BEGIN CMS\nRewriteRule ^(.*)$ public/$1 [L]\n# END CMS\n", ...$more];
+    $manifest = json_encode(['version' => '9.9.9', 'requires' => ['php' => '8.4.0', 'mariadb' => '10.11.0'], 'files' => array_map(fn (string $text): string => hash('sha256', $text), $files)], JSON_UNESCAPED_SLASHES);
+
+    foreach ([...$files, 'manifest.json' => $manifest, 'manifest.sig' => base64_encode(sodium_crypto_sign_detached($manifest, $test->secret))] as $name => $text) {
+        File::ensureDirectoryExists(dirname("{$test->web}/{$name}"));
+        file_put_contents("{$test->web}/{$name}", $text);
+    }
+
+    return installer_signed_list($manifest, (string) file_get_contents("{$test->web}/manifest.sig"), $test->public);
+}
+
+test('an unpacked release is recognised, and every file of it is checked against the signed list', function (): void {
+    expect(installer_is_unpacked($this->web))->toBeFalse();
+    $manifest = unpackedRelease($this);
+
+    expect(installer_is_unpacked($this->web))->toBeTrue()
+        ->and($manifest)->toBeArray()
+        // In pieces, like the browser asks for them.
+        ->and(installer_verify($this->web, $manifest, 0, 4))->toBe(4)
+        ->and(installer_verify($this->web, $manifest, 4, 4))->toBe(8)
+        ->and(installer_verify($this->web, $manifest, 8, 4))->toBe(count($manifest['files']));
+
+    // The hosting wrote its own lines into the .htaccess: our part is whole, so it is fine.
+    file_put_contents($this->web.'/.htaccess', file_get_contents($this->web.'/.htaccess')."\n# php -- BEGIN cPanel-generated handler\nAddHandler application/x-httpd-ea-php84 .php\n# php -- END\n");
+    expect(installer_verify($this->web, $manifest, 0))->toBe(count($manifest['files']));
+
+    // A changed file, a changed rule or a missing file stops it.
+    file_put_contents($this->web.'/app/Core/Thing.php', '<?php changed();');
+    expect(installer_verify($this->web, $manifest, 0))->toBeString()->toContain('app/Core/Thing.php');
+    file_put_contents($this->web.'/app/Core/Thing.php', '<?php // app');
+    file_put_contents($this->web.'/.htaccess', "# BEGIN CMS\nRewriteRule ^ evil.php\n# END CMS\n");
+    expect(installer_verify($this->web, $manifest, 0))->toBeString()->toContain('.htaccess');
+    unlink($this->web.'/.htaccess');
+    expect(installer_verify($this->web, $manifest, 0))->toBeString();
+
+    // Signed by somebody else: not a release.
+    $other = base64_encode(sodium_crypto_sign_publickey(sodium_crypto_sign_keypair()));
+    expect(installer_signed_list((string) file_get_contents($this->web.'/manifest.json'), (string) file_get_contents($this->web.'/manifest.sig'), $other))->toBeString();
+});
+
+test('layout A moves an unpacked release out of the web root and brings its public files up', function (): void {
+    $manifest = unpackedRelease($this);
+    file_put_contents($this->web.'/.htaccess', file_get_contents($this->web.'/.htaccess')."\nAddHandler application/x-httpd-ea-php84 .php\n");
+    file_put_contents($this->web.'/index.html', 'cPanel');
+    file_put_contents($this->web.'/straqe-9.9.9.zip', 'the uploaded zip');
+    mkdir($this->web.'/cgi-bin');
+
+    expect(installer_can_use_a($this->web))->toBeTrue()->and(installer_arrange($this->web, $manifest))->toBeTrue();
+    installer_finish_unpacked($this->web, 'A');
+
+    expect(file_get_contents($this->web.'/index.php'))->toBe('<?php // index')
+        ->and(is_file($this->web.'/build/app.js'))->toBeTrue()
+        ->and(file_get_contents($this->root.'/cms/app/Core/Thing.php'))->toBe('<?php // app')
+        ->and(is_file($this->root.'/cms/vendor/autoload.php'))->toBeTrue()
+        ->and(is_file($this->root.'/cms/storage/app/.gitignore'))->toBeTrue()
+        ->and(is_file($this->root.'/cms/VERSION'))->toBeTrue()
+        // The rules of the web root are those of public/, with the lines of the hosting after them.
+        ->and(file_get_contents($this->web.'/.htaccess'))->toStartWith("# BEGIN CMS\nRewriteEngine On\n# END CMS")->toContain('AddHandler application/x-httpd-ea-php84')->not->toContain('public/$1')
+        // Nothing of the application or of the package stays in the web root.
+        ->and(array_values(array_diff(scandir($this->web) ?: [], ['.', '..'])))->toBe(['.htaccess', 'build', 'cgi-bin', 'index.html.old', 'index.php', 'installer.php'])
+        ->and(is_file($this->root.'/cms/manifest.sig'))->toBeFalse()
+        ->and(installer_is_unpacked($this->web))->toBeFalse();
+});
+
+test('layout B leaves an unpacked release where it is', function (): void {
+    unpackedRelease($this);
+    file_put_contents($this->web.'/straqe-9.9.9.zip', 'the uploaded zip');
+    installer_finish_unpacked($this->web, 'B');
+
+    expect(is_file($this->web.'/public/index.php'))->toBeTrue()->and(is_file($this->web.'/app/Core/Thing.php'))->toBeTrue()
+        ->and(is_file($this->web.'/manifest.sig'))->toBeFalse()->and(is_file($this->web.'/straqe-9.9.9.zip'))->toBeFalse()
+        ->and(file_exists($this->root.'/cms'))->toBeFalse()
+        ->and(installer_is_unpacked($this->web))->toBeFalse();
+});
+
+test('the installer in a zip is not unpacked over the one that runs, and the lock holds only a hash', function (): void {
+    $zip = ($this->package)([...$this->files, 'installer.php' => '<?php // from the zip']);
+    file_put_contents($this->web.'/installer.php', '<?php // the one that runs');
+    installer_extract($zip, installer_manifest($zip, $this->public), $this->web, 'B', 0);
+
+    expect(file_get_contents($this->web.'/installer.php'))->toBe('<?php // the one that runs');
+
+    $_COOKIE['cms_installer'] = 'the-token-of-this-browser';
+    file_put_contents($this->web.'/.installer-lock', hash('sha256', 'the-token-of-this-browser')."\nchecked");
+    expect(installer_is_own(installer_lock_owner($this->web)))->toBeTrue();
+    // Reading the file from the web gives nothing to run it with.
+    $_COOKIE['cms_installer'] = (string) installer_lock_owner($this->web);
+    expect(installer_is_own(installer_lock_owner($this->web)))->toBeFalse();
+    unset($_COOKIE['cms_installer']);
+});
+
+test('the front controller starts the installer only in a package that was just unpacked', function (): void {
+    $index = (string) file_get_contents(__DIR__.'/../../../public/index.php');
+
+    // In the folder of the application, with the signature beside it, and never on a site that has its settings.
+    expect($index)->toContain("\$basePath === dirname(__DIR__) && is_file(\$basePath.'/installer.php') && is_file(\$basePath.'/manifest.sig') && ! is_file(\$basePath.'/.env')")
+        ->and(strpos($index, "require \$basePath.'/installer.php'"))->toBeLessThan(strpos($index, "require \$basePath.'/vendor/autoload.php'"));
+});

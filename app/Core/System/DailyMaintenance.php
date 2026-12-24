@@ -56,6 +56,10 @@ final readonly class DailyMaintenance
             null => '',
         }]);
         $this->deleteOldBackup();
+        // An update brings the installer of the package along: it has nothing to do on a running site.
+        foreach (['installer.php', 'manifest.sig'] as $leftover) {
+            @unlink(app()->basePath($leftover));
+        }
         Event::dispatch(new MaintenanceRan);
         $this->settings->set(['system.disk_usage' => $this->diskUsage()]);
     }

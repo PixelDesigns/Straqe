@@ -36,6 +36,8 @@ Options -Indexes
     RewriteEngine On
 
     RewriteRule ^build/assets/ - [E=CMS_BUILD:1]
+    # The system's fonts have their version in their name.
+    RewriteRule ^fonts/.+\.woff2$ - [E=CMS_BUILD:1]
 
     # A picture goes out as AVIF or WebP when the browser says it can show it
     # and the file is there next to the original (ImageProcessor makes them).

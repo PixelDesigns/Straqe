@@ -2,6 +2,7 @@
     "type": "image",
     "group": "media",
     "icon": "image",
+    "styles": "media",
     "nestable": false,
     "tags": [
         "img"

@@ -2,6 +2,7 @@
     "type": "cart-link",
     "group": "shop",
     "icon": "shopping-cart",
+    "styles": "text",
     "nestable": false,
     "tags": ["div", "span"],
     "defaultTag": "div",

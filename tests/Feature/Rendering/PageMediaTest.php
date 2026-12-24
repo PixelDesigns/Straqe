@@ -49,3 +49,19 @@ test('a background comes in the size of the window, and the head knows of the fi
         ->and(array_column($page->preloads, 'href'))->toBe(['/media/2026/12/kep-1024.jpg', '/media/2026/12/kep-1920.jpg', '/media/2026/12/kep.jpg'])
         ->and($page->preloads[0]['media'])->toBe('(max-width:767px)');
 });
+
+test('the fonts of the text and of the main heading are known from the head', function (): void {
+    $face = fn (string $family, string $file, string $weight, string $more = ''): string => "@font-face{font-family:\"{$family}\";src:url(\"{$file}\") format(\"woff2\");font-weight:{$weight};font-style:normal;font-display:swap{$more}}";
+    $rules = ":root{--font-text:\"Inter\";--font-sans:\"Straqe Sans\"}\nbody{font-family:var(--font-text)}\nh1{font-family:var(--font-sans);font-weight:700}";
+    $files = fn (string $design): array => array_column(($this->apply)('<p>x</p>', $design)->preloads, 'href');
+
+    // Uploaded files: the one whose weight is nearest.
+    expect($files($face('Inter', '/media/inter-400.woff2', '400')."\n".$face('Inter', '/media/inter-700.woff2', '700')."\n".$face('Straqe Sans', '/media/sans-800.woff2', '800')."\n".$rules))
+        ->toBe(['/media/inter-400.woff2', '/media/sans-800.woff2']);
+
+    // A font cut by script: only its Latin part, whatever the weight is.
+    $system = $face('Straqe Sans', '/fonts/sans-cyrillic.woff2', '100 900', ';unicode-range:U+0301,U+0400-052F')."\n".$face('Straqe Sans', '/fonts/sans-latin.woff2', '100 900', ';unicode-range:U+0000-00FF,U+0131');
+
+    expect($files($face('Inter', '/media/inter-400.woff2', '400')."\n".$system."\n".$rules))->toBe(['/media/inter-400.woff2', '/fonts/sans-latin.woff2'])
+        ->and($files($rules))->toBe([]);
+});

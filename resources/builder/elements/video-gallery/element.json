@@ -2,6 +2,7 @@
     "type": "video-gallery",
     "group": "media",
     "icon": "video-gallery",
+    "styles": "media",
     "nestable": true,
     "item": "video",
     "tags": [
@@ -24,6 +25,7 @@
         {
             "key": "layout",
             "type": "select",
+            "visual": true,
             "options": [
                 "grid",
                 "carousel",

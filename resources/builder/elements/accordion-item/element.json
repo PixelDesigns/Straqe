@@ -2,6 +2,7 @@
     "type": "accordion-item",
     "group": "action",
     "icon": "accordion-item",
+    "styles": "box",
     "nestable": true,
     "hidden": true,
     "tags": ["details"],

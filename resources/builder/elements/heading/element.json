@@ -2,6 +2,7 @@
     "type": "heading",
     "group": "text",
     "icon": "heading",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "h1",

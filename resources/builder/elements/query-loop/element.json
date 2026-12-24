@@ -2,6 +2,7 @@
     "type": "query-loop",
     "group": "other",
     "icon": "query-loop",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "div",

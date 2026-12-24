@@ -2,6 +2,7 @@
     "type": "container",
     "group": "layout",
     "icon": "container",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "div",

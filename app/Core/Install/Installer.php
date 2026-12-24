@@ -61,6 +61,7 @@ final readonly class Installer
 
         $this->modules->startNewSite();
         $this->installation->markInstalled();
+        event(new SiteInstalled);
         $this->code->forget();
     }
 

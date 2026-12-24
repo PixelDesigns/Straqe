@@ -3,13 +3,18 @@
 declare(strict_types=1);
 
 /*
- * One-file installer.
+ * The installer of a release. It is part of the package, and works two ways.
  *
- * Upload this file and a release zip (straqe-x.y.z.zip) into the web root, then
- * open /installer.php. It checks the server, the signature of the zip and every
- * file in it, unpacks it in pieces (layout A or B, docs/INSTALLATION.md), and
- * hands over to the web installer at /install. Then it deletes itself and the
- * zip.
+ * Unpacked (the usual way, like WordPress): the release zip is unpacked in the
+ * web root with the file manager of the hosting, and the site is opened.
+ * public/index.php starts this file while nothing is set up. It checks the
+ * server, the signature of the package and every file against it, moves the
+ * application out of the web root when it can (layout A, docs/INSTALLATION.md),
+ * and hands over to the web installer at /install. Then it deletes itself.
+ *
+ * Beside a zip: where a hosting cannot unpack, this file (taken out of the zip)
+ * and the zip are uploaded into the web root and /installer.php is opened: it
+ * unpacks the zip in pieces, every file checked.
  *
  * Like the update's standalone classes (D-030) it uses no Laravel and no
  * package, and it parses on old PHP too, so that it can say which version is
@@ -24,6 +29,18 @@ const INSTALLER_EXTENSIONS = ['zip', 'sodium', 'pdo_mysql', 'mbstring', 'openssl
 
 /** The texts in Hungarian; the key is the English text. */
 const INSTALLER_HUNGARIAN = [
+    'A file is missing, or it is not what the package holds: %s. Unpack the zip again.' => 'Egy fájl hiányzik, vagy nem az, ami a csomagban van: %s. Csomagold ki újra a zipet.',
+    'This cannot be moved out of the web root: %s. Check the permissions, or choose layout B.' => 'Ezt nem lehet kiköltöztetni a nyilvános mappából: %s. Ellenőrizd a jogosultságokat, vagy válaszd a B elrendezést.',
+    'This cannot be moved into the web root: %s. Remove what is there with this name, and reload the page.' => 'Ezt nem lehet a nyilvános mappába tenni: %s. Töröld, ami ezen a néven ott van, és töltsd újra az oldalt.',
+    'The application moves into a <code>cms</code> folder next to <code>%s</code>, where it cannot be reached from outside. Only the public files stay here.' => 'Az alkalmazás a <code>%s</code> melletti <code>cms</code> mappába költözik, ahol kívülről nem érhető el. Ide csak a nyilvános fájlok maradnak.',
+    'Everything stays in this folder; <code>.htaccess</code> closes off the internal files.' => 'Minden ebben a mappában marad; a belső fájlokat a <code>.htaccess</code> zárja el.',
+    'The files were not checked yet. Reload the page and start again.' => 'A fájlok ellenőrzése még nem futott le. Töltsd újra az oldalt, és kezdd elölről.',
+    'The package was unpacked over another site. Remove the files of the package, and unpack it into an empty folder or a subdomain.' => 'A csomag egy másik oldal fölé lett kicsomagolva. Töröld a csomag fájljait, és csomagold ki egy üres mappába vagy aldomainre.',
+    'Check the files and continue' => 'Fájlok ellenőrzése és tovább',
+    'Checking the files…' => 'Fájlok ellenőrzése…',
+    'Then the browser goes on to the settings (database, site, your own account). You find the installation code in the file manager, in the file <code>storage/app/private/install-code.txt</code> (with layout A in the <code>cms</code> folder). The installer deletes itself at the end.' => 'Utána a böngésző a beállításokhoz lép tovább (adatbázis, oldal, saját fiók). A telepítőkódot a fájlkezelőben találod, a <code>storage/app/private/install-code.txt</code> fájlban (A elrendezésnél a <code>cms</code> mappában). A telepítő a végén törli magát.',
+    'Checked: ' => 'Ellenőrizve: ',
+    'Arranging the folders…' => 'Mappák elrendezése…',
     'The PHP version is %s, at least %s is needed. Change it in cPanel, in the MultiPHP Manager (or Select PHP Version) menu.' => 'A PHP verziója %s, legalább %s kell. A cPanelben a MultiPHP Manager (vagy Select PHP Version) menüben válts.',
     'The PHP extension %s is missing. Turn it on in the PHP settings of cPanel (Select PHP Version → Extensions).' => 'Hiányzik a(z) %s PHP-bővítmény. A cPanel PHP-beállításainál (Select PHP Version → Extensions) kapcsold be.',
     'The gd or the imagick PHP extension is needed for handling images.' => 'A képek kezeléséhez a gd vagy az imagick PHP-bővítmény kell.',
@@ -147,6 +164,16 @@ function installer_manifest(string $zipFile, string $publicKey = INSTALLER_PUBLI
         return installer_t('This is not a release package of the system.');
     }
 
+    return installer_signed_list($json, $signature, $publicKey);
+}
+
+/**
+ * The list of files, when its signature is that of the releases.
+ *
+ * @return array{version: string, files: array<string, string>}|string the manifest, or what is wrong
+ */
+function installer_signed_list(string $json, string $signature, string $publicKey = INSTALLER_PUBLIC_KEY)
+{
     try {
         $valid = sodium_crypto_sign_verify_detached(
             sodium_base642bin(trim($signature), SODIUM_BASE64_VARIANT_ORIGINAL),
@@ -170,6 +197,164 @@ function installer_manifest(string $zipFile, string $publicKey = INSTALLER_PUBLI
     }
 
     return ['version' => $manifest['version'], 'files' => $manifest['files']];
+}
+
+/** The release was unpacked right here: its files are in place, to be checked and arranged. */
+function installer_is_unpacked(string $dir): bool
+{
+    return is_file($dir.'/manifest.json') && is_file($dir.'/manifest.sig') && is_file($dir.'/public/index.php') && is_file($dir.'/vendor/autoload.php');
+}
+
+/**
+ * Checks a piece of the unpacked files against the signed list.
+ *
+ * @return int|string where the next piece begins, or what is wrong
+ */
+function installer_verify(string $dir, array $manifest, int $from, int $count = INSTALLER_BATCH)
+{
+    $paths = array_keys($manifest['files']);
+    $until = min(count($paths), $from + $count);
+
+    for ($index = $from; $index < $until; $index++) {
+        $path = (string) $paths[$index];
+        $file = $dir.'/'.$path;
+        $contents = is_file($file) ? file_get_contents($file) : false;
+        $same = $contents !== false && hash_equals($manifest['files'][$path], hash('sha256', $contents));
+
+        // The hosting writes its own lines (the PHP version) into a .htaccess: our part has to be whole.
+        if (! $same && $contents !== false && basename($path) === '.htaccess' && preg_match('/# BEGIN CMS.*?# END CMS\n?/s', $contents, $block) === 1) {
+            $same = hash_equals($manifest['files'][$path], hash('sha256', $block[0]));
+        }
+
+        if (! $same) {
+            return installer_t('A file is missing, or it is not what the package holds: %s. Unpack the zip again.', $path);
+        }
+    }
+
+    return $until;
+}
+
+/** A folder or a file to another place; copied when the two are on different disks. */
+function installer_move(string $from, string $to): bool
+{
+    if (@rename($from, $to)) {
+        return true;
+    }
+
+    if (is_dir($from)) {
+        if (! is_dir($to) && ! mkdir($to, 0755, true) && ! is_dir($to)) {
+            return false;
+        }
+
+        foreach (scandir($from) ?: [] as $entry) {
+            if ($entry !== '.' && $entry !== '..' && ! installer_move($from.'/'.$entry, $to.'/'.$entry)) {
+                return false;
+            }
+        }
+
+        return rmdir($from);
+    }
+
+    return copy($from, $to) && unlink($from);
+}
+
+/**
+ * Layout A from an unpacked package: the application moves into a "cms" folder
+ * beside the web root, and what was in public/ comes up into the web root.
+ *
+ * @return true|string true, or what is wrong
+ */
+function installer_arrange(string $dir, array $manifest)
+{
+    $app = dirname($dir).'/cms';
+
+    if (! is_dir($app) && ! mkdir($app, 0755)) {
+        return installer_t('The folder cannot be created: %s', $app);
+    }
+
+    // The two files of the signed list are not in it themselves.
+    $top = ['manifest.json' => true, 'manifest.sig' => true];
+
+    foreach (array_keys($manifest['files']) as $path) {
+        $top[explode('/', (string) $path)[0]] = true;
+    }
+
+    // The lines of the hosting in the .htaccess of the package go on into the one of the web root.
+    $own = is_file($dir.'/.htaccess') ? trim((string) preg_replace('/# BEGIN CMS.*?# END CMS\s*/s', '', (string) file_get_contents($dir.'/.htaccess'))) : '';
+
+    foreach (array_keys($top) as $name) {
+        // This file runs till the end; public/ comes up below; the rules of layout B are not needed.
+        if ($name === 'public' || $name === '.htaccess' || $name === 'installer.php' || ! file_exists($dir.'/'.$name)) {
+            continue;
+        }
+
+        if (! installer_move($dir.'/'.$name, $app.'/'.$name)) {
+            return installer_t('This cannot be moved out of the web root: %s. Check the permissions, or choose layout B.', $name);
+        }
+    }
+
+    @unlink($dir.'/.htaccess');
+
+    foreach (scandir($dir.'/public') ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+
+        $from = $dir.'/public/'.$entry;
+        $to = $dir.'/'.$entry;
+
+        if ($entry === '.htaccess') {
+            $rules = (string) file_get_contents($from);
+
+            if (file_put_contents($to, $own === '' ? $rules : rtrim($rules)."\n\n".$own."\n") === false || ! unlink($from)) {
+                return installer_t('The file cannot be written: %s', $to);
+            }
+
+            continue;
+        }
+
+        // A folder of the hosting with the same name (rare) is not ours to replace.
+        if ((is_dir($from) && file_exists($to)) || ! installer_move($from, $to)) {
+            return installer_t('This cannot be moved into the web root: %s. Remove what is there with this name, and reload the page.', $entry);
+        }
+    }
+
+    @rmdir($dir.'/public');
+
+    return true;
+}
+
+/** After an unpacked package was checked (and arranged): nothing of the installer stays. */
+function installer_finish_unpacked(string $dir, string $layout): void
+{
+    $app = $layout === 'A' ? dirname($dir).'/cms' : $dir;
+
+    // The signature marked a package that was not set up yet.
+    @unlink($app.'/manifest.sig');
+    @unlink($dir.'/'.INSTALLER_LOCK);
+
+    foreach (glob($dir.'/straqe-*.zip') ?: [] as $zip) {
+        @unlink($zip);
+    }
+
+    // The placeholder page of the hosting would be shown instead of the site.
+    if ($layout === 'A' && is_file($dir.'/index.html')) {
+        rename($dir.'/index.html', $dir.'/index.html.old');
+    }
+}
+
+/** Where the site is on the server ("/", or "/folder/"), whichever way this file was started. */
+function installer_base(): string
+{
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/'));
+    $folder = dirname($script);
+
+    // Started by public/index.php: the site is one folder up.
+    if (substr($script, -17) === '/public/index.php') {
+        $folder = dirname($folder);
+    }
+
+    return rtrim($folder, '/').'/';
 }
 
 /** Layout A (the application beside the web root) when it can be made there. */
@@ -222,7 +407,8 @@ function installer_extract(string $zipFile, array $manifest, string $dir, string
     for ($index = $from; $index < min($total, $from + $count); $index++) {
         $name = (string) $zip->getNameIndex($index);
 
-        if (substr($name, -1) === '/' || $name === 'manifest.json' || $name === 'manifest.sig') {
+        // The zip holds this installer too: the one that runs does it all.
+        if (substr($name, -1) === '/' || $name === 'manifest.json' || $name === 'manifest.sig' || $name === 'installer.php') {
             continue;
         }
 
@@ -273,7 +459,7 @@ function installer_finish(string $dir, string $zipFile): void
     @unlink($dir.'/'.INSTALLER_LOCK);
 }
 
-/** @return string|null the token of the browser that runs it */
+/** @return string|null the hash of the token of the browser that runs it */
 function installer_lock_owner(string $dir): ?string
 {
     $file = $dir.'/'.INSTALLER_LOCK;
@@ -283,7 +469,140 @@ function installer_lock_owner(string $dir): ?string
         return null;
     }
 
-    return trim((string) file_get_contents($file));
+    return explode("\n", trim((string) file_get_contents($file)))[0];
+}
+
+/** This browser runs it from now on: another one cannot start or meddle meanwhile. */
+function installer_claim(string $dir): void
+{
+    $token = bin2hex(random_bytes(16));
+    // Only its hash is stored: the file can be read from the web while nothing closes this folder off.
+    file_put_contents($dir.'/'.INSTALLER_LOCK, hash('sha256', $token));
+    setcookie('cms_installer', $token, ['expires' => time() + 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+}
+
+function installer_is_own(?string $owner): bool
+{
+    return $owner !== null && hash_equals($owner, hash('sha256', (string) ($_COOKIE['cms_installer'] ?? '')));
+}
+
+/** The two layouts to choose from; A only where it can be made. */
+function installer_choices(string $dir, bool $unpacked): string
+{
+    $canA = installer_can_use_a($dir);
+    $a = $unpacked
+        ? installer_t('The application moves into a <code>cms</code> folder next to <code>%s</code>, where it cannot be reached from outside. Only the public files stay here.', installer_e(basename($dir)))
+        : installer_t('The application goes into a <code>cms</code> folder next to <code>%s</code>, where it cannot be reached from outside. Only the public files come here.', installer_e(basename($dir)));
+    $b = $unpacked
+        ? installer_t('Everything stays in this folder; <code>.htaccess</code> closes off the internal files.')
+        : installer_t('Everything goes into this folder; <code>.htaccess</code> closes off the internal files.');
+
+    return ($canA ? '<label><input type="radio" name="layout" value="A" checked> <span><strong>'.installer_t('Layout A (recommended)').'</strong><br><small>'.$a.'</small></span></label>' : '')
+        .'<label><input type="radio" name="layout" value="B"'.($canA ? '' : ' checked').'> <span><strong>'.installer_t('Layout B').'</strong><br><small>'.$b.($canA ? '' : ' '.installer_t('(For layout A the parent folder is not writable, or there is already a <code>cms</code> folder in it.)')).'</small></span></label>';
+}
+
+/** The usual way: the package was unpacked here, its files are checked and arranged. */
+function installer_unpacked(string $dir, array $problems): void
+{
+    $step = (string) ($_GET['step'] ?? '');
+    $manifest = installer_signed_list((string) file_get_contents($dir.'/manifest.json'), (string) file_get_contents($dir.'/manifest.sig'));
+    $owner = installer_lock_owner($dir);
+    $isOwn = installer_is_own($owner);
+    $lock = $dir.'/'.INSTALLER_LOCK;
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($step === 'verify' || $step === 'arrange')) {
+        if (! $isOwn || is_string($manifest) || $problems !== []) {
+            installer_json(['error' => is_string($manifest) ? $manifest : installer_t('The installation was started by another browser, or it has expired. Reload the page.')], 409);
+
+            return;
+        }
+
+        touch($lock);
+
+        if ($step === 'verify') {
+            $next = installer_verify($dir, $manifest, max(0, (int) ($_POST['from'] ?? 0)));
+
+            if (is_string($next)) {
+                installer_json(['error' => $next], 422);
+
+                return;
+            }
+
+            if ($next >= count($manifest['files'])) {
+                file_put_contents($lock, $owner."\nchecked");
+            }
+
+            installer_json(['next' => $next, 'total' => count($manifest['files'])]);
+
+            return;
+        }
+
+        // Nothing is moved before every file was checked.
+        if (strpos((string) file_get_contents($lock), "\nchecked") === false) {
+            installer_json(['error' => installer_t('The files were not checked yet. Reload the page and start again.')], 409);
+
+            return;
+        }
+
+        $layout = ($_POST['layout'] ?? '') === 'A' && installer_can_use_a($dir) ? 'A' : 'B';
+        $base = installer_base();
+        $arranged = $layout === 'A' ? installer_arrange($dir, $manifest) : true;
+
+        if (is_string($arranged)) {
+            installer_json(['error' => $arranged], 422);
+
+            return;
+        }
+
+        installer_finish_unpacked($dir, $layout);
+        // Last of all: this file. The web installer takes over.
+        @unlink(__FILE__);
+        installer_json(['done' => true, 'next' => $base.'install']);
+
+        return;
+    }
+
+    if ($problems !== []) {
+        installer_page('<h1>'.installer_t('The hosting is not ready yet').'</h1><ul class="bad"><li>'.implode('</li><li>', array_map('installer_e', $problems)).'</li></ul><p>'.installer_t('Reload the page after fixing it.').'</p>');
+
+        return;
+    }
+
+    if (is_string($manifest)) {
+        installer_page('<h1>'.installer_t('The package cannot be installed').'</h1><p class="bad">'.installer_e($manifest).'</p>');
+
+        return;
+    }
+
+    if (is_file($dir.'/wp-config.php')) {
+        installer_page('<h1>'.installer_t('There is already a site in this folder').'</h1><p class="bad">'.installer_t('These files are already here: %s.', 'wp-config.php').'</p><p>'.installer_t('The package was unpacked over another site. Remove the files of the package, and unpack it into an empty folder or a subdomain.').'</p>');
+
+        return;
+    }
+
+    if ($owner !== null && ! $isOwn) {
+        installer_page('<h1>'.installer_t('The installation is already running').'</h1><p>'.installer_t('It was started in another browser. If that was interrupted, you can restart it from here in ten minutes.').'</p>');
+
+        return;
+    }
+
+    if ($owner === null) {
+        installer_claim($dir);
+    }
+
+    $js = function (string $text): string {
+        return (string) json_encode($text, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+    };
+
+    installer_page('<h1>'.installer_t('Installation').'</h1><p class="ok">'.installer_t('The hosting is fine, and the signature of the package (%s) is valid.', installer_e($manifest['version'])).'</p>'
+        .'<form id="f">'.installer_choices($dir, true).'<p><button type="submit">'.installer_t('Check the files and continue').'</button></p></form>'
+        .'<div id="p" hidden><progress id="bar" value="0" max="1"></progress><p id="t" role="status">'.installer_t('Checking the files…').'</p></div><p id="e" class="bad" role="alert"></p>'
+        .'<p><small>'.installer_t('Then the browser goes on to the settings (database, site, your own account). You find the installation code in the file manager, in the file <code>storage/app/private/install-code.txt</code> (with layout A in the <code>cms</code> folder). The installer deletes itself at the end.').'</small></p>'
+        .'<script>document.getElementById("f").addEventListener("submit",function(ev){ev.preventDefault();var layout=new FormData(this).get("layout");this.hidden=true;document.getElementById("p").hidden=false;'
+        .'var say=function(t){document.getElementById("t").textContent=t},fail=function(t){document.getElementById("e").textContent=t},lost=function(){fail('.$js(installer_t('The connection was lost. Reload the page and start again.')).')};'
+        .'var send=function(step,fields){var body=new FormData();for(var k in fields){body.append(k,fields[k])}return fetch("?step="+step,{method:"POST",body:body,credentials:"same-origin"}).then(function(r){return r.json()})};'
+        .'(function check(from){send("verify",{from:from}).then(function(d){if(d.error){fail(d.error);return}var bar=document.getElementById("bar");bar.max=d.total;bar.value=d.next;say('.$js(installer_t('Checked: ')).'+d.next+" / "+d.total);'
+        .'if(d.next<d.total){check(d.next);return}say('.$js(installer_t('Arranging the folders…')).');send("arrange",{layout:layout}).then(function(a){if(a.error){fail(a.error);return}say('.$js(installer_t('Done, the settings come next…')).');location.href=a.next}).catch(lost)}).catch(lost)})(0)})</script>');
 }
 
 function installer_e(string $text): string
@@ -313,16 +632,22 @@ function installer_main(): void
 {
     $dir = __DIR__;
     $problems = installer_problems($dir);
+
+    if (installer_is_unpacked($dir)) {
+        installer_unpacked($dir, $problems);
+
+        return;
+    }
+
     $zipFile = installer_zip($dir);
     $step = (string) ($_GET['step'] ?? '');
 
     if ($step === 'extract' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $owner = installer_lock_owner($dir);
-        $token = (string) ($_COOKIE['cms_installer'] ?? '');
         $manifest = $zipFile === null ? installer_t('There is no zip.') : installer_manifest($zipFile);
         $layout = ($_POST['layout'] ?? '') === 'A' ? 'A' : 'B';
 
-        if ($owner === null || ! hash_equals($owner, $token) || is_string($manifest) || $problems !== []) {
+        if (! installer_is_own($owner) || is_string($manifest) || $problems !== []) {
             installer_json(['error' => is_string($manifest) ? $manifest : installer_t('The installation was started by another browser, or it has expired. Reload the page.')], 409);
 
             return;
@@ -361,8 +686,7 @@ function installer_main(): void
 
     // This browser runs it: another one cannot start or meddle meanwhile.
     $owner = installer_lock_owner($dir);
-    $token = (string) ($_COOKIE['cms_installer'] ?? '');
-    $isOwn = $owner !== null && hash_equals($owner, $token);
+    $isOwn = installer_is_own($owner);
     // What a stopped run of this browser left is no other site.
     $other = $isOwn ? [] : installer_other_site($dir);
 
@@ -393,14 +717,10 @@ function installer_main(): void
     }
 
     if ($owner === null) {
-        $token = bin2hex(random_bytes(16));
-        file_put_contents($dir.'/'.INSTALLER_LOCK, $token);
-        setcookie('cms_installer', $token, ['expires' => time() + 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+        installer_claim($dir);
     }
 
-    $canA = installer_can_use_a($dir);
-    $choices = ($canA ? '<label><input type="radio" name="layout" value="A" checked> <span><strong>'.installer_t('Layout A (recommended)').'</strong><br><small>'.installer_t('The application goes into a <code>cms</code> folder next to <code>%s</code>, where it cannot be reached from outside. Only the public files come here.', installer_e(basename($dir))).'</small></span></label>' : '')
-        .'<label><input type="radio" name="layout" value="B"'.($canA ? '' : ' checked').'> <span><strong>'.installer_t('Layout B').'</strong><br><small>'.installer_t('Everything goes into this folder; <code>.htaccess</code> closes off the internal files.').($canA ? '' : ' '.installer_t('(For layout A the parent folder is not writable, or there is already a <code>cms</code> folder in it.)')).'</small></span></label>';
+    $choices = installer_choices($dir, false);
 
     installer_page('<h1>'.installer_t('Installation').'</h1><p class="ok">'.installer_t('The hosting is fine, and the signature of the package (%s) is valid.', installer_e($manifest['version'])).'</p>'
         .'<form id="f">'.$choices.'<p><button type="submit">'.installer_t('Unpack').'</button></p></form>'

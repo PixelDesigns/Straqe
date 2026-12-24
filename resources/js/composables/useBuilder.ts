@@ -18,6 +18,7 @@ import {
     normalize,
     remove as removeNode,
     renumber,
+    rootOf,
     topmost,
     toPlain,
     unwrap as unwrapNode,
@@ -309,13 +310,29 @@ export function createBuilder(
             (child) => elementsByType[child],
             sectionData.locale,
         );
+        // A section is a band of the page: from the list it goes after the
+        // band of the selection, never into a slider or another section.
+        const band =
+            type === 'section' && position === undefined && targetId
+                ? rootOf(tree.value, targetId)
+                : null;
         const target = targetId ? find(tree.value, targetId) : null;
         const where =
             position ??
-            (target && nestable(target.node.type) ? 'inside' : 'after');
+            (band
+                ? 'after'
+                : target && nestable(target.node.type)
+                  ? 'inside'
+                  : 'after');
 
         if (
-            !insert(tree.value, node, target ? targetId : null, where, nestable)
+            !insert(
+                tree.value,
+                node,
+                band ?? (target ? targetId : null),
+                where,
+                nestable,
+            )
         ) {
             insert(tree.value, node, null, 'after', nestable);
         }

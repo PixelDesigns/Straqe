@@ -2,6 +2,7 @@
     "type": "product-gallery",
     "group": "shop",
     "icon": "images",
+    "styles": "media",
     "nestable": false,
     "tags": [
         "div"

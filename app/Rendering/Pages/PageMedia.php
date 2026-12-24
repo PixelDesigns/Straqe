@@ -230,7 +230,8 @@ final readonly class PageMedia
      */
     private static function fontPreloads(string $css): array
     {
-        preg_match_all('/@font-face\{font-family:"([^"]+)";src:url\("([^"]+)"\) format\("woff2"\);font-weight:(\d+);font-style:normal/', $css, $faces, PREG_SET_ORDER);
+        // A font cut into parts by script (the system's own) is preloaded by its Latin part: the others load when the text needs them.
+        preg_match_all('/@font-face\{font-family:"([^"]+)";src:url\("([^"]+)"\) format\("woff2"\);font-weight:(\d+)(?: (\d+))?;font-style:normal;font-display:swap(?:;unicode-range:(U\+0000-00FF[^}]*)|(?=\}))/', $css, $faces, PREG_SET_ORDER);
 
         if ($faces === []) {
             return [];
@@ -242,7 +243,9 @@ final readonly class PageMedia
 
         foreach ([[$body['family'] ?? null, $body['weight'] ?? 400], [$heading['family'], $heading['weight'] ?? 700]] as [$family, $weight]) {
             $files = array_filter($faces, fn (array $face): bool => $face[1] === $family);
-            usort($files, fn (array $a, array $b): int => abs((int) $a[3] - $weight) <=> abs((int) $b[3] - $weight));
+            // A variable font has every weight between its two ends.
+            $distance = fn (array $face): int => ($face[4] ?? '') !== '' && $weight >= (int) $face[3] && $weight <= (int) $face[4] ? 0 : abs((int) $face[3] - $weight);
+            usort($files, fn (array $a, array $b): int => $distance($a) <=> $distance($b));
 
             if ($files !== []) {
                 $links[$files[0][2]] = ['as' => 'font', 'type' => 'font/woff2', 'href' => $files[0][2], 'crossorigin' => 'anonymous'];

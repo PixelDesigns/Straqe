@@ -14,6 +14,16 @@ $basePath = is_file(dirname(__DIR__).'/vendor/autoload.php')
     ? dirname(__DIR__)
     : dirname(__DIR__).'/cms';
 
+// The release zip was unpacked here and nothing is set up yet: its installer
+// checks the server and the files, and arranges the folders first (it deletes
+// itself when done). Only in the folder of the application, and never on a
+// site that has its settings.
+if ($basePath === dirname(__DIR__) && is_file($basePath.'/installer.php') && is_file($basePath.'/manifest.sig') && ! is_file($basePath.'/.env')) {
+    require $basePath.'/installer.php';
+
+    exit;
+}
+
 if (file_exists($maintenance = $basePath.'/storage/framework/maintenance.php')) {
     require $maintenance;
 }

@@ -2,6 +2,7 @@
     "type": "marquee",
     "group": "other",
     "icon": "marquee",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "div",

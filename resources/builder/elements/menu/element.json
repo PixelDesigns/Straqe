@@ -17,6 +17,7 @@
         {
             "key": "direction",
             "type": "select",
+            "visual": true,
             "options": [
                 "horizontal",
                 "vertical"
@@ -37,6 +38,7 @@
         {
             "key": "mobile",
             "type": "select",
+            "visual": true,
             "options": [
                 "dropdown",
                 "drawer-left",

@@ -2,6 +2,7 @@
     "type": "testimonial",
     "group": "text",
     "icon": "testimonial",
+    "styles": "text",
     "nestable": false,
     "hidden": true,
     "tags": [

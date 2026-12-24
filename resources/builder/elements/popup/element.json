@@ -2,6 +2,7 @@
     "type": "popup",
     "group": "action",
     "icon": "popup",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "dialog"

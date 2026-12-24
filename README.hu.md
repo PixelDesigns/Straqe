@@ -12,11 +12,11 @@ Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépí
 
 **Weboldalhoz ne a zöld „Code → Download ZIP” gombot használd.** Az a forráskód, önmagában nem működik.
 
-1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `straqe-x.y.z.zip` és az `installer.php` fájlt.
+1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `straqe-x.y.z.zip` fájlt.
 2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
-3. Mindkét fájlt töltsd fel kicsomagolás nélkül az üres `public_html` mappába.
-4. Nyisd meg: `https://a-domained.hu/installer.php`. Ellenőrzi a tárhelyet és a csomag aláírását, majd kicsomagolja.
-5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, ezt az alkalmazás mappájában, a `storage/app/private/install-code.txt` fájlban találod.
+3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
+4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd az alkalmazást a nyilvános mappán kívülre költözteti.
+5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, ezt az alkalmazás mappájában (`cms`), a `storage/app/private/install-code.txt` fájlban találod.
 6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
 
 A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).
@@ -53,6 +53,8 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 - Megamenü, beúszó mobilmenü, görgetésre változó fejléc; diavetítő áttűnéssel, végtelenített lapozással, bélyegképekkel és videóval; egymás utáni, soronkénti és görgetéshez kötött animációk
 - Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg
 - Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
+- A panelek az elemhez igazodnak: a Stílus panel csak az elemhez tartozó csoportokat mutatja, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók; a lista, a harmonika, a fülek és a diák tételei a szülő paneljén szerkeszthetők
+- Saját betűtípusok a rendszerben (Straqe Sans, Straqe Text): feltöltés és külső szolgáltató nélkül, nyelvi részekre bontva, hogy egy oldal csak azt töltse le, amire szüksége van
 
 ### Menük, űrlapok, e-mail
 

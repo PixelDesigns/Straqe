@@ -2,6 +2,7 @@
     "type": "global-section",
     "group": "other",
     "icon": "global-section",
+    "styles": "box",
     "nestable": false,
     "tags": [
         "div"

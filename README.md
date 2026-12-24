@@ -12,11 +12,11 @@ A content management system for ordinary shared hosting (cPanel), with a visual 
 
 **Do not use the green "Code → Download ZIP" button for a website.** That is the source code, and it does not run without a build.
 
-1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip` and `installer.php`.
+1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip`.
 2. Create an empty database and a database user at your host.
-3. Upload both files, without unpacking, to the empty web root (`public_html`).
-4. Open `https://your-domain/installer.php`. It checks the server and the signature of the package, then unpacks it.
-5. Follow the wizard: database, site, your own account. It asks for a code, which is in `storage/app/private/install-code.txt` in the folder of the application (use the file manager of your host).
+3. Upload the zip to the empty web root (`public_html`) and unpack it with the file manager of your host.
+4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the application out of the web root.
+5. Follow the wizard: database, site, your own account. It asks for a code, which is in `storage/app/private/install-code.txt` in the folder of the application (`cms`; use the file manager of your host).
 6. Set the cron job that the System status page shows.
 
 The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION.md) (Hungarian).
@@ -57,6 +57,8 @@ Blog, builder, forms, languages, comments, projects, services, shop and API are 
 - Mega menu, slide-in mobile menu, a header that changes on scrolling; slider with fade, endless turning, thumbnails and video; staggered, line-by-line and scroll-linked animations
 - Conditions: show an element by language, date or the value of a field
 - Client mode: the client edits texts and pictures, and cannot break the layout
+- Panels that follow the element: the style panel shows only the groups an element has, the most important first; layouts are picked from small drawings; the items of a list, an accordion, tabs and slides are edited in their parent's panel
+- Fonts of its own (Straqe Sans, Straqe Text): no upload and no outside service, cut into parts by script so a page loads only what it needs
 
 ### Menus, forms, e-mail
 

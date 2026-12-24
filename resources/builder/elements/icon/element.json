@@ -2,6 +2,7 @@
     "type": "icon",
     "group": "media",
     "icon": "icon",
+    "styles": "icon",
     "nestable": false,
     "tags": [
         "span",
@@ -92,6 +93,7 @@
         {
             "key": "shape",
             "type": "select",
+            "visual": true,
             "options": [
                 "none",
                 "circle",

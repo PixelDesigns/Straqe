@@ -2,6 +2,7 @@
     "type": "author-box",
     "group": "text",
     "icon": "author-box",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "div",

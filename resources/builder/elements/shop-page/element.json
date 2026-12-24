@@ -2,6 +2,7 @@
     "type": "shop-page",
     "group": "shop",
     "icon": "shopping-cart",
+    "styles": "box",
     "nestable": false,
     "tags": [
         "div",

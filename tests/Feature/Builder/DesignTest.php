@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Builder\Design\DesignSystem;
 use App\Builder\Models\StyleClass;
+use App\Builder\Styles\StyleCatalog;
 use App\Content\Entries\EntryService;
 use App\Content\Schema\SchemaRepository;
+use App\Core\Install\SiteInstalled;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
 use App\Media\Models\Media;
@@ -171,4 +173,47 @@ test('variables come in groups, older ones by their name, and every element of a
     // Saved before the groups: told by the name.
     app(Settings::class)->set([DesignSystem::SETTING => [...$stored, 'variables' => [['key' => 'text-16-16', 'label' => '', 'value' => '1rem']]]]);
     expect(app(DesignSystem::class)->get()['variables'][0]['group'])->toBe('size');
+});
+
+test('a design can use the fonts that come with the system, without any file', function (): void {
+    app(DesignSystem::class)->save(['fonts' => [
+        ['key' => 'sans', 'label' => 'Címsor', 'family' => 'Valami Más', 'fallback' => 'sans-serif', 'builtin' => 'straqe-sans', 'files' => [['media' => fontFile()->id, 'weight' => '400']]],
+        ['key' => 'other', 'family' => 'Other', 'builtin' => 'no-such-font', 'files' => []],
+    ]]);
+
+    $design = app(DesignSystem::class)->get();
+    $css = app(DesignSystem::class)->css();
+
+    // Its family is its own, and it has no files; an unknown one is an ordinary font without files.
+    expect($design['fonts'][0])->toMatchArray(['family' => 'Straqe Sans', 'builtin' => 'straqe-sans', 'files' => []])
+        ->and($design['fonts'][1])->not->toHaveKey('builtin')
+        ->and($css)->toContain('@font-face{font-family:"Straqe Sans";src:url("/fonts/straqe-sans-0301-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF')
+        ->toContain('--font-sans:"Straqe Sans", sans-serif')
+        ->not->toContain('inter.woff2');
+
+    // Every file the catalogue names is there, with the licence beside them.
+    foreach (app(StyleCatalog::class)->fonts() as $font) {
+        foreach ($font['faces'] as $face) {
+            expect(public_path('fonts/'.$face['file']))->toBeFile();
+        }
+    }
+
+    expect((string) file_get_contents(public_path('fonts/LICENSE.txt')))->toContain('SIL OPEN FONT LICENSE')->toContain('Poppins Project Authors')->toContain('Inter Project Authors');
+});
+
+test('a new site without a design of its own starts with the two fonts of the system; one that has a design keeps it', function (): void {
+    // The example site brings a design: nothing changes.
+    $before = app(DesignSystem::class)->get();
+    event(new SiteInstalled);
+    expect(app(DesignSystem::class)->get())->toBe($before)->and(app(Settings::class)->get(DesignSystem::SETTING))->toBeNull();
+
+    // A site with nothing of its own.
+    config(['cms.site_path' => storage_path('framework/testing/no-site')]);
+    event(new SiteInstalled);
+    $design = app(DesignSystem::class)->get();
+
+    expect(array_column($design['fonts'], 'builtin', 'key'))->toBe(['text' => 'straqe-text', 'sans' => 'straqe-sans'])
+        ->and($design['base']['body']['base']['font-family'])->toBe('var(--font-text)')
+        ->and($design['base']['h3']['base']['font-family'])->toBe('var(--font-sans)')
+        ->and(app(DesignSystem::class)->css())->toContain('body{font-family:var(--font-text)}')->toContain('straqe-text-0101-latin.woff2');
 });

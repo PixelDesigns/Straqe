@@ -1,4 +1,5 @@
 import config from '../../builder/config.json';
+import builtinFonts from '../../builder/fonts.json';
 import { phpTrim } from './html';
 import { compileTargets } from './styles';
 import type { StyleTarget } from './styles';
@@ -13,7 +14,18 @@ export type DesignFont = {
     family: string;
     fallback: string;
     files: { media: string; weight: string; style: 'normal' | 'italic' }[];
+    /** One of the system's own fonts (a key of resources/builder/fonts.json): no files to upload. */
+    builtin?: string;
 };
+
+export type BuiltinFont = {
+    family: string;
+    fallback: string;
+    weight: string;
+    faces: { style: string; file: string; range: string }[];
+};
+/** The fonts that come with the system, by key (public/fonts). */
+export const systemFonts: Record<string, BuiltinFont> = builtinFonts;
 /** Spacing, font sizes and the rest: the builder offers each where it fits. */
 export type VariableGroup = 'spacing' | 'size' | 'other';
 export type DesignVariable = DesignColor & { group?: VariableGroup };
@@ -105,6 +117,23 @@ function fontFaces(
 
     for (const font of rows(design.fonts)) {
         if (typeof font.family !== 'string' || !FAMILY.test(font.family)) {
+            continue;
+        }
+
+        // One of the system's own: its parts by script, a page loads what its text needs.
+        const builtin =
+            typeof font.builtin === 'string' &&
+            Object.hasOwn(systemFonts, font.builtin)
+                ? systemFonts[font.builtin]
+                : undefined;
+
+        if (builtin) {
+            for (const face of builtin.faces) {
+                faces.push(
+                    `@font-face{font-family:"${font.family}";src:url("/fonts/${face.file}") format("woff2");font-weight:${builtin.weight};font-style:${face.style};font-display:swap;unicode-range:${face.range}}`,
+                );
+            }
+
             continue;
         }
 

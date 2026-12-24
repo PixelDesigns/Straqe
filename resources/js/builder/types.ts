@@ -159,6 +159,8 @@ export type SettingDefinition = {
         | 'color'
         | 'folder';
     options?: string[];
+    /** For "select": the panel shows the choices as small drawings (builder/mockups.ts), not as a list. */
+    visual?: boolean;
     /** For "number": the bounds of the whole number. */
     min?: number;
     max?: number;
@@ -173,6 +175,8 @@ export type SettingDefinition = {
     client?: boolean;
     /** Shown in the panel only while another setting is on (its key), or has one of these values. */
     when?: string | { key: string; is: string[] };
+    /** Kept for content made earlier: the panel shows it only while it holds a value. */
+    legacy?: boolean;
     default?: unknown;
 };
 
@@ -202,6 +206,8 @@ export type ElementDefinition = {
     only?: string[];
     /** The type of its items (a list's rows, an accordion's panels): the panel offers to add one. */
     item?: string;
+    /** Which groups its style panel offers and in what order: a key of styleProfiles (builder/styleLayout.ts). */
+    styles?: string;
     /** What it can tell assistive technology beside its content: label, labelledby, describedby, role, hidden. */
     a11y?: string[];
     /** What a new one starts with (an accordion's first items). */

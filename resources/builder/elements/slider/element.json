@@ -2,6 +2,8 @@
     "type": "slider",
     "group": "action",
     "icon": "slider",
+    "styles": "box",
+    "item": "block",
     "nestable": true,
     "tags": ["div", "section"],
     "defaultTag": "div",
@@ -9,6 +11,7 @@
         {
             "key": "per_view",
             "type": "select",
+            "visual": true,
             "options": ["1", "2", "3", "4"],
             "default": "1",
             "client": false

@@ -12,6 +12,7 @@ import {
     newId,
     normalize,
     remove,
+    rootOf,
     topmost,
     unwrap,
     wrap,
@@ -102,6 +103,19 @@ test('removing returns the element, finding knows the parent', () => {
     expect(find(tree, 'b00001')?.parent?.id).toBe('a00001');
     expect(remove(tree, 'b00001')?.id).toBe('b00001');
     expect(find(tree, 'b00001')).toBeNull();
+});
+
+test('the band of an element is its ancestor on the top level', () => {
+    const tree = [
+        node('slider', 'slider', [node('slide', 'block', [node('deep')])]),
+        node('other', 'section'),
+    ];
+
+    // A new section goes after this one, not into the slider.
+    expect(rootOf(tree, 'deep')).toBe('slider');
+    expect(rootOf(tree, 'slider')).toBe('slider');
+    expect(rootOf(tree, 'other')).toBe('other');
+    expect(rootOf(tree, 'nowhere')).toBeNull();
 });
 
 test('a new section comes with a container', () => {

@@ -2,6 +2,7 @@
     "type": "video",
     "group": "media",
     "icon": "video",
+    "styles": "media",
     "nestable": false,
     "tags": [
         "div"
@@ -85,6 +86,7 @@
         {
             "key": "ratio",
             "type": "select",
+            "visual": true,
             "options": [
                 "16:9",
                 "4:3",
@@ -125,6 +127,7 @@
         {
             "key": "playback",
             "type": "select",
+            "visual": true,
             "options": [
                 "inline",
                 "popup"

@@ -43,7 +43,8 @@
             <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ $iconVersion }}">
         @endif
 
-        @fonts
+        {{-- The system's own fonts: Straqe Text for the text, Straqe Sans for the headings. --}}
+        <link rel="stylesheet" href="/fonts/straqe.css?v={{ substr((string) @md5_file(public_path('fonts/straqe.css')), 0, 8) }}">
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>

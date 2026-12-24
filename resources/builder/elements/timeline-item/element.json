@@ -2,6 +2,7 @@
     "type": "timeline-item",
     "group": "other",
     "icon": "timeline-item",
+    "styles": "text",
     "nestable": false,
     "hidden": true,
     "tags": [

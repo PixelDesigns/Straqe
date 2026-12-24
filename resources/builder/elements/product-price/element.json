@@ -2,6 +2,7 @@
     "type": "product-price",
     "group": "shop",
     "icon": "tag",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "p",

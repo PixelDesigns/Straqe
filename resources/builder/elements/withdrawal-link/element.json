@@ -2,6 +2,7 @@
     "type": "withdrawal-link",
     "group": "shop",
     "icon": "undo-2",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "p",

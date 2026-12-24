@@ -90,16 +90,20 @@ Előtte a cPanelben:
 - a domain PHP-verziója legyen **8.4 vagy újabb** (MultiPHP Manager vagy Select PHP Version),
 - a fájlkezelőben kapcsold be a **rejtett fájlok megjelenítését** (Settings → Show Hidden Files), különben a `.htaccess` kimarad a mozgatásból.
 
-### Egyfájlos telepítő (a legegyszerűbb)
+### Telepítés a csomagból (a legegyszerűbb)
 
-A kiadás mellett a `release/installer.php` is elkészül (`scripts/build-release.sh`).
+A telepítő a kiadási zip része (D-141), külön fájl nem kell hozzá.
 
-1. Töltsd fel a `public_html` mappába a `installer.php`-t és a `cms-….zip`-et. Kicsomagolni nem kell.
-2. Nyisd meg: `https://domain/installer.php`. Ellenőrzi a PHP-verziót és a bővítményeket, és azt, hogy a zip a mi aláírt kiadásunk.
-3. Válaszd ki az elrendezést (ha lehet, az „A” az ajánlott), és indítsd a kicsomagolást. Darabokban halad, minden fájlt az aláírt lista szerint ellenőriz; egy idegen vagy megváltozott fájlnál megáll.
-4. A végén a zip és a `installer.php` magától törlődik, a cPanel alap `index.html`-je `index.html.old` lesz, a meglévő `.htaccess` sorai (például a PHP-verzió beállítása) megmaradnak a mieink után. A böngésző a webes telepítőhöz lép (lásd lent).
+1. Töltsd fel a `straqe-….zip`-et az üres `public_html` mappába, és csomagold ki a cPanel fájlkezelőjével (Extract).
+2. Nyisd meg a domaint. A csomag telepítője indul el: ellenőrzi a PHP-verziót és a bővítményeket, a csomag aláírását, majd darabokban minden egyes fájlt az aláírt lista szerint. Hiányzó vagy megváltozott fájlnál megáll.
+3. Válaszd ki az elrendezést. Ha lehet, az „A” az ajánlott: a telepítő az alkalmazást kiköltözteti a `public_html` melletti `cms` mappába, a nyilvános fájlokat pedig a helyükre teszi.
+4. A végén a telepítő, a feltöltött zip és az aláírásfájl törlődik, a cPanel alap `index.html`-je `index.html.old` lesz. A `.htaccess`-be a tárhely által írt sorok (például a PHP-verzió) megmaradnak a mieink után. A böngésző a webes telepítőhöz lép (lásd lent).
 
-Ha a mappában már van egy másik oldal (WordPress, `index.php`), a telepítő nem ír felül semmit, megáll. Egyszerre csak az a böngésző futtathatja, amelyik elindította (10 perc után újraindítható).
+A kicsomagolás felülírja a mappa `.htaccess` fájlját, ezért a cPanel visszaállhat a tárhely alap PHP-verziójára. Ilyenkor a telepítő megírja, mit kell átállítani; a MultiPHP Managerben állítsd vissza 8.4-re, és töltsd újra az oldalt.
+
+Egyszerre csak az a böngésző futtathatja, amelyik elindította (10 perc után újraindítható). Ha a csomag egy WordPress fölé lett kicsomagolva, a telepítő megáll.
+
+**Ha a tárhely nem tud zipet kicsomagolni:** vedd ki a zipből az `installer.php`-t, töltsd fel a zip mellé a `public_html` mappába, és nyisd meg a `https://domain/installer.php` címet. Ekkor a telepítő maga csomagolja ki a zipet, ugyanazokkal az ellenőrzésekkel.
 
 ### „A” elrendezés (ajánlott)
 

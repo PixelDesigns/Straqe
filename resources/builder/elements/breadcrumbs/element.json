@@ -2,6 +2,7 @@
     "type": "breadcrumbs",
     "group": "action",
     "icon": "breadcrumbs",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "nav"

@@ -2,6 +2,7 @@
     "type": "button",
     "group": "action",
     "icon": "button",
+    "styles": "button",
     "nestable": false,
     "tags": [
         "a"
@@ -28,6 +29,7 @@
         {
             "key": "icon_position",
             "type": "select",
+            "visual": true,
             "options": [
                 "before",
                 "after"

@@ -3,9 +3,15 @@ import { router } from '@inertiajs/vue3';
 import { Download, Plus, Upload, X } from '@lucide/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { toast } from 'vue-sonner';
-import { breakpoints, elements, states } from '@/builder/definitions';
+import {
+    breakpoints,
+    elements,
+    elementsByType,
+    states,
+} from '@/builder/definitions';
+import { styleProfile } from '@/builder/styleLayout';
 import config from '../../../builder/config.json';
-import { baseSelectors } from '@/builder/design';
+import { baseSelectors, systemFonts } from '@/builder/design';
 import type { Design, StyleClass } from '@/builder/design';
 import { breakpointLabel, elementLabel, stateLabel } from '@/builder/labels';
 import LengthField from '@/components/builder/LengthField.vue';
@@ -237,6 +243,32 @@ const headingFont = computed({
     get: () => fontOf('h1'),
     set: (key: string) => setFont(headings, key),
 });
+
+/** The system's own fonts the design does not use yet: one click adds them, nothing to upload. */
+const missingSystemFonts = computed(() =>
+    Object.entries(systemFonts)
+        .filter(
+            ([key]) =>
+                !form.data.design.fonts.some((font) => font.builtin === key),
+        )
+        .map(([key, font]) => ({ key, family: font.family })),
+);
+
+function addSystemFont(key: string): void {
+    const font = systemFonts[key];
+    const taken = form.data.design.fonts.map((one) => one.key);
+    // "straqe-sans" is known as "sans" when that name is free.
+    const short = key.replace(/^straqe-/, '');
+
+    form.data.design.fonts.push({
+        key: taken.includes(short) ? key : short,
+        label: font.family,
+        family: font.family,
+        fallback: font.fallback,
+        files: [],
+        builtin: key,
+    });
+}
 
 const weights = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
 const field = 'h-8';
@@ -512,7 +544,18 @@ function importFile(event: Event): void {
                                 :aria-label="t('design.key')"
                                 :placeholder="t('design.key')"
                             />
+                            <span
+                                v-if="font.builtin"
+                                class="flex h-8 w-44 items-center gap-2 text-sm font-medium"
+                            >
+                                {{ font.family }}
+                                <span
+                                    class="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground"
+                                    >{{ t('design.builtin_font') }}</span
+                                >
+                            </span>
                             <Input
+                                v-else
                                 v-model="font.family"
                                 :class="[field, 'w-44']"
                                 :aria-label="t('design.family')"
@@ -535,7 +578,9 @@ function importFile(event: Event): void {
                             </Button>
                         </div>
                         <div
-                            v-for="(file, fileIndex) in font.files"
+                            v-for="(file, fileIndex) in font.builtin
+                                ? []
+                                : font.files"
                             :key="fileIndex"
                             class="flex items-center gap-2 pl-4"
                         >
@@ -586,7 +631,10 @@ function importFile(event: Event): void {
                                 <X />
                             </Button>
                         </div>
-                        <div class="flex flex-wrap gap-1 pl-2">
+                        <div
+                            v-if="!font.builtin"
+                            class="flex flex-wrap gap-1 pl-2"
+                        >
                             <Button
                                 v-if="upload.can.upload"
                                 type="button"
@@ -673,6 +721,20 @@ function importFile(event: Event): void {
                         "
                     >
                         <Plus />{{ t('design.add_font') }}
+                    </Button>
+                    <Button
+                        v-for="font in missingSystemFonts"
+                        :key="font.key"
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        @click="addSystemFont(font.key)"
+                    >
+                        <Plus />{{
+                            t('design.add_builtin_font', {
+                                name: font.family,
+                            })
+                        }}
                     </Button>
                 </section>
 
@@ -845,6 +907,9 @@ function importFile(event: Event): void {
                         :state="state"
                         :design="form.data.design"
                         :without="['image']"
+                        :profile="
+                            styleProfile(elementsByType[elementType]?.styles)
+                        "
                     />
                 </section>
             </div>

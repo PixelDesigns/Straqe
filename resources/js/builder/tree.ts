@@ -50,6 +50,14 @@ export function walk(
     }
 }
 
+/** The element of the top level that is, or holds, the given one. */
+export function rootOf(tree: BuilderNode[], id: string): string | null {
+    return (
+        tree.find((node) => node.id === id || find(node.children ?? [], id))
+            ?.id ?? null
+    );
+}
+
 export function find(
     tree: BuilderNode[],
     id: string,

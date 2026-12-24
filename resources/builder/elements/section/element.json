@@ -2,6 +2,7 @@
     "type": "section",
     "group": "layout",
     "icon": "section",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "section",

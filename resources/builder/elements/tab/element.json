@@ -2,6 +2,7 @@
     "type": "tab",
     "group": "action",
     "icon": "tab",
+    "styles": "box",
     "nestable": true,
     "hidden": true,
     "tags": ["section", "div"],

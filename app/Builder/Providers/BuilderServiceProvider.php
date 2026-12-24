@@ -17,11 +17,13 @@ use App\Content\Replace\ReplaceTargets;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaFolders;
 use App\Core\Access\CapabilityRegistry;
+use App\Core\Install\SiteInstalled;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
 use App\Core\Privacy\Disclosures;
 use App\Core\Settings\Settings;
 use Closure;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -54,6 +56,8 @@ class BuilderServiceProvider extends ServiceProvider
         // A popup remembers in the browser when it was closed (Disclosures).
         $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(fn (): array => [Disclosures::item('storage', 'popup', 'cms-popup-*')]));
         $settings->define(DesignSystem::SETTING);
+        // A new site starts with the system's own fonts.
+        Event::listen(SiteInstalled::class, fn () => $this->app->make(DesignSystem::class)->startNewSite());
         // Clients edit the content of builder pages; the rest stays with developer.builder.
         $capabilities->register('builder', [self::CONTENT]);
         // The words of the builder content in search and replace (M13.2).

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import A11ySettings from './A11ySettings.vue';
 import IconPicker from './IconPicker.vue';
+import ItemList from './ItemList.vue';
+import VisualOptions from './VisualOptions.vue';
 import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
@@ -42,7 +44,11 @@ const RichtextField = defineAsyncComponent(
     () => import('@/components/fields/RichtextField.vue'),
 );
 
-const props = defineProps<{ node: BuilderNode }>();
+const props = defineProps<{
+    node: BuilderNode;
+    /** Inside the item list of its parent: only its own settings, in less room. */
+    nested?: boolean;
+}>();
 const builder = useBuilder();
 const baseId = useId();
 const picking = ref<SettingDefinition | null>(null);
@@ -72,6 +78,14 @@ function defaultText(setting: SettingDefinition): string | undefined {
 
 /** A setting that belongs to a switch or a choice shows only while that is on. */
 function wanted(setting: SettingDefinition): boolean {
+    if (setting.legacy) {
+        const held = props.node.settings[setting.key];
+
+        return Array.isArray(held)
+            ? held.length > 0
+            : held !== undefined && held !== '';
+    }
+
     if (!setting.when) {
         return true;
     }
@@ -358,8 +372,21 @@ function visible(setting: SettingDefinition): boolean {
 </script>
 
 <template>
-    <div class="space-y-4 p-3">
-        <p v-if="settings.length === 0" class="text-sm text-muted-foreground">
+    <div :class="nested ? 'space-y-3 p-2' : 'space-y-4 p-3'">
+        <ItemList
+            v-if="itemType && !locked"
+            :node="node"
+            :item-type="itemType"
+            :editable="builder.asDeveloper"
+        >
+            <template #item="{ item }">
+                <ContentSettings :key="item.id" :node="item" nested />
+            </template>
+        </ItemList>
+        <p
+            v-if="settings.length === 0 && !itemType"
+            class="text-sm text-muted-foreground"
+        >
             {{
                 t(
                     locked
@@ -370,16 +397,6 @@ function visible(setting: SettingDefinition): boolean {
                 )
             }}
         </p>
-        <Button
-            v-if="itemType && builder.asDeveloper && !locked"
-            type="button"
-            variant="outline"
-            size="sm"
-            class="w-full"
-            @click="builder.add(itemType, node.id, 'inside')"
-        >
-            {{ t('builder.add_item', { name: elementLabel(itemType) }) }}
-        </Button>
         <template v-for="setting in settings" :key="setting.key">
             <div v-if="visible(setting)" class="grid gap-1.5">
                 <div
@@ -599,6 +616,20 @@ function visible(setting: SettingDefinition): boolean {
                             (html: FieldValue | undefined) =>
                                 set(setting.key, html ?? '')
                         "
+                    />
+                    <VisualOptions
+                        v-else-if="setting.type === 'select' && setting.visual"
+                        :element="node.type"
+                        :setting="setting.key"
+                        :options="setting.options ?? []"
+                        :labelledby="`${baseId}-${setting.key}-label`"
+                        :model-value="
+                            text(setting.key) ||
+                            String(
+                                setting.default ?? setting.options?.[0] ?? '',
+                            )
+                        "
+                        @update:model-value="set(setting.key, $event)"
                     />
                     <NativeSelect
                         v-else-if="setting.type === 'select'"
@@ -1063,7 +1094,10 @@ function visible(setting: SettingDefinition): boolean {
                 </template>
             </div>
         </template>
-        <A11ySettings v-if="builder.asDeveloper && !locked" :node="node" />
+        <A11ySettings
+            v-if="builder.asDeveloper && !locked && !nested"
+            :node="node"
+        />
         <EntryPicker
             v-if="linking"
             :open="true"

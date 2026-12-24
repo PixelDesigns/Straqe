@@ -7,7 +7,7 @@ import type { BuilderNode } from '@/builder/types';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { useBuilder } from '@/composables/useBuilder';
 import { t } from '@/lib/i18n';
-import { elementDefaults } from '@/builder/styleLayout';
+import { elementDefaults, styleProfile } from '@/builder/styleLayout';
 import StyleMapEditor from './StyleMapEditor.vue';
 
 const props = defineProps<{ node: BuilderNode }>();
@@ -172,6 +172,11 @@ function add(): void {
             :state="builder.state.value"
             :design="builder.design"
             :defaults="defaults"
+            :profile="
+                target
+                    ? undefined
+                    : styleProfile(elementsByType[node.type]?.styles)
+            "
         />
     </div>
 </template>

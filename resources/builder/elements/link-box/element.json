@@ -2,6 +2,7 @@
     "type": "link-box",
     "group": "layout",
     "icon": "link-box",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "a"

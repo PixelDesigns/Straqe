@@ -61,6 +61,28 @@ final readonly class DesignSystem
     }
 
     /**
+     * What a new site starts with: the system's own fonts, Straqe Text for the
+     * text and Straqe Sans for the headings. A site that has a design already
+     * (saved, or in its site folder) keeps it.
+     */
+    public function startNewSite(): void
+    {
+        if ($this->get() !== self::EMPTY) {
+            return;
+        }
+
+        $fonts = $this->catalog->fonts();
+        $font = fn (string $key, string $builtin): array => ['key' => $key, 'label' => $fonts[$builtin]['family'], 'family' => $fonts[$builtin]['family'], 'fallback' => $fonts[$builtin]['fallback'], 'files' => [], 'builtin' => $builtin];
+        $base = ['body' => ['base' => ['font-family' => 'var(--font-text)']]];
+
+        foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $heading) {
+            $base[$heading] = ['base' => ['font-family' => 'var(--font-sans)']];
+        }
+
+        $this->save([...self::EMPTY, 'fonts' => [$font('text', 'straqe-text'), $font('sans', 'straqe-sans')], 'base' => $base]);
+    }
+
+    /**
      * @param  array<mixed>  $design
      *
      * @throws ValidationException
@@ -139,6 +161,11 @@ final readonly class DesignSystem
             $key = is_string($font['key'] ?? null) ? trim($font['key']) : '';
             $family = is_string($font['family'] ?? null) ? trim($font['family']) : '';
             $fallback = is_string($font['fallback'] ?? null) ? trim($font['fallback']) : '';
+            $builtin = is_string($font['builtin'] ?? null) && isset($this->catalog->fonts()[$font['builtin']]) ? $font['builtin'] : null;
+
+            if ($builtin !== null) {
+                $family = $this->catalog->fonts()[$builtin]['family'];
+            }
 
             if (preg_match(DesignCompiler::KEY, $key) !== 1 || in_array($key, $keys, true) || preg_match(DesignCompiler::FAMILY, $family) !== 1
                 || ($fallback !== '' && ! StyleValue::isValid($textKind, $fallback))) {
@@ -158,7 +185,7 @@ final readonly class DesignSystem
                 }
             }
 
-            $clean['fonts'][] = ['key' => $key, 'label' => mb_substr(is_string($font['label'] ?? null) ? $font['label'] : '', 0, 60), 'family' => $family, 'fallback' => $fallback, 'files' => $files];
+            $clean['fonts'][] = ['key' => $key, 'label' => mb_substr(is_string($font['label'] ?? null) ? $font['label'] : '', 0, 60), 'family' => $family, 'fallback' => $fallback, 'files' => $builtin === null ? $files : [], ...($builtin === null ? [] : ['builtin' => $builtin])];
             $keys[] = $key;
         }
 

@@ -1,0 +1,320 @@
+/*
+ * Small drawings of what a choice looks like (a gallery's layouts, where a
+ * list's icons sit), for the settings marked "visual" in an element.json:
+ * the panel shows them instead of a list of names. One drawing per choice,
+ * on a 48 × 36 canvas, in the color of the text around it.
+ */
+
+/** A rounded box, a circle or a path, each with how strongly it shows (0–1). */
+export type MockupShape =
+    | {
+          kind: 'box';
+          x: number;
+          y: number;
+          w: number;
+          h: number;
+          o: number;
+          r: number;
+      }
+    | { kind: 'dot'; x: number; y: number; r: number; o: number }
+    | { kind: 'path'; d: string; o: number };
+
+const SOFT = 0.16;
+const MID = 0.42;
+const STRONG = 0.85;
+
+const box = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    o = MID,
+    r = 1.5,
+): MockupShape => ({
+    kind: 'box',
+    x,
+    y,
+    w,
+    h,
+    o,
+    r,
+});
+const dot = (x: number, y: number, r: number, o = MID): MockupShape => ({
+    kind: 'dot',
+    x,
+    y,
+    r,
+    o,
+});
+const path = (d: string, o = STRONG): MockupShape => ({ kind: 'path', d, o });
+const line = (x: number, y: number, w: number, o = MID): MockupShape =>
+    box(x, y, w, 1.6, o, 0.8);
+
+/** A card of text: a soft box with two lines and whoever said it. */
+const card = (x: number, y: number, w: number, h: number): MockupShape[] => [
+    box(x, y, w, h, SOFT, 2),
+    line(x + 2, y + 2.5, w - 4),
+    line(x + 2, y + 5.5, w - 6),
+    dot(x + 3, y + h - 3, 1.3, STRONG),
+];
+
+/** A picture with a play mark in its middle. */
+const tile = (x: number, y: number, w: number, h: number): MockupShape[] => {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const s = Math.min(w, h) / 5;
+
+    return [
+        box(x, y, w, h, MID, 1.5),
+        path(
+            `M${cx - s * 0.7} ${cy - s}L${cx + s} ${cy}L${cx - s * 0.7} ${cy + s}Z`,
+            1,
+        ),
+    ];
+};
+
+const arrows = (y: number): MockupShape[] => [
+    path(`M5 ${y - 2.5}L2.5 ${y}L5 ${y + 2.5}`, STRONG),
+    path(`M43 ${y - 2.5}L45.5 ${y}L43 ${y + 2.5}`, STRONG),
+];
+
+/** A phone, and which part of it the menu covers. */
+const phone = (x: number, y: number, w: number, h: number): MockupShape[] => [
+    box(15, 2, 18, 32, SOFT, 3),
+    box(15 + x, 2 + y, w, h, STRONG, 2),
+];
+
+/** The frame of a video with these proportions, as large as fits. */
+const frame = (w: number, h: number): MockupShape[] => {
+    const scale = Math.min(40 / w, 28 / h);
+
+    return tile(
+        24 - (w * scale) / 2,
+        18 - (h * scale) / 2,
+        w * scale,
+        h * scale,
+    );
+};
+
+const slides = (count: number): MockupShape[] => {
+    const width = (40 - (count - 1) * 2) / count;
+
+    return [
+        ...Array.from({ length: count }, (_, at) =>
+            box(4 + at * (width + 2), 6, width, 18),
+        ),
+        dot(21, 29.5, 1.2, STRONG),
+        dot(24, 29.5, 1.2),
+        dot(27, 29.5, 1.2),
+    ];
+};
+
+const rows = (marker: (y: number) => MockupShape[], x = 12): MockupShape[] =>
+    [9, 17, 25].flatMap((y) => [...marker(y), line(x, y, 26)]);
+
+const check = (x: number, y: number): MockupShape =>
+    path(
+        `M${x - 2} ${y + 0.8}L${x - 0.6} ${y + 2.2}L${x + 2} ${y - 0.8}`,
+        STRONG,
+    );
+
+/** By "element.setting.choice". */
+export const mockups: Record<string, MockupShape[]> = {
+    'gallery.layout.grid': [4, 18, 32].flatMap((x) => [
+        box(x, 5, 12, 12),
+        box(x, 19, 12, 12),
+    ]),
+    'gallery.layout.masonry': [
+        box(4, 5, 12, 16),
+        box(4, 23, 12, 8),
+        box(18, 5, 12, 9),
+        box(18, 16, 12, 15),
+        box(32, 5, 12, 13),
+        box(32, 20, 12, 11),
+    ],
+    'gallery.layout.justified': [
+        box(4, 5, 16, 12),
+        box(22, 5, 9, 12),
+        box(33, 5, 11, 12),
+        box(4, 19, 10, 12),
+        box(16, 19, 18, 12),
+        box(36, 19, 8, 12),
+    ],
+    'gallery.layout.bento': [
+        box(4, 5, 19, 26),
+        box(25, 5, 19, 12),
+        box(25, 19, 9, 12),
+        box(36, 19, 8, 12),
+    ],
+    'gallery.layout.showcase': [
+        box(4, 4, 40, 19),
+        box(4, 25, 8.5, 7, STRONG),
+        box(14.5, 25, 8.5, 7),
+        box(25, 25, 8.5, 7),
+        box(35.5, 25, 8.5, 7),
+    ],
+    'gallery.layout.carousel': [
+        box(8, 8, 9.5, 20),
+        box(19.25, 8, 9.5, 20),
+        box(30.5, 8, 9.5, 20),
+        ...arrows(18),
+    ],
+    'gallery.caption_style.below': [
+        box(8, 4, 32, 20),
+        line(8, 27, 22),
+        line(8, 30.5, 14, SOFT + 0.1),
+    ],
+    'gallery.caption_style.overlay': [
+        box(8, 5, 32, 26),
+        box(8, 23, 32, 8, STRONG, 1.5),
+    ],
+
+    'testimonials.layout.cards': [4, 18, 32].flatMap((x) => card(x, 9, 12, 18)),
+    'testimonials.layout.rows': [
+        ...[-6, 10, 26, 42].flatMap((x) => card(x, 5, 14, 11)),
+        ...[2, 18, 34].flatMap((x) => card(x, 20, 14, 11)),
+    ],
+    'testimonials.layout.columns': [
+        ...[-3, 12, 27].flatMap((y) => card(4, y, 12, 13)),
+        ...[4, 19].flatMap((y) => card(18, y, 12, 13)),
+        ...[-3, 12, 27].flatMap((y) => card(32, y, 12, 13)),
+    ],
+    'testimonials.layout.photo-row': [4, 18, 32].flatMap((x) => [
+        box(x, 5, 12, 26, SOFT, 2),
+        box(x, 5, 12, 11, MID, 2),
+        line(x + 2, 19.5, 8),
+        line(x + 2, 22.5, 6),
+        line(x + 2, 27, 5, STRONG),
+    ]),
+    'testimonials.layout.bento': [
+        ...card(4, 5, 23, 12),
+        ...card(29, 5, 15, 12),
+        ...card(4, 19, 14, 12),
+        ...card(20, 19, 24, 12),
+    ],
+    'testimonials.layout.avatars': [
+        dot(12, 8, 3.2),
+        dot(20, 8, 3.2),
+        dot(28, 8, 3.8, STRONG),
+        dot(36, 8, 3.2),
+        box(8, 15, 32, 16, SOFT, 2),
+        line(11, 19, 26),
+        line(11, 22.5, 22),
+        line(11, 27, 10, STRONG),
+    ],
+    'testimonials.layout.photo': [
+        box(4, 5, 16, 26, MID, 2),
+        line(24, 9, 20),
+        line(24, 13, 18),
+        line(24, 17, 20),
+        line(24, 21, 12),
+        line(24, 28, 9, STRONG),
+    ],
+
+    'video-gallery.layout.grid': [4, 18, 32].flatMap((x) => [
+        ...tile(x, 5, 12, 12),
+        ...tile(x, 19, 12, 12),
+    ]),
+    'video-gallery.layout.carousel': [
+        ...tile(8, 9, 9.5, 18),
+        ...tile(19.25, 9, 9.5, 18),
+        ...tile(30.5, 9, 9.5, 18),
+        ...arrows(18),
+    ],
+    'video-gallery.layout.stack': [
+        ...tile(9, 3, 30, 14),
+        ...tile(9, 19, 30, 14),
+    ],
+
+    'video.ratio.16:9': frame(16, 9),
+    'video.ratio.4:3': frame(4, 3),
+    'video.ratio.1:1': frame(1, 1),
+    'video.ratio.9:16': frame(9, 16),
+    'video.playback.inline': [
+        line(6, 5, 30),
+        ...tile(6, 9, 36, 18),
+        line(6, 30, 22),
+    ],
+    'video.playback.popup': [
+        box(2, 2, 44, 32, SOFT, 2),
+        ...tile(9, 8, 30, 20),
+        path('M40 5L43 8M43 5L40 8', 1),
+    ],
+
+    'list.layout.vertical': rows((y) => [dot(8, y + 0.8, 1.3, STRONG)]),
+    'list.layout.horizontal': [5, 19, 33].flatMap((x) => [
+        dot(x + 1, 18, 1.3, STRONG),
+        line(x + 4, 17.2, 7),
+    ]),
+    'list.marker.bullet': rows((y) => [dot(8, y + 0.8, 1.3, STRONG)]),
+    'list.marker.icon': rows((y) => [check(8, y)]),
+    'list.marker.none': rows(() => [], 8),
+    'list.icon_side.left': rows((y) => [check(8, y)]),
+    'list.icon_side.right': [9, 17, 25].flatMap((y) => [
+        line(8, y, 26),
+        check(40, y),
+    ]),
+
+    'menu.direction.horizontal': [4, 15, 26, 37].map((x) =>
+        line(x, 17.2, 8, x === 4 ? STRONG : MID),
+    ),
+    'menu.direction.vertical': [8, 14, 20, 26].map((y) =>
+        line(14, y, 20, y === 8 ? STRONG : MID),
+    ),
+    'menu.mobile.dropdown': phone(0, 6, 18, 14),
+    'menu.mobile.drawer-left': phone(0, 0, 11, 32),
+    'menu.mobile.drawer-right': phone(7, 0, 11, 32),
+    'menu.mobile.fullscreen': phone(0, 0, 18, 32),
+
+    'slider.per_view.1': slides(1),
+    'slider.per_view.2': slides(2),
+    'slider.per_view.3': slides(3),
+    'slider.per_view.4': slides(4),
+
+    'language-switcher.layout.row': [
+        box(6, 14, 10, 8, STRONG, 2),
+        box(19, 14, 10, 8, SOFT + 0.1, 2),
+        box(32, 14, 10, 8, SOFT + 0.1, 2),
+    ],
+    'language-switcher.layout.dropdown': [
+        box(12, 5, 24, 8, STRONG, 2),
+        box(12, 15, 24, 16, SOFT, 2),
+        line(15, 19, 12),
+        line(15, 24.5, 14),
+    ],
+
+    'icon.shape.none': [
+        path(
+            'M24 10L26.6 15.6L32.6 16.3L28.2 20.5L29.3 26.5L24 23.5L18.7 26.5L19.8 20.5L15.4 16.3L21.4 15.6Z',
+        ),
+    ],
+    'icon.shape.circle': [
+        dot(24, 18, 13, SOFT + 0.06),
+        path(
+            'M24 11.5L26.2 16.2L31.2 16.8L27.5 20.3L28.4 25.3L24 22.8L19.6 25.3L20.5 20.3L16.8 16.8L21.8 16.2Z',
+        ),
+    ],
+    'icon.shape.square': [
+        box(11, 5, 26, 26, SOFT + 0.06, 4),
+        path(
+            'M24 11.5L26.2 16.2L31.2 16.8L27.5 20.3L28.4 25.3L24 22.8L19.6 25.3L20.5 20.3L16.8 16.8L21.8 16.2Z',
+        ),
+    ],
+
+    'button.icon_position.before': [
+        box(6, 11, 36, 14, SOFT + 0.06, 7),
+        dot(14, 18, 2.4, STRONG),
+        line(20, 17.2, 15),
+    ],
+    'button.icon_position.after': [
+        box(6, 11, 36, 14, SOFT + 0.06, 7),
+        line(13, 17.2, 15),
+        dot(34, 18, 2.4, STRONG),
+    ],
+};
+
+export const mockup = (
+    element: string,
+    setting: string,
+    choice: string,
+): MockupShape[] | undefined => mockups[`${element}.${setting}.${choice}`];

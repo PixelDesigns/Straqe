@@ -346,6 +346,105 @@ export const sectionProperties = (section: StyleSection): string[] =>
     names(section.cells);
 
 /**
+ * Which groups an element's style panel offers, the most important first
+ * (element.json "styles"). A heading starts with its typography, a container
+ * with its layout and has no typography at all; what is not listed appears
+ * only when it already holds a value, so nothing set earlier is out of reach.
+ */
+export type StyleProfile = {
+    groups: string[];
+    /** Properties that mean nothing for these elements. */
+    without?: string[];
+};
+
+const FIT = ['object-fit', 'object-position'];
+const LAST = ['child', 'position'];
+
+export const styleProfiles: Record<string, StyleProfile> = {
+    box: {
+        groups: [
+            'layout',
+            'flex',
+            'grid',
+            'size',
+            'spacing',
+            'background',
+            'border',
+            'effects',
+            ...LAST,
+        ],
+        without: FIT,
+    },
+    text: {
+        groups: [
+            'typography',
+            'spacing',
+            'size',
+            'background',
+            'border',
+            'effects',
+            'layout',
+            'flex',
+            'grid',
+            ...LAST,
+        ],
+        without: FIT,
+    },
+    button: {
+        groups: [
+            'typography',
+            'background',
+            'border',
+            'spacing',
+            'size',
+            'effects',
+            'layout',
+            'flex',
+            'grid',
+            ...LAST,
+        ],
+        without: FIT,
+    },
+    media: {
+        groups: ['size', 'border', 'spacing', 'effects', 'layout', ...LAST],
+    },
+    icon: {
+        groups: [
+            'spacing',
+            'background',
+            'border',
+            'effects',
+            'layout',
+            ...LAST,
+        ],
+        without: FIT,
+    },
+    line: {
+        groups: ['border', 'spacing', 'size', 'effects', 'layout', ...LAST],
+        without: FIT,
+    },
+    widget: {
+        groups: [
+            'typography',
+            'spacing',
+            'size',
+            'background',
+            'border',
+            'effects',
+            'layout',
+            'flex',
+            'grid',
+            ...LAST,
+        ],
+        without: FIT,
+    },
+};
+
+/** The profile of an element type; an element without one (a site's own) is a widget. */
+export const styleProfile = (name: string | undefined): StyleProfile =>
+    styleProfiles[name ?? ''] ?? styleProfiles.widget;
+
+/**
  * The declarations of an element type's own rule (.b-type{…} in its
  * style.css), so the panel can show what applies without a value. The
  * padding and margin shorthands are split into their sides.

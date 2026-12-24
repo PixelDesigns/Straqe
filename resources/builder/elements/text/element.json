@@ -2,6 +2,7 @@
     "type": "text",
     "group": "text",
     "icon": "text",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "p",

@@ -2,6 +2,7 @@
     "type": "toc",
     "group": "action",
     "icon": "toc",
+    "styles": "text",
     "nestable": false,
     "tags": [
         "nav"

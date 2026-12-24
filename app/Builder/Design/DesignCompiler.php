@@ -90,6 +90,17 @@ final readonly class DesignCompiler
                 continue;
             }
 
+            // One of the system's own: its parts by script, a page loads what its text needs.
+            $builtin = is_string($font['builtin'] ?? null) ? ($this->catalog->fonts()[$font['builtin']] ?? null) : null;
+
+            if ($builtin !== null) {
+                foreach ($builtin['faces'] as $face) {
+                    $faces[] = "@font-face{font-family:\"{$family}\";src:url(\"/fonts/{$face['file']}\") format(\"woff2\");font-weight:{$builtin['weight']};font-style:{$face['style']};font-display:swap;unicode-range:{$face['range']}}";
+                }
+
+                continue;
+            }
+
             foreach (self::list($font['files'] ?? null) as $file) {
                 $url = $media[(string) ($file['media'] ?? '')]['url'] ?? null;
                 $weight = $file['weight'] ?? '400';

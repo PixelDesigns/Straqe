@@ -10,7 +10,24 @@ final class StyleCatalog
     /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>}|null */
     private ?array $config = null;
 
+    /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}>|null */
+    private ?array $fonts = null;
+
     public function __construct(private readonly string $file) {}
+
+    /**
+     * The fonts that come with the system (public/fonts, resources/builder/fonts.json):
+     * a design uses one by its key, without uploading anything.
+     *
+     * @return array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}>
+     */
+    public function fonts(): array
+    {
+        /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}> $fonts */
+        $fonts = $this->fonts ??= json_decode((string) file_get_contents(dirname($this->file).'/fonts.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        return $fonts;
+    }
 
     /** @return list<array{key: string, max: int}> */
     public function breakpoints(): array

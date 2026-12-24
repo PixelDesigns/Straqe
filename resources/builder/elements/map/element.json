@@ -2,6 +2,7 @@
     "type": "map",
     "group": "media",
     "icon": "map",
+    "styles": "media",
     "nestable": false,
     "tags": [
         "div"

@@ -10,7 +10,11 @@ import {
     sectionProperties,
     styleSections,
 } from '@/builder/styleLayout';
-import type { StyleCell, StyleSection } from '@/builder/styleLayout';
+import type {
+    StyleCell,
+    StyleProfile,
+    StyleSection,
+} from '@/builder/styleLayout';
 import type { StyleProperty } from '@/builder/types';
 import { provideStyleEditor } from '@/composables/useStyleEditor';
 import { t } from '@/lib/i18n';
@@ -39,6 +43,8 @@ const props = defineProps<{
     without?: StyleProperty['kind'][];
     /** What the element type sets by itself (its style.css), by property. */
     defaults?: Record<string, string>;
+    /** The groups to offer, in this order, and the properties to leave out: an element's profile. Without it everything. */
+    profile?: StyleProfile;
 }>();
 
 const variantKey = computed(() =>
@@ -178,11 +184,44 @@ const display = computed(
     () => current('display') || inherited('display') || '',
 );
 
+/** A value in any breakpoint or state: such a group stays in reach even outside the profile. */
+function usedAnywhere(section: StyleSection): boolean {
+    const names = sectionProperties(section).filter(
+        (name) => !shared.has(name),
+    );
+
+    return Object.values(props.styleMap).some((variant) =>
+        names.some((name) => (variant[name] ?? '') !== ''),
+    );
+}
+
+/** The profile's groups in its order, then what else holds a value, then the unplaced properties. */
+const offered = computed(() => {
+    const groups = props.profile?.groups;
+
+    if (!groups) {
+        return [...styleSections, otherSection];
+    }
+
+    const wanted = groups
+        .map((key) => styleSections.find((section) => section.key === key))
+        .filter((section) => section !== undefined);
+    const extra = styleSections.filter(
+        (section) => !groups.includes(section.key) && usedAnywhere(section),
+    );
+
+    return [...wanted, ...extra, otherSection];
+});
+
+const left = (name: string): boolean =>
+    (props.profile?.without?.includes(name) ?? false) && current(name) === '';
+
 const sections = computed(() =>
-    [...styleSections, otherSection].filter((section) => {
+    offered.value.filter((section) => {
         const names = sectionProperties(section).filter(
             (name) =>
                 propertiesByName[name] &&
+                !left(name) &&
                 !props.without?.includes(propertiesByName[name].kind),
         );
 
@@ -202,11 +241,26 @@ const opened = useLocalStorage<string[]>(
     'cms.builder.style-sections',
     styleSections.filter((section) => section.open).map((item) => item.key),
 );
+/** The first group of a profile is open by itself, until somebody closes it. */
+const closed = useLocalStorage<string[]>('cms.builder.style-closed', []);
+
+function isOpen(key: string): boolean {
+    return (
+        opened.value.includes(key) ||
+        (props.profile !== undefined &&
+            sections.value[0]?.key === key &&
+            !closed.value.includes(key))
+    );
+}
 
 function toggle(key: string): void {
-    opened.value = opened.value.includes(key)
-        ? opened.value.filter((item) => item !== key)
-        : [...opened.value, key];
+    if (isOpen(key)) {
+        opened.value = opened.value.filter((item) => item !== key);
+        closed.value = [...new Set([...closed.value, key])];
+    } else {
+        opened.value = [...opened.value, key];
+        closed.value = closed.value.filter((item) => item !== key);
+    }
 }
 
 /** Everything set for the current breakpoint and state. */
@@ -258,6 +312,7 @@ function rowSet(cell: StyleCell): boolean {
 function rowShown(cell: StyleCell): boolean {
     return cell.kind === 'field' || cell.kind === 'segmented'
         ? propertiesByName[cell.name] !== undefined &&
+              !left(cell.name) &&
               !props.without?.includes(propertiesByName[cell.name].kind)
         : true;
 }
@@ -293,12 +348,12 @@ function countSet(section: StyleSection): number {
                 <button
                     type="button"
                     class="flex min-w-0 flex-1 items-center gap-1.5 py-2 text-[13px] font-semibold"
-                    :aria-expanded="opened.includes(section.key)"
+                    :aria-expanded="isOpen(section.key)"
                     @click="toggle(section.key)"
                 >
                     <ChevronRight
                         class="size-4 text-muted-foreground transition-transform"
-                        :class="{ 'rotate-90': opened.includes(section.key) }"
+                        :class="{ 'rotate-90': isOpen(section.key) }"
                     />
                     {{ styleGroupLabel(section.key) }}
                     <span
@@ -327,7 +382,7 @@ function countSet(section: StyleSection): number {
                 </button>
             </div>
             <div
-                v-if="opened.includes(section.key)"
+                v-if="isOpen(section.key)"
                 class="grid items-start gap-x-8 gap-y-2 pt-1 pb-2 @2xl:grid-cols-2"
             >
                 <template

@@ -2,6 +2,7 @@
     "type": "gallery",
     "group": "media",
     "icon": "gallery",
+    "styles": "media",
     "nestable": false,
     "tags": [
         "div",
@@ -75,6 +76,7 @@
         {
             "key": "layout",
             "type": "select",
+            "visual": true,
             "options": [
                 "grid",
                 "masonry",
@@ -184,6 +186,7 @@
         {
             "key": "caption_style",
             "type": "select",
+            "visual": true,
             "options": [
                 "below",
                 "overlay"

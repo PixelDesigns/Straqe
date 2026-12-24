@@ -48,6 +48,18 @@ if [ -e "$target/public/media" ]; then
     exit 1
 fi
 
+# The installer is part of the package (public/index.php starts it after
+# unpacking), with the key that checks the releases.
+key=$(sed -n "s/.*'release_public_key' => '\([^']*\)'.*/\1/p" "$root/config/cms.php")
+
+if [ -z "$key" ]; then
+    echo "No release_public_key in config/cms.php." >&2
+    exit 1
+fi
+
+sed "s#__PUBLIC_KEY__#$key#" "$root/scripts/installer/installer.php" > "$target/installer.php"
+php -l "$target/installer.php" > /dev/null
+
 php "$root/scripts/build-manifest.php" "$target"
 php "$root/scripts/release-key.php" sign "$target"
 
@@ -57,15 +69,3 @@ rm -f "$zip_file"
 (cd "$target" && zip -qr -X "$zip_file" .)
 
 echo "release/straqe-$version.zip ($(du -h "$zip_file" | cut -f1 | tr -d ' '))"
-
-# The one-file installer, with the key that checks the releases.
-key=$(sed -n "s/.*'release_public_key' => '\([^']*\)'.*/\1/p" "$root/config/cms.php")
-
-if [ -z "$key" ]; then
-    echo "No release_public_key in config/cms.php." >&2
-    exit 1
-fi
-
-sed "s#__PUBLIC_KEY__#$key#" "$root/scripts/installer/installer.php" > "$root/release/installer.php"
-php -l "$root/release/installer.php" > /dev/null
-echo "release/installer.php"

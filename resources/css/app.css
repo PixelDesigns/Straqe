@@ -8,10 +8,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    /* The system's own fonts: their files and rules are in public/fonts (straqe.css, linked from app.blade.php). */
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Straqe Text', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-heading:
+        'Straqe Sans', 'Straqe Text', ui-sans-serif, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -148,6 +151,12 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-heading);
     }
 }
 

@@ -2,8 +2,31 @@
     "type": "list",
     "group": "text",
     "icon": "list",
+    "styles": "text",
     "nestable": true,
     "item": "list-item",
+    "starter": [
+        {
+            "type": "list-item",
+            "settings": {
+                "text": {
+                    "hu": "<p>Első tétel</p>",
+                    "en": "<p>First item</p>",
+                    "de": "<p>Erster Punkt</p>"
+                }
+            }
+        },
+        {
+            "type": "list-item",
+            "settings": {
+                "text": {
+                    "hu": "<p>Második tétel</p>",
+                    "en": "<p>Second item</p>",
+                    "de": "<p>Zweiter Punkt</p>"
+                }
+            }
+        }
+    ],
     "tags": [
         "ul",
         "ol"
@@ -16,11 +39,13 @@
     "settings": [
         {
             "key": "items",
-            "type": "list"
+            "type": "list",
+            "legacy": true
         },
         {
             "key": "marker",
             "type": "select",
+            "visual": true,
             "options": [
                 "bullet",
                 "icon",
@@ -44,6 +69,7 @@
         {
             "key": "icon_side",
             "type": "select",
+            "visual": true,
             "options": [
                 "left",
                 "right"
@@ -116,6 +142,7 @@
         {
             "key": "layout",
             "type": "select",
+            "visual": true,
             "options": [
                 "vertical",
                 "horizontal"

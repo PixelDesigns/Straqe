@@ -2,6 +2,7 @@
     "type": "repeater",
     "group": "other",
     "icon": "repeater",
+    "styles": "box",
     "nestable": true,
     "tags": [
         "div",

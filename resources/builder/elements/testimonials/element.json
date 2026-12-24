@@ -74,6 +74,7 @@
         {
             "key": "layout",
             "type": "select",
+            "visual": true,
             "options": [
                 "cards",
                 "rows",

@@ -2,6 +2,7 @@
     "type": "template-content",
     "group": "other",
     "icon": "template-content",
+    "styles": "box",
     "nestable": false,
     "tags": [
         "div",
