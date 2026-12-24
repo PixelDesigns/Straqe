@@ -34,8 +34,80 @@
             ],
             "default": "lazy"
         },
-        { "key": "caption", "type": "text", "default": "" },
-        { "key": "link", "type": "link" },
-        { "key": "lightbox", "type": "toggle", "default": false, "client": false }
+        {
+            "key": "caption",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "link",
+            "type": "link"
+        },
+        {
+            "key": "lightbox",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "compare",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "after",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "when": "compare"
+        },
+        {
+            "key": "tags",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": "compare"
+        },
+        {
+            "key": "before_label",
+            "type": "text",
+            "default": {
+                "hu": "Előtte",
+                "en": "Before",
+                "de": "Vorher"
+            },
+            "when": "compare"
+        },
+        {
+            "key": "after_label",
+            "type": "text",
+            "default": {
+                "hu": "Utána",
+                "en": "After",
+                "de": "Nachher"
+            },
+            "when": "compare"
+        },
+        {
+            "key": "start",
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "client": false,
+            "when": "compare"
+        },
+        {
+            "key": "compare_label",
+            "type": "text",
+            "default": {
+                "hu": "Előtte–utána csúszka: a két kép aránya",
+                "en": "Before and after slider: the share of the two pictures",
+                "de": "Vorher-Nachher-Regler: Anteil der beiden Bilder"
+            },
+            "when": "compare"
+        }
     ]
 }

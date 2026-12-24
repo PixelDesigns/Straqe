@@ -1,0 +1,33 @@
+{
+    "type": "list-item",
+    "group": "text",
+    "icon": "list-item",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "li"
+    ],
+    "defaultTag": "li",
+    "initial": {
+        "text": {
+            "hu": "<p>Új tétel</p>",
+            "en": "<p>New item</p>",
+            "de": "<p>Neuer Punkt</p>"
+        }
+    },
+    "settings": [
+        {
+            "key": "text",
+            "type": "richtext"
+        },
+        {
+            "key": "link",
+            "type": "link"
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "client": false
+        }
+    ]
+}

@@ -97,6 +97,9 @@ const props = defineProps<{
     prefix: string;
     languages: string;
     breadcrumbs: string;
+    sets: Record<string, string[]> | [];
+    setMedia: Record<string, BuilderMedia> | [];
+    mediaFolders: { id: string; name: string; depth: number; count: number }[];
     /** The social icons' list and the page the share element shares. */
     social: string;
     share: { url: string; title: string };
@@ -122,7 +125,11 @@ const AUTOSAVE_SECONDS = 30;
 
 const builder = createBuilder(
     props.blocks,
-    props.media,
+    // With the pictures of the folders the galleries show.
+    {
+        ...props.media,
+        ...(Array.isArray(props.setMedia) ? {} : props.setMedia),
+    },
     {
         design: props.design,
         classes: props.classes,
@@ -139,6 +146,7 @@ const builder = createBuilder(
         queries: Array.isArray(props.queries) ? {} : props.queries,
         queryTypes: props.queryTypes,
         shownEntry: props.shownEntry,
+        entryType: props.entry.type,
         typeSources: Array.isArray(props.typeSources) ? {} : props.typeSources,
         menus: props.menus,
         embeds: Array.isArray(props.embeds) ? {} : props.embeds,
@@ -146,6 +154,8 @@ const builder = createBuilder(
         prefix: props.prefix,
         languages: props.languages,
         breadcrumbs: props.breadcrumbs,
+        sets: Array.isArray(props.sets) ? {} : props.sets,
+        mediaFolders: props.mediaFolders,
         social: props.social,
         share: props.share,
     },

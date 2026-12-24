@@ -48,7 +48,8 @@ Blog, builder, forms, languages, comments, projects, services, shop and API are 
 - Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
 - Reusable components and sections, templates for headers, footers, content types and shop pages
 - Gallery with a lightbox, icons on buttons, captions, overlays and video backgrounds; data of an entry inside any text ("From {fields.price}")
-- More elements: testimonials and ratings, pricing cards, timeline, counter, progress bar, countdown, marquee / logo wall, before-and-after pictures, a map that loads only on a click, table of contents, previous / next entry, author box
+- More elements: testimonials in seven layouts (moving rows and columns, bento, portraits …), ratings, pricing cards, timeline, counter, progress bar, countdown, marquee / logo wall, a map that loads only on a click, table of contents, previous / next entry, author box
+- Galleries from picked pictures or a folder of the media library (grid, masonry, rows of equal height, bento, showcase, a row to turn); videos from YouTube, Vimeo and TikTok, in place or in a popup; before-and-after pictures; lists with icons and links; icons from the set or your own SVG
 - Lists of entries anywhere: related or hand-picked ones, filtered and ordered by fields, with page numbers or a "Load more" button; breadcrumbs; the rows of a repeater field in a template
 - Privacy by default: consent for every measuring code, a list of cookies and processors for the notice, retention limits, encrypted backups
 - Popups with rules of their own: where, when (delay, scroll, exit intent, any link), how often, on which device and between which dates

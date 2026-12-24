@@ -21,6 +21,7 @@ use App\Content\Menus\MenuItem;
 use App\Content\Menus\MenuService;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
+use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
@@ -356,8 +357,8 @@ class EntryController
         }
 
         return response()->json([
-            'entries' => $query->orderByDesc('updated_at')->limit($ids === [] ? 20 : 50)->get(['id', 'title', 'type'])
-                ->map(fn (Entry $entry): array => [...$form->option($entry), 'url' => route('content.edit', [$entry->type, $entry->id], false)]),
+            'entries' => $query->orderByDesc('updated_at')->limit($ids === [] ? 20 : 50)->get(['id', 'title', 'type', 'path', 'locale', 'translation_group'])
+                ->map(fn (Entry $entry): array => [...$form->option($entry), 'public' => app(PublicUrls::class)->entry($entry), 'url' => route('content.edit', [$entry->type, $entry->id], false)]),
         ]);
     }
 

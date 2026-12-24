@@ -3,13 +3,130 @@
     "group": "media",
     "icon": "icon",
     "nestable": false,
-    "tags": ["span", "div"],
+    "tags": [
+        "span",
+        "div"
+    ],
     "defaultTag": "span",
     "settings": [
         {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "set",
+                "upload"
+            ],
+            "default": "set",
+            "client": false
+        },
+        {
             "key": "icon",
             "type": "icon",
-            "default": "star"
+            "default": "star",
+            "when": {
+                "key": "source",
+                "is": [
+                    "set"
+                ]
+            }
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "when": {
+                "key": "source",
+                "is": [
+                    "upload"
+                ]
+            }
+        },
+        {
+            "key": "tint",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "upload"
+                ]
+            }
+        },
+        {
+            "key": "size",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large",
+                "xl"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "stroke",
+            "type": "select",
+            "options": [
+                "thin",
+                "regular",
+                "bold"
+            ],
+            "default": "regular",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "set"
+                ]
+            }
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "shape",
+            "type": "select",
+            "options": [
+                "none",
+                "circle",
+                "square"
+            ],
+            "default": "none",
+            "client": false
+        },
+        {
+            "key": "background",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "shape",
+                "is": [
+                    "circle",
+                    "square"
+                ]
+            }
+        },
+        {
+            "key": "rotate",
+            "type": "select",
+            "options": [
+                "0",
+                "90",
+                "180",
+                "270"
+            ],
+            "default": "0",
+            "client": false
+        },
+        {
+            "key": "link",
+            "type": "link"
         },
         {
             "key": "label",

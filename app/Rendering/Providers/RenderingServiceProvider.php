@@ -91,7 +91,7 @@ final class RenderingServiceProvider extends ServiceProvider
                 $tracking->pixel() !== '' ? Disclosures::item('storage', 'pixel', '_fbp, _fbc', 'marketing') : null,
                 $this->app->make(LeadSources::class)->enabled() ? Disclosures::item('storage', 'lead', 'cms_lead, cms_gclid', 'marketing') : null,
                 Disclosures::item('storage', 'password', 'cms_page_*'),
-                Disclosures::item('service', 'video', 'YouTube / Vimeo', 'action'),
+                Disclosures::item('service', 'video', 'YouTube / Vimeo / TikTok', 'action'),
                 Disclosures::item('service', 'map', 'Google Maps', 'action'),
             ]));
         }));

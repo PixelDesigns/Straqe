@@ -27,6 +27,8 @@ const groups = computed(() => {
         if (
             !missing &&
             !element.hidden &&
+            // What belongs to a kind of page is offered only there (the language switcher in a header or footer).
+            (!element.only || element.only.includes(builder.entryType)) &&
             (!element.developerOnly || props.asDeveloper)
         ) {
             found.set(element.group, [

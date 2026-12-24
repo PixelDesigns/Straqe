@@ -2,13 +2,128 @@
     "type": "list",
     "group": "text",
     "icon": "list",
-    "nestable": false,
-    "tags": ["ul", "ol"],
+    "nestable": true,
+    "item": "list-item",
+    "tags": [
+        "ul",
+        "ol"
+    ],
     "defaultTag": "ul",
     "settings": [
         {
             "key": "items",
             "type": "list"
+        },
+        {
+            "key": "marker",
+            "type": "select",
+            "options": [
+                "bullet",
+                "icon",
+                "none"
+            ],
+            "default": "bullet",
+            "client": false
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "check",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "icon_side",
+            "type": "select",
+            "options": [
+                "left",
+                "right"
+            ],
+            "default": "left",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "icon_size",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "icon_gap",
+            "type": "select",
+            "options": [
+                "tight",
+                "normal",
+                "loose"
+            ],
+            "default": "normal",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "icon_color",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "spacing",
+            "type": "select",
+            "options": [
+                "tight",
+                "normal",
+                "loose"
+            ],
+            "default": "normal",
+            "client": false
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "options": [
+                "vertical",
+                "horizontal"
+            ],
+            "default": "vertical",
+            "client": false
+        },
+        {
+            "key": "divider",
+            "type": "toggle",
+            "default": false,
+            "client": false
         }
     ]
 }

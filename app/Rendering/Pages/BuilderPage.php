@@ -139,7 +139,7 @@ final readonly class BuilderPage
         /** @var list<array<string, mixed>> $footerTree */
         $footerTree = $footer === null ? [] : ($footer->blocks ?? []);
         // The popups of the site (D-130): drawn after the footer, when their time has come.
-        $popups = $this->sections->popupsFor($frameType, ! $drafts, app(SiteTime::class)->toInput(...));
+        $popups = $this->sections->popupsFor($frameType, ! $drafts, app(SiteTime::class)->toInput(...), $entry);
         $all = [...$headerTree, ...$main, ...$footerTree, ...$popups];
         $sections = [
             ...$this->sections->treesFor([...$all, ...($own ?? [])]),
@@ -148,7 +148,8 @@ final readonly class BuilderPage
         $everything = [...$all, ...array_merge([], ...array_values($sections))];
         $queries = $this->queries->run($everything, $list, $entry);
         $bound = [$data, ...array_merge([], ...array_column($queries, 'items'))];
-        $mediaIds = BlockTree::mediaIds($everything);
+        $sets = $this->media->sets($everything);
+        $mediaIds = [...BlockTree::mediaIds($everything), ...array_merge([], ...array_values($sets))];
 
         foreach ($bound as $values) {
             array_push($mediaIds, ...DynamicData::mediaIds($values));
@@ -161,7 +162,7 @@ final readonly class BuilderPage
             prefix: app(PublicUrls::class)->prefix(), languages: app(LanguageMarkup::class)->render($entry, $list->versions ?? []),
             social: app(SocialMarkup::class)->render(), share: ShareTarget::of($path, $entry?->title),
             locale: app(Locales::class)->current(), now: $now = app(SiteTime::class)->toInput(now()),
-            breadcrumbs: app(BreadcrumbMarkup::class)->render($entry, $data['title']['value'] ?? null));
+            breadcrumbs: app(BreadcrumbMarkup::class)->render($entry, $data['title']['value'] ?? null), sets: $sets);
 
         // A date condition that flips later: the stored pages go then (M12.3). So does a list by "today".
         $flips = Conditions::nextChange([...$all, ...array_merge([], ...array_values($sections))], $now);

@@ -4,7 +4,7 @@ import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
 import { elementsByType } from '@/builder/definitions';
-import { optionLabel, settingLabel } from '@/builder/labels';
+import { elementLabel, optionLabel, settingLabel } from '@/builder/labels';
 import { localized } from '@/builder/localized';
 import type {
     BuilderNode,
@@ -30,10 +30,13 @@ import { useBuilder } from '@/composables/useBuilder';
 import { requestJson } from '@/lib/http';
 import { t } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
-import type { FieldValue } from '@/types/content';
+import type { EntryOption, FieldValue } from '@/types/content';
 import type { MediaSummary } from '@/types/media';
 
 // The editor is a big library: only where there is a rich text.
+const EntryPicker = defineAsyncComponent(
+    () => import('@/components/content/EntryPicker.vue'),
+);
 const RichtextField = defineAsyncComponent(
     () => import('@/components/fields/RichtextField.vue'),
 );
@@ -42,6 +45,8 @@ const props = defineProps<{ node: BuilderNode }>();
 const builder = useBuilder();
 const baseId = useId();
 const picking = ref<SettingDefinition | null>(null);
+/** The link setting an entry of the site is being picked for. */
+const linking = ref<SettingDefinition | null>(null);
 
 // A client edits content only, and nothing that is locked (ClientTree on the server).
 const CONTENT_TYPES = [
@@ -64,6 +69,24 @@ function defaultText(setting: SettingDefinition): string | undefined {
     return typeof text === 'string' ? text : undefined;
 }
 
+/** A setting that belongs to a switch or a choice shows only while that is on. */
+function wanted(setting: SettingDefinition): boolean {
+    if (!setting.when) {
+        return true;
+    }
+
+    const key =
+        typeof setting.when === 'string' ? setting.when : setting.when.key;
+    const current =
+        props.node.settings[key] ??
+        elementsByType[props.node.type]?.settings.find((one) => one.key === key)
+            ?.default;
+
+    return typeof setting.when === 'string'
+        ? current === true
+        : setting.when.is.includes(String(current ?? ''));
+}
+
 const settings = computed(() =>
     locked.value
         ? []
@@ -71,12 +94,16 @@ const settings = computed(() =>
               (setting) =>
                   // Nothing to set: the module fills it in.
                   setting.type !== 'module' &&
+                  wanted(setting) &&
                   !(setting.type === 'embed' && setting.default) &&
                   (builder.asDeveloper ||
                       (CONTENT_TYPES.includes(setting.type) &&
                           setting.client !== false)),
           ),
 );
+/** The type of the items this element holds (a list's rows): one can be added from here. */
+const itemType = computed(() => elementsByType[props.node.type]?.item ?? '');
+
 const textarea =
     'min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring';
 
@@ -244,6 +271,15 @@ function orders(key: string): QuerySettings['order'][] {
     ];
 }
 
+/** A page or entry picked for a link: its public address (a moved entry leaves a redirect behind). */
+function linkTo(entry: EntryOption): void {
+    if (linking.value && entry.public) {
+        setLink(linking.value.key, { url: entry.public });
+    }
+
+    linking.value = null;
+}
+
 function bound(key: string): string | null {
     const found = value(key);
 
@@ -333,6 +369,16 @@ function visible(setting: SettingDefinition): boolean {
                 )
             }}
         </p>
+        <Button
+            v-if="itemType && builder.asDeveloper && !locked"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="w-full"
+            @click="builder.add(itemType, node.id, 'inside')"
+        >
+            {{ t('builder.add_item', { name: elementLabel(itemType) }) }}
+        </Button>
         <template v-for="setting in settings" :key="setting.key">
             <div v-if="visible(setting)" class="grid gap-1.5">
                 <div
@@ -411,6 +457,55 @@ function visible(setting: SettingDefinition): boolean {
                         :placeholder="defaultText(setting)"
                         @update:model-value="set(setting.key, $event)"
                     />
+                    <template v-else-if="setting.type === 'folder'">
+                        <NativeSelect
+                            :id="`${baseId}-${setting.key}`"
+                            :model-value="text(setting.key)"
+                            :options="[
+                                {
+                                    value: '',
+                                    label: t('builder.folder_choose'),
+                                },
+                                ...builder.mediaFolders.map((folder) => ({
+                                    value: folder.id,
+                                    label: `${'– '.repeat(folder.depth)}${folder.name} (${folder.count})`,
+                                })),
+                            ]"
+                            @update:model-value="set(setting.key, $event)"
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            {{ t('builder.folder_help') }}
+                        </p>
+                    </template>
+                    <div
+                        v-else-if="setting.type === 'color'"
+                        class="flex items-center gap-2"
+                    >
+                        <input
+                            type="color"
+                            class="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1"
+                            :aria-label="settingLabel(setting.key)"
+                            :value="
+                                /^#[0-9a-f]{6}$/i.test(text(setting.key))
+                                    ? text(setting.key)
+                                    : '#000000'
+                            "
+                            @input="
+                                set(
+                                    setting.key,
+                                    ($event.target as HTMLInputElement).value,
+                                )
+                            "
+                        />
+                        <Input
+                            :id="`${baseId}-${setting.key}`"
+                            :model-value="text(setting.key)"
+                            :placeholder="t('builder.color_placeholder')"
+                            @update:model-value="
+                                set(setting.key, String($event).trim())
+                            "
+                        />
+                    </div>
                     <template v-else-if="setting.type === 'number'">
                         <Input
                             :id="`${baseId}-${setting.key}`"
@@ -954,10 +1049,26 @@ function visible(setting: SettingDefinition): boolean {
                             />
                             {{ t('builder.link_new_tab') }}
                         </label>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            class="justify-self-start"
+                            @click="linking = setting"
+                        >
+                            {{ t('builder.link_pick') }}
+                        </Button>
                     </div>
                 </template>
             </div>
         </template>
+        <EntryPicker
+            v-if="linking"
+            :open="true"
+            :types="builder.queryTypes.map((type) => type.key)"
+            @update:open="(open: boolean) => !open && (linking = null)"
+            @pick="linkTo"
+        />
         <MediaPicker
             :open="picking !== null"
             :accept="

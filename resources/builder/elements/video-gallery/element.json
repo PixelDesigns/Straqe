@@ -1,0 +1,106 @@
+{
+    "type": "video-gallery",
+    "group": "media",
+    "icon": "video-gallery",
+    "nestable": true,
+    "item": "video",
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "video"
+        },
+        {
+            "type": "video"
+        },
+        {
+            "type": "video"
+        }
+    ],
+    "settings": [
+        {
+            "key": "layout",
+            "type": "select",
+            "options": [
+                "grid",
+                "carousel",
+                "stack"
+            ],
+            "default": "grid",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "grid",
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "gap",
+            "type": "select",
+            "options": [
+                "none",
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "prev",
+            "type": "text",
+            "default": {
+                "hu": "Előző videók",
+                "en": "Previous videos",
+                "de": "Vorherige Videos"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "next",
+            "type": "text",
+            "default": {
+                "hu": "Következő videók",
+                "en": "Next videos",
+                "de": "Nächste Videos"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Videók",
+                "en": "Videos",
+                "de": "Videos"
+            }
+        }
+    ]
+}

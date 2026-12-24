@@ -222,6 +222,10 @@ final class BlockValidator
                 'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : null,
                 'toggle' => is_bool($value) ? $value : null,
                 'number' => self::number($value, $setting),
+                // A folder of the media library (a gallery can show what is in it).
+                'folder' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $value : null,
+                // A colour as the Style panel takes it: #hex, a function, a variable of the design.
+                'color' => is_string($value) && StyleValue::isValid(['name' => 'color', 'group' => '', 'kind' => 'color'], trim($value)) ? trim($value) : null,
                 'icon' => is_string($value) && Icons::has($value) ? $value : null,
                 'media' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberMedia($value) : null,
                 // Several files, in the order they show.

@@ -83,6 +83,8 @@ export type SectionData = {
     queryTypes?: QueryType[];
     /** The entry the canvas shows, for the lists of related entries. */
     shownEntry?: string | null;
+    /** The content type of the entry edited (page, header, footer …). */
+    entryType?: string;
     /** What an entry of each type can show: the bindings inside a list. */
     typeSources?: Record<string, DynamicSource[]>;
     /** Every menu of the site, with its list drawn by the server (MenuMarkup). */
@@ -96,6 +98,10 @@ export type SectionData = {
     languages?: string;
     /** The items of the breadcrumbs element for the page the canvas shows. */
     breadcrumbs?: string;
+    /** The pictures of the galleries that show a folder (BuilderMedia::sets). */
+    sets?: Record<string, string[]>;
+    /** The folders of the media library a gallery can show. */
+    mediaFolders?: { id: string; name: string; depth: number; count: number }[];
     /** The social icons' list and the page the share element shares. */
     social?: string;
     share?: { url: string; title: string };
@@ -133,6 +139,7 @@ export function createBuilder(
     const queries = reactive<Record<string, QueryResult>>({
         ...sectionData.queries,
     });
+    const sets = reactive<Record<string, string[]>>({ ...sectionData.sets });
     const queryTypes = sectionData.queryTypes ?? [];
     const menus = sectionData.menus ?? [];
     const menuMarkup = Object.fromEntries(
@@ -772,7 +779,12 @@ export function createBuilder(
         const found: BuilderNode[] = [];
         const visit = (nodes: BuilderNode[]): void => {
             for (const node of nodes) {
-                if (elementsByType[node.type]?.loop) {
+                // A gallery of a folder asks the server too, like a list.
+                if (
+                    elementsByType[node.type]?.loop ||
+                    (node.type === 'gallery' &&
+                        node.settings.source === 'folder')
+                ) {
                     found.push({ ...node, children: [] });
                 }
 
@@ -799,6 +811,7 @@ export function createBuilder(
     async function refreshQueries(): Promise<void> {
         const result = await requestJson<{
             queries: Record<string, QueryResult>;
+            sets: Record<string, string[]>;
             media: Record<string, BuilderMedia>;
         }>('POST', urls.builderQueries, {
             blocks: toPlain(tree.value),
@@ -814,6 +827,15 @@ export function createBuilder(
 
             Object.assign(queries, result.data.queries);
             Object.assign(media, result.data.media);
+
+            for (const key of Object.keys(sets)) {
+                delete sets[key];
+            }
+
+            Object.assign(
+                sets,
+                Array.isArray(result.data.sets) ? {} : result.data.sets,
+            );
         }
     }
 
@@ -936,7 +958,10 @@ export function createBuilder(
         /** The language of the page, not of the admin around it. */
         locale: sectionData.locale ?? '',
         languageMarkup: sectionData.languages ?? '',
+        entryType: sectionData.entryType ?? '',
         breadcrumbMarkup: sectionData.breadcrumbs ?? '',
+        sets,
+        mediaFolders: sectionData.mediaFolders ?? [],
         socialMarkup: sectionData.social ?? '',
         share: sectionData.share ?? { url: '', title: '' },
         queryTypes,

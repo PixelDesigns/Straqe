@@ -22,6 +22,7 @@ final readonly class RenderContext
      * @param  string  $locale  the language drawn, for the language conditions ('' checks none)
      * @param  string  $now  the site time "YYYY-MM-DDTHH:MM", for the date conditions ('' checks none)
      * @param  string  $breadcrumbs  the items of the breadcrumbs element after the home page (BreadcrumbMarkup)
+     * @param  array<string, list<string>>  $sets  the pictures of the galleries that show a folder, by BuilderMedia::setKey()
      */
     public function __construct(
         public array $media = [],
@@ -39,12 +40,13 @@ final readonly class RenderContext
         public string $locale = '',
         public string $now = '',
         public string $breadcrumbs = '',
+        public array $sets = [],
     ) {}
 
     /** Inside a global section nothing is selectable on its own. */
     public function embedded(): self
     {
-        return new self($this->media, false, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs);
+        return new self($this->media, false, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets);
     }
 
     /**
@@ -54,6 +56,6 @@ final readonly class RenderContext
      */
     public function withData(array $data): self
     {
-        return new self($this->media, $this->editor, $this->classes, $this->sections, $data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs);
+        return new self($this->media, $this->editor, $this->classes, $this->sections, $data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets);
     }
 }

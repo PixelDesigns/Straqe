@@ -3,21 +3,23 @@
     "group": "text",
     "icon": "testimonial",
     "nestable": false,
+    "hidden": true,
     "tags": [
         "figure"
     ],
     "defaultTag": "figure",
     "initial": {
         "quote": {
-            "hu": "Gyorsan és pontosan dolgoztak, az eredménnyel nagyon elégedettek vagyunk.",
-            "en": "They worked fast and precisely, and we are very happy with the result.",
-            "de": "Sie haben schnell und genau gearbeitet, wir sind mit dem Ergebnis sehr zufrieden."
+            "hu": "Ide jön az ügyfél véleménye.",
+            "en": "The words of the client come here.",
+            "de": "The words of the client come here."
         },
         "author_name": {
             "hu": "Az ügyfél neve",
             "en": "Name of the client",
-            "de": "Name des Kunden"
-        }
+            "de": "Name of the client"
+        },
+        "stars": "5"
     },
     "settings": [
         {
@@ -25,11 +27,22 @@
             "type": "textarea"
         },
         {
+            "key": "heading",
+            "type": "text",
+            "default": ""
+        },
+        {
             "key": "author_name",
-            "type": "text"
+            "type": "text",
+            "default": ""
         },
         {
             "key": "author_role",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "company",
             "type": "text",
             "default": ""
         },
@@ -56,6 +69,24 @@
                 "1"
             ],
             "default": "none"
+        },
+        {
+            "key": "highlight",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "highlight_bg",
+            "type": "color",
+            "client": false,
+            "when": "highlight"
+        },
+        {
+            "key": "highlight_color",
+            "type": "color",
+            "client": false,
+            "when": "highlight"
         }
     ]
 }

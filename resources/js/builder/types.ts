@@ -53,6 +53,8 @@ export type RenderContext = {
     social?: string;
     /** The items of the breadcrumbs element after the home page (BreadcrumbMarkup). */
     breadcrumbs?: string;
+    /** The pictures of the galleries that show a folder, by gallerySetKey() (BuilderMedia::sets on the server). */
+    sets?: Record<string, string[]>;
     /** The page shared by the share element, both URL-encoded. */
     share?: { url: string; title: string };
     /** The language drawn, for the language conditions. */
@@ -145,7 +147,9 @@ export type SettingDefinition = {
         | 'embed'
         | 'module'
         | 'rows'
-        | 'number';
+        | 'number'
+        | 'color'
+        | 'folder';
     options?: string[];
     /** For "number": the bounds of the whole number. */
     min?: number;
@@ -159,6 +163,8 @@ export type SettingDefinition = {
     label?: string;
     /** false: not for clients even if it holds content (image sizes). */
     client?: boolean;
+    /** Shown in the panel only while another setting is on (its key), or has one of these values. */
+    when?: string | { key: string; is: string[] };
     default?: unknown;
 };
 
@@ -184,6 +190,10 @@ export type ElementDefinition = {
     site?: boolean;
     /** Only inside its parent (an accordion's item, a tab): not in the element list. */
     hidden?: boolean;
+    /** Offered only while editing an entry of these types (the language switcher: header, footer). */
+    only?: string[];
+    /** The type of its items (a list's rows, an accordion's panels): the panel offers to add one. */
+    item?: string;
     /** What a new one starts with (an accordion's first items). */
     starter?: StarterNode[];
     /** Settings a new one starts with: sample content, a text also by language. It can be cleared, unlike a default. */

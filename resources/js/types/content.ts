@@ -62,6 +62,8 @@ export type EntryOption = {
     title: string;
     type: string;
     url?: string;
+    /** Its public address, for a link to it. */
+    public?: string | null;
 };
 
 export type EntryValues = {

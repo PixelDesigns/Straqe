@@ -1,8 +1,14 @@
 {
     "key": "popup",
     "label": {
-        "singular": { "hu": "Felugró ablak", "en": "Popup" },
-        "plural": { "hu": "Felugró ablakok", "en": "Popups" }
+        "singular": {
+            "hu": "Felugró ablak",
+            "en": "Popup"
+        },
+        "plural": {
+            "hu": "Felugró ablakok",
+            "en": "Popups"
+        }
     },
     "icon": "app-window",
     "hierarchical": false,
@@ -14,24 +20,48 @@
         {
             "key": "conditions",
             "type": "content_types",
-            "label": { "hu": "Hol jelenjen meg", "en": "Where to show it" },
-            "help": {
-                "hu": "Üresen hagyva minden oldalon. A tartalmát a Builder gombbal szerkeszted; csak közzétéve jelenik meg.",
-                "en": "Left empty: on every page. Its content is edited with the Builder button; it shows only when published."
+            "label": {
+                "hu": "Mely tartalomtípusokon jelenjen meg",
+                "en": "On which content types to show it"
             },
+            "help": {
+                "hu": "Ha ez és a lenti oldallista is üres: minden oldalon. A tartalmát a Builder gombbal szerkeszted; csak közzétéve jelenik meg.",
+                "en": "If this and the list of pages below are both empty: on every page. Its content is edited with the Builder button; it shows only when published."
+            },
+            "multiple": true,
+            "editable_by": "developer"
+        },
+        {
+            "key": "pages",
+            "type": "relation",
+            "label": {
+                "hu": "Csak ezeken az oldalakon",
+                "en": "Only on these pages"
+            },
+            "help": {
+                "hu": "Válaszd ki az oldalakat vagy bejegyzéseket, ahol megjelenjen (a fordításaikon is megjelenik). A fenti típusokkal együtt is használható: elég, ha az egyik illik az oldalra.",
+                "en": "Pick the pages or entries where it should show (it shows on their translations too). It can be used together with the types above: it is enough if one of the two fits the page."
+            },
+            "to": ["page", "post", "product"],
             "multiple": true,
             "editable_by": "developer"
         },
         {
             "key": "trigger",
             "type": "select",
-            "label": { "hu": "Mikor nyíljon meg", "en": "When it opens" },
+            "label": {
+                "hu": "Mikor nyíljon meg",
+                "en": "When it opens"
+            },
             "options": {
                 "delay": {
                     "hu": "Magától, késleltetve",
                     "en": "By itself, after a delay"
                 },
-                "scroll": { "hu": "Görgetésre", "en": "On scrolling" },
+                "scroll": {
+                    "hu": "Görgetésre",
+                    "en": "On scrolling"
+                },
                 "exit": {
                     "hu": "Kilépési szándékra (az egér elhagyja az oldalt)",
                     "en": "On exit intent (the mouse leaves the page)"
@@ -53,12 +83,27 @@
         {
             "key": "delay",
             "type": "select",
-            "label": { "hu": "Késleltetés", "en": "Delay" },
+            "label": {
+                "hu": "Késleltetés",
+                "en": "Delay"
+            },
             "options": {
-                "3s": { "hu": "3 másodperc", "en": "3 seconds" },
-                "5s": { "hu": "5 másodperc", "en": "5 seconds" },
-                "10s": { "hu": "10 másodperc", "en": "10 seconds" },
-                "30s": { "hu": "30 másodperc", "en": "30 seconds" }
+                "3s": {
+                    "hu": "3 másodperc",
+                    "en": "3 seconds"
+                },
+                "5s": {
+                    "hu": "5 másodperc",
+                    "en": "5 seconds"
+                },
+                "10s": {
+                    "hu": "10 másodperc",
+                    "en": "10 seconds"
+                },
+                "30s": {
+                    "hu": "30 másodperc",
+                    "en": "30 seconds"
+                }
             },
             "default": "5s",
             "editable_by": "developer",
@@ -72,9 +117,18 @@
                 "en": "On scrolling: after how much of the page"
             },
             "options": {
-                "25%": { "hu": "25%", "en": "25%" },
-                "50%": { "hu": "50%", "en": "50%" },
-                "75%": { "hu": "75%", "en": "75%" }
+                "25%": {
+                    "hu": "25%",
+                    "en": "25%"
+                },
+                "50%": {
+                    "hu": "50%",
+                    "en": "50%"
+                },
+                "75%": {
+                    "hu": "75%",
+                    "en": "75%"
+                }
             },
             "default": "50%",
             "editable_by": "developer",
@@ -96,9 +150,18 @@
                     "hu": "Látogatásonként egyszer",
                     "en": "Once a visit"
                 },
-                "day": { "hu": "Naponta egyszer", "en": "Once a day" },
-                "week": { "hu": "Hetente egyszer", "en": "Once a week" },
-                "once": { "hu": "Csak egyszer", "en": "Only once" }
+                "day": {
+                    "hu": "Naponta egyszer",
+                    "en": "Once a day"
+                },
+                "week": {
+                    "hu": "Hetente egyszer",
+                    "en": "Once a week"
+                },
+                "once": {
+                    "hu": "Csak egyszer",
+                    "en": "Only once"
+                }
             },
             "default": "once",
             "help": {
@@ -141,12 +204,18 @@
                 "en": "Devices where it opens by itself"
             },
             "options": {
-                "all": { "hu": "Mindenhol", "en": "Everywhere" },
+                "all": {
+                    "hu": "Mindenhol",
+                    "en": "Everywhere"
+                },
                 "desktop": {
                     "hu": "Csak nagyobb képernyőn",
                     "en": "Only on larger screens"
                 },
-                "mobile": { "hu": "Csak telefonon", "en": "Only on phones" }
+                "mobile": {
+                    "hu": "Csak telefonon",
+                    "en": "Only on phones"
+                }
             },
             "default": "all",
             "editable_by": "developer",
@@ -155,7 +224,10 @@
         {
             "key": "from",
             "type": "datetime",
-            "label": { "hu": "Ettől", "en": "From" },
+            "label": {
+                "hu": "Ettől",
+                "en": "From"
+            },
             "help": {
                 "hu": "Üresen hagyva azonnal.",
                 "en": "Left empty: at once."
@@ -166,7 +238,10 @@
         {
             "key": "until",
             "type": "datetime",
-            "label": { "hu": "Eddig", "en": "Until" },
+            "label": {
+                "hu": "Eddig",
+                "en": "Until"
+            },
             "help": {
                 "hu": "Üresen hagyva nincs vége.",
                 "en": "Left empty: no end."

@@ -3,37 +3,254 @@
     "group": "media",
     "icon": "gallery",
     "nestable": false,
-    "tags": ["div", "section"],
+    "tags": [
+        "div",
+        "section"
+    ],
     "defaultTag": "div",
     "settings": [
-        { "key": "images", "type": "gallery" },
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "folder"
+            ],
+            "default": "picked",
+            "client": false
+        },
+        {
+            "key": "images",
+            "type": "gallery",
+            "when": {
+                "key": "source",
+                "is": [
+                    "picked"
+                ]
+            }
+        },
+        {
+            "key": "folder",
+            "type": "folder",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            }
+        },
+        {
+            "key": "order",
+            "type": "select",
+            "options": [
+                "az",
+                "za",
+                "newest",
+                "oldest"
+            ],
+            "default": "az",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            }
+        },
+        {
+            "key": "limit",
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            }
+        },
         {
             "key": "layout",
             "type": "select",
-            "options": ["grid", "masonry"],
+            "options": [
+                "grid",
+                "masonry",
+                "justified",
+                "bento",
+                "showcase",
+                "carousel"
+            ],
             "default": "grid",
             "client": false
         },
         {
             "key": "columns",
             "type": "select",
-            "options": ["2", "3", "4", "5", "6"],
+            "options": [
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+            ],
             "default": "3",
-            "client": false
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "grid",
+                    "masonry",
+                    "bento",
+                    "carousel"
+                ]
+            }
         },
         {
             "key": "ratio",
             "type": "select",
-            "options": ["square", "landscape", "portrait", "original"],
+            "options": [
+                "square",
+                "landscape",
+                "portrait",
+                "original"
+            ],
             "default": "square",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "grid",
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "row",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "justified",
+                    "showcase"
+                ]
+            }
+        },
+        {
+            "key": "gap",
+            "type": "select",
+            "options": [
+                "none",
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
             "client": false
         },
-        { "key": "lightbox", "type": "toggle", "default": true, "client": false },
-        { "key": "captions", "type": "toggle", "default": false, "client": false },
+        {
+            "key": "radius",
+            "type": "select",
+            "options": [
+                "none",
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "small",
+            "client": false
+        },
+        {
+            "key": "lightbox",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "captions",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "caption_style",
+            "type": "select",
+            "options": [
+                "below",
+                "overlay"
+            ],
+            "default": "below",
+            "client": false,
+            "when": "captions"
+        },
+        {
+            "key": "hover",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
         {
             "key": "open",
             "type": "text",
-            "default": { "hu": "Kép megnyitása nagyban", "en": "Open the picture enlarged", "de": "Bild vergrößert öffnen" }
+            "default": {
+                "hu": "Kép megnyitása nagyban",
+                "en": "Open the picture enlarged",
+                "de": "Bild vergrößert öffnen"
+            }
+        },
+        {
+            "key": "prev",
+            "type": "text",
+            "default": {
+                "hu": "Előző képek",
+                "en": "Previous pictures",
+                "de": "Vorherige Bilder"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "next",
+            "type": "text",
+            "default": {
+                "hu": "Következő képek",
+                "en": "Next pictures",
+                "de": "Nächste Bilder"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel"
+                ]
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Képgaléria",
+                "en": "Picture gallery",
+                "de": "Bildergalerie"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel"
+                ]
+            }
         }
     ]
 }

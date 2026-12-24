@@ -44,7 +44,8 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 - Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
 - Galéria képnagyítóval, ikon a gombon, képaláírás, átfedés és videó a háttérben; a bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”)
-- További elemek: vélemény és értékelés, árazó kártya, idővonal, számláló, folyamatjelző, visszaszámláló, futószalag / logófal, előtte–utána kép, kattintásra betöltődő térkép, tartalomjegyzék, előző / következő bejegyzés, szerző doboza
+- További elemek: vélemények hét elrendezésben (futó sorok és oszlopok, bento, arcképek …), értékelés, árazó kártya, idővonal, számláló, folyamatjelző, visszaszámláló, futószalag / logófal, kattintásra betöltődő térkép, tartalomjegyzék, előző / következő bejegyzés, szerző doboza
+- Galéria kiválasztott képekből vagy a médiatár egy mappájából (rács, mozaik, egyenlő magas sorok, bento, kirakat, lapozható sor); videó YouTube-ról, Vimeóról és TikTokról, helyben vagy felugró ablakban; előtte–utána kép; lista ikonokkal és hivatkozásokkal; ikon a készletből vagy saját SVG-ből
 - Bejegyzéslista bárhol: kapcsolódó vagy kézzel válogatott bejegyzések, szűrés és rendezés mező szerint, oldalszámokkal vagy „Több betöltése” gombbal; morzsamenü; ismétlődő mező sorai a sablonban
 - Adatvédelem alapból: minden mérőkód hozzájáruláshoz kötött, sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
 - Felugró ablakok saját szabályokkal: hol, mikor (késleltetve, görgetésre, kilépési szándékra, bármely hivatkozásról), milyen gyakran, melyik eszközön és mettől meddig

@@ -3,70 +3,137 @@
     "group": "action",
     "icon": "popup",
     "nestable": true,
-    "tags": ["dialog"],
+    "tags": [
+        "dialog"
+    ],
     "defaultTag": "dialog",
+    "hidden": true,
     "settings": [
         {
             "key": "trigger",
             "type": "select",
-            "options": ["button", "delay", "scroll", "exit", "link"],
+            "options": [
+                "button",
+                "delay",
+                "scroll",
+                "exit",
+                "link"
+            ],
             "default": "button",
             "client": false
         },
         {
             "key": "button",
             "type": "text",
-            "default": { "hu": "Megnyitás", "en": "Open", "de": "Öffnen" }
+            "default": {
+                "hu": "Megnyitás",
+                "en": "Open",
+                "de": "Öffnen"
+            }
         },
         {
             "key": "delay",
             "type": "select",
-            "options": ["3s", "5s", "10s", "30s"],
+            "options": [
+                "3s",
+                "5s",
+                "10s",
+                "30s"
+            ],
             "default": "5s",
             "client": false
         },
         {
             "key": "scroll",
             "type": "select",
-            "options": ["25%", "50%", "75%"],
+            "options": [
+                "25%",
+                "50%",
+                "75%"
+            ],
             "default": "50%",
             "client": false
         },
         {
             "key": "frequency",
             "type": "select",
-            "options": ["always", "session", "day", "week", "once"],
+            "options": [
+                "always",
+                "session",
+                "day",
+                "week",
+                "once"
+            ],
             "default": "once",
             "client": false
         },
         {
             "key": "position",
             "type": "select",
-            "options": ["center", "bottom", "corner"],
+            "options": [
+                "center",
+                "bottom",
+                "corner"
+            ],
             "default": "center",
             "client": false
         },
         {
             "key": "device",
             "type": "select",
-            "options": ["all", "desktop", "mobile"],
+            "options": [
+                "all",
+                "desktop",
+                "mobile"
+            ],
             "default": "all",
             "client": false
         },
-        { "key": "handle", "type": "text", "default": "", "client": false },
+        {
+            "key": "handle",
+            "type": "text",
+            "default": "",
+            "client": false
+        },
         {
             "key": "label",
             "type": "text",
-            "default": { "hu": "Felugró ablak", "en": "Popup", "de": "Popup" }
+            "default": {
+                "hu": "Felugró ablak",
+                "en": "Popup",
+                "de": "Popup"
+            }
         },
         {
             "key": "close",
             "type": "text",
-            "default": { "hu": "Bezárás", "en": "Close", "de": "Schließen" }
+            "default": {
+                "hu": "Bezárás",
+                "en": "Close",
+                "de": "Schließen"
+            }
         }
     ],
     "starter": [
-        { "type": "heading", "settings": { "text": { "hu": "Felugró ablak", "en": "Popup", "de": "Popup" } } },
-        { "type": "text", "settings": { "text": { "hu": "Ide jön a tartalom.", "en": "The content goes here.", "de": "Hier kommt der Inhalt hin." } } }
+        {
+            "type": "heading",
+            "settings": {
+                "text": {
+                    "hu": "Felugró ablak",
+                    "en": "Popup",
+                    "de": "Popup"
+                }
+            }
+        },
+        {
+            "type": "text",
+            "settings": {
+                "text": {
+                    "hu": "Ide jön a tartalom.",
+                    "en": "The content goes here.",
+                    "de": "Hier kommt der Inhalt hin."
+                }
+            }
+        }
     ]
 }

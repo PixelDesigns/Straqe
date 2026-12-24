@@ -57,6 +57,25 @@ test('a popup of the site comes after the footer of every page it is for, with i
     expect(($this->html)())->not->toContain('<dialog');
 });
 
+test('a popup can be for chosen pages, for chosen types, or for both', function (): void {
+    $page = ($this->page)();
+    $other = ($this->make)('page', 'Másik', ['slug' => 'masik', 'path' => '/masik', 'blocks' => [($this->text)('txt002', 'A másik oldal')]]);
+    $see = fn (string $path): string => (string) $this->get($path)->assertOk()->getContent();
+    $popup = ($this->make)('popup', 'Csak itt', ['slug' => 'csak-itt', 'blocks' => [($this->text)('pop001', 'Csak az akció oldalán')], 'fields' => ['pages' => [$page->id]]]);
+
+    expect(($this->html)())->toContain('Csak az akció oldalán')
+        ->and($see('/masik'))->not->toContain('Csak az akció oldalán');
+
+    // With a type beside the pages: either is enough.
+    $popup->forceFill(['fields' => ['pages' => [$other->id], 'conditions' => ['post']]])->save();
+    File::deleteDirectory(config()->string('cms.page_cache'));
+    $post = ($this->make)('post', 'Hír');
+
+    expect($see('/masik'))->toContain('Csak az akció oldalán')
+        ->and($see('/akcio'))->not->toContain('Csak az akció oldalán')
+        ->and($see($post->fresh()->path))->toContain('Csak az akció oldalán');
+});
+
 test('a popup shows only in its time, and the stored pages go when the time comes', function (): void {
     ($this->page)();
     $stored = fn (int $hours): string => now()->addHours($hours)->utc()->format('Y-m-d\TH:i:s\Z');

@@ -1,0 +1,102 @@
+{
+    "tree": [
+        {
+            "id": "gf0001",
+            "type": "gallery",
+            "settings": {
+                "source": "folder",
+                "folder": "01hfffffffffffffffffffffff",
+                "order": "newest",
+                "limit": 2,
+                "layout": "justified",
+                "row": "large",
+                "gap": "none",
+                "radius": "large",
+                "captions": true,
+                "caption_style": "overlay",
+                "hover": true,
+                "images": [
+                    "01hzzzzzzzzzzzzzzzzzzzzzz1"
+                ]
+            },
+            "style": {}
+        },
+        {
+            "id": "gf0002",
+            "type": "gallery",
+            "settings": {
+                "source": "folder",
+                "folder": "01hfffffffffffffffffffffff",
+                "layout": "carousel",
+                "columns": "4",
+                "prev": "Vissza <",
+                "label": "Képek & fotók"
+            },
+            "style": {}
+        },
+        {
+            "id": "gf0003",
+            "type": "gallery",
+            "settings": {
+                "source": "folder",
+                "folder": "nem-ulid",
+                "layout": "bento"
+            },
+            "style": {}
+        },
+        {
+            "id": "gf0004",
+            "type": "gallery",
+            "settings": {
+                "source": "folder",
+                "layout": "showcase",
+                "images": [
+                    "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                    "01hzzzzzzzzzzzzzzzzzzzzzz2"
+                ]
+            },
+            "style": {}
+        },
+        {
+            "id": "gf0005",
+            "type": "gallery",
+            "settings": {
+                "images": [
+                    "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                    "01hzzzzzzzzzzzzzzzzzzzzzz2"
+                ],
+                "layout": "showcase",
+                "row": "small",
+                "gap": "small",
+                "radius": "none"
+            },
+            "style": {}
+        }
+    ],
+    "media": {
+        "01hzzzzzzzzzzzzzzzzzzzzzz1": {
+            "url": "/media/a.jpg",
+            "alt": "Első kép",
+            "width": 800,
+            "height": 600,
+            "srcset": ""
+        },
+        "01hzzzzzzzzzzzzzzzzzzzzzz2": {
+            "url": "/media/b.jpg",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    },
+    "sets": {
+        "01hfffffffffffffffffffffff:newest:2": [
+            "01hzzzzzzzzzzzzzzzzzzzzzz2",
+            "01hzzzzzzzzzzzzzzzzzzzzzz1",
+            "01hmissingmissingmissing000"
+        ],
+        "01hfffffffffffffffffffffff:az:0": [
+            "01hzzzzzzzzzzzzzzzzzzzzzz1"
+        ]
+    }
+}

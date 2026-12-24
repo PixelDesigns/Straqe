@@ -8,6 +8,10 @@
         "div"
     ],
     "defaultTag": "nav",
+    "only": [
+        "header",
+        "footer"
+    ],
     "settings": [
         {
             "key": "show",
@@ -33,7 +37,11 @@
         {
             "key": "label",
             "type": "text",
-            "default": { "hu": "Nyelv", "en": "Language", "de": "Sprache" }
+            "default": {
+                "hu": "Nyelv",
+                "en": "Language",
+                "de": "Sprache"
+            }
         }
     ]
 }

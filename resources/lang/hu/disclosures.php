@@ -64,7 +64,7 @@ return [
         'kept' => 'a szolgáltató szerint',
     ],
     'video' => [
-        'purpose' => 'YouTube- vagy Vimeo-videó lejátszása; csak a lejátszás gombra töltődik be.',
+        'purpose' => 'YouTube-, Vimeo- vagy TikTok-videó lejátszása; csak a lejátszás gombra töltődik be.',
         'kept' => 'a szolgáltató szerint',
     ],
     'map' => [

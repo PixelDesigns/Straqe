@@ -2,31 +2,69 @@
     "tree": [
         {
             "id": "il0001",
-            "type": "icon-list",
+            "type": "list",
             "settings": {
                 "items": [
                     "Gyors <munka>",
                     "Garancia & szerviz"
                 ],
-                "icon": "star"
+                "marker": "icon",
+                "icon": "star",
+                "icon_side": "right",
+                "icon_size": "large",
+                "icon_gap": "tight",
+                "icon_color": "#1f2a6e",
+                "spacing": "loose",
+                "divider": true
             },
-            "style": {}
+            "style": {},
+            "children": [
+                {
+                    "id": "li0001",
+                    "type": "list-item",
+                    "settings": {
+                        "text": "<p>Formázott <strong>tétel</strong></p>",
+                        "link": {
+                            "url": "/kapcsolat"
+                        },
+                        "icon": "heart"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "li0002",
+                    "type": "list-item",
+                    "settings": {
+                        "text": "<p>Link nélkül</p>"
+                    },
+                    "style": {}
+                }
+            ]
         },
         {
             "id": "il0002",
-            "type": "icon-list",
+            "type": "list",
             "settings": {
                 "items": [
                     "Alap ikon"
-                ]
+                ],
+                "marker": "icon",
+                "icon_color": "red;background:url(x)"
             },
             "style": {},
             "tag": "ol"
         },
         {
             "id": "il0003",
-            "type": "icon-list",
-            "settings": {},
+            "type": "list",
+            "settings": {
+                "marker": "none",
+                "layout": "horizontal",
+                "items": [
+                    "Egy",
+                    "Kettő"
+                ]
+            },
             "style": {}
         },
         {
@@ -50,27 +88,6 @@
             "type": "rating",
             "settings": {
                 "stars": "9"
-            },
-            "style": {}
-        },
-        {
-            "id": "te0001",
-            "type": "testimonial",
-            "settings": {
-                "quote": "Jó volt.",
-                "author_name": "Nagy Éva"
-            },
-            "style": {}
-        },
-        {
-            "id": "te0002",
-            "type": "testimonial",
-            "settings": {
-                "quote": "Első sor\nMásodik <sor>",
-                "author_name": "Kiss & Tsa",
-                "author_role": "ügyvezető",
-                "photo": "01hzzzzzzzzzzzzzzzzzzzzzz1",
-                "stars": "4.5"
             },
             "style": {}
         },
@@ -272,33 +289,6 @@
             "style": {}
         },
         {
-            "id": "ba0001",
-            "type": "before-after",
-            "settings": {},
-            "style": {}
-        },
-        {
-            "id": "ba0002",
-            "type": "before-after",
-            "settings": {
-                "before": "01hzzzzzzzzzzzzzzzzzzzzzz1",
-                "after": "01hzzzzzzzzzzzzzzzzzzzzzz2",
-                "start": 30,
-                "before_label": "",
-                "after_label": "Kész <lett>"
-            },
-            "style": {},
-            "tag": "figure"
-        },
-        {
-            "id": "ba0003",
-            "type": "before-after",
-            "settings": {
-                "before": "01hzzzzzzzzzzzzzzzzzzzzzz1"
-            },
-            "style": {}
-        },
-        {
             "id": "mp0001",
             "type": "map",
             "settings": {},
@@ -350,6 +340,105 @@
             "type": "author-box",
             "settings": {},
             "style": {}
+        },
+        {
+            "id": "im0001",
+            "type": "image",
+            "settings": {
+                "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                "compare": true,
+                "after": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                "start": 30,
+                "after_label": "Kész <lett>",
+                "caption": "Felújítás"
+            },
+            "style": {}
+        },
+        {
+            "id": "im0002",
+            "type": "image",
+            "settings": {
+                "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                "compare": true,
+                "after": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                "tags": false,
+                "link": {
+                    "url": "/x"
+                },
+                "lightbox": true
+            },
+            "style": {}
+        },
+        {
+            "id": "im0003",
+            "type": "image",
+            "settings": {
+                "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                "compare": true
+            },
+            "style": {}
+        },
+        {
+            "id": "ts0001",
+            "type": "testimonials",
+            "settings": {},
+            "style": {},
+            "children": [
+                {
+                    "id": "te0001",
+                    "type": "testimonial",
+                    "settings": {
+                        "quote": "Jó volt.",
+                        "author_name": "Nagy Éva"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "te0002",
+                    "type": "testimonial",
+                    "settings": {
+                        "quote": "Első sor\nMásodik <sor>",
+                        "heading": "Ajánlom & köszönöm",
+                        "author_name": "Kiss & Tsa",
+                        "author_role": "ügyvezető",
+                        "company": "Kiss <Kft.>",
+                        "photo": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "stars": "4.5",
+                        "highlight": true,
+                        "highlight_bg": "#1f2a6e",
+                        "highlight_color": "var(--color-white)"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "te0003",
+                    "type": "testimonial",
+                    "settings": {
+                        "company": "Csak cég",
+                        "highlight": true,
+                        "highlight_bg": "javascript:x"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "ts0002",
+            "type": "testimonials",
+            "settings": {
+                "layout": "columns",
+                "columns": "2",
+                "reverse": true,
+                "alternate": true,
+                "speed": "fast",
+                "fade": false,
+                "show_stars": false,
+                "quote_mark": false,
+                "pause": "Állj <meg>",
+                "label": "Rólunk <mondták>"
+            },
+            "style": {},
+            "tag": "section"
         }
     ],
     "media": {

@@ -3,8 +3,12 @@
     "group": "action",
     "icon": "accordion",
     "nestable": true,
-    "tags": ["div", "section"],
+    "tags": [
+        "div",
+        "section"
+    ],
     "defaultTag": "div",
+    "item": "accordion-item",
     "settings": [
         {
             "key": "faq",
@@ -14,7 +18,49 @@
         }
     ],
     "starter": [
-        { "type": "accordion-item", "settings": { "summary": { "hu": "Első kérdés", "en": "First question", "de": "Erste Frage" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "A válasz szövege.", "en": "The text of the answer.", "de": "Der Text der Antwort." } } }] },
-        { "type": "accordion-item", "settings": { "summary": { "hu": "Második kérdés", "en": "Second question", "de": "Zweite Frage" } }, "children": [{ "type": "text", "settings": { "text": { "hu": "A válasz szövege.", "en": "The text of the answer.", "de": "Der Text der Antwort." } } }] }
+        {
+            "type": "accordion-item",
+            "settings": {
+                "summary": {
+                    "hu": "Első kérdés",
+                    "en": "First question",
+                    "de": "Erste Frage"
+                }
+            },
+            "children": [
+                {
+                    "type": "text",
+                    "settings": {
+                        "text": {
+                            "hu": "A válasz szövege.",
+                            "en": "The text of the answer.",
+                            "de": "Der Text der Antwort."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "accordion-item",
+            "settings": {
+                "summary": {
+                    "hu": "Második kérdés",
+                    "en": "Second question",
+                    "de": "Zweite Frage"
+                }
+            },
+            "children": [
+                {
+                    "type": "text",
+                    "settings": {
+                        "text": {
+                            "hu": "A válasz szövege.",
+                            "en": "The text of the answer.",
+                            "de": "Der Text der Antwort."
+                        }
+                    }
+                }
+            ]
+        }
     ]
 }

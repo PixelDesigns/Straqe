@@ -43,5 +43,6 @@
             }
         }
     ],
+    "item": "timeline-item",
     "settings": []
 }

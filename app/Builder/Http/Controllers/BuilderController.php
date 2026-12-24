@@ -37,6 +37,7 @@ use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Media\Library\FolderService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -136,6 +137,10 @@ class BuilderController
             'queries' => (object) $queryResults,
             'queryTypes' => $asDeveloper ? $this->queryTypes() : [],
             'shownEntry' => $shown?->id,
+            // The pictures of the galleries that show a folder, and the folders to choose from (never a protected one).
+            'sets' => (object) ($sets = $this->media->sets([...$blocks, ...($autosaved ?? []), ...$frameBlocks])),
+            'setMedia' => (object) $this->media->forIds(array_values(array_unique(array_merge([], ...array_values($sets))))),
+            'mediaFolders' => $asDeveloper ? array_values(array_map(fn (array $folder): array => ['id' => $folder['id'], 'name' => $folder['name'], 'depth' => $folder['depth'], 'count' => $folder['count']], array_filter(app(FolderService::class)->tree(), fn (array $folder): bool => ! $folder['locked']))) : [],
             'typeSources' => $asDeveloper ? (object) $this->typeSources() : (object) [],
             // Every menu, drawn for this page's address: the menu element only puts it in place.
             'menus' => $locales->drawing(fn (): array => $this->menus($entry)),
@@ -277,9 +282,12 @@ class BuilderController
         $shown = $shownId === '' ? null : Entry::query()->whereNot('status', EntryStatus::Trash)->find($shownId);
         $results = app(Locales::class)->drawing(fn (): array => $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null), $shown));
 
+        $sets = $this->media->sets($blocks);
+
         return response()->json([
             'queries' => (object) $results,
-            'media' => (object) $this->media->forIds(self::listMedia($results)),
+            'sets' => (object) $sets,
+            'media' => (object) $this->media->forIds([...self::listMedia($results), ...array_merge([], ...array_values($sets))]),
         ]);
     }
 

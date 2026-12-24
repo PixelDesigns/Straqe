@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Builder\Blocks\BuilderMedia;
 use App\Content\Entries\EntryService;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
@@ -9,6 +10,10 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Privacy\Disclosures;
 use App\Core\Settings\Settings;
+use App\Media\Models\Media;
+use App\Media\Models\MediaFolder;
+use App\Media\Models\MediaKind;
+use App\Media\Models\MediaStatus;
 use Illuminate\Support\Facades\File;
 
 /*
@@ -120,4 +125,69 @@ test('an author writes a few public words in the profile; the stored pages go wh
     $this->get($post->path)->assertOk()->assertSee('<p class="b-author-bio">Húsz éve ír.</p>', false);
 
     $this->actingAs($this->developer)->patch('/admin/account/profile', ['name' => $this->developer->name, 'email' => $this->developer->email, 'bio' => str_repeat('a', 501)])->assertSessionHasErrors('bio');
+});
+
+test('a link can be picked from the pages of the site: the lookup gives their public addresses', function (): void {
+    $page = ($this->make)('page', 'Kapcsolat');
+    $draft = ($this->make)('page', 'Készülő', ['status' => EntryStatus::Draft]);
+
+    $this->actingAs($this->developer)->getJson('/admin/content-lookup?types[]=page&ids[]='.$page->id)
+        ->assertOk()->assertJsonFragment(['id' => $page->id, 'public' => $page->path]);
+    // The popup element is not offered any more, and the language switcher only in a header or footer (the builder reads this).
+    $elements = fn (string $key): array => json_decode((string) file_get_contents(resource_path("builder/elements/{$key}/element.json")), true);
+
+    expect($elements('popup')['hidden'])->toBeTrue()
+        ->and($elements('language-switcher')['only'])->toBe(['header', 'footer'])
+        ->and($draft->path)->not->toBeNull();
+});
+
+test('a gallery can show a folder of the media library, live, and never a protected one', function (): void {
+    $folder = MediaFolder::query()->forceCreate(['name' => 'Referenciák']);
+    $closed = MediaFolder::query()->forceCreate(['name' => 'Belső', 'protected' => true]);
+    $file = fn (string $name, ?string $folderId, array $more = []): Media => Media::query()->forceCreate([
+        'path' => '2026/12', 'filename' => $name, 'original_name' => $name, 'extension' => pathinfo($name, PATHINFO_EXTENSION), 'mime' => 'image/jpeg', 'kind' => MediaKind::Image,
+        'size' => 1000, 'width' => 800, 'height' => 600, 'checksum' => hash('sha256', $name), 'status' => MediaStatus::Ready, 'folder_id' => $folderId, ...$more,
+    ]);
+    $b = $file('b-kep.jpg', $folder->id);
+    $a = $file('a-kep.jpg', $folder->id);
+    $file('titkos.jpg', $closed->id, ['protected' => true]);
+    $file('masik.jpg', null);
+    $file('leiras.pdf', $folder->id, ['kind' => MediaKind::Document]);
+    $gallery = fn (array $settings): array => ($this->node)('gal001', 'gallery', ['source' => 'folder', ...$settings]);
+    $page = ($this->make)('page', 'Képek', ['blocks' => [$gallery(['folder' => $folder->id, 'layout' => 'justified'])]]);
+    $pictures = fn (string $html): int => preg_match_all('#<figure class="b-gallery-item"#', $html);
+    $media = app(BuilderMedia::class);
+
+    expect($media->sets([$gallery(['folder' => $folder->id])]))->toBe(["{$folder->id}:az:0" => [$a->id, $b->id]])
+        ->and($media->sets([$gallery(['folder' => $folder->id, 'order' => 'za', 'limit' => 1])]))->toBe(["{$folder->id}:za:1" => [$b->id]])
+        ->and($media->sets([$gallery(['folder' => $closed->id])]))->toBe(["{$closed->id}:az:0" => []])
+        ->and($media->sets([$gallery(['folder' => '../x'])]))->toBe([]);
+
+    $html = (string) $this->get($page->path)->assertOk()->getContent();
+
+    expect($pictures($html))->toBe(2)
+        ->and($html)->toContain('data-layout="justified"')->toContain('style="--w:800;--h:600"');
+
+    // Another picture put into the folder shows without touching the page.
+    $file('c-kep.jpg', $folder->id);
+    File::deleteDirectory(config()->string('cms.page_cache'));
+
+    expect($pictures((string) $this->get($page->path)->getContent()))->toBe(3);
+
+    // The builder gets the pictures and the folders to choose from, without the protected one.
+    $this->actingAs($this->developer)->get("/admin/builder/page/{$page->id}")->assertInertia(fn ($inertia) => $inertia
+        ->where("sets.{$folder->id}:az:0", fn ($ids): bool => count($ids) === 3)
+        ->has("setMedia.{$a->id}")
+        ->where('mediaFolders', fn ($folders): bool => collect($folders)->pluck('name')->all() === ['Referenciák']));
+    $this->postJson('/admin/builder-queries', ['blocks' => [$gallery(['folder' => $folder->id, 'limit' => 2, 'layout' => 'carousel'])]])
+        ->assertOk()->assertJsonCount(2, "sets.{$folder->id}:az:2")->assertJsonCount(2, 'media');
+    $this->putJson("/admin/builder/page/{$page->id}", ['blocks' => [$gallery(['folder' => $folder->id, 'layout' => 'carousel', 'limit' => 999]), ($this->node)('gal002', 'gallery', ['source' => 'folder', 'folder' => 'nem-mappa'])]])->assertOk();
+
+    expect($page->fresh()->blocks[0]['settings'])->toMatchArray(['folder' => $folder->id, 'limit' => 200, 'layout' => 'carousel'])
+        ->and($page->fresh()->blocks[1]['settings'])->not->toHaveKey('folder');
+    auth()->logout();
+    File::deleteDirectory(config()->string('cms.page_cache'));
+
+    // The row to turn comes with the script of its buttons.
+    expect((string) $this->get($page->path)->getContent())->toContain("querySelectorAll('[data-cms-carousel]')");
 });

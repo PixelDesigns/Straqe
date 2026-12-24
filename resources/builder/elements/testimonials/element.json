@@ -1,0 +1,217 @@
+{
+    "type": "testimonials",
+    "group": "text",
+    "icon": "testimonials",
+    "nestable": true,
+    "item": "testimonial",
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "testimonial",
+            "settings": {
+                "quote": {
+                    "hu": "Gyorsan és pontosan dolgoztak, az eredménnyel nagyon elégedettek vagyunk.",
+                    "en": "They worked fast and precisely, and we are very happy with the result.",
+                    "de": "They worked fast and precisely, and we are very happy with the result."
+                },
+                "author_name": {
+                    "hu": "Az első ügyfél neve",
+                    "en": "Name of the first client",
+                    "de": "Name of the first client"
+                },
+                "author_role": {
+                    "hu": "ügyvezető",
+                    "en": "managing director",
+                    "de": "managing director"
+                },
+                "stars": "5"
+            }
+        },
+        {
+            "type": "testimonial",
+            "settings": {
+                "quote": {
+                    "hu": "Végig figyeltek ránk, és minden kérdésünkre választ kaptunk.",
+                    "en": "They listened to us all along, and every question of ours was answered.",
+                    "de": "They listened to us all along, and every question of ours was answered."
+                },
+                "author_name": {
+                    "hu": "A második ügyfél neve",
+                    "en": "Name of the second client",
+                    "de": "Name of the second client"
+                },
+                "author_role": {
+                    "hu": "marketingvezető",
+                    "en": "head of marketing",
+                    "de": "head of marketing"
+                },
+                "stars": "5"
+            }
+        },
+        {
+            "type": "testimonial",
+            "settings": {
+                "quote": {
+                    "hu": "Bátran ajánlom őket bárkinek.",
+                    "en": "I gladly recommend them to anyone.",
+                    "de": "I gladly recommend them to anyone."
+                },
+                "author_name": {
+                    "hu": "A harmadik ügyfél neve",
+                    "en": "Name of the third client",
+                    "de": "Name of the third client"
+                },
+                "author_role": "",
+                "stars": "5"
+            }
+        }
+    ],
+    "settings": [
+        {
+            "key": "layout",
+            "type": "select",
+            "options": [
+                "cards",
+                "rows",
+                "columns",
+                "photo-row",
+                "bento",
+                "avatars",
+                "photo"
+            ],
+            "default": "cards",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "cards",
+                    "columns",
+                    "photo"
+                ]
+            }
+        },
+        {
+            "key": "track_rows",
+            "type": "select",
+            "options": [
+                "1",
+                "2"
+            ],
+            "default": "1",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "reverse",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "columns",
+                    "photo-row"
+                ]
+            }
+        },
+        {
+            "key": "alternate",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "columns"
+                ]
+            }
+        },
+        {
+            "key": "speed",
+            "type": "select",
+            "options": [
+                "slow",
+                "normal",
+                "fast"
+            ],
+            "default": "normal",
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "columns",
+                    "photo-row",
+                    "avatars"
+                ]
+            }
+        },
+        {
+            "key": "fade",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "columns",
+                    "photo-row"
+                ]
+            }
+        },
+        {
+            "key": "show_stars",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "quote_mark",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Mozgás szüneteltetése",
+                "en": "Pause the movement",
+                "de": "Bewegung anhalten"
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Vélemények",
+                "en": "Testimonials",
+                "de": "Kundenstimmen"
+            }
+        }
+    ]
+}

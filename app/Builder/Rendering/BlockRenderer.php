@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Builder\Blocks\BuilderMedia;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Elements\Icons;
+use App\Builder\Styles\StyleValue;
 use App\Builder\Templates\DynamicData;
 use App\Core\Language\LocalizedText;
 
@@ -218,6 +220,7 @@ final readonly class BlockRenderer
                 'toggle' => is_bool($value) ? $value : $default === true,
                 // Checked when saved (BlockValidator::number); anything else is the default.
                 'number' => is_int($value) ? $value : (is_int($default) ? $default : 0),
+                'color' => is_string($value) && StyleValue::isValid(['name' => 'color', 'group' => '', 'kind' => 'color'], $value) ? $value : '',
                 'icon' => Icons::svg(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
                 'media' => is_string($value) ? $this->media($value, $context) : null,
                 'gallery' => array_values(array_filter(array_map(fn (mixed $id): ?array => is_string($id) ? $this->media($id, $context) : null, is_array($value) ? $value : []))),
@@ -237,6 +240,22 @@ final readonly class BlockRenderer
             };
         }
 
+        // An icon also as a CSS mask ("…_mask"): what draws it before a row of a list, in any colour.
+        foreach ($definition->settings as $setting) {
+            if ($setting['type'] === 'icon') {
+                $svg = $prepared[$setting['key']] ?? '';
+                $svg = is_string($svg) ? $svg : '';
+                $prepared[$setting['key'].'_mask'] = $svg === '' ? '' : "url('data:image/svg+xml,".rawurlencode($svg)."')";
+            }
+        }
+
+        // A gallery of a folder: the pictures the server found in it (BuilderMedia::sets), not the picked ones.
+        if ($definition->type === 'gallery' && ($key = BuilderMedia::setKey($settings)) !== null) {
+            $prepared['images'] = array_values(array_filter(array_map(fn (string $id): ?array => $this->media($id, $context), $context->sets[$key] ?? [])));
+        } elseif ($definition->type === 'gallery' && ($settings['source'] ?? null) === 'folder') {
+            $prepared['images'] = [];
+        }
+
         // The address of a map, as an address of the web takes it.
         if ($definition->type === 'map') {
             $prepared['query'] = rawurlencode(is_string($settings['address'] ?? null) ? trim($settings['address']) : '');
@@ -245,7 +264,20 @@ final readonly class BlockRenderer
         if ($definition->type === 'video') {
             $source = $settings['source'] ?? null;
             $url = $settings['url'] ?? null;
-            $prepared['embed'] = self::embed(is_string($source) ? $source : '', is_string($url) ? $url : '');
+            $embed = self::embed(is_string($source) ? $source : '', is_string($url) ? $url : '');
+            $start = is_int($settings['start_at'] ?? null) ? max(0, $settings['start_at']) : 0;
+            $mute = ($settings['mute'] ?? false) === true;
+            $loop = ($settings['loop'] ?? false) === true;
+
+            // Where to start, muted, again and again: as each player takes them.
+            if ($embed !== null && $source === 'youtube') {
+                $parts = array_filter([$start > 0 ? "start={$start}" : '', $mute ? 'mute=1' : '', $loop ? 'loop=1&playlist='.substr($embed, -11) : '']);
+                $embed .= $parts === [] ? '' : '?'.implode('&', $parts);
+            } elseif ($embed !== null && $source === 'vimeo') {
+                $embed .= ($mute ? '&muted=1' : '').($loop ? '&loop=1' : '').($start > 0 ? "#t={$start}s" : '');
+            }
+
+            $prepared['embed'] = $embed === null ? null : Html::escape($embed);
         }
 
         return $prepared;
@@ -344,6 +376,10 @@ final readonly class BlockRenderer
 
         if ($source === 'vimeo' && preg_match('/vimeo\.com\/(?:video\/)?(\d+)/', $url, $match) === 1) {
             return "https://player.vimeo.com/video/{$match[1]}?dnt=1";
+        }
+
+        if ($source === 'tiktok' && preg_match('/tiktok\.com\/.*\/video\/(\d{5,25})/', $url, $match) === 1) {
+            return "https://www.tiktok.com/embed/v2/{$match[1]}";
         }
 
         return null;

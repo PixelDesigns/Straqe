@@ -298,16 +298,14 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 
 | Elem | Kulcs | Megjegyzés |
 |---|---|---|
-| Ikonos lista | `icon-list` | tételek + egy ikon |
 | Értékelés | `rating` | 1–5 csillag, felesekkel; `role="img"`, a neve „4.5 / 5” vagy a megadott felirat |
-| Vélemény | `testimonial` | `figure` + `blockquote` + `figcaption`; fénykép, csillagok |
+| Vélemények | `testimonials`, `testimonial` | több tétel, hét elrendezés (D-137) |
 | Árazó kártya | `price-table` | név, ár, időszak, tételek, gomb, kiemelés címkével |
 | Idővonal | `timeline`, `timeline-item` | a tétel csak az idővonalban használható (rejtett a listában) |
 | Számláló | `counter` | `data-cms-count`; egész számot számol fel (ezres tagolással) |
 | Folyamatjelző | `progress` | natív `<progress>`; az érték `number` típus |
 | Visszaszámláló | `countdown` | `ÉÉÉÉ-HH-NN ÓÓ:PP`, a webhely idejében |
 | Futószalag / logófal | `marquee` | gyerekei futnak; „Mozogjon” kikapcsolva álló fal |
-| Előtte–utána kép | `before-after` | két kép, `range` csúszka |
 | Térkép | `map` | Google, csak gombra tölt; cím alapján, kulcs nélkül |
 | Tartalomjegyzék | `toc` | szkript tölti a címsorokból |
 | Előző / következő bejegyzés | `entry-nav` | csak bejegyzéssablonban kínálja fel a builder |
@@ -317,6 +315,20 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **`number`** beállítás: `min`, `max`, `default`; `BlockValidator::number()`.
 - **Szkriptek:** mind az `element-scripts.blade.php`-ban, csak ha az elem az oldalon van. A vásznon nem futnak.
 - **Gomb más elemben:** a `.b-button` szabály másolata az elem `style.css`-ében (lásd D-136).
+
+
+## 12k. Összevonások és bővítések (D-137)
+
+- **Kép:** `compare` kapcsoló → előtte–utána csúszka (`after`, `tags`, `before_label`, `after_label`, `start`, `compare_label`).
+- **Lista** (`list`, `list-item`): `items` (gyors sorok) + formázott tételek gyerekként; `marker` (`bullet`, `icon`, `none`), `icon_side`, `icon_size`, `icon_gap`, `icon_color`, `spacing`, `layout`, `divider`.
+- **Vélemények** (`testimonials`): `layout`: `cards`, `rows`, `columns`, `photo-row`, `bento`, `avatars`, `photo`; `columns`, `track_rows`, `reverse`, `alternate`, `speed`, `fade`, `show_stars`, `quote_mark`.
+- **Galéria:** `source`: `picked` vagy `folder` (`folder`, `order`: `az`, `za`, `newest`, `oldest`; `limit`); `layout`: `grid`, `masonry`, `justified`, `bento`, `showcase`, `carousel`; `row`, `gap`, `radius`, `caption_style`, `hover`.
+- **Videó:** `source` + `tiktok`; `ratio`, `start_at`, `mute`, `playback` (`inline`, `popup`), `close_label`. **Videógaléria** (`video-gallery`): `layout`: `grid`, `carousel`, `stack`.
+- **Ikon:** `source` (`set`, `upload`), `image`, `tint`, `size`, `stroke`, `color`, `shape`, `background`, `rotate`, `link`.
+- **Az `element.json` új kulcsai:** `item` (a tételek típusa: a panel „Új tétel” gombot ad), `only` (mely tartalomtípusok szerkesztésekor kínálkozik fel), a beállításoknál `when` (`"kapcsoló"` vagy `{"key": …, "is": […]}`): csak a panelt érinti, a kimenetet nem.
+- **Új beállítástípusok:** `color` (mint a Stílus panel színei), `folder` (a médiatár mappája).
+- **Egy mappa képei:** `BuilderMedia::setKey()` / `gallerySetKey()` adja a kulcsot (`mappa:sorrend:darab`), a képeket a `RenderContext::$sets`; a vászon a listákkal együtt kéri újra (`builder-queries`).
+- **Paritás:** `77-new-elements`, `80-gallery-folder`, `81-video-icon`.
 
 ## 13. Elfogadási feltételek (M4)
 

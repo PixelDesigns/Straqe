@@ -7,6 +7,7 @@ namespace App\Builder\Blocks;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Rendering\BlockRenderer;
 use App\Builder\Styles\StyleCompiler;
+use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
@@ -215,7 +216,7 @@ final readonly class BuilderSections
      * @param  callable(string): string  $siteTime  a stored moment in the site's own time
      * @return list<array<string, mixed>>
      */
-    public function popupsFor(string $typeKey, bool $publishedOnly, callable $siteTime): array
+    public function popupsFor(string $typeKey, bool $publishedOnly, callable $siteTime, ?Entry $shown = null): array
     {
         $nodes = [];
         $originals = $this->originals(Entry::query()
@@ -225,7 +226,10 @@ final readonly class BuilderSections
 
         foreach ($originals->sortBy('id') as $original) {
             $where = array_values(array_filter((array) ($original->fields['conditions'] ?? []), is_string(...)));
-            $entry = $where !== [] && ! in_array($typeKey, $where, true) ? null : $this->whole($original, $publishedOnly);
+            $pages = ReferenceField::ids($original->fields['pages'] ?? null);
+            // No rule: everywhere. Otherwise the type of the page or the page itself has to be named.
+            $fits = ($where === [] && $pages === []) || in_array($typeKey, $where, true) || ($shown !== null && $this->isAmong($shown, $pages));
+            $entry = $fits ? $this->whole($original, $publishedOnly) : null;
 
             if ($entry === null || ! is_array($entry->blocks) || $entry->blocks === []) {
                 continue;
@@ -255,6 +259,21 @@ final readonly class BuilderSections
         }
 
         return $nodes;
+    }
+
+    /**
+     * Whether the entry shown is one of those picked, or a translation of one.
+     *
+     * @param  list<string>  $ids
+     */
+    private function isAmong(Entry $shown, array $ids): bool
+    {
+        if ($ids === []) {
+            return false;
+        }
+
+        return in_array($shown->id, $ids, true)
+            || Entry::query()->whereKey($ids)->where('translation_group', $shown->translation_group)->exists();
     }
 
     /** @param list<mixed> $tree */

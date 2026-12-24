@@ -64,7 +64,7 @@ return [
         'kept' => 'as the service says',
     ],
     'video' => [
-        'purpose' => 'Playing a YouTube or Vimeo video; loads only on the play button.',
+        'purpose' => 'Playing a YouTube, Vimeo or TikTok video; loads only on the play button.',
         'kept' => 'as the service says',
     ],
     'map' => [

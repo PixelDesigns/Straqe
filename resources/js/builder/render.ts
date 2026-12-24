@@ -13,11 +13,13 @@ import {
     isElementId,
     safeHref as safeHrefOf,
 } from './html';
+import { isValidStyleValue } from './styleValue';
 import type {
     BuilderNode,
     DynamicValue,
     ElementDefinition,
     RenderContext,
+    StyleProperty,
 } from './types';
 
 /**
@@ -31,6 +33,9 @@ export const MAX_EMBEDDED = 5;
 
 /** The entry's own tree, drawn by the template-content element. */
 export const CONTENT = '@content';
+
+/** A colour setting is checked like a colour of the Style panel. */
+const COLOR: StyleProperty = { name: 'color', group: '', kind: 'color' };
 
 /** Like BlockRenderer::dynamic(): a value bound to the entry, if the kinds fit. */
 export function dynamic(
@@ -231,6 +236,34 @@ function loop(
     return html;
 }
 
+const SET_ORDERS = ['az', 'za', 'newest', 'oldest'];
+
+/** Like BuilderMedia::setKey(): what names the pictures of a gallery that shows a folder. */
+export function gallerySetKey(
+    settings: Record<string, unknown>,
+): string | null {
+    const folder = settings.folder;
+
+    if (
+        settings.source !== 'folder' ||
+        typeof folder !== 'string' ||
+        !/^[0-9a-hjkmnp-tv-z]{26}$/.test(folder)
+    ) {
+        return null;
+    }
+
+    const order =
+        typeof settings.order === 'string' &&
+        SET_ORDERS.includes(settings.order)
+            ? settings.order
+            : 'az';
+    const limit = Number.isInteger(settings.limit)
+        ? Math.max(0, Math.min(200, settings.limit as number))
+        : 0;
+
+    return `${folder}:${order}:${limit}`;
+}
+
 /** Like DynamicData::rows(): the rows of a "rows" value, each like the values of an entry. */
 export function rowsOf(json: string): Record<string, DynamicValue>[] {
     let parsed: unknown = [];
@@ -380,6 +413,12 @@ function prepareSettings(
                 prepared[setting.key] =
                     typeof value === 'boolean' ? value : fallback === true;
                 break;
+            case 'color':
+                prepared[setting.key] =
+                    typeof value === 'string' && isValidStyleValue(COLOR, value)
+                        ? value
+                        : '';
+                break;
             case 'number':
                 prepared[setting.key] = Number.isInteger(value)
                     ? value
@@ -447,6 +486,26 @@ function prepareSettings(
         }
     }
 
+    // Like BlockRenderer: an icon also as a CSS mask ("…_mask").
+    for (const setting of definition.settings) {
+        if (setting.type === 'icon') {
+            const drawn = prepared[setting.key];
+            const svg = typeof drawn === 'string' ? drawn : '';
+            prepared[`${setting.key}_mask`] =
+                svg === ''
+                    ? ''
+                    : `url('data:image/svg+xml,${rawUrlEncode(svg)}')`;
+        }
+    }
+
+    // Like BlockRenderer: a gallery of a folder shows what the server found in it.
+    if (definition.type === 'gallery' && settings.source === 'folder') {
+        const key = gallerySetKey(settings);
+        prepared.images = (key === null ? [] : (context.sets?.[key] ?? []))
+            .map((id) => media(id, context))
+            .filter((found) => found !== null);
+    }
+
     if (definition.type === 'map') {
         prepared.query = rawUrlEncode(
             typeof settings.address === 'string'
@@ -456,10 +515,31 @@ function prepareSettings(
     }
 
     if (definition.type === 'video') {
-        prepared.embed = embed(
-            typeof settings.source === 'string' ? settings.source : '',
+        const source =
+            typeof settings.source === 'string' ? settings.source : '';
+        let found = embed(
+            source,
             typeof settings.url === 'string' ? settings.url : '',
         );
+        const start = Number.isInteger(settings.start_at)
+            ? Math.max(0, settings.start_at as number)
+            : 0;
+        const mute = settings.mute === true;
+        const loop = settings.loop === true;
+
+        // Like BlockRenderer: where to start, muted, again and again.
+        if (found !== null && source === 'youtube') {
+            const parts = [
+                start > 0 ? `start=${start}` : '',
+                mute ? 'mute=1' : '',
+                loop ? `loop=1&playlist=${found.slice(-11)}` : '',
+            ].filter((part) => part !== '');
+            found += parts.length === 0 ? '' : `?${parts.join('&')}`;
+        } else if (found !== null && source === 'vimeo') {
+            found += `${mute ? '&muted=1' : ''}${loop ? '&loop=1' : ''}${start > 0 ? `#t=${start}s` : ''}`;
+        }
+
+        prepared.embed = found === null ? null : escapeHtml(found);
     }
 
     return prepared;
@@ -513,6 +593,12 @@ export function embed(source: string, url: string): string | null {
 
     if (source === 'vimeo' && vimeo) {
         return `https://player.vimeo.com/video/${vimeo[1]}?dnt=1`;
+    }
+
+    const tiktok = /tiktok\.com\/.*\/video\/(\d{5,25})/.exec(url);
+
+    if (source === 'tiktok' && tiktok) {
+        return `https://www.tiktok.com/embed/v2/${tiktok[1]}`;
     }
 
     return null;
