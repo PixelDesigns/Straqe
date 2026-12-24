@@ -8,6 +8,12 @@
         "aside"
     ],
     "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "filter",

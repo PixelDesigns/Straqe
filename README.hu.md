@@ -46,6 +46,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenc
 - Galéria képnagyítóval, ikon a gombon, képaláírás, átfedés és videó a háttérben; a bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”)
 - További elemek: vélemények hét elrendezésben (futó sorok és oszlopok, bento, arcképek …), értékelés, árazó kártya, idővonal, számláló, folyamatjelző, visszaszámláló, futószalag / logófal, kattintásra betöltődő térkép, tartalomjegyzék, előző / következő bejegyzés, szerző doboza
 - Galéria kiválasztott képekből vagy a médiatár egy mappájából (rács, mozaik, egyenlő magas sorok, bento, kirakat, lapozható sor); videó YouTube-ról, Vimeóról és TikTokról, helyben vagy felugró ablakban; előtte–utána kép; lista ikonokkal és hivatkozásokkal; ikon a készletből vagy saját SVG-ből
+- Akadálymentességi beállítások az elemeken, ahol van hatásuk: felirat felolvasóknak, névadó és leíró elem, szerep, díszítés
 - Bejegyzéslista bárhol: kapcsolódó vagy kézzel válogatott bejegyzések, szűrés és rendezés mező szerint, oldalszámokkal vagy „Több betöltése” gombbal; morzsamenü; ismétlődő mező sorai a sablonban
 - Adatvédelem alapból: minden mérőkód hozzájáruláshoz kötött, sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
 - Felugró ablakok saját szabályokkal: hol, mikor (késleltetve, görgetésre, kilépési szándékra, bármely hivatkozásról), milyen gyakran, melyik eszközön és mettől meddig

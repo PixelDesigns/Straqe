@@ -13,6 +13,14 @@ export type BuilderNode = {
     classes?: string[];
     cssId?: string;
     attributes?: { name: string; value: string }[];
+    /** Its name, role and the like for assistive technology (builder/accessibility.ts). */
+    a11y?: {
+        label?: string;
+        labelledby?: string;
+        describedby?: string;
+        role?: string;
+        hidden?: boolean;
+    };
     css?: string;
     /** Display conditions (M12.3), builder/conditions.ts. */
     conditions?: unknown[];
@@ -194,6 +202,8 @@ export type ElementDefinition = {
     only?: string[];
     /** The type of its items (a list's rows, an accordion's panels): the panel offers to add one. */
     item?: string;
+    /** What it can tell assistive technology beside its content: label, labelledby, describedby, role, hidden. */
+    a11y?: string[];
     /** What a new one starts with (an accordion's first items). */
     starter?: StarterNode[];
     /** Settings a new one starts with: sample content, a text also by language. It can be cleared, unlike a default. */

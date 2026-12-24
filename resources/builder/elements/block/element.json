@@ -16,5 +16,11 @@
         "ol"
     ],
     "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": []
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Builder\Blocks\BuilderMedia;
+use App\Builder\Rendering\Accessibility;
 use App\Content\Entries\EntryService;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
@@ -190,4 +191,51 @@ test('a gallery can show a folder of the media library, live, and never a protec
 
     // The row to turn comes with the script of its buttons.
     expect((string) $this->get($page->path)->getContent())->toContain("querySelectorAll('[data-cms-carousel]')");
+});
+
+test('an element keeps only the accessibility options its type offers, and draws them on its own tag', function (): void {
+    $page = ($this->make)('page', 'Nevek');
+    $this->actingAs($this->developer);
+    $this->putJson("/admin/builder/page/{$page->id}", ['blocks' => [
+        ['id' => 'sec001', 'type' => 'section', 'settings' => [], 'style' => [], 'cssId' => 'arak', 'a11y' => ['label' => '  Áraink & <csomagok>  ', 'role' => 'főszerep', 'describedby' => '9 rossz', 'labelledby' => 'cim', 'hidden' => true], 'children' => [
+            ['id' => 'con001', 'type' => 'container', 'settings' => [], 'style' => [], 'a11y' => ['label' => 'Csomagok'], 'children' => [
+                ['id' => 'hed001', 'type' => 'heading', 'settings' => ['text' => 'Árak'], 'style' => [], 'cssId' => 'cim', 'a11y' => ['role' => 'alert', 'hidden' => false]],
+                ['id' => 'div001', 'type' => 'divider', 'settings' => [], 'style' => [], 'a11y' => ['hidden' => true, 'label' => 'vonal']],
+                ['id' => 'men001', 'type' => 'menu', 'settings' => [], 'style' => [], 'a11y' => ['label' => 'A menünek saját felirata van']],
+                ['id' => 'lnk001', 'type' => 'link-box', 'settings' => ['link' => ['url' => '/kapcsolat']], 'style' => [], 'a11y' => ['label' => 'Kapcsolat felvétele'], 'children' => []],
+            ]],
+        ]],
+    ]])->assertOk();
+    $saved = $page->fresh()->blocks;
+    $inner = $saved[0]['children'][0]['children'];
+
+    expect($saved[0]['a11y'])->toBe(['label' => 'Áraink & <csomagok>', 'labelledby' => 'cim'])
+        ->and($saved[0]['children'][0]['a11y'])->toBe(['label' => 'Csomagok'])
+        ->and($inner[0])->not->toHaveKey('a11y')
+        ->and($inner[1]['a11y'])->toBe(['hidden' => true])
+        ->and($inner[2])->not->toHaveKey('a11y')
+        ->and($inner[3]['a11y'])->toBe(['label' => 'Kapcsolat felvétele']);
+
+    auth()->logout();
+    $this->get($page->path)->assertOk()
+        ->assertSee('<section id="arak" class="b-section e-sec001" aria-label="Áraink &amp; &lt;csomagok&gt;" aria-labelledby="cim">', false)
+        // A plain box with a name becomes a group: a name counts only with a role.
+        ->assertSee('<div class="b-container e-con001" role="group" aria-label="Csomagok">', false)
+        ->assertSee('<hr class="b-divider e-div001" aria-hidden="true">', false)
+        ->assertSee('<a class="b-link-box e-lnk001" aria-label="Kapcsolat felvétele" href="/kapcsolat">', false);
+});
+
+test('every built-in element names only accessibility options that exist', function (): void {
+    foreach (glob(resource_path('builder/elements/*/element.json')) ?: [] as $file) {
+        $definition = json_decode((string) file_get_contents($file), true);
+
+        expect(array_diff($definition['a11y'] ?? [], Accessibility::OPTIONS))->toBe([], $file);
+    }
+
+    // The roles have a name in both languages of the admin.
+    foreach (['hu', 'en'] as $language) {
+        $texts = json_decode((string) file_get_contents(resource_path("lang/{$language}/ui.json")), true)['builder']['a11y'];
+
+        expect(array_keys($texts['roles']))->toBe(Accessibility::ROLES);
+    }
 });

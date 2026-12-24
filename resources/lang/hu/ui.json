@@ -933,7 +933,8 @@
             "shape": "Háttérforma",
             "background": "A forma színe",
             "rotate": "Elforgatás",
-            "start_at": "Kezdés ennél a másodpercnél (0 = az elejétől)"
+            "start_at": "Kezdés ennél a másodpercnél (0 = az elejétől)",
+            "decorative": "Díszítő kép (a felolvasók kihagyják; hivatkozott képnél ne használd)"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -1412,7 +1413,35 @@
         "add_item": "Új tétel: {name}",
         "color_placeholder": "#1f2a6e vagy var(--color-…)",
         "folder_choose": "— Válassz mappát —",
-        "folder_help": "A galéria mindig azt mutatja, ami éppen a mappában van; védett mappa nem választható."
+        "folder_help": "A galéria mindig azt mutatja, ami éppen a mappában van; védett mappa nem választható.",
+        "a11y": {
+            "title": "Akadálymentesség",
+            "label": "Felirat felolvasóknak (aria-label)",
+            "label_help": "Csak akkor töltsd ki, ha a látható szöveg nem mondja meg, mi ez (például két „Tovább” gomb, vagy egy cím nélküli szekció). A felolvasó ezt mondja a tartalom neve helyett.",
+            "labelledby": "A nevét adó elem azonosítója (aria-labelledby)",
+            "labelledby_help": "Egy másik elem CSS-azonosítója (Haladó fül), jellemzően a rész címsoráé: így a látható cím lesz a neve.",
+            "describedby": "A leírását adó elem azonosítója (aria-describedby)",
+            "describedby_help": "Egy másik elem CSS-azonosítója, amelynek a szövege kiegészítő magyarázat (például egy megjegyzés a gomb alatt).",
+            "role": "Szerep (role)",
+            "role_auto": "— Magától (a HTML-elem szerint) —",
+            "role_help": "Ritkán kell. Névvel ellátott sima doboz (div) magától csoport lesz, mert név csak szereppel érvényes.",
+            "hidden": "Díszítés: a felolvasók hagyják ki (aria-hidden)",
+            "hidden_help": "Csak olyan elemnél, amely semmit nem tesz hozzá a tartalomhoz, és nincs benne hivatkozás vagy gomb.",
+            "roles": {
+                "region": "Tájékozódási pont (region)",
+                "group": "Csoport (group)",
+                "navigation": "Navigáció",
+                "complementary": "Kiegészítő tartalom",
+                "search": "Keresés",
+                "form": "Űrlap",
+                "list": "Lista",
+                "figure": "Ábra",
+                "note": "Megjegyzés",
+                "status": "Állapotüzenet (felolvassa, ha változik)",
+                "alert": "Figyelmeztetés (azonnal felolvassa)",
+                "none": "Nincs szerepe (csak a tartalma számít)"
+            }
+        }
     },
     "modules": {
         "title": "Modulok",

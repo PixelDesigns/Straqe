@@ -44,5 +44,9 @@
         }
     ],
     "item": "timeline-item",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
     "settings": []
 }

@@ -3,8 +3,17 @@
     "group": "text",
     "icon": "richtext",
     "nestable": false,
-    "tags": ["div", "article"],
+    "tags": [
+        "div",
+        "article"
+    ],
     "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "html",

@@ -9,6 +9,10 @@
         "ol"
     ],
     "defaultTag": "ul",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
     "settings": [
         {
             "key": "items",

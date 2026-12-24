@@ -3,7 +3,29 @@
     "group": "layout",
     "icon": "section",
     "nestable": true,
-    "tags": ["section", "div", "header", "footer", "article", "aside"],
+    "tags": [
+        "section",
+        "div",
+        "header",
+        "footer",
+        "article",
+        "aside"
+    ],
     "defaultTag": "section",
-    "settings": [{ "key": "video", "type": "media", "accept": ["video"], "client": false }]
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
+    "settings": [
+        {
+            "key": "video",
+            "type": "media",
+            "accept": [
+                "video"
+            ],
+            "client": false
+        }
+    ]
 }

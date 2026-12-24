@@ -8,6 +8,7 @@ use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Elements\Icons;
 use App\Builder\Models\StyleClass;
+use App\Builder\Rendering\Accessibility;
 use App\Builder\Rendering\Animation;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\Html;
@@ -173,6 +174,13 @@ final class BlockValidator
 
         if ($animation !== null) {
             $clean['animation'] = $animation;
+        }
+
+        // Its name, role and the like for assistive technology: only what the element type offers.
+        $a11y = Accessibility::clean($node['a11y'] ?? null, $definition->a11y);
+
+        if ($a11y !== []) {
+            $clean['a11y'] = $a11y;
         }
 
         if ($definition->nestable) {

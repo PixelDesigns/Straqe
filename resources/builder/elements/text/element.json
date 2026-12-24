@@ -9,6 +9,9 @@
         "span"
     ],
     "defaultTag": "p",
+    "a11y": [
+        "hidden"
+    ],
     "settings": [
         {
             "key": "text",

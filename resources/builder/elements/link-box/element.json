@@ -3,8 +3,14 @@
     "group": "layout",
     "icon": "link-box",
     "nestable": true,
-    "tags": ["a"],
+    "tags": [
+        "a"
+    ],
     "defaultTag": "a",
+    "a11y": [
+        "label",
+        "describedby"
+    ],
     "settings": [
         {
             "key": "link",

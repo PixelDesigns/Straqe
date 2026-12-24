@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Builder\Elements;
 
+use App\Builder\Rendering\Accessibility;
+
 /**
  * One kind of element: its settings, its Liquid template and its default CSS,
  * read from resources/builder/elements/{type}. The JS side reads the same files.
@@ -35,6 +37,8 @@ final readonly class ElementDefinition
         public bool $loop = false,
         /** Key of the setting bound to a repeater field: the children repeat for its rows. */
         public ?string $rows = null,
+        /** @var list<string> What it can tell assistive technology beside its content (Accessibility::OPTIONS). */
+        public array $a11y = [],
     ) {}
 
     /**
@@ -84,6 +88,7 @@ final readonly class ElementDefinition
             is_string($json['label'] ?? null) ? $json['label'] : null,
             ($json['loop'] ?? false) === true,
             is_string($json['rows'] ?? null) ? $json['rows'] : null,
+            array_values(array_intersect(Accessibility::OPTIONS, is_array($json['a11y'] ?? null) ? $json['a11y'] : [])),
         );
     }
 

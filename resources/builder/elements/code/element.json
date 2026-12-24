@@ -3,8 +3,16 @@
     "group": "other",
     "icon": "code",
     "nestable": false,
-    "tags": ["div"],
+    "tags": [
+        "div"
+    ],
     "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "html",

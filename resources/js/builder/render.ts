@@ -1,4 +1,5 @@
 import { localized } from './localized';
+import { a11yAttributes } from './accessibility';
 import { animationAttributes } from './animation';
 import { cleanConditions, passesConditions } from './conditions';
 import { iconSvg } from './iconSet';
@@ -641,6 +642,14 @@ function attributes(
         }
     }
 
+    // Its name, role and the like for assistive technology (D-138).
+    html += a11yAttributes(
+        node.a11y,
+        definition.a11y ?? [],
+        typeof node.tag === 'string' && definition.tags.includes(node.tag)
+            ? node.tag
+            : definition.defaultTag,
+    );
     // How it comes in on scrolling (M12.4).
     html += animationAttributes(node.animation);
 

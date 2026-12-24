@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import A11ySettings from './A11ySettings.vue';
 import IconPicker from './IconPicker.vue';
 import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
@@ -1062,6 +1063,7 @@ function visible(setting: SettingDefinition): boolean {
                 </template>
             </div>
         </template>
+        <A11ySettings v-if="builder.asDeveloper && !locked" :node="node" />
         <EntryPicker
             v-if="linking"
             :open="true"

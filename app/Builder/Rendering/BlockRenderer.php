@@ -415,6 +415,8 @@ final readonly class BlockRenderer
             }
         }
 
+        // Its name, role and the like for assistive technology (D-138).
+        $html .= Accessibility::attributes($node['a11y'] ?? null, $definition->a11y, is_string($node['tag'] ?? null) && in_array($node['tag'], $definition->tags, true) ? $node['tag'] : $definition->defaultTag);
         // How it comes in on scrolling (M12.4).
         $html .= Animation::attributes($node['animation'] ?? null);
 

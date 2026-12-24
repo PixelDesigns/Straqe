@@ -10,6 +10,12 @@
     ],
     "defaultTag": "div",
     "loop": true,
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "query",

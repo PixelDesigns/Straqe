@@ -16,6 +16,12 @@
             "de": "Autor"
         }
     },
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "author",

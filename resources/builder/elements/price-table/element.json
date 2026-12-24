@@ -31,6 +31,12 @@
             "de": "Beliebt"
         }
     },
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": [
         {
             "key": "plan",

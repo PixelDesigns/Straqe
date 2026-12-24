@@ -10,5 +10,11 @@
     "defaultTag": "div",
     "embeds": "@content",
     "developerOnly": true,
+    "a11y": [
+        "label",
+        "labelledby",
+        "describedby",
+        "role"
+    ],
     "settings": []
 }

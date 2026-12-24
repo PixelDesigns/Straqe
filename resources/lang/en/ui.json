@@ -933,7 +933,8 @@
             "shape": "Shape behind it",
             "background": "Colour of the shape",
             "rotate": "Rotation",
-            "start_at": "Start at this second (0 = from the beginning)"
+            "start_at": "Start at this second (0 = from the beginning)",
+            "decorative": "Decorative picture (screen readers skip it; not for a linked picture)"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -1412,7 +1413,35 @@
         "add_item": "Add an item: {name}",
         "color_placeholder": "#1f2a6e or var(--color-…)",
         "folder_choose": "— Choose a folder —",
-        "folder_help": "The gallery always shows what is in the folder right now; a protected folder cannot be chosen."
+        "folder_help": "The gallery always shows what is in the folder right now; a protected folder cannot be chosen.",
+        "a11y": {
+            "title": "Accessibility",
+            "label": "Name for screen readers (aria-label)",
+            "label_help": "Fill it in only where the visible text does not say what this is (two “More” buttons, or a section without a heading). A screen reader says this instead of the name the content gives.",
+            "labelledby": "Id of the element that names it (aria-labelledby)",
+            "labelledby_help": "The CSS id of another element (Advanced tab), usually the heading of the part: the visible title becomes its name.",
+            "describedby": "Id of the element that describes it (aria-describedby)",
+            "describedby_help": "The CSS id of another element whose text explains this one (a note under a button, for example).",
+            "role": "Role",
+            "role_auto": "— By itself (from the HTML element) —",
+            "role_help": "Rarely needed. A plain box (div) with a name becomes a group by itself, because a name counts only with a role.",
+            "hidden": "Decoration: screen readers skip it (aria-hidden)",
+            "hidden_help": "Only for an element that adds nothing to the content and holds no link or button.",
+            "roles": {
+                "region": "Landmark (region)",
+                "group": "Group",
+                "navigation": "Navigation",
+                "complementary": "Complementary content",
+                "search": "Search",
+                "form": "Form",
+                "list": "List",
+                "figure": "Figure",
+                "note": "Note",
+                "status": "Status message (read out when it changes)",
+                "alert": "Alert (read out at once)",
+                "none": "No role (only its content counts)"
+            }
+        }
     },
     "modules": {
         "title": "Modules",

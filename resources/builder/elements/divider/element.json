@@ -3,7 +3,12 @@
     "group": "other",
     "icon": "divider",
     "nestable": false,
-    "tags": ["hr"],
+    "tags": [
+        "hr"
+    ],
     "defaultTag": "hr",
+    "a11y": [
+        "hidden"
+    ],
     "settings": []
 }

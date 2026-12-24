@@ -330,6 +330,15 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Egy mappa képei:** `BuilderMedia::setKey()` / `gallerySetKey()` adja a kulcsot (`mappa:sorrend:darab`), a képeket a `RenderContext::$sets`; a vászon a listákkal együtt kéri újra (`builder-queries`).
 - **Paritás:** `77-new-elements`, `80-gallery-folder`, `81-video-icon`.
 
+
+## 12l. Akadálymentességi beállítások (D-138)
+
+- Az `element.json` `a11y` kulcsa sorolja fel, mit kínál az elem: `label`, `labelledby`, `describedby`, `role`, `hidden`. A csomóponton `a11y` objektumként tárolódik; mentéskor csak az marad meg, amit a típus kínál (`Accessibility::clean`).
+- A kimenet az elem saját tagjére kerül, az egyéni tulajdonságok után: `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-hidden`.
+- Névvel ellátott `div` / `span` szerep nélkül `role="group"`-ot kap (csak ott, ahol a típus szerepet is kínál).
+- Új elemnél: ha a sablon már ír `aria-label`-t vagy `role`-t a gyökérre, azt az opciót ne kínáld fel; `hidden` csak olyan elemnek jár, amelyben nem lehet fókuszálható tartalom.
+- **Kép:** `decorative` kapcsoló → `alt=""`.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

@@ -7,6 +7,9 @@
         "img"
     ],
     "defaultTag": "img",
+    "a11y": [
+        "describedby"
+    ],
     "settings": [
         {
             "key": "image",
@@ -18,6 +21,11 @@
         {
             "key": "alt",
             "type": "text"
+        },
+        {
+            "key": "decorative",
+            "type": "toggle",
+            "default": false
         },
         {
             "key": "sizes",

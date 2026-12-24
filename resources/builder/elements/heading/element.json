@@ -14,6 +14,10 @@
         "div"
     ],
     "defaultTag": "h2",
+    "a11y": [
+        "label",
+        "hidden"
+    ],
     "settings": [
         {
             "key": "text",

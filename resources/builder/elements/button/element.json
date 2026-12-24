@@ -3,8 +3,13 @@
     "group": "action",
     "icon": "button",
     "nestable": false,
-    "tags": ["a"],
+    "tags": [
+        "a"
+    ],
     "defaultTag": "a",
+    "a11y": [
+        "describedby"
+    ],
     "settings": [
         {
             "key": "text",
@@ -14,14 +19,27 @@
             "key": "link",
             "type": "link"
         },
-        { "key": "icon", "type": "icon", "default": "", "client": false },
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "",
+            "client": false
+        },
         {
             "key": "icon_position",
             "type": "select",
-            "options": ["before", "after"],
+            "options": [
+                "before",
+                "after"
+            ],
             "default": "before",
             "client": false
         },
-        { "key": "label", "type": "text", "default": "", "client": false }
+        {
+            "key": "label",
+            "type": "text",
+            "default": "",
+            "client": false
+        }
     ]
 }
