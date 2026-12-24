@@ -2,6 +2,7 @@
 import { Plus, X } from '@lucide/vue';
 import { computed } from 'vue';
 import { elementsByType } from '@/builder/definitions';
+import { styleProfile } from '@/builder/styleLayout';
 import { isAttributeName, isCssId } from '@/builder/html';
 import { isSafeCss } from '@/builder/styleValue';
 import type { BuilderNode } from '@/builder/types';
@@ -73,7 +74,10 @@ function attributes(): { name: string; value: string }[] {
             />
         </FormField>
         <FormField
-            v-if="(definition?.tags.length ?? 0) > 1"
+            v-if="
+                (definition?.tags.length ?? 0) > 1 &&
+                !styleProfile(definition?.styles).tag
+            "
             :label="t('builder.tag')"
             v-slot="{ field }"
         >

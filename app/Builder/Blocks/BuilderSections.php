@@ -11,6 +11,7 @@ use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
+use App\Content\Schema\SchemaRepository;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,13 +33,13 @@ final readonly class BuilderSections
     /** The template of a module's page (the cart): the one that embeds it ("shop-page:cart"). */
     public const string MODULE_TEMPLATE = 'module_template';
 
-    /** Popups of the whole site, with rules of their own (D-130). */
+    /** Popups of the whole site, with rules of their own (D-130): the content type of the Popups module. */
     public const string POPUP = 'popup';
 
     /** The key under which the entry's own tree is drawn by the template-content element. */
     public const string CONTENT = BlockRenderer::CONTENT;
 
-    public function __construct(private ElementRegistry $elements, private Locales $locales) {}
+    public function __construct(private ElementRegistry $elements, private Locales $locales, private SchemaRepository $schema) {}
 
     /**
      * The same section, header or template in the language drawn (D-092):
@@ -218,6 +219,11 @@ final readonly class BuilderSections
      */
     public function popupsFor(string $typeKey, bool $publishedOnly, callable $siteTime, ?Entry $shown = null): array
     {
+        // The Popups module is off: what was made stays, but nothing shows.
+        if ($this->schema->get()->type(self::POPUP) === null) {
+            return [];
+        }
+
         $nodes = [];
         $originals = $this->originals(Entry::query()
             ->where('type', self::POPUP)

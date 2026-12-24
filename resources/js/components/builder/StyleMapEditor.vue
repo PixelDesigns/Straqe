@@ -385,6 +385,7 @@ function countSet(section: StyleSection): number {
                 v-if="isOpen(section.key)"
                 class="grid items-start gap-x-8 gap-y-2 pt-1 pb-2 @2xl:grid-cols-2"
             >
+                <slot :name="`before-${section.key}`" />
                 <template
                     v-for="(cell, index) in rows(section)"
                     :key="`${section.key}-${index}-${variantKey}`"

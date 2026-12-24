@@ -46,6 +46,38 @@ const others = computed(() =>
 const defaults = computed(() =>
     elementDefaults(elementsByType[props.node.type]?.css ?? ''),
 );
+const profile = computed(() =>
+    styleProfile(elementsByType[props.node.type]?.styles),
+);
+/** The tags to choose from, where the profile puts the choice into a group (a heading's level). */
+const tags = computed(() =>
+    profile.value.tag && !target.value
+        ? (elementsByType[props.node.type]?.tags ?? [])
+        : [],
+);
+const tag = computed(
+    () => props.node.tag ?? elementsByType[props.node.type]?.defaultTag ?? '',
+);
+
+/** Every selected element of the same kind gets it; the default is not stored. */
+function setTag(chosen: string): void {
+    const nodes = [
+        props.node,
+        ...builder.selectedNodes.value.filter(
+            (node) =>
+                node.id !== props.node.id && node.type === props.node.type,
+        ),
+    ];
+
+    for (const node of nodes) {
+        if (chosen === elementsByType[node.type]?.defaultTag) {
+            delete node.tag;
+        } else {
+            node.tag = chosen;
+        }
+    }
+}
+
 const available = computed(() =>
     builder.classes.value
         .filter((item) => !(props.node.classes ?? []).includes(item.id))
@@ -172,11 +204,36 @@ function add(): void {
             :state="builder.state.value"
             :design="builder.design"
             :defaults="defaults"
-            :profile="
-                target
-                    ? undefined
-                    : styleProfile(elementsByType[node.type]?.styles)
-            "
-        />
+            :profile="target ? undefined : profile"
+        >
+            <template v-if="tags.length > 1" #[`before-${profile.tag}`]>
+                <div
+                    class="grid min-h-8 grid-cols-[minmax(5.5rem,36%)_minmax(0,1fr)] items-start gap-3"
+                >
+                    <span
+                        :id="`${id}-tag`"
+                        class="pt-2 text-[13px] leading-tight font-medium text-primary"
+                        >{{ t('builder.tag') }}</span
+                    >
+                    <div
+                        role="radiogroup"
+                        :aria-labelledby="`${id}-tag`"
+                        class="grid grid-cols-4 gap-1"
+                    >
+                        <button
+                            v-for="one in tags"
+                            :key="one"
+                            type="button"
+                            role="radio"
+                            :aria-checked="one === tag"
+                            class="h-8 rounded-md border border-input bg-muted/70 text-xs font-semibold uppercase outline-none hover:border-ring focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground"
+                            @click="setTag(one)"
+                        >
+                            {{ one }}
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </StyleMapEditor>
     </div>
 </template>

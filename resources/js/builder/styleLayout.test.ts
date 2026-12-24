@@ -52,6 +52,11 @@ test('every element names a style profile that exists, and a profile only groups
         expect(profile.groups, name).toEqual(
             expect.arrayContaining(['layout', 'spacing', 'child', 'position']),
         );
+        // The tag is chosen in a group the profile has.
+        expect(
+            profile.tag === undefined || profile.groups.includes(profile.tag),
+            name,
+        ).toBe(true);
     }
 
     for (const element of elements) {
@@ -80,4 +85,10 @@ test('a heading starts with its typography, a container with its layout and with
         'typography',
     );
     expect(styleProfile(undefined)).toBe(styleProfiles.widget);
+    // The level of a heading is chosen at the top of its typography.
+    expect(styleProfile(elementsByType.heading.styles).tag).toBe('typography');
+    expect(styleProfile(elementsByType.heading.styles).groups).toEqual(
+        styleProfiles.text.groups,
+    );
+    expect(styleProfile(elementsByType.text.styles).tag).toBeUndefined();
 });

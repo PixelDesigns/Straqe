@@ -7,6 +7,7 @@ use App\Builder\Providers\BuilderServiceProvider;
 use App\Comments\Providers\CommentsServiceProvider;
 use App\Forms\Providers\FormsServiceProvider;
 use App\Languages\Providers\LanguagesServiceProvider;
+use App\Popups\Providers\PopupsServiceProvider;
 use App\Shop\Providers\ShopServiceProvider;
 use App\Showcase\Providers\ProjectsServiceProvider;
 use App\Showcase\Providers\ServicesServiceProvider;
@@ -68,6 +69,14 @@ return [
         'provider' => LanguagesServiceProvider::class,
         'icon' => 'languages',
         'requires' => [],
+        'starts_off' => true,
+    ],
+
+    // The popups of the site: their content is made in the builder.
+    'popups' => [
+        'provider' => PopupsServiceProvider::class,
+        'icon' => 'app-window',
+        'requires' => ['builder'],
         'starts_off' => true,
     ],
 

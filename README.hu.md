@@ -25,7 +25,7 @@ A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALL
 
 ## Funkciók
 
-A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a referenciák, a szolgáltatások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható, és a kezdőlap felkínálja, ami ki van kapcsolva.
+A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró ablakok, a referenciák, a szolgáltatások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható, és a kezdőlap felkínálja, ami ki van kapcsolva.
 
 ### Tartalom
 

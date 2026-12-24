@@ -36,6 +36,10 @@ return [
         'name' => 'Web shop',
         'description' => 'Products, cart, checkout and orders, with online payment, invoicing and pickup points.',
     ],
+    'popups' => [
+        'name' => 'Popups',
+        'description' => 'Popups made in the builder, each with rules of its own: on which pages, when, how often and on which devices it shows.',
+    ],
     'languages' => [
         'name' => 'Multiple languages',
         'description' => 'Content in several languages: translations, addresses by language, language switcher.',

@@ -18,7 +18,7 @@ final class ModuleOffers
     public const string HIDDEN = 'modules.hidden_offers';
 
     /** What most sites ask for first; a module not listed yet is new, so it goes to the front. */
-    private const array ORDER = ['shop', 'languages', 'comments', 'projects', 'services', 'forms', 'blog', 'builder', 'api'];
+    private const array ORDER = ['shop', 'languages', 'comments', 'projects', 'services', 'popups', 'forms', 'blog', 'builder', 'api'];
 
     /** @var list<Closure(string): bool> */
     private array $taken = [];

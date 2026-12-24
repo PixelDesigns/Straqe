@@ -14,14 +14,18 @@ arch('process and eval functions are never used at runtime')
 // Layering (spec 5.1): a layer may only use the ones below it.
 arch('the core does not know the higher layers')
     ->expect('App\Core')
-    ->not->toUse(['App\Content', 'App\Media', 'App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Shop', 'App\Showcase', 'App\Rendering']);
+    ->not->toUse(['App\Content', 'App\Media', 'App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
 
 arch('content and media do not know the higher layers')
     ->expect(['App\Content', 'App\Media'])
-    ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Shop', 'App\Showcase', 'App\Rendering']);
+    ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
 
 arch('the showcase modules only bring definitions')
     ->expect('App\Showcase')
+    ->toOnlyUse(['App\Content\Schema', 'Illuminate\Support']);
+
+arch('the popups module only brings its definition')
+    ->expect('App\Popups')
     ->toOnlyUse(['App\Content\Schema', 'Illuminate\Support']);
 
 // Modules can be switched off: nobody but the loader may depend on them.

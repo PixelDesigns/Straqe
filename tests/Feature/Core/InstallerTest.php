@@ -93,7 +93,7 @@ test('the whole installation', function () use ($site, $account): void {
             'DB_DATABASE' => 'cms_testing',
         ]);
 
-    expect(json_decode(File::get($this->directory.'/modules.json'), true)['modules'])->toBe(['comments', 'languages']);
+    expect(json_decode(File::get($this->directory.'/modules.json'), true)['modules'])->toBe(['comments', 'languages', 'popups']);
 
     // Locked for good, and the code is gone.
     expect(is_file($this->directory.'/install-code.txt'))->toBeFalse();

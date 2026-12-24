@@ -36,6 +36,10 @@ return [
         'name' => 'Webshop',
         'description' => 'Termékek, kosár, pénztár és rendelések, online fizetéssel, számlázással és csomagpontokkal.',
     ],
+    'popups' => [
+        'name' => 'Felugró ablakok',
+        'description' => 'Felugró ablakok a builderben szerkesztve, saját szabályokkal: mely oldalakon, mikor, milyen gyakran és milyen eszközön jelenjenek meg.',
+    ],
     'languages' => [
         'name' => 'Többnyelvűség',
         'description' => 'Több nyelvű tartalom: fordítások, nyelvi címek, nyelvváltó.',

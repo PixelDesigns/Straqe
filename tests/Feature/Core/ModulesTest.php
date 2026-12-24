@@ -2,19 +2,27 @@
 
 declare(strict_types=1);
 
+use App\Builder\Blocks\BuilderSections;
+use App\Builder\Elements\ElementRegistry;
 use App\Builder\Providers\BuilderServiceProvider;
 use App\Content\Embeds\Embeds;
 use App\Content\Entries\EntryService;
+use App\Content\Locales;
 use App\Content\Models\Entry;
+use App\Content\Models\EntryStatus;
+use App\Content\Schema\SchemaFolders;
 use App\Content\Schema\SchemaRepository;
+use App\Content\Schema\SchemaValidator;
 use App\Core\Models\User;
 use App\Core\Modules\Modules;
 use App\Core\Modules\ModuleState;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
 use App\Media\Models\MediaStatus;
+use App\Popups\Providers\PopupsServiceProvider;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
@@ -39,7 +47,7 @@ function freshApplication(): Application
 }
 
 test('everything is on until it is switched off', function (): void {
-    expect(app(Modules::class)->providers())->toHaveCount(9)
+    expect(app(Modules::class)->providers())->toHaveCount(10)
         ->and(array_keys(app(SchemaRepository::class)->get()->types))->toContain('page', 'post', 'referencia');
 });
 
@@ -169,7 +177,7 @@ test('whichever module is off, the definitions of the others stay flawless', fun
     app(ModuleState::class)->setModule($module, false);
 
     expect(freshApplication()->make(SchemaRepository::class)->get()->problems)->toBe([]);
-})->with(['api', 'blog', 'comments', 'forms', 'languages', 'projects', 'services', 'shop']);
+})->with(['api', 'blog', 'comments', 'forms', 'languages', 'popups', 'projects', 'services', 'shop']);
 
 test('a new site, with everything that starts off switched off, has flawless definitions', function (): void {
     foreach (['shop', 'languages', 'comments', 'projects', 'services', 'blog'] as $module) {
@@ -180,6 +188,43 @@ test('a new site, with everything that starts off switched off, has flawless def
 
     expect($schema->problems)->toBe([])
         ->and(collect($schema->type('popup')?->fields)->firstWhere('key', 'pages')?->strings('to'))->toBe(['page']);
+
+    // And with the popups off too, as a new site has them.
+    app(ModuleState::class)->setModule('popups', false);
+    $schema = freshApplication()->make(SchemaRepository::class)->get();
+
+    expect($schema->problems)->toBe([])->and($schema->type('popup'))->toBeNull();
+});
+
+test('popups are a module of their own: switched off none shows and their type is gone, what was made stays', function (): void {
+    $popup = app(EntryService::class)->create(app(SchemaRepository::class)->get()->type('popup'), 'Akció', $this->developer);
+    $popup->forceFill(['status' => EntryStatus::Published, 'published_at' => now()->subHour(), 'blocks' => [['id' => 'ptx001', 'type' => 'text', 'settings' => ['text' => 'Ablak'], 'children' => []]]])->save();
+    $shown = fn (BuilderSections $sections): int => count($sections->popupsFor('page', true, fn (string $moment): string => $moment));
+
+    $this->get('/admin/content/popup')->assertOk();
+    expect($shown(app(BuilderSections::class)))->toBe(1)
+        // It needs the builder, and a new site starts without it.
+        ->and(config('modules.popups'))->toMatchArray(['requires' => ['builder'], 'starts_off' => true]);
+
+    // Without its content type nothing is drawn, though the popup is still stored.
+    $folders = new SchemaFolders;
+    $folders->add(app_path('Builder/Definitions'));
+    $without = new SchemaRepository(Cache::store('array'), app(SchemaValidator::class), storage_path('framework/testing/no-site'), $folders);
+    $sections = new BuilderSections(app(ElementRegistry::class), app(Locales::class), $without);
+
+    expect($without->get()->type('popup'))->toBeNull()->and($without->get()->type('page'))->not->toBeNull()
+        ->and($shown($sections))->toBe(0)
+        ->and(Entry::query()->whereKey($popup->id)->exists())->toBeTrue();
+
+    // Switched off, the module is not loaded and its type is gone; switched on, it is back.
+    app(ModuleState::class)->setModule('popups', false);
+    $off = freshApplication();
+
+    expect($off->make(SchemaRepository::class)->get()->type('popup'))->toBeNull()
+        ->and($off->getLoadedProviders())->not->toHaveKey(PopupsServiceProvider::class);
+
+    app(ModuleState::class)->setModule('popups', true);
+    expect(freshApplication()->make(SchemaRepository::class)->get()->type('popup'))->not->toBeNull();
 });
 
 test('projects and services are modules, but the types of the site go first', function (): void {

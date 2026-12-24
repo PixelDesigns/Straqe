@@ -29,7 +29,7 @@ The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION
 
 ## Features
 
-Blog, builder, forms, languages, comments, projects, services, shop and API are modules: what a site does not need can be switched off, and the dashboard offers what is off.
+Blog, builder, forms, languages, comments, popups, projects, services, shop and API are modules: what a site does not need can be switched off, and the dashboard offers what is off.
 
 ### Content
 

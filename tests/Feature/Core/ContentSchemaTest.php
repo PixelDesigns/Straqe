@@ -26,7 +26,7 @@ test('the example definitions are flawless', function (): void {
     $schema = app(SchemaRepository::class)->get();
 
     expect($schema->problems)->toBe([])
-        ->and(array_keys($schema->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'popup', 'section_template', 'type_template', 'product', 'referencia', 'szolgaltatas'])
+        ->and(array_keys($schema->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'section_template', 'type_template', 'popup', 'product', 'referencia', 'szolgaltatas'])
         ->and(array_keys($schema->taxonomies))->toBe(['category', 'tag', 'product_category', 'iparag']);
 });
 
@@ -40,7 +40,7 @@ test('a new type only needs a file', function (): void {
 });
 
 test('without a site folder the built-in types and those of the modules are there', function (): void {
-    expect(array_keys(($this->load)()->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'popup', 'section_template', 'type_template', 'project', 'service', 'product']);
+    expect(array_keys(($this->load)()->types))->toBe(['page', 'post', 'footer', 'global_section', 'header', 'module_template', 'section_template', 'type_template', 'popup', 'project', 'service', 'product']);
 });
 
 test('a site file extends a built-in type', function (): void {

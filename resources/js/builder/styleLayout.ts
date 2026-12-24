@@ -355,6 +355,8 @@ export type StyleProfile = {
     groups: string[];
     /** Properties that mean nothing for these elements. */
     without?: string[];
+    /** The group whose first row chooses the HTML tag (a heading's level): there it matters as much as the font. */
+    tag?: string;
 };
 
 const FIT = ['object-fit', 'object-position'];
@@ -389,6 +391,22 @@ export const styleProfiles: Record<string, StyleProfile> = {
             ...LAST,
         ],
         without: FIT,
+    },
+    heading: {
+        groups: [
+            'typography',
+            'spacing',
+            'size',
+            'background',
+            'border',
+            'effects',
+            'layout',
+            'flex',
+            'grid',
+            ...LAST,
+        ],
+        without: FIT,
+        tag: 'typography',
     },
     button: {
         groups: [
