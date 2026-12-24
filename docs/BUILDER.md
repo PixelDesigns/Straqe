@@ -338,6 +338,7 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - Névvel ellátott `div` / `span` szerep nélkül `role="group"`-ot kap (csak ott, ahol a típus szerepet is kínál).
 - Új elemnél: ha a sablon már ír `aria-label`-t vagy `role`-t a gyökérre, azt az opciót ne kínáld fel; `hidden` csak olyan elemnek jár, amelyben nem lehet fókuszálható tartalom.
 - **Kép:** `decorative` kapcsoló → `alt=""`.
+- **Betűcsalád a Stílus panelen:** legördülő lista a design betűtípusaival, a nevükkel (az érték `var(--font-{kulcs})`); az „Egyéni érték beírása…” szövegmezőre vált. Ugyanez a Design oldal stílusszerkesztőiben.
 
 ## 13. Elfogadási feltételek (M4)
 

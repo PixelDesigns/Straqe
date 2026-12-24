@@ -1441,7 +1441,10 @@
                 "alert": "Alert (read out at once)",
                 "none": "No role (only its content counts)"
             }
-        }
+        },
+        "font_inherited": "— Inherited: {name} —",
+        "font_default": "— Default —",
+        "font_custom": "Type a value of your own…"
     },
     "modules": {
         "title": "Modules",

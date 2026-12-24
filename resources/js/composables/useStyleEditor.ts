@@ -11,6 +11,8 @@ export type StyleEditor = {
     inherited: (name: string) => string | null;
     set: (name: string, value: string) => void;
     suggestions: (property: StyleProperty) => string[];
+    /** The fonts of the design to choose from: the value written and the name shown. */
+    fonts: () => { value: string; label: string }[];
 };
 
 const key: InjectionKey<StyleEditor> = Symbol('style-editor');

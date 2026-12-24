@@ -48,6 +48,29 @@ const swatch = computed(() => {
 const mediaId = computed(() =>
     value.value.startsWith('media:') ? value.value.slice(6) : null,
 );
+// The font family is chosen from the fonts of the design by name; typing one stays possible.
+const CUSTOM = '@custom';
+const typing = ref(false);
+const fonts = computed(() => editor.fonts());
+const known = computed(() =>
+    fonts.value.some((font) => font.value === value.value),
+);
+const inheritedFont = computed(() => {
+    const found = inherited.value;
+
+    return found
+        ? (fonts.value.find((font) => font.value === found)?.label ?? found)
+        : null;
+});
+
+function chooseFont(chosen: string): void {
+    if (chosen === CUSTOM) {
+        typing.value = true;
+    } else {
+        value.value = chosen;
+    }
+}
+
 const box =
     'flex h-8 min-w-0 items-center gap-2 rounded-md border border-input bg-muted/70 px-2.5 text-[13px] hover:border-input focus-within:border-ring focus-within:bg-background focus-within:ring-2 focus-within:ring-ring has-aria-invalid:border-destructive';
 const input =
@@ -98,6 +121,40 @@ function picked([item]: MediaSummary[]): void {
                 {{ option }}
             </option>
         </select>
+
+        <template v-else-if="name === 'font-family' && !typing">
+            <select
+                :id="id"
+                :value="value"
+                :class="[input, 'cursor-pointer']"
+                :aria-invalid="invalid || undefined"
+                @change="chooseFont(($event.target as HTMLSelectElement).value)"
+            >
+                <option value="">
+                    {{
+                        inheritedFont
+                            ? t('builder.font_inherited', {
+                                  name: inheritedFont,
+                              })
+                            : t('builder.font_default')
+                    }}
+                </option>
+                <option
+                    v-for="font in fonts"
+                    :key="font.value"
+                    :value="font.value"
+                >
+                    {{ font.label }}
+                </option>
+                <!-- A value typed earlier stays choosable. -->
+                <option v-if="value !== '' && !known" :value="value">
+                    {{ value }}
+                </option>
+                <option :value="CUSTOM">
+                    {{ t('builder.font_custom') }}
+                </option>
+            </select>
+        </template>
 
         <template v-else-if="property.kind === 'image'">
             <input

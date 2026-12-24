@@ -125,8 +125,20 @@ const spacingSuggestions = computed(() => variablesOf('spacing'));
 const sizeSuggestions = computed(() => variablesOf('size'));
 const otherSuggestions = computed(() => variablesOf('other'));
 const gaps = ['gap', 'row-gap', 'column-gap'];
+/** The fonts of the design, by the name the designer gave them (and the family behind it). */
+const fontChoices = computed(() =>
+    (props.design?.fonts ?? [])
+        .filter((font) => font.key && font.family)
+        .map((font) => ({
+            value: `var(--font-${font.key})`,
+            label:
+                font.label && font.label !== font.family
+                    ? `${font.label} (${font.family})`
+                    : font.family,
+        })),
+);
 const fontSuggestions = computed(() =>
-    (props.design?.fonts ?? []).map((font) => `var(--font-${font.key})`),
+    fontChoices.value.map((font) => font.value),
 );
 
 provideStyleEditor({
@@ -140,6 +152,7 @@ provideStyleEditor({
     current,
     inherited,
     set,
+    fonts: () => fontChoices.value,
     suggestions: (property) =>
         property.name === 'font-family'
             ? fontSuggestions.value

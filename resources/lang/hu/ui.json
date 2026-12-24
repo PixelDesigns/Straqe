@@ -1441,7 +1441,10 @@
                 "alert": "Figyelmeztetés (azonnal felolvassa)",
                 "none": "Nincs szerepe (csak a tartalma számít)"
             }
-        }
+        },
+        "font_inherited": "— Örökölt: {name} —",
+        "font_default": "— Alapértelmezett —",
+        "font_custom": "Egyéni érték beírása…"
     },
     "modules": {
         "title": "Modulok",
