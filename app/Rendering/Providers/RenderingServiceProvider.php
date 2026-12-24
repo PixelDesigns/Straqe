@@ -92,6 +92,7 @@ final class RenderingServiceProvider extends ServiceProvider
                 $this->app->make(LeadSources::class)->enabled() ? Disclosures::item('storage', 'lead', 'cms_lead, cms_gclid', 'marketing') : null,
                 Disclosures::item('storage', 'password', 'cms_page_*'),
                 Disclosures::item('service', 'video', 'YouTube / Vimeo', 'action'),
+                Disclosures::item('service', 'map', 'Google Maps', 'action'),
             ]));
         }));
         $capabilities->register('redirects', ['redirects.manage']);
@@ -220,7 +221,7 @@ final class RenderingServiceProvider extends ServiceProvider
 
         // The author's name stands on the posts.
         User::saved(function (User $user) use ($clear): void {
-            if ($user->wasChanged('name')) {
+            if ($user->wasChanged(['name', 'bio'])) {
                 $clear();
             }
         });

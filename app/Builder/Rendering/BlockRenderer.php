@@ -216,6 +216,8 @@ final readonly class BlockRenderer
                 'list' => array_values(array_map(fn (mixed $item): string => Html::escape((string) $item), array_filter(is_array($value) ? $value : [], is_string(...)))),
                 'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : (is_string($default) ? $default : ($setting['options'][0] ?? '')),
                 'toggle' => is_bool($value) ? $value : $default === true,
+                // Checked when saved (BlockValidator::number); anything else is the default.
+                'number' => is_int($value) ? $value : (is_int($default) ? $default : 0),
                 'icon' => Icons::svg(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
                 'media' => is_string($value) ? $this->media($value, $context) : null,
                 'gallery' => array_values(array_filter(array_map(fn (mixed $id): ?array => is_string($id) ? $this->media($id, $context) : null, is_array($value) ? $value : []))),
@@ -233,6 +235,11 @@ final readonly class BlockRenderer
                 'module' => ($found = $context->data[$setting['source'] ?? ''] ?? null) !== null && $found['kind'] === 'module' ? $found['value'] : '',
                 default => null,
             };
+        }
+
+        // The address of a map, as an address of the web takes it.
+        if ($definition->type === 'map') {
+            $prepared['query'] = rawurlencode(is_string($settings['address'] ?? null) ? trim($settings['address']) : '');
         }
 
         if ($definition->type === 'video') {

@@ -273,7 +273,16 @@ export function create(
     const node: BuilderNode = {
         id: newId(taken),
         type: definition.type,
-        settings: { ...defaults[definition.type] },
+        // What it starts with (element.json "initial": sample content the editor may clear), then the editor's own.
+        settings: {
+            ...Object.fromEntries(
+                Object.entries(definition.initial ?? {}).map(([key, value]) => [
+                    key,
+                    localized(value, locale),
+                ]),
+            ),
+            ...defaults[definition.type],
+        },
         style: {},
     };
 

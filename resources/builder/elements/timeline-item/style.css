@@ -1,0 +1,1 @@
+.b-timeline-item{position:relative;display:grid;gap:.25rem}.b-timeline-item::before{content:"";position:absolute;left:calc(-1.5rem - 7px);top:.35em;width:12px;height:12px;border-radius:999px;background:currentColor}.b-timeline-date{font-size:.875rem;font-weight:600;opacity:.75}.b-timeline-heading{margin:0;font-size:1.125rem}.b-timeline-body{margin:0}

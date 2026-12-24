@@ -1,0 +1,372 @@
+{
+    "tree": [
+        {
+            "id": "il0001",
+            "type": "icon-list",
+            "settings": {
+                "items": [
+                    "Gyors <munka>",
+                    "Garancia & szerviz"
+                ],
+                "icon": "star"
+            },
+            "style": {}
+        },
+        {
+            "id": "il0002",
+            "type": "icon-list",
+            "settings": {
+                "items": [
+                    "Alap ikon"
+                ]
+            },
+            "style": {},
+            "tag": "ol"
+        },
+        {
+            "id": "il0003",
+            "type": "icon-list",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "ra0001",
+            "type": "rating",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "ra0002",
+            "type": "rating",
+            "settings": {
+                "stars": "3.5",
+                "label": "Három és fél csillag az ötből"
+            },
+            "style": {},
+            "tag": "span"
+        },
+        {
+            "id": "ra0003",
+            "type": "rating",
+            "settings": {
+                "stars": "9"
+            },
+            "style": {}
+        },
+        {
+            "id": "te0001",
+            "type": "testimonial",
+            "settings": {
+                "quote": "Jó volt.",
+                "author_name": "Nagy Éva"
+            },
+            "style": {}
+        },
+        {
+            "id": "te0002",
+            "type": "testimonial",
+            "settings": {
+                "quote": "Első sor\nMásodik <sor>",
+                "author_name": "Kiss & Tsa",
+                "author_role": "ügyvezető",
+                "photo": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                "stars": "4.5"
+            },
+            "style": {}
+        },
+        {
+            "id": "pt0001",
+            "type": "price-table",
+            "settings": {
+                "plan": "Alap",
+                "price": "9 900 Ft",
+                "period": "/ hó"
+            },
+            "style": {}
+        },
+        {
+            "id": "pt0002",
+            "type": "price-table",
+            "settings": {
+                "plan": "Prémium",
+                "price": "29 900 Ft",
+                "period": "",
+                "description": "Mindent <tud>",
+                "features": [
+                    "Korlátlan oldal",
+                    "Támogatás & frissítés"
+                ],
+                "button": "Kérem",
+                "link": {
+                    "url": "/kapcsolat"
+                },
+                "featured": true,
+                "badge": "Legjobb"
+            },
+            "style": {},
+            "tag": "article"
+        },
+        {
+            "id": "pt0003",
+            "type": "price-table",
+            "settings": {
+                "featured": true,
+                "badge": "",
+                "link": {
+                    "url": "https://example.com",
+                    "new_tab": true
+                },
+                "plan": "Csak gomb"
+            },
+            "style": {}
+        },
+        {
+            "id": "tl0001",
+            "type": "timeline",
+            "settings": {},
+            "style": {},
+            "children": [
+                {
+                    "id": "ti0001",
+                    "type": "timeline-item",
+                    "settings": {
+                        "date_text": "2020",
+                        "heading": "Indulás"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "ti0002",
+                    "type": "timeline-item",
+                    "settings": {
+                        "date_text": "2024. május",
+                        "heading": "Új <iroda>",
+                        "body": "Költözés\nés bővülés"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "co0001",
+            "type": "counter",
+            "settings": {
+                "number_text": "1 250",
+                "suffix": "+",
+                "note": "elégedett ügyfél"
+            },
+            "style": {}
+        },
+        {
+            "id": "co0002",
+            "type": "counter",
+            "settings": {
+                "number_text": "98",
+                "prefix": "kb. ",
+                "suffix": "",
+                "note": ""
+            },
+            "style": {},
+            "tag": "li"
+        },
+        {
+            "id": "pr0001",
+            "type": "progress",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "pr0002",
+            "type": "progress",
+            "settings": {
+                "bar_label": "Tervezés & <kód>",
+                "percent": 100,
+                "show_value": false
+            },
+            "style": {}
+        },
+        {
+            "id": "pr0003",
+            "type": "progress",
+            "settings": {
+                "percent": "sok"
+            },
+            "style": {}
+        },
+        {
+            "id": "pr0004",
+            "type": "progress",
+            "settings": {
+                "percent": 0
+            },
+            "style": {}
+        },
+        {
+            "id": "cd0001",
+            "type": "countdown",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "cd0002",
+            "type": "countdown",
+            "settings": {
+                "until": "2027-01-31 18:00",
+                "unit_days": "nap <d>",
+                "done": "Vége & kész"
+            },
+            "style": {}
+        },
+        {
+            "id": "mq0001",
+            "type": "marquee",
+            "settings": {},
+            "style": {},
+            "children": [
+                {
+                    "id": "mt0001",
+                    "type": "text",
+                    "settings": {
+                        "text": "Első"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "mt0002",
+                    "type": "text",
+                    "settings": {
+                        "text": "Második"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "mq0002",
+            "type": "marquee",
+            "settings": {
+                "move": false,
+                "label": "Partnereink & <logók>"
+            },
+            "style": {},
+            "tag": "section",
+            "children": [
+                {
+                    "id": "mt0003",
+                    "type": "image",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "mq0003",
+            "type": "marquee",
+            "settings": {
+                "speed": "fast",
+                "direction": "right",
+                "pause": "Állj <meg>"
+            },
+            "style": {}
+        },
+        {
+            "id": "ba0001",
+            "type": "before-after",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "ba0002",
+            "type": "before-after",
+            "settings": {
+                "before": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                "after": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                "start": 30,
+                "before_label": "",
+                "after_label": "Kész <lett>"
+            },
+            "style": {},
+            "tag": "figure"
+        },
+        {
+            "id": "ba0003",
+            "type": "before-after",
+            "settings": {
+                "before": "01hzzzzzzzzzzzzzzzzzzzzzz1"
+            },
+            "style": {}
+        },
+        {
+            "id": "mp0001",
+            "type": "map",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "mp0002",
+            "type": "map",
+            "settings": {
+                "address": " 1051 Budapest, Szent István tér 1. (Bazilika) & \"tér\" ",
+                "map_title": "Hol <vagyunk>",
+                "map_notice": "",
+                "link_text": ""
+            },
+            "style": {}
+        },
+        {
+            "id": "mp0003",
+            "type": "map",
+            "settings": {
+                "address": "Pécs, Király u. 5!*'"
+            },
+            "style": {}
+        },
+        {
+            "id": "tc0001",
+            "type": "toc",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "tc0002",
+            "type": "toc",
+            "settings": {
+                "toc_title": "",
+                "levels": "h2",
+                "label": "Ugrás <ide>"
+            },
+            "style": {}
+        },
+        {
+            "id": "en0001",
+            "type": "entry-nav",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "ab0001",
+            "type": "author-box",
+            "settings": {},
+            "style": {}
+        }
+    ],
+    "media": {
+        "01hzzzzzzzzzzzzzzzzzzzzzz1": {
+            "url": "/media/a.jpg",
+            "alt": "Felújítás előtt",
+            "width": 800,
+            "height": 600,
+            "srcset": ""
+        },
+        "01hzzzzzzzzzzzzzzzzzzzzzz2": {
+            "url": "/media/b.jpg",
+            "alt": "Felújítás <után>",
+            "width": null,
+            "height": null,
+            "srcset": "/media/b-400.jpg 400w"
+        }
+    },
+    "locale": "hu"
+}

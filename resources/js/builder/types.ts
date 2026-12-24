@@ -144,8 +144,12 @@ export type SettingDefinition = {
         | 'menu'
         | 'embed'
         | 'module'
-        | 'rows';
+        | 'rows'
+        | 'number';
     options?: string[];
+    /** For "number": the bounds of the whole number. */
+    min?: number;
+    max?: number;
     /** For "embed": what kind a module draws (a "form"); for "module": the key of its data. */
     source?: string;
     /** For "entry": the content types it may point to. */
@@ -182,6 +186,8 @@ export type ElementDefinition = {
     hidden?: boolean;
     /** What a new one starts with (an accordion's first items). */
     starter?: StarterNode[];
+    /** Settings a new one starts with: sample content, a text also by language. It can be cleared, unlike a default. */
+    initial?: Record<string, unknown>;
     /** Repeats its children for every entry of its query (the list element). */
     loop?: boolean;
     /** Key of the setting bound to a repeater field: the children repeat for its rows. */

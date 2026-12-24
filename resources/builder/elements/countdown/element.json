@@ -1,0 +1,71 @@
+{
+    "type": "countdown",
+    "group": "action",
+    "icon": "countdown",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "until",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "unit_days",
+            "type": "text",
+            "default": {
+                "hu": "nap",
+                "en": "days",
+                "de": "Tage"
+            }
+        },
+        {
+            "key": "unit_hours",
+            "type": "text",
+            "default": {
+                "hu": "óra",
+                "en": "hours",
+                "de": "Stunden"
+            }
+        },
+        {
+            "key": "unit_minutes",
+            "type": "text",
+            "default": {
+                "hu": "perc",
+                "en": "minutes",
+                "de": "Minuten"
+            }
+        },
+        {
+            "key": "unit_seconds",
+            "type": "text",
+            "default": {
+                "hu": "másodperc",
+                "en": "seconds",
+                "de": "Sekunden"
+            }
+        },
+        {
+            "key": "done",
+            "type": "text",
+            "default": {
+                "hu": "Elkezdődött!",
+                "en": "It has started!",
+                "de": "Es hat begonnen!"
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Visszaszámlálás",
+                "en": "Countdown",
+                "de": "Countdown"
+            }
+        }
+    ]
+}

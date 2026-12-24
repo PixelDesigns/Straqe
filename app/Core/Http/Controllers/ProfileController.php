@@ -20,6 +20,7 @@ class ProfileController
     {
         return Inertia::render('account/Profile', [
             'language' => $request->user()?->preferredLocale(),
+            'bio' => $request->user()?->bio,
             'languages' => AdminLanguage::ALL,
         ]);
     }

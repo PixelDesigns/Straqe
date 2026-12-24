@@ -1,0 +1,42 @@
+{
+    "type": "toc",
+    "group": "action",
+    "icon": "toc",
+    "nestable": false,
+    "tags": [
+        "nav"
+    ],
+    "defaultTag": "nav",
+    "initial": {
+        "toc_title": {
+            "hu": "Tartalom",
+            "en": "Contents",
+            "de": "Inhalt"
+        }
+    },
+    "settings": [
+        {
+            "key": "toc_title",
+            "type": "text"
+        },
+        {
+            "key": "levels",
+            "type": "select",
+            "options": [
+                "h2",
+                "h2-h3"
+            ],
+            "default": "h2-h3",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Tartalomjegyzék",
+                "en": "Table of contents",
+                "de": "Inhaltsverzeichnis"
+            }
+        }
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "type": "map",
+    "group": "media",
+    "icon": "map",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "link_text": {
+            "hu": "Megnyitás a Google Térképen",
+            "en": "Open in Google Maps",
+            "de": "In Google Maps öffnen"
+        }
+    },
+    "settings": [
+        {
+            "key": "address",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "map_title",
+            "type": "text",
+            "default": {
+                "hu": "Térkép",
+                "en": "Map",
+                "de": "Karte"
+            }
+        },
+        {
+            "key": "button",
+            "type": "text",
+            "default": {
+                "hu": "Térkép betöltése",
+                "en": "Load the map",
+                "de": "Karte laden"
+            }
+        },
+        {
+            "key": "map_notice",
+            "type": "text",
+            "default": {
+                "hu": "A térkép a Google Térképről töltődik be, amely ekkor adatokat kap rólad (például az IP-címedet).",
+                "en": "The map is loaded from Google Maps, which then receives data about you (your IP address, for example).",
+                "de": "Die Karte wird von Google Maps geladen; dabei erhält Google Daten über dich (zum Beispiel deine IP-Adresse)."
+            }
+        },
+        {
+            "key": "link_text",
+            "type": "text"
+        }
+    ]
+}

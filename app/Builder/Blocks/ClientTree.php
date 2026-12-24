@@ -24,7 +24,7 @@ use App\Builder\Styles\StyleCompiler;
 final readonly class ClientTree
 {
     /** Setting types that hold content; a setting can opt out with "client": false. */
-    public const array CONTENT_TYPES = ['text', 'textarea', 'richtext', 'list', 'media', 'gallery', 'link'];
+    public const array CONTENT_TYPES = ['text', 'textarea', 'richtext', 'list', 'media', 'gallery', 'link', 'number'];
 
     public function __construct(private ElementRegistry $elements) {}
 

@@ -1,0 +1,80 @@
+{
+    "type": "price-table",
+    "group": "other",
+    "icon": "price-table",
+    "nestable": false,
+    "tags": [
+        "div",
+        "article",
+        "li"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "plan": {
+            "hu": "Alap csomag",
+            "en": "Basic plan",
+            "de": "Basispaket"
+        },
+        "price": {
+            "hu": "9 900 Ft",
+            "en": "€29",
+            "de": "29 €"
+        },
+        "period": {
+            "hu": "/ hó",
+            "en": "/ month",
+            "de": "/ Monat"
+        },
+        "badge": {
+            "hu": "Népszerű",
+            "en": "Popular",
+            "de": "Beliebt"
+        }
+    },
+    "settings": [
+        {
+            "key": "plan",
+            "type": "text"
+        },
+        {
+            "key": "price",
+            "type": "text"
+        },
+        {
+            "key": "period",
+            "type": "text"
+        },
+        {
+            "key": "description",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "features",
+            "type": "list"
+        },
+        {
+            "key": "button",
+            "type": "text",
+            "default": {
+                "hu": "Ezt választom",
+                "en": "Choose this",
+                "de": "Auswählen"
+            }
+        },
+        {
+            "key": "link",
+            "type": "link"
+        },
+        {
+            "key": "featured",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "badge",
+            "type": "text"
+        }
+    ]
+}

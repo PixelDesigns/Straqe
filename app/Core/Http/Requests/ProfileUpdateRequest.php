@@ -35,6 +35,8 @@ class ProfileUpdateRequest extends FormRequest
         return [
             ...$this->profileRules($this->user()->id),
             'language' => ['sometimes', 'required', Rule::in(array_keys(AdminLanguage::ALL))],
+            // Public: the author box shows it under the entries.
+            'bio' => ['sometimes', 'nullable', 'string', 'max:500'],
             // The address opens the account (a new password goes there): an open screen is not enough to change it.
             'current_password' => $this->input('email') === $this->user()->email ? ['nullable'] : ['required', 'string', 'current_password'],
         ];

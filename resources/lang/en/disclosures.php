@@ -67,6 +67,10 @@ return [
         'purpose' => 'Playing a YouTube or Vimeo video; loads only on the play button.',
         'kept' => 'as the service says',
     ],
+    'map' => [
+        'purpose' => 'Showing a Google map; loads only on the “Load the map” button.',
+        'kept' => 'as the service says',
+    ],
     'password' => [
         'purpose' => 'Remembers that a password-protected page was opened.',
         'kept' => 'until the browser is closed',

@@ -1,0 +1,49 @@
+{
+    "type": "entry-nav",
+    "group": "action",
+    "icon": "entry-nav",
+    "nestable": false,
+    "tags": [
+        "nav"
+    ],
+    "defaultTag": "nav",
+    "settings": [
+        {
+            "key": "previous_entry",
+            "type": "module",
+            "source": "previous"
+        },
+        {
+            "key": "next_entry",
+            "type": "module",
+            "source": "next"
+        },
+        {
+            "key": "previous_label",
+            "type": "text",
+            "default": {
+                "hu": "Előző",
+                "en": "Previous",
+                "de": "Zurück"
+            }
+        },
+        {
+            "key": "next_label",
+            "type": "text",
+            "default": {
+                "hu": "Következő",
+                "en": "Next",
+                "de": "Weiter"
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Előző és következő bejegyzés",
+                "en": "Previous and next entry",
+                "de": "Vorheriger und nächster Eintrag"
+            }
+        }
+    ]
+}

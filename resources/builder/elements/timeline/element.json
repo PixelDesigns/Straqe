@@ -1,0 +1,47 @@
+{
+    "type": "timeline",
+    "group": "other",
+    "icon": "timeline",
+    "nestable": true,
+    "tags": [
+        "ol",
+        "ul"
+    ],
+    "defaultTag": "ol",
+    "starter": [
+        {
+            "type": "timeline-item",
+            "settings": {
+                "date_text": "2020",
+                "heading": {
+                    "hu": "Az indulás",
+                    "en": "The start",
+                    "de": "Der Anfang"
+                }
+            }
+        },
+        {
+            "type": "timeline-item",
+            "settings": {
+                "date_text": "2022",
+                "heading": {
+                    "hu": "Az első nagy munka",
+                    "en": "The first big project",
+                    "de": "Das erste große Projekt"
+                }
+            }
+        },
+        {
+            "type": "timeline-item",
+            "settings": {
+                "date_text": "2026",
+                "heading": {
+                    "hu": "Ma",
+                    "en": "Today",
+                    "de": "Heute"
+                }
+            }
+        }
+    ],
+    "settings": []
+}

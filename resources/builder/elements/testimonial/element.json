@@ -1,0 +1,61 @@
+{
+    "type": "testimonial",
+    "group": "text",
+    "icon": "testimonial",
+    "nestable": false,
+    "tags": [
+        "figure"
+    ],
+    "defaultTag": "figure",
+    "initial": {
+        "quote": {
+            "hu": "Gyorsan és pontosan dolgoztak, az eredménnyel nagyon elégedettek vagyunk.",
+            "en": "They worked fast and precisely, and we are very happy with the result.",
+            "de": "Sie haben schnell und genau gearbeitet, wir sind mit dem Ergebnis sehr zufrieden."
+        },
+        "author_name": {
+            "hu": "Az ügyfél neve",
+            "en": "Name of the client",
+            "de": "Name des Kunden"
+        }
+    },
+    "settings": [
+        {
+            "key": "quote",
+            "type": "textarea"
+        },
+        {
+            "key": "author_name",
+            "type": "text"
+        },
+        {
+            "key": "author_role",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "photo",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "stars",
+            "type": "select",
+            "options": [
+                "none",
+                "5",
+                "4.5",
+                "4",
+                "3.5",
+                "3",
+                "2.5",
+                "2",
+                "1.5",
+                "1"
+            ],
+            "default": "none"
+        }
+    ]
+}

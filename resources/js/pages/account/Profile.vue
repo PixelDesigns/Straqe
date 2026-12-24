@@ -25,6 +25,7 @@ defineOptions({
 const props = defineProps<{
     language: string;
     languages: Record<string, string>;
+    bio: string | null;
 }>();
 
 const page = usePage();
@@ -78,6 +79,23 @@ const language = ref(props.language);
                     @update:model-value="email = String($event)"
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="bio">{{ t('settings.bio') }}</Label>
+                <textarea
+                    id="bio"
+                    name="bio"
+                    rows="3"
+                    maxlength="500"
+                    class="mt-1 block w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
+                    aria-describedby="bio-help"
+                    :value="props.bio ?? ''"
+                />
+                <p id="bio-help" class="text-xs text-muted-foreground">
+                    {{ t('settings.bio_help') }}
+                </p>
+                <InputError class="mt-2" :message="errors.bio" />
             </div>
 
             <div v-if="email !== user.email" class="grid gap-2">

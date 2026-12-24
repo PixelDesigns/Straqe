@@ -13,6 +13,18 @@ export function escapeHtml(text: string): string {
 }
 
 /** PHP's trim(): only these characters, so both sides cut the same. */
+/** Like PHP's rawurlencode(): everything but letters, digits and "-_.~" as %XX. */
+export function rawUrlEncode(text: string): string {
+    try {
+        return encodeURIComponent(text).replace(
+            /[!'()*]/g,
+            (sign) => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`,
+        );
+    } catch {
+        return '';
+    }
+}
+
 export function phpTrim(text: string): string {
     // oxlint-disable-next-line no-control-regex
     return text.replace(/^[ \t\n\r\0\x0B]+|[ \t\n\r\0\x0B]+$/g, '');

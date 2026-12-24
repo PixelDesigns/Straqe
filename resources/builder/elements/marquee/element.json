@@ -1,0 +1,96 @@
+{
+    "type": "marquee",
+    "group": "other",
+    "icon": "marquee",
+    "nestable": true,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "text",
+            "settings": {
+                "text": {
+                    "hu": "Első",
+                    "en": "First",
+                    "de": "Erstes"
+                }
+            }
+        },
+        {
+            "type": "text",
+            "settings": {
+                "text": {
+                    "hu": "Második",
+                    "en": "Second",
+                    "de": "Zweites"
+                }
+            }
+        },
+        {
+            "type": "text",
+            "settings": {
+                "text": {
+                    "hu": "Harmadik",
+                    "en": "Third",
+                    "de": "Drittes"
+                }
+            }
+        },
+        {
+            "type": "text",
+            "settings": {
+                "text": {
+                    "hu": "Negyedik",
+                    "en": "Fourth",
+                    "de": "Viertes"
+                }
+            }
+        }
+    ],
+    "settings": [
+        {
+            "key": "move",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "speed",
+            "type": "select",
+            "options": [
+                "slow",
+                "normal",
+                "fast"
+            ],
+            "default": "normal",
+            "client": false
+        },
+        {
+            "key": "direction",
+            "type": "select",
+            "options": [
+                "left",
+                "right"
+            ],
+            "default": "left",
+            "client": false
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Mozgás szüneteltetése",
+                "en": "Pause the movement",
+                "de": "Bewegung anhalten"
+            }
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": ""
+        }
+    ]
+}

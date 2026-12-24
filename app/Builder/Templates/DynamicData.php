@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Builder\Templates;
 
+use App\Builder\Rendering\Html;
 use App\Content\Fields\FieldTypes;
 use App\Content\Fields\ReferenceField;
 use App\Content\Models\Entry;
+use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
@@ -72,6 +74,16 @@ final readonly class DynamicData
             }
         }
 
+        // On the entry's own page: its author's box and its neighbours, for their elements (drawn by values()).
+        if ($whole && $type->supports('author')) {
+            $sources[] = ['key' => 'author_box', 'label' => __('builder.dynamic.author_box'), 'kind' => 'module'];
+        }
+
+        if ($whole && ! $type->hierarchical) {
+            $sources[] = ['key' => 'previous', 'label' => __('builder.dynamic.previous'), 'kind' => 'module'];
+            $sources[] = ['key' => 'next', 'label' => __('builder.dynamic.next'), 'kind' => 'module'];
+        }
+
         // What a module knows of it: the price of a product.
         $sources = [...$sources, ...($this->views->of($type->key)?->sources($whole) ?? [])];
 
@@ -115,7 +127,54 @@ final readonly class DynamicData
             }
         }
 
+        // For the elements of an entry's own page: who wrote it, and the entries before and after it.
+        if ($whole) {
+            $values['author_box'] = ['kind' => 'module', 'value' => $type->supports('author') ? self::authorBox($entry) : ''];
+
+            foreach (['previous' => 'prev', 'next' => 'next'] as $key => $rel) {
+                $near = $type->hierarchical ? null : $this->neighbour($entry, older: $key === 'previous');
+                $values[$key] = ['kind' => 'module', 'value' => $near === null ? '' : '<a class="b-entry-nav-link" rel="'.$rel.'" href="'.Html::escape((string) $this->urls->entry($near)).'">'.Html::escape($near->title).'</a>'];
+            }
+        }
+
         return [...$values, ...($this->views->of($type->key)?->values($entry, $whole) ?? [])];
+    }
+
+    /** The name of the author and the words they wrote about themself (the author box element). */
+    private static function authorBox(Entry $entry): string
+    {
+        $author = $entry->author;
+
+        if ($author === null) {
+            return '';
+        }
+
+        $bio = trim((string) $author->bio);
+
+        return '<p class="b-author-name">'.Html::escape($author->name).'</p>'
+            .($bio === '' ? '' : '<p class="b-author-bio">'.str_replace("\n", '<br>', Html::escape(str_replace("\r\n", "\n", $bio))).'</p>');
+    }
+
+    /** The published entry of the same type and language just before or after this one. */
+    private function neighbour(Entry $entry, bool $older): ?Entry
+    {
+        if ($entry->published_at === null) {
+            return null;
+        }
+
+        $sign = $older ? '<' : '>';
+
+        return Entry::query()
+            ->where('type', $entry->type)
+            ->where('locale', $entry->locale)
+            ->where('status', EntryStatus::Published)
+            ->where('published_at', '<=', now())
+            ->whereNull('password')
+            ->whereKeyNot($entry->id)
+            ->where(fn ($query) => $query->where('published_at', $sign, $entry->published_at)
+                ->orWhere(fn ($same) => $same->where('published_at', $entry->published_at)->where('id', $sign, $entry->id)))
+            ->orderBy('published_at', $older ? 'desc' : 'asc')->orderBy('id', $older ? 'desc' : 'asc')
+            ->first(['id', 'type', 'locale', 'title', 'slug', 'path', 'status', 'translation_group']);
     }
 
     private static function kind(FieldDefinition $field): ?string

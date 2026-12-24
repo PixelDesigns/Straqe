@@ -1,0 +1,30 @@
+{
+    "type": "author-box",
+    "group": "text",
+    "icon": "author-box",
+    "nestable": false,
+    "tags": [
+        "div",
+        "aside",
+        "section"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "author_label": {
+            "hu": "Szerző",
+            "en": "Author",
+            "de": "Autor"
+        }
+    },
+    "settings": [
+        {
+            "key": "author",
+            "type": "module",
+            "source": "author_box"
+        },
+        {
+            "key": "author_label",
+            "type": "text"
+        }
+    ]
+}

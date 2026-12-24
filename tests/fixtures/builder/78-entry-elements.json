@@ -1,0 +1,54 @@
+{
+    "tree": [
+        {
+            "id": "en0001",
+            "type": "entry-nav",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "en0002",
+            "type": "entry-nav",
+            "settings": {
+                "previous_label": "Régebbi <cikk>",
+                "next_label": "",
+                "label": "Lapozó"
+            },
+            "style": {}
+        },
+        {
+            "id": "ab0001",
+            "type": "author-box",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "ab0002",
+            "type": "author-box",
+            "settings": {
+                "author_label": ""
+            },
+            "style": {},
+            "tag": "aside"
+        }
+    ],
+    "media": {},
+    "data": {
+        "title": {
+            "kind": "text",
+            "value": "Cikk"
+        },
+        "previous": {
+            "kind": "module",
+            "value": "<a class=\"b-entry-nav-link\" rel=\"prev\" href=\"/hirek/elso\">Első &amp; régi</a>"
+        },
+        "next": {
+            "kind": "module",
+            "value": ""
+        },
+        "author_box": {
+            "kind": "module",
+            "value": "<p class=\"b-author-name\">Teszt Elek</p><p class=\"b-author-bio\">Szerkesztő.<br>Kávéfüggő.</p>"
+        }
+    }
+}

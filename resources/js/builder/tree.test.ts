@@ -120,6 +120,42 @@ test('a new section comes with a container', () => {
     ).toEqual({ text: 'Címsor' });
 });
 
+test('a new element starts with its sample content in the language of the page', () => {
+    const counter = (locale: string) =>
+        create(
+            elementsByType.counter,
+            new Set(),
+            {},
+            undefined,
+            undefined,
+            locale,
+        ).settings;
+
+    expect(counter('hu')).toEqual({
+        number_text: '1 250',
+        suffix: '+',
+        note: 'elégedett ügyfél',
+    });
+    expect(counter('en').note).toBe('happy clients');
+    // What the editor itself gives a new element wins.
+    expect(
+        create(elementsByType.counter, new Set(), {
+            counter: { note: 'saját' },
+        }).settings.note,
+    ).toBe('saját');
+    // A timeline starts with three items of its own.
+    expect(
+        create(
+            elementsByType.timeline,
+            new Set(),
+            {},
+            undefined,
+            (type) => elementsByType[type],
+            'hu',
+        ).children?.map((item) => item.settings.heading),
+    ).toEqual(['Az indulás', 'Az első nagy munka', 'Ma']);
+});
+
 test('stored trees with empty arrays become objects again', () => {
     expect(
         normalize([

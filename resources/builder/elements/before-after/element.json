@@ -1,0 +1,64 @@
+{
+    "type": "before-after",
+    "group": "media",
+    "icon": "before-after",
+    "nestable": false,
+    "tags": [
+        "div",
+        "figure"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "before_label": {
+            "hu": "Előtte",
+            "en": "Before",
+            "de": "Vorher"
+        },
+        "after_label": {
+            "hu": "Utána",
+            "en": "After",
+            "de": "Nachher"
+        }
+    },
+    "settings": [
+        {
+            "key": "before",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "after",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "before_label",
+            "type": "text"
+        },
+        {
+            "key": "after_label",
+            "type": "text"
+        },
+        {
+            "key": "start",
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Előtte–utána csúszka: a két kép aránya",
+                "en": "Before and after slider: the share of the two pictures",
+                "de": "Vorher-Nachher-Regler: Anteil der beiden Bilder"
+            }
+        }
+    ]
+}

@@ -27,6 +27,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $password
  * @property int $role_id
  * @property string $locale of the admin and of the letters to them (AdminLanguage)
+ * @property string|null $bio a few public words about themself, shown under their entries
  * @property UserStatus $status
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -39,7 +40,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[UseFactory(UserFactory::class)]
 #[UsePolicy(UserPolicy::class)]
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'bio'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {

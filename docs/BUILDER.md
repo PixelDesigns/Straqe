@@ -293,6 +293,31 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Ismétlődő mező** (`repeater`): a `rows` beállítása csak köthető (`{"dynamic": "fields.eredmenyek"}`); a gyerekei soronként ismétlődnek, a sor adatai `row.{almező}` kulcson érhetők el, szövegben is (`{row.szam}`). Üres mezőnél az „üres” szöveg látszik.
 - **Paritás:** `73-breadcrumbs`, `74-breadcrumbs-home`, `75-list-more`, `76-repeater`.
 
+
+## 12j. Új elemek (M17.4, D-136)
+
+| Elem | Kulcs | Megjegyzés |
+|---|---|---|
+| Ikonos lista | `icon-list` | tételek + egy ikon |
+| Értékelés | `rating` | 1–5 csillag, felesekkel; `role="img"`, a neve „4.5 / 5” vagy a megadott felirat |
+| Vélemény | `testimonial` | `figure` + `blockquote` + `figcaption`; fénykép, csillagok |
+| Árazó kártya | `price-table` | név, ár, időszak, tételek, gomb, kiemelés címkével |
+| Idővonal | `timeline`, `timeline-item` | a tétel csak az idővonalban használható (rejtett a listában) |
+| Számláló | `counter` | `data-cms-count`; egész számot számol fel (ezres tagolással) |
+| Folyamatjelző | `progress` | natív `<progress>`; az érték `number` típus |
+| Visszaszámláló | `countdown` | `ÉÉÉÉ-HH-NN ÓÓ:PP`, a webhely idejében |
+| Futószalag / logófal | `marquee` | gyerekei futnak; „Mozogjon” kikapcsolva álló fal |
+| Előtte–utána kép | `before-after` | két kép, `range` csúszka |
+| Térkép | `map` | Google, csak gombra tölt; cím alapján, kulcs nélkül |
+| Tartalomjegyzék | `toc` | szkript tölti a címsorokból |
+| Előző / következő bejegyzés | `entry-nav` | csak bejegyzéssablonban kínálja fel a builder |
+| Szerző doboza | `author-box` | név + a Profilban megadott bemutatkozás |
+
+- **`initial`** az `element.json`-ban: a beállítások, amelyekkel egy új elem indul (szöveg nyelvenként is). A `tree.ts` `create()` írja be; a szerver nem használja. Mintatartalmat ide, működéshez kellő nevet `default`-ba.
+- **`number`** beállítás: `min`, `max`, `default`; `BlockValidator::number()`.
+- **Szkriptek:** mind az `element-scripts.blade.php`-ban, csak ha az elem az oldalon van. A vásznon nem futnak.
+- **Gomb más elemben:** a `.b-button` szabály másolata az elem `style.css`-ében (lásd D-136).
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

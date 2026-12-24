@@ -16,7 +16,7 @@ final class ElementRegistry
 {
     private const string KEY = '/^[a-z][a-z0-9-]{1,39}$/';
 
-    private const array SETTING_TYPES = ['text', 'textarea', 'richtext', 'code', 'list', 'select', 'toggle', 'media', 'gallery', 'link', 'icon'];
+    private const array SETTING_TYPES = ['text', 'textarea', 'richtext', 'code', 'list', 'select', 'toggle', 'number', 'media', 'gallery', 'link', 'icon'];
 
     /** @var array<string, ElementDefinition>|null */
     private ?array $elements = null;

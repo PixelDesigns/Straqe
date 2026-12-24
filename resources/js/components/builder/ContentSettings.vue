@@ -52,6 +52,7 @@ const CONTENT_TYPES = [
     'media',
     'gallery',
     'link',
+    'number',
 ];
 const locked = computed(
     () => !builder.asDeveloper && builder.isLocked(props.node.id),
@@ -410,6 +411,44 @@ function visible(setting: SettingDefinition): boolean {
                         :placeholder="defaultText(setting)"
                         @update:model-value="set(setting.key, $event)"
                     />
+                    <template v-else-if="setting.type === 'number'">
+                        <Input
+                            :id="`${baseId}-${setting.key}`"
+                            type="number"
+                            step="1"
+                            :min="setting.min ?? 0"
+                            :max="setting.max ?? 1000000"
+                            :aria-describedby="`${baseId}-${setting.key}-help`"
+                            :model-value="
+                                typeof value(setting.key) === 'number'
+                                    ? (value(setting.key) as number)
+                                    : Number(setting.default ?? 0)
+                            "
+                            @update:model-value="
+                                set(
+                                    setting.key,
+                                    Math.max(
+                                        setting.min ?? 0,
+                                        Math.min(
+                                            setting.max ?? 1000000,
+                                            Math.round(Number($event) || 0),
+                                        ),
+                                    ),
+                                )
+                            "
+                        />
+                        <p
+                            :id="`${baseId}-${setting.key}-help`"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{
+                                t('builder.number_help', {
+                                    min: setting.min ?? 0,
+                                    max: setting.max ?? 1000000,
+                                })
+                            }}
+                        </p>
+                    </template>
                     <textarea
                         v-else-if="
                             setting.type === 'textarea' ||

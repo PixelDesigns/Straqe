@@ -1,0 +1,56 @@
+{
+    "tree": [
+        {
+            "id": "te0001",
+            "type": "testimonial",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "pt0001",
+            "type": "price-table",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "cd0001",
+            "type": "countdown",
+            "settings": {
+                "until": "2027-03-01"
+            },
+            "style": {}
+        },
+        {
+            "id": "tc0001",
+            "type": "toc",
+            "settings": {},
+            "style": {}
+        },
+        {
+            "id": "mp0001",
+            "type": "map",
+            "settings": {
+                "address": "Wien"
+            },
+            "style": {}
+        },
+        {
+            "id": "en0001",
+            "type": "entry-nav",
+            "settings": {},
+            "style": {}
+        }
+    ],
+    "media": {},
+    "locale": "en",
+    "data": {
+        "previous": {
+            "kind": "module",
+            "value": ""
+        },
+        "next": {
+            "kind": "module",
+            "value": "<a class=\"b-entry-nav-link\" rel=\"next\" href=\"/en/news/b\">B</a>"
+        }
+    }
+}

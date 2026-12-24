@@ -1,0 +1,23 @@
+{
+    "type": "icon-list",
+    "group": "text",
+    "icon": "icon-list",
+    "nestable": false,
+    "tags": [
+        "ul",
+        "ol"
+    ],
+    "defaultTag": "ul",
+    "settings": [
+        {
+            "key": "items",
+            "type": "list"
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "check",
+            "client": false
+        }
+    ]
+}

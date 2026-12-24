@@ -67,6 +67,10 @@ return [
         'purpose' => 'YouTube- vagy Vimeo-videó lejátszása; csak a lejátszás gombra töltődik be.',
         'kept' => 'a szolgáltató szerint',
     ],
+    'map' => [
+        'purpose' => 'Google-térkép megjelenítése; csak a „Térkép betöltése” gombra töltődik be.',
+        'kept' => 'a szolgáltató szerint',
+    ],
     'password' => [
         'purpose' => 'Jelszóval védett oldal megnyitásának megjegyzése.',
         'kept' => 'a böngésző bezárásáig',

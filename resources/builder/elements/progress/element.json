@@ -1,0 +1,35 @@
+{
+    "type": "progress",
+    "group": "other",
+    "icon": "progress",
+    "nestable": false,
+    "tags": [
+        "div",
+        "li"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "bar_label",
+            "type": "text",
+            "default": {
+                "hu": "Elkészült",
+                "en": "Completed",
+                "de": "Fertig"
+            }
+        },
+        {
+            "key": "percent",
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 75
+        },
+        {
+            "key": "show_value",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        }
+    ]
+}

@@ -47,6 +47,9 @@ return [
         'sample_page' => 'Title of the page',
     ],
     'dynamic' => [
+        'author_box' => 'The author\'s box',
+        'previous' => 'Previous entry',
+        'next' => 'Next entry',
         'title' => 'Title',
         'url' => 'Web address',
         'published_at' => 'Date of publishing',

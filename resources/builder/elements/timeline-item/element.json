@@ -1,0 +1,33 @@
+{
+    "type": "timeline-item",
+    "group": "other",
+    "icon": "timeline-item",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "li"
+    ],
+    "defaultTag": "li",
+    "initial": {
+        "date_text": "2026",
+        "heading": {
+            "hu": "Mérföldkő",
+            "en": "Milestone",
+            "de": "Meilenstein"
+        }
+    },
+    "settings": [
+        {
+            "key": "date_text",
+            "type": "text"
+        },
+        {
+            "key": "heading",
+            "type": "text"
+        },
+        {
+            "key": "body",
+            "type": "textarea"
+        }
+    ]
+}

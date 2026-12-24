@@ -221,6 +221,7 @@ final class BlockValidator
                 'list' => is_array($value) ? array_slice(array_values(array_map(fn (mixed $item): string => mb_substr((string) $item, 0, 2000), array_filter($value, is_string(...)))), 0, 200) : null,
                 'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : null,
                 'toggle' => is_bool($value) ? $value : null,
+                'number' => self::number($value, $setting),
                 'icon' => is_string($value) && Icons::has($value) ? $value : null,
                 'media' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberMedia($value) : null,
                 // Several files, in the order they show.
@@ -352,6 +353,23 @@ final class BlockValidator
         );
 
         return trim($this->codeSanitizer->sanitize($html));
+    }
+
+    /**
+     * A whole number between the bounds of its setting ("min", "max").
+     *
+     * @param  array<string, mixed>  $setting
+     */
+    public static function number(mixed $value, array $setting): ?int
+    {
+        if (! is_int($value) && ! (is_string($value) && preg_match('/^-?[0-9]{1,9}$/', $value) === 1)) {
+            return null;
+        }
+
+        $min = is_int($setting['min'] ?? null) ? $setting['min'] : 0;
+        $max = is_int($setting['max'] ?? null) ? $setting['max'] : 1_000_000;
+
+        return max($min, min($max, (int) $value));
     }
 
     /**

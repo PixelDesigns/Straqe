@@ -1,0 +1,39 @@
+{
+    "type": "counter",
+    "group": "other",
+    "icon": "counter",
+    "nestable": false,
+    "tags": [
+        "div",
+        "li"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "number_text": "1 250",
+        "suffix": "+",
+        "note": {
+            "hu": "elégedett ügyfél",
+            "en": "happy clients",
+            "de": "zufriedene Kunden"
+        }
+    },
+    "settings": [
+        {
+            "key": "number_text",
+            "type": "text"
+        },
+        {
+            "key": "prefix",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "suffix",
+            "type": "text"
+        },
+        {
+            "key": "note",
+            "type": "text"
+        }
+    ]
+}

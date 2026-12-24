@@ -7,6 +7,7 @@ import { renderTemplate } from './template';
 import {
     escapeHtml,
     phpTrim,
+    rawUrlEncode,
     isAttributeName,
     isCssId,
     isElementId,
@@ -379,6 +380,13 @@ function prepareSettings(
                 prepared[setting.key] =
                     typeof value === 'boolean' ? value : fallback === true;
                 break;
+            case 'number':
+                prepared[setting.key] = Number.isInteger(value)
+                    ? value
+                    : Number.isInteger(fallback)
+                      ? fallback
+                      : 0;
+                break;
             case 'icon':
                 prepared[setting.key] = iconSvg(
                     typeof value === 'string' && value !== ''
@@ -437,6 +445,14 @@ function prepareSettings(
             default:
                 prepared[setting.key] = null;
         }
+    }
+
+    if (definition.type === 'map') {
+        prepared.query = rawUrlEncode(
+            typeof settings.address === 'string'
+                ? phpTrim(settings.address)
+                : '',
+        );
     }
 
     if (definition.type === 'video') {

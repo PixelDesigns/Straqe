@@ -47,6 +47,9 @@ return [
         'sample_page' => 'Oldal címe',
     ],
     'dynamic' => [
+        'author_box' => 'A szerző doboza',
+        'previous' => 'Előző bejegyzés',
+        'next' => 'Következő bejegyzés',
         'title' => 'Cím',
         'url' => 'Webcím',
         'published_at' => 'Közzététel dátuma',
