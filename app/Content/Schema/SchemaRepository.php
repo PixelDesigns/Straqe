@@ -174,7 +174,8 @@ final class SchemaRepository
             }
 
             /** @var list<array<string, mixed>> $fields */
-            $fields = $type['fields'] ?? [];
+            $fields = $this->withOptionalTargets($type['fields'] ?? [], array_keys($types));
+            $types[$key]['fields'] = $fields;
 
             foreach ($this->references($fields) as [$name, $kind, $target]) {
                 if (! array_key_exists($target, $kind === 'relation' ? $types : $taxonomies)) {
@@ -264,6 +265,30 @@ final class SchemaRepository
         }
 
         return [...$base, ...$site, 'fields' => array_values($fields)];
+    }
+
+    /**
+     * A relation may also name types of other modules ("also"): those are linked
+     * only while they exist, so a switched-off module is not a mistake.
+     *
+     * @param  list<array<string, mixed>>  $fields
+     * @param  list<string>  $types
+     * @return list<array<string, mixed>>
+     */
+    private function withOptionalTargets(array $fields, array $types): array
+    {
+        foreach ($fields as $index => $field) {
+            if ($field['type'] === 'relation' && array_key_exists('also', $field)) {
+                $fields[$index]['to'] = array_values(array_unique([...(array) $field['to'], ...array_intersect((array) $field['also'], $types)]));
+                unset($fields[$index]['also']);
+            } elseif (is_array($field['fields'] ?? null)) {
+                /** @var list<array<string, mixed>> $nested */
+                $nested = $field['fields'];
+                $fields[$index]['fields'] = $this->withOptionalTargets($nested, $types);
+            }
+        }
+
+        return $fields;
     }
 
     /**

@@ -165,6 +165,23 @@ test('a new site begins without languages and comments, a running one keeps them
         ->and(app(Modules::class)->isEnabled('forms'))->toBeTrue();
 });
 
+test('whichever module is off, the definitions of the others stay flawless', function (string $module): void {
+    app(ModuleState::class)->setModule($module, false);
+
+    expect(freshApplication()->make(SchemaRepository::class)->get()->problems)->toBe([]);
+})->with(['api', 'blog', 'comments', 'forms', 'languages', 'projects', 'services', 'shop']);
+
+test('a new site, with everything that starts off switched off, has flawless definitions', function (): void {
+    foreach (['shop', 'languages', 'comments', 'projects', 'services', 'blog'] as $module) {
+        app(ModuleState::class)->setModule($module, false);
+    }
+
+    $schema = freshApplication()->make(SchemaRepository::class)->get();
+
+    expect($schema->problems)->toBe([])
+        ->and(collect($schema->type('popup')?->fields)->firstWhere('key', 'pages')?->strings('to'))->toBe(['page']);
+});
+
 test('projects and services are modules, but the types of the site go first', function (): void {
     $types = fn (Application $app): array => array_keys($app->make(SchemaRepository::class)->get()->types);
     $offers = fn (): array => array_column($this->get('/admin')->inertiaProps('offers'), 'key');

@@ -26,6 +26,7 @@ return [
     'mixed_repeater' => ':at: the permission cannot differ inside a repeater. Set it on the repeater.',
     'bad_options' => ':at: at least one option is needed, in the form "key": "Label".',
     'no_relation_target' => ':at: list the content types that can be linked, for example ["page"].',
+    'no_relation_also' => ':at: "also" is a list of content types, for example ["post"].',
     'no_taxonomy' => ':at: give the key of the taxonomy.',
     'unknown_taxonomy' => 'taxonomies: there is no such taxonomy (or it is faulty): “:key”.',
     'unknown_relation_target' => ':at: there is no such content type (or it is faulty): “:key”.',

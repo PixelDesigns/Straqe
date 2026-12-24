@@ -26,6 +26,7 @@ return [
     'mixed_repeater' => ':at: ismétlődő mezőn belül nem térhet el a jogosultság. Az ismétlődő mezőnél add meg.',
     'bad_options' => ':at: legalább egy választási lehetőség kell, "kulcs": "Felirat" formában.',
     'no_relation_target' => ':at: add meg a kapcsolható tartalomtípusok listáját, például ["page"].',
+    'no_relation_also' => ':at: az „also” tartalomtípusok listája, például ["post"].',
     'no_taxonomy' => ':at: add meg a taxonómia kulcsát.',
     'unknown_taxonomy' => 'taxonomies: nincs ilyen (vagy hibás) taxonómia: „:key”.',
     'unknown_relation_target' => ':at: nincs ilyen (vagy hibás) tartalomtípus: „:key”.',

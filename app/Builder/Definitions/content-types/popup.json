@@ -42,7 +42,8 @@
                 "hu": "Válaszd ki az oldalakat vagy bejegyzéseket, ahol megjelenjen (a fordításaikon is megjelenik). A fenti típusokkal együtt is használható: elég, ha az egyik illik az oldalra.",
                 "en": "Pick the pages or entries where it should show (it shows on their translations too). It can be used together with the types above: it is enough if one of the two fits the page."
             },
-            "to": ["page", "post", "product"],
+            "to": ["page"],
+            "also": ["post", "product"],
             "multiple": true,
             "editable_by": "developer"
         },

@@ -90,8 +90,23 @@ test('mistakes are explained in Hungarian, and the rest keeps working', function
     'index' => [['fields' => [['key' => 'a', 'type' => 'richtext', 'label' => 'A', 'indexed' => true]]], 'a: a(z) „richtext” típus nem indexelhető.'],
     'options' => [['fields' => [['key' => 'a', 'type' => 'select', 'label' => 'A']]], 'a.options: legalább egy választási lehetőség kell, "kulcs": "Felirat" formában.'],
     'relation' => [['fields' => [['key' => 'a', 'type' => 'relation', 'label' => 'A', 'to' => ['nincs']]]], 'a: nincs ilyen (vagy hibás) tartalomtípus: „nincs”.'],
+    'relation also' => [['fields' => [['key' => 'a', 'type' => 'relation', 'label' => 'A', 'to' => ['page'], 'also' => 'post']]], 'a.also: az „also” tartalomtípusok listája, például ["post"].'],
     'nested' => [['fields' => [['key' => 'r', 'type' => 'repeater', 'label' => 'R', 'fields' => [['key' => 'a', 'type' => 'text', 'label' => 'A', 'editable_by' => 'developer']]]]], 'r.a.editable_by: ismétlődő mezőn belül nem térhet el a jogosultság. Az ismétlődő mezőnél add meg.'],
 ]);
+
+test('a relation may also name the types of other modules, which count only while they exist', function (): void {
+    ($this->write)('content-types/csapat.json', [...$this->type, 'fields' => [
+        ['key' => 'a', 'type' => 'relation', 'label' => 'A', 'to' => ['page'], 'also' => ['post', 'nincs']],
+        ['key' => 'r', 'type' => 'repeater', 'label' => 'R', 'fields' => [['key' => 'b', 'type' => 'relation', 'label' => 'B', 'to' => ['page'], 'also' => ['page', 'nincs']]]],
+    ]]);
+
+    $schema = ($this->load)();
+    $fields = $schema->type('csapat')->fields;
+
+    expect($schema->problems)->toBe([])
+        ->and($fields[0]->strings('to'))->toBe(['page', 'post'])
+        ->and($fields[1]->fields[0]->strings('to'))->toBe(['page']);
+});
 
 test('an unknown field type lists the known ones', function (): void {
     ($this->write)('content-types/csapat.json', [...$this->type, 'fields' => [['key' => 'a', 'type' => 'richtxt', 'label' => 'A']]]);

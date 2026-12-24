@@ -422,7 +422,9 @@ test('an old order shows only its state through the link; a key sent to its addr
 
     $key = app(OrderAccess::class)->key($order);
     $this->get("{$url}?kulcs={$key}")->assertOk()->assertSee('Bögre');
-    $this->get("{$url}?kulcs=".substr($key, 0, -1).'0')->assertOk()->assertDontSee('Bögre');
+    // Another last character, whatever the real one is.
+    $wrong = substr($key, 0, -1).(str_ends_with($key, '0') ? '1' : '0');
+    $this->get("{$url}?kulcs={$wrong}")->assertOk()->assertDontSee('Bögre');
 
     // A day later the key is over; a new secret (anonymising) ends every key at once.
     $fresh = app(OrderAccess::class)->key($order);

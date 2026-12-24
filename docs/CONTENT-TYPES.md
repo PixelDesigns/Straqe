@@ -78,7 +78,7 @@ Ikonok: `file-text`, `newspaper`, `briefcase`, `wrench`, `users`, `star`, `heart
 | `link` | – (belső bejegyzés vagy webcím, felirat, új lap) | nem |
 | `color` | – | nem |
 | `media` | `multiple`, `accept` (`image`, `video`, `audio`, `document`) | nem |
-| `relation` | `to` (típusok listája), `multiple` | nem |
+| `relation` | `to` (típusok listája), `also` (más modul típusai: csak akkor számítanak, ha a modul be van kapcsolva), `multiple` | nem |
 | `terms` | `taxonomy`, `multiple` | nem |
 | `content_types` | `multiple` (a site nyilvános tartalomtípusai közül választ, pl. hol jelenjen meg egy fejléc) | igen |
 | `group` | `fields` | az almezői igen |

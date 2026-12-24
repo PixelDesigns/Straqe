@@ -17,7 +17,7 @@ class RelationField extends ReferenceField
 
     public function options(): array
     {
-        return ['to', 'multiple'];
+        return ['to', 'also', 'multiple'];
     }
 
     public function definitionProblems(array $definition): array
@@ -27,6 +27,13 @@ class RelationField extends ReferenceField
 
         if (! is_array($to) || $to === [] || array_filter($to, is_string(...)) !== $to) {
             $problems[] = ['no_relation_target', 'to', []];
+        }
+
+        // Types of other modules: they count only while that module is on.
+        $also = $definition['also'] ?? [];
+
+        if (! is_array($also) || array_filter($also, is_string(...)) !== $also) {
+            $problems[] = ['no_relation_also', 'also', []];
         }
 
         return $problems;
