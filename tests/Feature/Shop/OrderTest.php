@@ -18,7 +18,10 @@ use App\Shop\Mail\OrderMail;
 use App\Shop\Models\Variant;
 use App\Shop\Orders\Order;
 use App\Shop\Orders\OrderAccess;
+use App\Shop\Orders\OrderService;
+use App\Shop\Orders\PurchaseEvent;
 use App\Shop\Products\ProductService;
+use App\Shop\Shipping\Tracking;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -432,4 +435,72 @@ test('an old order shows only its state through the link; a key sent to its addr
     $this->get("/rendeles/{$order->token}?kulcs={$fresh}")->assertOk()->assertDontSee('Bögre');
     $this->travel(OrderAccess::KEY_HOURS + 1)->hours();
     $this->get("{$url}?kulcs={$key}")->assertNotFound();
+});
+
+test('a purchase is told once it is one, from a page without the codes of others (D-146)', function (): void {
+    app(Settings::class)->set(['tracking.ga4' => 'G-ABC1234567']);
+    $mug = ($this->product)('Bögre', '1000', 10);
+    ($this->buy)($mug, 2);
+    $order = Order::query()->sole();
+    $page = (string) $this->get("/rendeles/{$order->token}")->assertOk()->getContent();
+
+    // No code of Google on the page with the secret address: only the frame that tells it.
+    expect($page)->not->toContain('googletagmanager')->toContain('/cms-meres')->toContain('no-referrer');
+    preg_match('#data-cms-measure>(.*?)</script>#s', $page, $match);
+    expect(json_decode($match[1], true))->toMatchArray(['name' => 'purchase', 'id' => $order->number, 'value' => 2000, 'currency' => 'HUF', 'shipping' => 1000])
+        ->and($match[1])->not->toContain('Kiss')->not->toContain('example.com');
+
+    app(OrderService::class)->setStatus($order, 'cancelled', $this->developer, notify: false);
+    $this->get("/rendeles/{$order->token}")->assertDontSee('data-cms-measure>', false);
+    app(OrderService::class)->setStatus($order->refresh(), 'new', $this->developer, notify: false);
+    $this->travel(3)->days();
+    expect(PurchaseEvent::of($order->refresh()))->toBeNull();
+});
+
+test('the parcel can be followed on the carrier\'s page', function (): void {
+    $order = ($this->buy)(($this->product)('Bögre', '1000', 10));
+    $order = Order::query()->sole();
+    $save = fn (string $tracking) => $this->actingAs($this->developer)->put("/admin/shop/orders/{$order->id}", ['status' => 'shipped', 'payment_status' => 'pending', 'tracking' => $tracking, 'staff_note' => null, 'notify' => false])->assertSessionHasNoErrors();
+    $methods = app(Settings::class)->get('shop.shipping');
+    $follow = fn (): array => array_column(app(Tracking::class)->of($order->refresh()), 'url');
+
+    $save('GLS12345, GLS67890');
+    expect($follow())->toBe([null, null]);
+    $methods[0]['carrier'] = 'gls';
+    app(Settings::class)->set(['shop.shipping' => $methods]);
+    expect($follow())->toBe(['https://gls-group.com/HU/hu/csomagkovetes/?match=GLS12345', 'https://gls-group.com/HU/hu/csomagkovetes/?match=GLS67890']);
+    $this->get("/rendeles/{$order->token}")->assertSee('match=GLS12345" target="_blank"', false);
+    expect((new OrderMail($order->id, 'shipped'))->render())->toContain('match=GLS67890');
+
+    // A link of the shop goes as it is; words are no number, and nothing else than a web address is a link.
+    $save('https://futar.example/x?id=1');
+    expect($follow())->toBe(['https://futar.example/x?id=1']);
+    $save('holnap 10 óra után');
+    expect($follow())->toBe([null]);
+    $save('javascript:alert(1)');
+    expect($follow())->toBe([null]);
+
+    $values = fn (array $changes): array => ['notify' => '', 'terms_page' => null, 'privacy_page' => null, 'payments' => [], 'shipping' => [['key' => 'futar', 'enabled' => true, 'kind' => 'delivery', 'names' => ['hu' => 'Futár'], 'notes' => [], 'countries' => [], 'price' => '0', 'vat' => 'normal', 'free_from' => null, ...$changes]]];
+    $this->put('/admin/shop/checkout', $values(['carrier' => 'other', 'tracking_url' => 'https://futar.example/']))->assertSessionHasErrors('shipping.0.tracking_url');
+    $this->put('/admin/shop/checkout', $values(['carrier' => 'other', 'tracking_url' => 'javascript:{code}']))->assertSessionHasErrors('shipping.0.tracking_url');
+    $this->put('/admin/shop/checkout', $values(['carrier' => 'other', 'tracking_url' => 'https://futar.example/{code}', 'min_weight' => 500, 'max_weight' => 100]))->assertSessionHasErrors('shipping.0.max_weight')->assertSessionDoesntHaveErrors('shipping.0.tracking_url');
+});
+
+test('a shipping method takes parcels within its weights', function (): void {
+    $methods = app(Settings::class)->get('shop.shipping');
+    $methods[0]['max_weight'] = 2000;
+    $methods[1] = [...$methods[1], 'min_weight' => 1500, 'max_weight' => 5000];
+    app(Settings::class)->set(['shop.shipping' => $methods]);
+    $stone = ($this->product)('Kő', '1000', 100, ['variants' => [['id' => null, 'values' => [], 'sku' => null, 'price' => '1000', 'stock' => 100, 'stock_before' => 0, 'weight' => 800, 'media' => null, 'enabled' => true]]]);
+    $visitor = ($this->visitor)();
+    $visitor->send('POST', '/kosar', ['variant' => $stone->id, 'quantity' => '1']);
+    $visitor->send('GET', '/penztar')->assertSee('Futár')->assertDontSee('Átvétel a boltban');
+    $visitor->send('POST', '/penztar', $this->details)->assertRedirect('/penztar/osszegzes');
+
+    // It got heavier since: the chosen method does not take it any more.
+    $visitor->send('POST', '/kosar', ['variant' => $stone->id, 'quantity' => '2']);
+    $visitor->send('GET', '/penztar')->assertDontSee('Futár')->assertSee('Átvétel a boltban');
+    $visitor->send('GET', '/penztar/osszegzes')->assertRedirect('/penztar');
+    $visitor->send('POST', '/kosar', ['variant' => $stone->id, 'quantity' => '9']);
+    $visitor->send('GET', '/penztar')->assertSee('nehezebb annál');
 });

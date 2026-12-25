@@ -7,6 +7,8 @@ use App\Content\Models\EntryStatus;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Core\Payments\Payment;
+use App\Core\Payments\Payments;
 use App\Core\Settings\Settings;
 use App\Core\System\MinutePassed;
 use App\Shop\Coupons\Coupon;
@@ -15,8 +17,6 @@ use App\Shop\Mail\OrderMail;
 use App\Shop\Mail\PaymentProblemMail;
 use App\Shop\Models\Variant;
 use App\Shop\Orders\Order;
-use App\Shop\Payments\Payment;
-use App\Shop\Payments\Payments;
 use App\Shop\Products\ProductService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as Sent;
@@ -43,8 +43,8 @@ beforeEach(function (): void {
     app(Settings::class)->set([
         'shop.shipping' => [['key' => 'bolt', 'enabled' => true, 'kind' => 'pickup', 'names' => ['hu' => 'Átvétel a boltban'], 'notes' => [], 'price' => 0, 'vat' => 'normal', 'free_from' => null]],
         'shop.payments' => ['barion' => $online, 'simplepay' => $online, 'stripe' => $online],
-        'shop.gateways' => ['barion' => ['test' => true, 'payee' => 'bolt@example.com'], 'simplepay' => ['test' => true, 'merchant' => 'PUBLICTESTHUF', 'company' => 'Próba Kft.', 'seat' => '1111 Budapest, Fő u. 1.'], 'stripe' => ['test' => true]],
-        'shop.barion_key' => 'barion-titok', 'shop.simplepay_key' => SIMPLE_KEY, 'shop.stripe_key' => 'sk_test_abc', 'shop.stripe_webhook' => 'whsec_abc',
+        'payments.gateways' => ['barion' => ['test' => true, 'payee' => 'bolt@example.com'], 'simplepay' => ['test' => true, 'merchant' => 'PUBLICTESTHUF', 'company' => 'Próba Kft.', 'seat' => '1111 Budapest, Fő u. 1.'], 'stripe' => ['test' => true]],
+        'payments.barion_key' => 'barion-titok', 'payments.simplepay_key' => SIMPLE_KEY, 'payments.stripe_key' => 'sk_test_abc', 'payments.stripe_webhook' => 'whsec_abc',
         'shop.notify' => 'bolt@example.com',
     ]);
     $this->cookies = [];
@@ -249,7 +249,7 @@ test('SimplePay: every message is signed', function (): void {
 
     // An answer somebody else signed is no answer.
     $key = 'mas-kulcs';
-    $this->actingAs($this->developer)->post("/admin/shop/payments/{$payment->id}/refund", ['amount' => '90'])->assertSessionHasErrors('amount');
+    $this->actingAs($this->developer)->post("/admin/payments/{$payment->id}/refund", ['amount' => '90'])->assertSessionHasErrors('amount');
     expect($payment->refresh()->refunded)->toBe(0);
 });
 
@@ -286,8 +286,8 @@ test('Stripe: the amounts in cents, the notifications signed', function (): void
     $notify(time(), 'whsec_abc')->assertOk();
     expect($order->refresh()->payment_status)->toBe('paid')->and($payment->refresh()->transaction_id)->toBe('pi_1');
 
-    $this->actingAs($this->developer)->post("/admin/shop/payments/{$payment->id}/refund", ['amount' => '12.345'])->assertSessionHasErrors('amount');
-    $this->actingAs($this->developer)->post("/admin/shop/payments/{$payment->id}/refund", ['amount' => '12.34'])->assertSessionHasNoErrors();
+    $this->actingAs($this->developer)->post("/admin/payments/{$payment->id}/refund", ['amount' => '12.345'])->assertSessionHasErrors('amount');
+    $this->actingAs($this->developer)->post("/admin/payments/{$payment->id}/refund", ['amount' => '12.34'])->assertSessionHasNoErrors();
     Http::assertSent(fn (Sent $sent): bool => str_ends_with($sent->url(), '/refunds') && $sent['payment_intent'] === 'pi_1' && (int) $sent['amount'] === 1234 && $sent->hasHeader('Idempotency-Key'));
 });
 
@@ -297,7 +297,7 @@ test('refunds: a part, then the rest, never more', function (): void {
     $this->barion->status = 'Succeeded';
     $order = Order::query()->sole();
     $payment = Payment::query()->sole();
-    $refund = fn (User $user, string $amount): TestResponse => $this->actingAs($user)->post("/admin/shop/payments/{$payment->id}/refund", ['amount' => $amount]);
+    $refund = fn (User $user, string $amount): TestResponse => $this->actingAs($user)->post("/admin/payments/{$payment->id}/refund", ['amount' => $amount]);
 
     // Not paid yet.
     $this->barion->status = 'Prepared';
@@ -307,7 +307,7 @@ test('refunds: a part, then the rest, never more', function (): void {
 
     $writer = User::factory()->create(['role_id' => Role::query()->forceCreate(['key' => 'iro', 'name' => 'Író', 'capabilities' => ['shop.products', 'shop.settings']])->id]);
     $refund($writer, '100')->assertForbidden();
-    $this->actingAs($writer)->post("/admin/shop/payments/{$payment->id}/check")->assertForbidden();
+    $this->actingAs($writer)->post("/admin/payments/{$payment->id}/check")->assertForbidden();
 
     $refund($this->developer, '990')->assertSessionHasNoErrors();
     expect($payment->refresh()->refunded)->toBe(9_900_000)->and($order->refresh()->payment_status)->toBe('paid')->and($this->barion->refunds)->toBe([990]);
@@ -368,27 +368,34 @@ test('paid twice: the second one is told to the shop', function (): void {
 
     Mail::assertQueued(PaymentProblemMail::class, fn (PaymentProblemMail $mail): bool => $mail->problem === 'twice');
     // One of them given back: the order is still paid.
-    $this->actingAs($this->developer)->post('/admin/shop/payments/'.Payment::query()->max('id').'/refund', ['amount' => '9990'])->assertSessionHasNoErrors();
+    $this->actingAs($this->developer)->post('/admin/payments/'.Payment::query()->max('id').'/refund', ['amount' => '9990'])->assertSessionHasNoErrors();
     expect($order->refresh()->payment_status)->toBe('paid');
 });
 
 test('the settings: keys never come back, and a provider needs everything', function (): void {
-    $page = $this->actingAs($this->developer)->get('/admin/shop/checkout')->assertOk();
+    $page = $this->actingAs($this->developer)->get('/admin/site/payments')->assertOk();
     $page->assertDontSee('barion-titok')->assertDontSee(SIMPLE_KEY)->assertDontSee('sk_test_abc')
-        ->assertInertia(fn ($page) => $page->where('hasSecret.barion_key', true)->where('values.gateways.barion.payee', 'bolt@example.com')->where('gateways.stripe.notify_url', url('/fizetes-ertesites/stripe')));
-    expect(DB::table('settings')->where('key', 'shop.barion_key')->value('value'))->not->toContain('barion-titok');
+        ->assertInertia(fn ($page) => $page->where('hasSecret.barion_key', true)->where('values.gateways.barion.payee', 'bolt@example.com')->where('notifyUrls.stripe', url('/fizetes-ertesites/stripe')));
+    expect(DB::table('settings')->where('key', 'payments.barion_key')->value('value'))->not->toContain('barion-titok');
 
+    $off = ['enabled' => false, 'test' => true];
+    $save = fn (array $gateways, array $secrets = []): TestResponse => $this->put('/admin/site/payments', ['gateways' => ['barion' => $off, 'simplepay' => $off, 'stripe' => $off, ...$gateways], 'secrets' => $secrets]);
+    $save(['barion' => ['enabled' => true, 'test' => false, 'payee' => 'penz@example.com']], ['barion_key' => '', 'stripe_key' => ''])->assertSessionHasNoErrors();
+    expect(app(Settings::class)->string('payments.barion_key'))->toBe('barion-titok')->and(app(Settings::class)->get('payments.gateways')['barion'])->toEqual(['payee' => 'penz@example.com', 'test' => false])
+        // Switched off: its keys are gone.
+        ->and(app(Settings::class)->string('payments.stripe_key'))->toBe('');
+    app(Settings::class)->set(['payments.barion_key' => '']);
+    $save(['barion' => ['enabled' => true, 'test' => false, 'payee' => '']])->assertSessionHasErrors(['secrets.barion_key', 'gateways.barion.payee']);
+    $save(['stripe' => ['enabled' => true, 'test' => false]], ['stripe_key' => 'pk_live_abc', 'stripe_webhook' => 'whsec_x'])->assertSessionHasErrors('secrets.stripe_key');
+    $this->actingAs(User::factory()->create())->get('/admin/site/payments')->assertForbidden();
+
+    // The shop only takes one that is ready, in its own currency (Barion has no Danish crown).
     $payment = ['enabled' => false, 'notes' => [], 'fee' => '0', 'vat' => 'normal'];
-    $values = ['notify' => null, 'terms_page' => null, 'privacy_page' => null, 'shipping' => [], 'payments' => ['cod' => $payment, 'transfer' => $payment, 'barion' => [...$payment, 'enabled' => true], 'simplepay' => $payment, 'stripe' => $payment],
-        'gateways' => ['barion' => ['test' => false, 'payee' => 'penz@example.com'], 'simplepay' => ['test' => true, 'merchant' => '', 'company' => '', 'seat' => ''], 'stripe' => ['test' => true]], 'secrets' => ['barion_key' => '', 'stripe_key' => '']];
+    $values = ['notify' => null, 'terms_page' => null, 'privacy_page' => null, 'shipping' => [], 'payments' => ['cod' => $payment, 'transfer' => $payment, 'barion' => [...$payment, 'enabled' => true], 'simplepay' => $payment, 'stripe' => $payment]];
+    $this->actingAs($this->developer)->put('/admin/shop/checkout', $values)->assertSessionHasErrors('payments.barion.enabled');
+    app(Settings::class)->set(['payments.barion_key' => 'x']);
     $this->put('/admin/shop/checkout', $values)->assertSessionHasNoErrors();
-    expect(app(Settings::class)->string('shop.barion_key'))->toBe('barion-titok')->and(app(Settings::class)->get('shop.gateways')['barion'])->toEqual(['payee' => 'penz@example.com', 'test' => false]);
-
-    app(Settings::class)->set(['shop.barion_key' => '', 'shop.stripe_key' => '']);
-    $this->put('/admin/shop/checkout', [...$values, 'gateways' => [...$values['gateways'], 'barion' => ['test' => false, 'payee' => '']]])->assertSessionHasErrors(['secrets.barion_key', 'gateways.barion.payee']);
-    $this->put('/admin/shop/checkout', [...$values, 'payments' => [...$values['payments'], 'stripe' => [...$payment, 'enabled' => true]], 'secrets' => ['barion_key' => 'x', 'stripe_key' => 'pk_live_abc', 'stripe_webhook' => 'whsec_x']])->assertSessionHasErrors(['secrets.stripe_key']);
-    // Barion has no Danish crown: it cannot be switched on, and nobody can choose it.
-    app(Settings::class)->set(['shop.currency' => 'DKK', 'shop.barion_key' => 'x']);
+    app(Settings::class)->set(['shop.currency' => 'DKK']);
     $this->put('/admin/shop/checkout', $values)->assertSessionHasErrors('payments.barion.enabled');
     ($this->visit)('POST', '/kosar', ['variant' => $this->mug->id, 'quantity' => '1']);
     ($this->visit)('GET', '/penztar')->assertDontSee('value="barion"', false);

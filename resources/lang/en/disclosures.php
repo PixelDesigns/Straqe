@@ -27,6 +27,10 @@ return [
         'purpose' => 'Meta Pixel: measuring and targeting ads (Meta Platforms Ireland Ltd.).',
         'kept' => '3 months',
     ],
+    'measured' => [
+        'purpose' => 'Which purchases were already told to the measuring codes, so that none counts twice.',
+        'kept' => 'until the consent is withdrawn, 30 purchases at most',
+    ],
     'lead' => [
         'purpose' => 'Where the visitor came from (campaign, referring site), attached to a form or an order.',
         'kept' => 'until the browser is closed; the ad click id for 90 days',

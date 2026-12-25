@@ -42,6 +42,10 @@ final readonly class Invoices
         if ($isDue && $order->status !== 'cancelled' && $this->isOn() && $this->current($order) === null) {
             IssueInvoice::dispatch($order->id)->afterCommit();
         }
+
+        if ($event->what === 'payment' && $order->payment_status === 'paid') {
+            $this->payLater($order);
+        }
     }
 
     /** The invoice of the order that stands (not reversed). */
@@ -53,7 +57,7 @@ final readonly class Invoices
     /** @throws InvoiceException */
     public function issue(Order $order, ?User $user = null): Invoice
     {
-        return $this->alone($order, function () use ($order, $user): Invoice {
+        $invoice = $this->alone($order, function () use ($order, $user): Invoice {
             $order->refresh();
 
             if (($done = $this->current($order)) !== null) {
@@ -70,6 +74,7 @@ final readonly class Invoices
             // One that may have been made: its number is asked for first, so there are never two.
             $invoice = Invoice::query()->where('order_id', $order->id)->where('kind', Invoice::INVOICE)->where('provider', $provider)->whereIn('status', [Invoice::PENDING, Invoice::FAILED])->latest('id')->first();
             $issued = $invoice?->status === Invoice::PENDING ? $invoicer->find($invoice) : null;
+            $isNew = $issued === null;
             $invoice ??= $this->start($order, $provider, Invoice::INVOICE);
 
             try {
@@ -80,12 +85,59 @@ final readonly class Invoices
                 throw $error;
             }
 
-            $invoice->forceFill(['status' => Invoice::ISSUED, 'number' => $issued->number, 'provider_id' => $issued->providerId, 'error' => null])->save();
+            // One found again was made before: whether as a paid one, is not known.
+            $invoice->forceFill(['status' => Invoice::ISSUED, 'number' => $issued->number, 'provider_id' => $issued->providerId, 'error' => null, 'paid_at' => $isNew && $order->payment_status === 'paid' ? now() : null])->save();
             $this->orders->note($order, 'invoice', $issued->number, $user);
             $this->log->log('order.invoice', $order, ['name' => $order->number, 'invoice' => $issued->number], $user);
 
             return $invoice;
         });
+
+        // Not under the lock: without a queue it runs at once, and waits for it.
+        if ($order->payment_status === 'paid') {
+            $this->payLater($order);
+        }
+
+        return $invoice;
+    }
+
+    /**
+     * The provider is told that the order's invoice is paid.
+     *
+     * @throws InvoiceException
+     */
+    public function pay(Invoice $invoice, ?User $user = null): void
+    {
+        $order = $invoice->order()->firstOrFail();
+
+        $this->alone($order, function () use ($invoice, $order, $user): void {
+            $invoice->refresh();
+            $order->refresh();
+            $invoicer = $this->invoicers->get($invoice->provider);
+
+            // Paid back or reversed meanwhile: nothing to say.
+            if ($invoice->kind !== Invoice::INVOICE || $invoice->status !== Invoice::ISSUED || $invoice->paid_at !== null || $order->payment_status !== 'paid') {
+                return;
+            }
+
+            if ($invoicer === null || ! $invoicer->isReady()) {
+                throw new InvoiceException((string) __('shop.errors.invoicing_off'));
+            }
+
+            $invoicer->pay($invoice, $order);
+            $invoice->forceFill(['paid_at' => now()])->save();
+            $this->orders->note($order, 'invoice_paid', (string) $invoice->number, $user);
+        });
+    }
+
+    /** The queue gave up: it is on the order's page, with a button to try again. */
+    public function payFailed(string $invoiceId, string $error): void
+    {
+        $invoice = Invoice::query()->with('order')->find($invoiceId);
+
+        if ($invoice !== null && $invoice->paid_at === null) {
+            $this->orders->note($invoice->order, 'invoice_unpaid', mb_substr($error, 0, 200), null);
+        }
     }
 
     /**
@@ -152,6 +204,15 @@ final readonly class Invoices
 
         if ($this->shop->notify() !== '') {
             Mail::to($this->shop->notify())->locale(app(AdminLanguage::class)->ofAddress($this->shop->notify()))->queue(new InvoiceFailedMail($order->id, $error));
+        }
+    }
+
+    private function payLater(Order $order): void
+    {
+        $invoice = $this->current($order);
+
+        if ($invoice !== null && $invoice->paid_at === null) {
+            PayInvoice::dispatch($invoice->id)->afterCommit();
         }
     }
 

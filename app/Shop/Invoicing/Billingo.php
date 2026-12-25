@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shop\Invoicing;
 
+use App\Core\Money\Price;
 use App\Shop\Orders\Order;
-use App\Shop\Pricing\Price;
 use App\Shop\Tax\Taxation;
 use Closure;
 use Illuminate\Http\Client\PendingRequest;
@@ -108,6 +108,17 @@ final readonly class Billingo implements Invoicer
         return $this->issued($this->call(fn (PendingRequest $http): Response => $http->post("documents/{$original->provider_id}/cancel", array_filter([
             'cancellation_recipients' => $order->email,
         ]))));
+    }
+
+    public function pay(Invoice $invoice, Order $order): void
+    {
+        // The whole history of it: a repeated try is not a second payment.
+        $this->call(fn (PendingRequest $http): Response => $http->put("documents/{$invoice->provider_id}/payments", [[
+            'date' => $this->settings->today(),
+            'price' => (float) Price::decimal($order->total_gross),
+            'payment_method' => $this->method($order->payment_key),
+            ...($order->currency === 'HUF' ? [] : ['conversion_rate' => $this->rate($order->currency)]),
+        ]]));
     }
 
     public function pdf(Invoice $invoice): string

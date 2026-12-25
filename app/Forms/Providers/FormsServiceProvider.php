@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Forms\Providers;
 
 use App\Content\Embeds\Embeds;
+use App\Content\Views\ModulePage;
+use App\Content\Views\ModulePages;
 use App\Core\Access\CapabilityRegistry;
 use App\Core\Backup\BackupFolders;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Navigation\Navigation;
+use App\Core\Payments\Payments;
 use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
@@ -17,11 +20,14 @@ use App\Forms\Captcha;
 use App\Forms\FormDefinition;
 use App\Forms\FormEmbed;
 use App\Forms\FormFiles;
+use App\Forms\FormPayments;
 use App\Forms\Models\Submission;
 use App\Forms\Newsletter\Newsletters;
 use App\Forms\SubmissionData;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
 
 /** The Forms module (MENUS-FORMS.md 4.). Switched off, the forms and their sends stay, unseen. */
 class FormsServiceProvider extends ServiceProvider
@@ -50,9 +56,13 @@ class FormsServiceProvider extends ServiceProvider
                 'hcaptcha' => 'hCaptcha',
                 default => 'Google reCAPTCHA',
             }, 'action')]),
+            ...array_map(fn (string $gateway): array => Disclosures::item('service', 'payment', ucfirst($gateway), 'contract'), $this->app->make(FormPayments::class)->used()),
             ...array_map(fn (string $provider): array => Disclosures::item('service', 'newsletter', ucfirst($provider), 'action'), $this->app->make(Newsletters::class)->configured()),
         ]));
         $this->app->make(PersonalData::class)->register('forms', fn (): SubmissionData => $this->app->make(SubmissionData::class), months: 24);
+        // Paying inside a form (D-148).
+        $this->callAfterResolving(Payments::class, fn (Payments $payments) => $payments->register(FormPayments::TYPE, fn (): FormPayments => $this->app->make(FormPayments::class)));
+        $this->app->make(ModulePages::class)->add(FormPayments::PATH, fn (Request $request, string $rest): ModulePage|Response|null => $this->app->make(FormPayments::class)->show($request, $rest));
         // The builder's Form element shows them; a visitor's send goes to the page it came from.
         $embeds->add(FormEmbed::KIND, $this->app->make(FormEmbed::class));
 

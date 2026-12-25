@@ -1,0 +1,122 @@
+{
+    "type": "event-program",
+    "group": "events",
+    "icon": "timeline",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "settings": [
+        {
+            "key": "event",
+            "type": "embed",
+            "source": "event-program",
+            "client": false
+        },
+        {
+            "key": "current",
+            "type": "module",
+            "source": "event.program",
+            "client": false
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "vertical",
+                "alternating",
+                "carousel",
+                "grid",
+                "steps",
+                "cards"
+            ],
+            "default": "vertical",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "carousel",
+                    "steps",
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "cards",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "vertical",
+                    "alternating"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "dim",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "filter",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "calendar",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "faces",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "more",
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "vertical",
+                    "alternating",
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

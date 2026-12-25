@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Core\Money\Price;
 use App\Core\Settings\Settings;
 use App\Shop\Checkout\Methods;
-use App\Shop\Payments\Gateways;
-use App\Shop\Pricing\Price;
 use App\Shop\Tax\Countries;
 
 /** The currency and the VAT rates of the shop (D-109). */
@@ -46,7 +45,6 @@ final readonly class ShopSettings
         $settings->define('shop.downloads', ['days' => 30, 'count' => 5]);
         // A letter about a cart left at the checkout, to who asked for it (M15.10).
         $settings->define('shop.reminders', false);
-        Gateways::define($settings);
     }
 
     public function currency(): string
@@ -142,10 +140,10 @@ final readonly class ShopSettings
         return $this->settings->string('shop.notify');
     }
 
-    /** @return list<array{key: string, enabled: bool, kind: string, names: array<string, string>, notes: array<string, string>, price: int, vat: string|null, free_from: int|null, countries?: list<string>}> prices are net; without countries it goes to all, "free_from" is what the items cost gross */
+    /** @return list<array{key: string, enabled: bool, kind: string, names: array<string, string>, notes: array<string, string>, price: int, vat: string|null, free_from: int|null, countries?: list<string>, min_weight?: int|null, max_weight?: int|null, carrier?: string, tracking_url?: string}> prices are net; without countries it goes to all, "free_from" is what the items cost gross, the weights are in grams, "carrier" is for the tracking link */
     public function shipping(): array
     {
-        /** @var list<array{key: string, enabled: bool, kind: string, names: array<string, string>, notes: array<string, string>, price: int, vat: string|null, free_from: int|null, countries?: list<string>}> written by CheckoutSettingsController only */
+        /** @var list<array{key: string, enabled: bool, kind: string, names: array<string, string>, notes: array<string, string>, price: int, vat: string|null, free_from: int|null, countries?: list<string>, min_weight?: int|null, max_weight?: int|null, carrier?: string, tracking_url?: string}> written by CheckoutSettingsController only */
         return (array) $this->settings->get('shop.shipping');
     }
 

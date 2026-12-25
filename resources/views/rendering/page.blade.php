@@ -90,6 +90,9 @@
         @if ($tracking)
             @include('rendering.partials.tracking-body')
         @endif
+        @if ($measure)
+            @include('rendering.partials.measure-frame')
+        @endif
         @include('rendering.partials.element-scripts')
         @if ($prefetch !== null)
             <script type="speculationrules">{!! $prefetch !!}</script>

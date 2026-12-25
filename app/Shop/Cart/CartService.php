@@ -9,9 +9,9 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
+use App\Core\Money\Price;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\Products\ProductService;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ProductMarkup;
@@ -174,6 +174,8 @@ final readonly class CartService
                 key: (string) $item->id,
                 custom: $item->custom ?? [],
                 entry: $entry->id,
+                onSale: $variant->isOnSale(),
+                weight: $product->kind === 'physical' ? (int) $variant->weight : 0,
             );
         }
 

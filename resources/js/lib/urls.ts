@@ -77,6 +77,19 @@ export const urls = {
     shopCoupon: (id: string): string => url(`shop/coupons/${id}`),
     shopImport: url('shop/import'),
     shopPages: url('shop/pages'),
+    bookings: url('booking/list'),
+    booking: (id: string): string => url(`booking/list/${id}`),
+    bookingsExport: url('booking/list/export'),
+    bookingServices: url('booking/services'),
+    bookingServicesOrder: url('booking/services/order'),
+    bookingService: (id: string): string => url(`booking/services/${id}`),
+    bookingSessions: (id: string): string =>
+        url(`booking/services/${id}/sessions`),
+    bookingSession: (id: string): string => url(`booking/sessions/${id}`),
+    bookingSettings: url('booking/settings'),
+    bookingSettingsPart: (part: string): string =>
+        url(`booking/settings/${part}`),
+    bookingFeed: url('booking/feed'),
     siteLeads: url('site/leads'),
     siteLeadsGoogleAds: url('site/leads/google-ads'),
     shopImportStatus: (id: string): string => url(`shop/import/${id}`),
@@ -85,13 +98,11 @@ export const urls = {
         url(`shop/orders/export/${carrier}`),
     shopWithdrawals: url('shop/withdrawals'),
     shopWithdrawal: (id: string): string => url(`shop/withdrawals/${id}`),
-    shopPayment: (id: string, action: 'check' | 'refund'): string =>
-        url(`shop/payments/${id}/${action}`),
     shopInvoicing: url('shop/invoicing'),
     shopOrderInvoice: (id: string): string => url(`shop/orders/${id}/invoice`),
     shopOrderDownloads: (id: string): string =>
         url(`shop/orders/${id}/downloads`),
-    shopInvoice: (id: string, action: 'cancel' | 'pdf'): string =>
+    shopInvoice: (id: string, action: 'cancel' | 'pay' | 'pdf'): string =>
         url(`shop/invoices/${id}/${action}`),
     shopOrder: (id: string): string => url(`shop/orders/${id}`),
     forms: url('forms'),
@@ -101,6 +112,9 @@ export const urls = {
     formExport: (id: string): string => url(`forms/${id}/submissions/export`),
     submission: (id: string): string => url(`forms/submissions/${id}`),
     integrations: url('site/integrations'),
+    payments: url('site/payments'),
+    payment: (id: string, action: 'check' | 'refund'): string =>
+        url(`payments/${id}/${action}`),
     languages: url('site/languages'),
     languagePrefixes: url('site/languages/prefixes'),
     consent: url('site/consent'),
@@ -154,6 +168,7 @@ export const urls = {
     siteMedia: url('site/media'),
     builder: (type: string, id: string, action = ''): string =>
         url(`builder/${type}/${id}/${action}`),
+    eventProgram: (id: string): string => url(`events/${id}/program`),
     entryTemplate: (type: string, id: string): string =>
         url(`entry-template/${type}/${id}`),
     builderMedia: url('builder-media'),

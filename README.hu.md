@@ -64,18 +64,34 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Menük húzással, JavaScript nélkül is működő mobilmenüvel
 - Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
 - Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
+- Fizetés az űrlapban: fix vagy számított összeg, Barionnal, SimplePayjel vagy Stripe-pal
 - Beépített spamvédelem; mellé Turnstile, hCaptcha vagy reCAPTCHA is választható
 - Hírlevél-feliratkozás: Mailchimp, MailerLite, Brevo, Sender
 
 ### Webshop
 
-- Termékek változatokkal és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
-- Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok, elhagyott kosár levél
+- Termékek változatokkal (lista, gombok vagy színminta) és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
+- Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok (akár az akciós termékek kizárásával), elhagyott kosár levél
 - Magyar, EU-s (OSS, VIES-ellenőrzés) és nemzetközi ÁFA; tíz pénznem, boltonként egy
 - Fizetés: Barion, SimplePay, Stripe, átutalás, utánvét; visszatérítés az adminból
 - Számlázás: Számlázz.hu, Billingo
-- Szállítás: saját módok, Foxpost-, GLS- és Packeta-csomagpont, csomagadatok exportja
+- Szállítás: saját módok, Foxpost-, GLS- és Packeta-csomagpont, súlyhatár, csomagadatok exportja, csomagkövető link
 - Vásárlás vendégként vagy vevői fiókkal, online elállás, termékimport CSV-ből (WooCommerce-ből is)
+
+### Események
+
+- Események előadókkal, kategóriákkal és párhuzamos szekciós programmal; folyamatok lépésekben
+- Ismétlődő események, egyenként lemondható alkalmakkal
+- Lista, havi naptár, „most zajlik”; letölthető és követhető naptárfájl
+- A program CSV-fájlból beolvasható és abba menthető
+
+### Foglalás
+
+- Időpont, napokra szóló kölcsönzés, csoportos óra, sorszám és ajánlatkérés
+- Nyitvatartás, szabadnapok, munkatársak és helyszínek; a szabad időpontokat a rendszer ezekből számolja
+- A vevő a saját oldalán áthelyezheti vagy lemondhatja a foglalását; betelt napnál várólista
+- Teljes ár, előleg vagy fizetés nélkül; visszaigazoló és emlékeztető levelek
+- Titkos naptárcím a Google Naptárhoz vagy a telefonhoz
 
 ### Nyelvek, kereső, marketing
 
@@ -83,7 +99,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
 - SEO-cím, leírás és megosztási kép oldalanként, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
 - Átirányítások a hiányzó oldalak naplójával és CSV-importtal
-- Google Analytics 4, Tag Manager és Meta Pixel; látogatottság az admin kezdőlapján
+- Google Analytics 4, Tag Manager és Meta Pixel, hozzájárulás után a vásárlásokkal és a beküldött űrlapokkal; látogatottság az admin kezdőlapján
 - Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés
 
 ### Adatvédelem
@@ -108,10 +124,9 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 
 ### Ami még nincs
 
-- Eseménynaptár és foglalás
 - Teljes WordPress-oldal importja (csak termékeket lehet áthozni)
 
-A fizetéshez, a számlázáshoz és a csomagpontokhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal. Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
+Számla csak a webshop rendeléseiről készül, az űrlapon és a foglalásnál fizetett összegről nem. A fizetéshez, a számlázáshoz és a csomagpontokhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal. Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
 
 ## Fejlesztés, biztonság, licenc
 

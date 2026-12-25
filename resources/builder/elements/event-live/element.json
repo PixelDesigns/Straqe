@@ -1,0 +1,26 @@
+{
+    "type": "event-live",
+    "group": "events",
+    "icon": "countdown",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "role"
+    ],
+    "settings": [
+        {
+            "key": "event",
+            "type": "embed",
+            "source": "event-live",
+            "client": false,
+            "initial": "next"
+        }
+    ]
+}

@@ -39,7 +39,7 @@
                     <dt>{{ __('shop_public.checkout.shipping') }}</dt><dd>{{ $order->shipping_name }}@if ($order->point)<br>{{ $order->point['name'] }}<br>{{ $order->point['zip'] }} {{ $order->point['city'] }}, {{ $order->point['address'] }}@endif @if ($order->shipping)<br>{{ $order->shipping['name'] }}<br>{{ $order->shipping['zip'] }} {{ $order->shipping['city'] }}<br>{{ $order->shipping['address'] }}@if (isset($order->shipping['country']))<br>{{ $countries[$order->shipping['country']] ?? '' }}@endif @endif</dd>
                 @endif
                 @if ($order->tracking)
-                    <dt>{{ __('shop_public.order.tracking') }}</dt><dd>{{ $order->tracking }}</dd>
+                    <dt>{{ __('shop_public.order.tracking') }}</dt><dd>@foreach ($parcels as $parcel)@if (! $loop->first)<br>@endif @if ($parcel['url'] === null){{ $parcel['code'] }}@else<a href="{{ $parcel['url'] }}" target="_blank" rel="noopener noreferrer">{{ str_starts_with($parcel['code'], 'http') ? __('shop_public.order.follow') : $parcel['code'] }}</a>@endif @endforeach</dd>
                 @endif
             </dl>
             @if ($invoices !== [])
@@ -57,3 +57,7 @@
         </aside>
     </div>
 </div>
+@if ($measured !== null)
+    {{-- For the measuring codes, if the visitor agreed to them (rendering/partials/measure-frame). --}}
+    <script type="application/json" data-cms-measure>{!! json_encode($measured, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endif

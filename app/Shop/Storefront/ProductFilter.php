@@ -11,7 +11,7 @@ use App\Content\Models\Term;
 use App\Content\PublicUrls;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\Listing;
-use App\Shop\Pricing\Price;
+use App\Core\Money\Price;
 use App\Shop\Products\ProductService;
 use App\Shop\ShopSettings;
 use Illuminate\Database\Eloquent\Builder;

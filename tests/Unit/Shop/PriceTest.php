@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Shop\Pricing\Price;
+use App\Core\Money\Price;
 
 $fixtures = json_decode((string) file_get_contents(__DIR__.'/../../fixtures/shop/prices.json'), true);
 

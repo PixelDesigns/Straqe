@@ -6,10 +6,10 @@ namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
 use App\Core\Mail\QueuedMail;
+use App\Core\Money\Price;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
 use App\Shop\Cart\Line;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
 use Illuminate\Mail\Mailables\Content;

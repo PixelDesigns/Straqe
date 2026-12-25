@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ChevronLeft, Plus, Trash2, X } from '@lucide/vue';
 import { toast } from 'vue-sonner';
+import ColorSwatch from '@/components/shop/ColorSwatch.vue';
 import FormField from '@/components/FormField.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
+import VariantImage from '@/components/shop/VariantImage.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { FormErrors } from '@/composables/useNestedForm';
@@ -9,9 +12,12 @@ import { t } from '@/lib/i18n';
 import { moveItem } from '@/lib/lists';
 import {
     countCombinations,
+    LOOKS,
     MAX_VARIANTS,
+    newValue,
     shortId,
     type ShopOption,
+    type ShopValue,
 } from '@/lib/variants';
 
 /** Size, colour and their values; every change goes up as a whole list. */
@@ -19,6 +25,10 @@ defineProps<{ errors: FormErrors }>();
 const options = defineModel<ShopOption[]>({ required: true });
 
 const MAX_OPTIONS = 3;
+const looks = LOOKS.map((look) => ({
+    value: look,
+    label: t(`shop.looks.${look}`),
+}));
 
 function change(index: number, changes: Partial<ShopOption>): void {
     const next = options.value.map((option, at) =>
@@ -47,18 +57,19 @@ function addValues(index: number, event: Event): void {
 
     if (names.length) {
         change(index, {
-            values: [
-                ...values,
-                ...names.map((name) => ({ id: shortId(), name })),
-            ],
+            values: [...values, ...names.map(newValue)],
         });
     }
 }
 
-function rename(index: number, at: number, name: string): void {
+function changeValue(
+    index: number,
+    at: number,
+    changes: Partial<ShopValue>,
+): void {
     change(index, {
         values: options.value[index].values.map((value, place) =>
-            place === at ? { ...value, name } : value,
+            place === at ? { ...value, ...changes } : value,
         ),
     });
 }
@@ -87,6 +98,23 @@ function rename(index: number, at: number, name: string): void {
                             (name) => change(index, { name: String(name) })
                         "
                         @keydown.enter.prevent
+                    />
+                </FormField>
+                <FormField
+                    :label="t('shop.look')"
+                    class="w-44"
+                    v-slot="{ field }"
+                >
+                    <NativeSelect
+                        v-bind="field"
+                        :model-value="option.look"
+                        :options="looks"
+                        @update:model-value="
+                            (look) =>
+                                change(index, {
+                                    look: look as ShopOption['look'],
+                                })
+                        "
                     />
                 </FormField>
                 <Button
@@ -128,6 +156,25 @@ function rename(index: number, at: number, name: string): void {
                         >
                             <ChevronLeft class="size-4" />
                         </button>
+                        <template v-if="option.look === 'swatches'">
+                            <ColorSwatch
+                                v-if="!value.image"
+                                :model-value="value.color"
+                                :label="value.name"
+                                class="ml-1.5"
+                                @update:model-value="
+                                    (color) => changeValue(index, at, { color })
+                                "
+                            />
+                            <VariantImage
+                                :model-value="value.image"
+                                :label="value.name"
+                                class="mx-1.5 my-1"
+                                @update:model-value="
+                                    (image) => changeValue(index, at, { image })
+                                "
+                            />
+                        </template>
                         <input
                             :value="value.name"
                             maxlength="60"
@@ -136,12 +183,10 @@ function rename(index: number, at: number, name: string): void {
                             class="h-9 bg-transparent px-2 text-sm outline-none focus-visible:underline"
                             @input="
                                 (event) =>
-                                    rename(
-                                        index,
-                                        at,
-                                        (event.target as HTMLInputElement)
+                                    changeValue(index, at, {
+                                        name: (event.target as HTMLInputElement)
                                             .value,
-                                    )
+                                    })
                             "
                             @keydown.enter.prevent
                         />
@@ -176,7 +221,10 @@ function rename(index: number, at: number, name: string): void {
             variant="outline"
             size="sm"
             @click="
-                options = [...options, { id: shortId(), name: '', values: [] }]
+                options = [
+                    ...options,
+                    { id: shortId(), name: '', look: 'list', values: [] },
+                ]
             "
         >
             <Plus />

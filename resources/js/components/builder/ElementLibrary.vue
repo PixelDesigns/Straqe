@@ -20,7 +20,10 @@ const groups = computed(() => {
             (setting) =>
                 (setting.type === 'embed' &&
                     !(setting.source && setting.source in builder.embeds)) ||
-                (setting.type === 'module' && !builder.knows(setting.source)),
+                (setting.type === 'module' &&
+                    !builder.knows(setting.source) &&
+                    // One that can also be picked works on any page.
+                    !element.settings.some((other) => other.type === 'embed')),
         );
 
         // An accordion's item or a tab comes only with its parent.

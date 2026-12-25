@@ -1,0 +1,62 @@
+{
+    "tree": [
+        {
+            "id": "bk00000001",
+            "type": "booking-form",
+            "settings": {
+                "source": "all"
+            },
+            "style": {}
+        },
+        {
+            "id": "bk00000002",
+            "type": "booking-form",
+            "settings": {
+                "source": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+                "layout": "rail",
+                "accent": "#c02020",
+                "accent_text": "#ffffff"
+            },
+            "style": {}
+        },
+        {
+            "id": "bk00000003",
+            "type": "booking-calendar",
+            "settings": {
+                "source": "01aaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "style": {}
+        },
+        {
+            "id": "bk00000004",
+            "type": "booking-hours",
+            "settings": {
+                "source": "all",
+                "now": true
+            },
+            "style": {}
+        },
+        {
+            "id": "bk00000005",
+            "type": "booking-next",
+            "settings": {
+                "source": "all"
+            },
+            "style": {}
+        },
+        {
+            "id": "bk00000006",
+            "type": "booking-calendar",
+            "settings": {},
+            "style": {}
+        }
+    ],
+    "media": {},
+    "embeds": {
+        "booking-form:all": "<div class=\"b-bk\">F</div>",
+        "booking-form:01aaaaaaaaaaaaaaaaaaaaaaaa": "<div class=\"b-bk\">S</div>",
+        "booking-calendar:01aaaaaaaaaaaaaaaaaaaaaaaa": "<div class=\"b-bk\">C</div>",
+        "booking-hours:all": "<div class=\"b-bk-hours\"></div>",
+        "booking-next:all": "<div class=\"b-bk\">N</div>"
+    }
+}

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Shop\Orders;
 
 use App\Core\Dashboard\DashboardCard;
+use App\Core\Money\Price;
 use App\Core\Settings\Settings;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use App\Shop\Withdrawals\Withdrawal;
 

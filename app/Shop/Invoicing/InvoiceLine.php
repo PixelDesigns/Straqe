@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shop\Invoicing;
 
+use App\Core\Money\Price;
 use App\Shop\Orders\Order;
 use App\Shop\Orders\OrderLine;
-use App\Shop\Pricing\Price;
 use App\Shop\Tax\Taxation;
 
 /**

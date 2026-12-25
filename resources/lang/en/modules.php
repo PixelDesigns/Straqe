@@ -20,6 +20,14 @@ return [
         'name' => 'Comments',
         'description' => 'Comments under the posts, with approval and replies.',
     ],
+    'booking' => [
+        'name' => 'Booking',
+        'description' => 'Online booking with services, staff, free times, payment and reminders; also group sessions, rentals, queue numbers and quote requests.',
+    ],
+    'events' => [
+        'name' => 'Events',
+        'description' => 'Events with a program, speakers and recurrence, a calendar view and “Add to calendar” buttons; also step-by-step processes.',
+    ],
     'forms' => [
         'name' => 'Forms',
         'description' => 'Contact and quote request forms, submissions, spam protection.',

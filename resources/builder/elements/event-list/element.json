@@ -1,0 +1,124 @@
+{
+    "type": "event-list",
+    "group": "events",
+    "icon": "calendar",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "settings": [
+        {
+            "key": "list",
+            "type": "embed",
+            "source": "event-list",
+            "client": false,
+            "initial": "upcoming"
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "rows",
+                "cards",
+                "compact",
+                "month"
+            ],
+            "default": "rows",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "limit",
+            "type": "select",
+            "options": [
+                "all",
+                "3",
+                "4",
+                "6",
+                "9",
+                "12"
+            ],
+            "default": "all",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "cards",
+                    "compact"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "more",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "limit",
+                "is": [
+                    "3",
+                    "4",
+                    "6",
+                    "9",
+                    "12"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "pictures",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "summary",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "rows",
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

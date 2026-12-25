@@ -6,6 +6,9 @@ namespace App\Forms\Http\Controllers;
 
 use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
+use App\Core\Money\Price;
+use App\Core\Payments\Payments;
+use App\Forms\FormPayments;
 use App\Forms\Models\Form;
 use App\Forms\Models\Submission;
 use App\Forms\Models\SubmissionFile;
@@ -44,6 +47,7 @@ final readonly class SubmissionController
                     'starred' => $submission->starred,
                     'files' => (int) $submission->getAttribute('files_count'),
                     'locale' => $submission->locale,
+                    'payment' => $submission->pay_status === null ? null : ['status' => $submission->pay_status, 'amount' => Price::format((int) $submission->pay_amount, (string) $submission->pay_currency)],
                     'values' => collect($submission->data)->mapWithKeys(fn (array $answer): array => [$answer['key'] => is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value']])->all(),
                 ])->all(),
                 'links' => ['prev' => $page->previousPageUrl(), 'next' => $page->nextPageUrl()],
@@ -74,6 +78,9 @@ final readonly class SubmissionController
                 'page' => $submission->page,
                 'starred' => $submission->starred,
                 'newsletter' => $submission->newsletter,
+                'pay_status' => $submission->pay_status,
+                'pay_currency' => $submission->pay_currency,
+                'payments' => $submission->pay_status === null ? [] : app(Payments::class)->listed(FormPayments::TYPE, $submission->id),
                 'answers' => $submission->data,
                 // Where the visitor came from (D-123).
                 'lead' => app(LeadSources::class)->of('form', $submission->id),
@@ -124,14 +131,15 @@ final readonly class SubmissionController
             }
 
             fwrite($out, "\u{FEFF}");
-            fputcsv($out, [__('forms.export.date'), __('forms.export.page'), ...array_column($columns, 'label')], ';', '"', '');
+            $isPaid = Submission::query()->whereIn('form_id', self::group($form))->whereNotNull('pay_status')->exists();
+            fputcsv($out, [__('forms.export.date'), __('forms.export.page'), ...array_column($columns, 'label'), ...($isPaid ? [__('payments.title'), __('forms.export.amount'), __('forms.export.currency')] : [])], ';', '"', '');
 
-            Submission::query()->whereIn('form_id', self::group($form))->orderBy('created_at')->lazyById(200)->each(function (Submission $submission) use ($out, $columns): void {
+            Submission::query()->whereIn('form_id', self::group($form))->orderBy('created_at')->lazyById(200)->each(function (Submission $submission) use ($out, $columns, $isPaid): void {
                 $values = collect($submission->data)->mapWithKeys(fn (array $answer): array => [$answer['key'] => is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value']]);
                 // A value starting with = + - @ would run as a formula in Excel.
                 $cells = array_map(fn (string $cell): string => preg_match('/^[=+\-@\t\r]/', $cell) === 1 ? "'".$cell : $cell,
                     array_map(fn (array $column): string => (string) ($values[$column['key']] ?? ''), $columns));
-                fputcsv($out, [$submission->created_at->format('Y-m-d H:i'), (string) $submission->page, ...$cells], ';', '"', '');
+                fputcsv($out, [$submission->created_at->format('Y-m-d H:i'), (string) $submission->page, ...$cells, ...($isPaid ? [$submission->pay_status === null ? '' : __("payments.statuses.{$submission->pay_status}"), $submission->pay_amount === null ? '' : Price::decimal($submission->pay_amount), (string) $submission->pay_currency] : [])], ';', '"', '');
             });
 
             fclose($out);

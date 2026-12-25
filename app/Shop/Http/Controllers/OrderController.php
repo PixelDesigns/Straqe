@@ -7,6 +7,7 @@ namespace App\Shop\Http\Controllers;
 use App\Content\PublicUrls;
 use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
+use App\Core\Payments\Payments;
 use App\Shop\Custom\CustomData;
 use App\Shop\Custom\Upload;
 use App\Shop\Downloads\Downloads;
@@ -16,11 +17,11 @@ use App\Shop\Orders\Order;
 use App\Shop\Orders\OrderEvent;
 use App\Shop\Orders\OrderException;
 use App\Shop\Orders\OrderLine;
+use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrderService;
-use App\Shop\Payments\Payment;
-use App\Shop\Pricing\Price;
 use App\Shop\Shipping\PackageExport;
 use App\Shop\Shipping\PickupPoints;
+use App\Shop\Shipping\Tracking;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
 use App\Shop\Tax\Countries;
@@ -88,7 +89,7 @@ final readonly class OrderController
         return response()->streamDownload(fn () => print ($csv), "{$carrier}-".now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function show(Order $order, PublicUrls $urls, Invoices $invoices, Downloads $downloads): Response
+    public function show(Order $order, PublicUrls $urls, Invoices $invoices, Downloads $downloads, Tracking $tracking): Response
     {
         return Inertia::render('shop/Order', [
             'order' => [
@@ -110,6 +111,7 @@ final readonly class OrderController
                 'note' => $order->note,
                 'staff_note' => $order->staff_note,
                 'tracking' => $order->tracking,
+                'parcels' => $tracking->of($order),
                 'coupon' => $order->coupon_code,
                 'lead' => app(LeadSources::class)->of('order', $order->id),
                 'total' => $order->price($order->total_gross, app()->getLocale()),
@@ -139,19 +141,7 @@ final readonly class OrderController
                 'user' => $event->user?->name,
                 'created_at' => $event->created_at->toIso8601String(),
             ]),
-            'payments' => Payment::query()->where('order_id', $order->id)->orderByDesc('id')->get()->map(fn (Payment $payment): array => [
-                'id' => $payment->id,
-                'gateway' => $payment->gateway,
-                'status' => $payment->status,
-                'is_test' => $payment->is_test,
-                'transaction' => $payment->transaction_id ?? $payment->provider_id,
-                'ref' => $payment->ref,
-                'error' => $payment->error,
-                'amount' => $order->price($payment->amount, app()->getLocale()),
-                'refunded' => $payment->refunded === 0 ? null : $order->price($payment->refunded, app()->getLocale()),
-                'remaining' => $payment->remaining() === 0 ? null : Price::decimal($payment->remaining()),
-                'created_at' => $payment->created_at->toIso8601String(),
-            ]),
+            'payments' => app(Payments::class)->listed(OrderPayments::TYPE, $order->id),
             'currency' => $order->currency,
             'invoices' => Invoice::query()->where('order_id', $order->id)->orderBy('id')->get()->map(fn (Invoice $invoice): array => [
                 'id' => $invoice->id,
@@ -160,6 +150,7 @@ final readonly class OrderController
                 'number' => $invoice->number,
                 'provider' => $invoice->provider,
                 'error' => $invoice->error,
+                'paid' => $invoice->paid_at !== null,
                 'created_at' => $invoice->created_at->toIso8601String(),
             ]),
             'invoicing' => $invoices->isOn(),

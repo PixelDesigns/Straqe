@@ -30,12 +30,16 @@ return [
         'error' => 'Nem sikerült: :message',
         'unreachable' => 'A szolgáltató most nem érhető el. Próbáld újra később.',
     ],
+    'payment' => ['problem_subject' => 'Nézz rá erre a fizetésre: :name'],
     'export' => [
+        'amount' => 'Összeg', 'currency' => 'Pénznem',
         'date' => 'Dátum',
         'page' => 'Oldal',
     ],
     'submissions_deleted' => '{1} :count beküldést töröltünk.|[2,*] :count beküldést töröltünk.',
     'errors' => [
+        'payment_amount' => 'A fizetéshez adj meg nullánál nagyobb összeget, vagy válassz egy szám vagy számított mezőt.',
+        'payment_email' => 'A fizetéshez kell egy kötelező, mindig látható e-mail mező.',
         'too_many' => 'Egy űrlapon legfeljebb :max mező lehet.',
         'type' => 'Ismeretlen mezőtípus.',
         'key' => 'A(z) „:label” mező azonosítója hibás vagy ismétlődik: csak kisbetű, szám és aláhúzás lehet, betűvel kezdve.',
@@ -46,6 +50,8 @@ return [
     ],
     'public' => [
         'no_room' => 'Most nem tudunk több fájlt fogadni. Próbáld később, vagy küldd el e-mailben.',
+        'pay_off' => 'Az online fizetés most nem elérhető. Próbáld később.',
+        'pay_choose' => 'Válaszd ki, hogyan fizetsz.',
         'trap' => 'Ezt a mezőt hagyd üresen',
         'choose' => 'Válassz…',
         'yes' => 'Igen',

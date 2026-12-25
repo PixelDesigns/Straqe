@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Forms;
 
 use App\Content\Embeds\EmbedResult;
+use App\Content\Locales;
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
 use App\Forms\Logic\FormLogic;
 use App\Forms\Models\Form;
 
@@ -16,11 +19,11 @@ use App\Forms\Models\Form;
  */
 final readonly class FormMarkup
 {
-    public function __construct(private Captcha $captcha) {}
+    public function __construct(private Captcha $captcha, private FormPayments $payments, private Gateways $gateways, private Locales $locales) {}
 
     /** Sends with fetch, shows the answer in place; any trouble falls back to the plain send. The captcha service's script is fetched at the first touch of the form, not with the page. */
     private const string SCRIPT = <<<'JS'
-        <script>(function(f){var t=Date.now(),v=f.querySelector('[data-recaptcha-v3]'),c=f.querySelector('[data-cms-captcha]');function captcha(done){if(!c){if(done)done();return}var src=c.getAttribute('data-cms-captcha'),s=document.querySelector('script[src="'+src+'"]');if(s){if(!done)return;if(s.dataset.ready)done();else{s.addEventListener('load',done);s.addEventListener('error',done)}return}s=document.createElement('script');s.src=src;s.async=true;s.addEventListener('load',function(){s.dataset.ready='1';if(done)done()});s.addEventListener('error',function(){if(done)done()});document.head.appendChild(s)}['focusin','pointerdown'].forEach(function(n){f.addEventListener(n,function(){captcha()},{once:true})});function reset(){if(window.turnstile)turnstile.reset();if(window.hcaptcha)hcaptcha.reset();if(window.grecaptcha&&grecaptcha.reset&&!v)grecaptcha.reset()}function send(){var b=f.querySelector('.b-form-submit'),s=f.querySelector('.b-form-status');b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){b.disabled=false;f.querySelectorAll('.b-form-error').forEach(function(p){p.hidden=true;p.textContent=''});f.querySelectorAll('[aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')});if(d.redirect){location.href=d.redirect;return}if(d.ok){var m=document.createElement('div');m.className='b-form-success';m.setAttribute('role','status');m.tabIndex=-1;m.textContent=d.message;f.replaceWith(m);m.focus();return}reset();var first=null;Object.keys(d.errors||{}).forEach(function(k){var p=f.querySelector('[data-error="'+k+'"]'),i=f.querySelector('[name="f['+k+']"],[name="f['+k+'][]"],[name="f['+k+'][last]"]');if(p){p.textContent=d.errors[k];p.hidden=false}if(i){i.setAttribute('aria-invalid','true');first=first||i}});s.textContent=d.message||'';if(first)first.focus()}).catch(function(){b.disabled=false;f.submit()})}f.addEventListener('submit',function(e){f.elements._elapsed.value=String(Date.now()-t);if(!window.fetch||!window.FormData)return;e.preventDefault();if(v){captcha(function(){if(window.grecaptcha){grecaptcha.ready(function(){grecaptcha.execute(v.dataset.recaptchaV3,{action:'submit'}).then(function(k){v.value=k;send()})})}else{send()}})}else{send()}})})(document.currentScript.previousElementSibling);</script>
+        <script>(function(f){var t=Date.now(),v=f.querySelector('[data-recaptcha-v3]'),c=f.querySelector('[data-cms-captcha]');function captcha(done){if(!c){if(done)done();return}var src=c.getAttribute('data-cms-captcha'),s=document.querySelector('script[src="'+src+'"]');if(s){if(!done)return;if(s.dataset.ready)done();else{s.addEventListener('load',done);s.addEventListener('error',done)}return}s=document.createElement('script');s.src=src;s.async=true;s.addEventListener('load',function(){s.dataset.ready='1';if(done)done()});s.addEventListener('error',function(){if(done)done()});document.head.appendChild(s)}['focusin','pointerdown'].forEach(function(n){f.addEventListener(n,function(){captcha()},{once:true})});function reset(){if(window.turnstile)turnstile.reset();if(window.hcaptcha)hcaptcha.reset();if(window.grecaptcha&&grecaptcha.reset&&!v)grecaptcha.reset()}function send(){var b=f.querySelector('.b-form-submit'),s=f.querySelector('.b-form-status');b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){b.disabled=false;f.querySelectorAll('.b-form-error').forEach(function(p){p.hidden=true;p.textContent=''});f.querySelectorAll('[aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')});if(d.ok&&window.cmsEvents)cmsEvents.push({name:'lead',form:f.getAttribute('data-name')||''});if(d.redirect){setTimeout(function(){location.href=d.redirect},window.cmsConsent&&window.cmsEvents?300:0);return}if(d.ok){var m=document.createElement('div');m.className='b-form-success';m.setAttribute('role','status');m.tabIndex=-1;m.textContent=d.message;f.replaceWith(m);m.focus();return}reset();var first=null;Object.keys(d.errors||{}).forEach(function(k){var p=f.querySelector('[data-error="'+k+'"]'),i=f.querySelector('[name="f['+k+']"],[name="f['+k+'][]"],[name="f['+k+'][last]"]');if(p){p.textContent=d.errors[k];p.hidden=false}if(i){i.setAttribute('aria-invalid','true');first=first||i}});s.textContent=d.message||'';if(first)first.focus()}).catch(function(){b.disabled=false;f.submit()})}f.addEventListener('submit',function(e){f.elements._elapsed.value=String(Date.now()-t);if(!window.fetch||!window.FormData)return;e.preventDefault();if(v){captcha(function(){if(window.grecaptcha){grecaptcha.ready(function(){grecaptcha.execute(v.dataset.recaptchaV3,{action:'submit'}).then(function(k){v.value=k;send()})})}else{send()}})}else{send()}})})(document.currentScript.previousElementSibling);</script>
         JS;
 
     /** @param  string  $action  where it is sent: the page's public address ('' for the page in the browser) */
@@ -40,7 +43,7 @@ final readonly class FormMarkup
         // Conditions, calculations or steps (M13.4) bring the small logic script.
         $smart = $steps || in_array('calculation', $types, true) || array_filter($form->fields, fn (array $field): bool => isset($field['conditions'])) !== [];
         $texts = $steps ? ' data-texts="'.self::e((string) json_encode(['next' => __('forms.public.next'), 'back' => __('forms.public.back'), 'step' => __('forms.public.step')], JSON_UNESCAPED_UNICODE)).'"' : '';
-        $html = '<form class="b-form-body" method="post" action="'.self::e($action).'"'.($files ? ' enctype="multipart/form-data"' : '').' data-form="'.self::e($form->id).'" data-cms-lead'.$texts.'>'
+        $html = '<form class="b-form-body" method="post" action="'.self::e($action).'"'.($files ? ' enctype="multipart/form-data"' : '').' data-form="'.self::e($form->id).'" data-name="'.self::e($form->name).'" data-cms-lead'.$texts.'>'
             .'<input type="hidden" name="_embed" value="form:'.self::e($form->id).'">'
             .'<input type="hidden" name="_elapsed" value="">'
             // A field people never see: a robot fills it in.
@@ -67,9 +70,41 @@ final readonly class FormMarkup
         $html .= $open ? '</div>' : '';
         $summary = $errors === [] ? '' : self::e($state->message ?? '');
 
-        return $html.'</div>'.($settings['captcha'] ? $this->captcha->markup() : '').'<p class="b-form-status" role="status">'.$summary.'</p>'
+        return $html.'</div>'.($settings['payment']['enabled'] ? $this->payment($settings['payment']) : '').($settings['captcha'] ? $this->captcha->markup() : '').'<p class="b-form-status" role="status">'.$summary.'</p>'
             .'<button class="b-form-submit" type="submit">'.self::e($settings['submit']).'</button></form>'.self::SCRIPT
             .($smart ? '<script>'.self::logic().'CmsFormLogic.attach(document.querySelector(\'form[data-form="'.self::e($form->id).'"]\'));</script>' : '');
+    }
+
+    /**
+     * How it is paid, and what the providers want to be told before (D-148).
+     *
+     * @param  array{enabled: bool, currency: string, gateways: list<string>, amount: string, field: string, title: string}  $payment
+     */
+    private function payment(array $payment): string
+    {
+        $gateways = $this->payments->gateways($payment);
+
+        if ($gateways === []) {
+            return '<p class="b-form-pay b-form-status" role="status">'.self::e((string) __('forms.public.pay_off')).'</p>';
+        }
+
+        $due = $payment['field'] === '' ? '<p class="b-form-pay-total">'.self::e((string) __('payments_public.due', ['total' => Price::format(Price::parse($payment['amount']) ?? 0, $payment['currency'], $this->locales->current())])).'</p>' : '';
+        $choices = '';
+
+        foreach ($gateways as $index => $key) {
+            $choices .= '<label class="b-form-choice"><input type="radio" name="_pay" value="'.$key.'" required'.($index === 0 ? ' checked' : '').'> '.self::e((string) __("payments_public.gateways.{$key}")).'</label>';
+        }
+
+        $notes = array_map(fn (string $key): string => $this->gateways->statement($key, (string) __("payments_public.data.{$key}")), $gateways);
+
+        if (array_any($gateways, fn (string $key): bool => $this->gateways->get($key)?->isTest() === true)) {
+            array_unshift($notes, (string) __('payments_public.test'));
+        }
+
+        return '<div class="b-form-pay">'.$due
+            .(count($gateways) > 1 ? '<fieldset class="b-form-field"><legend class="b-form-label">'.self::e((string) __('payments_public.method')).'</legend>'.$choices.'</fieldset>' : '')
+            .(in_array('simplepay', $gateways, true) ? Gateways::simplePayLogo($this->locales->current()) : '')
+            .'<div class="b-form-help">'.implode('', array_map(self::paragraphs(...), $notes)).'</div></div>';
     }
 
     /** The logic of smart forms (resources/forms/logic.cjs), put inline: no file to load. */

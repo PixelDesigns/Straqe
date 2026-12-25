@@ -70,6 +70,12 @@ final readonly class Tracking
         return in_array($category, [...self::CATEGORIES, 'any'], true) ? $category : 'marketing';
     }
 
+    /** Whether purchases and sent forms are told to the measuring codes (D-146). */
+    public function measures(): bool
+    {
+        return $this->settings->get('tracking.events') === true && ($this->ga4() !== '' || $this->gtm() !== '' || $this->pixel() !== '');
+    }
+
     /** @return list<string> the categories something is waiting for */
     public function categories(): array
     {

@@ -27,6 +27,10 @@ return [
         'purpose' => 'Meta Pixel: hirdetések mérése és célzása (Meta Platforms Ireland Ltd.).',
         'kept' => '3 hónap',
     ],
+    'measured' => [
+        'purpose' => 'Mely vásárlásokat jelentettük már a mérőkódoknak, hogy egy se számítson kétszer.',
+        'kept' => 'a hozzájárulás visszavonásáig, legfeljebb 30 vásárlás',
+    ],
     'lead' => [
         'purpose' => 'Honnan érkezett a látogató (kampány, hivatkozó oldal), egy űrlaphoz vagy rendeléshez csatolva.',
         'kept' => 'a böngésző bezárásáig; a hirdetés-azonosító 90 napig',

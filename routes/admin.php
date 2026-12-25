@@ -11,6 +11,8 @@ use App\Core\Http\Controllers\DashboardController;
 use App\Core\Http\Controllers\InvitationController;
 use App\Core\Http\Controllers\JobsController;
 use App\Core\Http\Controllers\LeadController;
+use App\Core\Http\Controllers\PaymentController;
+use App\Core\Http\Controllers\PaymentSettingsController;
 use App\Core\Http\Controllers\PrivacyController;
 use App\Core\Http\Controllers\ProfileController;
 use App\Core\Http\Controllers\RoleController;
@@ -44,6 +46,15 @@ Route::middleware('auth')->group(function (): void {
         Route::get('site/leads', 'show')->name('site.leads');
         Route::put('site/leads', 'update')->name('site.leads.update');
         Route::get('site/leads/google-ads', 'googleAds')->name('site.leads.google-ads');
+    });
+    Route::middleware('can:settings.general')->controller(PaymentSettingsController::class)->group(function (): void {
+        Route::get('site/payments', 'show')->name('site.payments');
+        Route::put('site/payments', 'update')->name('site.payments.update');
+    });
+    // Whether the person may: PaymentController asks the module the payment is of.
+    Route::controller(PaymentController::class)->group(function (): void {
+        Route::post('payments/{payment}/check', 'check')->name('payments.check');
+        Route::post('payments/{payment}/refund', 'refund')->middleware('throttle:20,1')->name('payments.refund');
     });
     Route::middleware('can:privacy.manage')->controller(PrivacyController::class)->group(function (): void {
         Route::get('site/privacy', 'show')->name('site.privacy');

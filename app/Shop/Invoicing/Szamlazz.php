@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shop\Invoicing;
 
+use App\Core\Money\Price;
 use App\Shop\Orders\Order;
-use App\Shop\Pricing\Price;
 use App\Shop\Tax\Countries;
 use App\Shop\Tax\Taxation;
 use DOMDocument;
@@ -143,6 +143,20 @@ final readonly class Szamlazz implements Invoicer
         ]));
 
         return new Issued((string) $answer->szamlaszam);
+    }
+
+    public function pay(Invoice $invoice, Order $order): void
+    {
+        $this->send('action-szamla_agent_kifiz', $this->document('xmlszamlakifiz', [
+            'beallitasok' => [
+                'szamlaagentkulcs' => $this->settings->secret('szamlazz_key'),
+                'szamlaszam' => (string) $invoice->number,
+                // In place of what was recorded: a repeated try is not a second payment.
+                'additiv' => false,
+                'valaszVerzio' => 2,
+            ],
+            'kifizetes' => ['datum' => $this->settings->today(), 'jogcim' => mb_strtolower($this->method($order->payment_key)), 'osszeg' => Price::decimal($order->total_gross)],
+        ]));
     }
 
     public function pdf(Invoice $invoice): string

@@ -51,7 +51,7 @@ final readonly class ProductMarkup
     public function buy(Offer $offer): string
     {
         $first = $this->first($offer);
-        $pictures = $this->media->pictures(array_values(array_unique(array_filter(array_map(fn (OfferVariant $variant): ?string => $variant->media, $offer->variants)))), $offer->locale);
+        $pictures = $this->media->pictures(array_values(array_unique(array_filter([...array_map(fn (OfferVariant $variant): ?string => $variant->media, $offer->variants), ...array_merge(...array_map(fn (array $look): array => array_column($look['values'], 'image'), $offer->looks))]))), $offer->locale);
         $html = '<input type="hidden" name="variant" value="'.$first->id.'">';
         $data = '';
 
@@ -65,7 +65,10 @@ final readonly class ProductMarkup
                 'stock' => $this->stock($variant),
                 'state' => $this->state($variant),
                 'image' => $variant->media === null ? null : $pictures[$variant->media] ?? null,
-            ], $offer->variants))."'";
+            ], $offer->variants))."'".($offer->looks === [] ? '' : " data-looks='".self::json((object) array_map(fn (array $look): array => ['look' => $look['look'], 'values' => array_map(fn (array $value): array => [
+                'color' => $value['color'],
+                'image' => $value['image'] === null ? null : $pictures[$value['image']] ?? null,
+            ], $look['values'])], $offer->looks))."'");
             $choices = implode('', array_map(fn (OfferVariant $variant): string => '<option value="'.$variant->id.'"'.($variant === $first ? ' selected' : '').($variant->isAvailable() ? '' : ' disabled').'>'
                 .e($variant->name().' – '.$offer->format($variant->gross).($variant->isAvailable() ? '' : ' ('.__('shop_public.out').')')).'</option>', $offer->variants));
             $html = '<label class="b-product-choice"><span>'.e(__('shop_public.choose')).'</span><select class="b-product-select" name="variant">'.$choices.'</select></label>';

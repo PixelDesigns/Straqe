@@ -101,6 +101,13 @@ Egy ügyféloldalnak kell egy sütisáv, amely csak hozzájárulás után engedi
 - **Törlés:** a beküldéssel együtt, illetve a rendelés anonimizálásakor vagy törlésekor (GDPR) törlődik.
 - **Google Ads offline konverziók:** CSV a Google formátumában (`Parameters:TimeZone=…`, kattintásazonosító, konverzió neve, ideje a webhely időzónájában, értéke és pénzneme), a Google Ads → Konverziók → Feltöltés menübe.
 
+## 6d2. Vásárlás és lead mérése (D-146)
+
+- **Mit jelent:** `purchase` (rendelésszám, érték, ÁFA, szállítás, kupon, tételek) és `generate_lead` / `Lead` (az űrlap neve, foglalásnál a szolgáltatásé). Név, e-mail-cím és más vevői adat nem megy ki.
+- **Hozzájárulás:** a GA4 a statisztika, a Meta a marketing, a Tag Manager a nála beállított kategória után kapja meg.
+- **Hogyan:** az oldal egy `data-cms-measure` jelölésű JSON-t tartalmaz, ezt a `tracking-events` szkript adja tovább. A rendelés oldalán idegen kód nem fut: egy üres, saját oldal (`/cms-meres`, `MeasureController`) jelent, személyes adat és titkos cím nélkül.
+- **Érték:** a termékek nettó ára, szállítás nélkül.
+
 ## 6e. Az átvilágítás után (D-131, D-132)
 
 - **Tag Manager:** mindkét módban hozzájárulásra tölt be; a `tracking.gtm_category` mondja meg, melyikre (alapból marketing; lehet statisztika vagy bármelyik).

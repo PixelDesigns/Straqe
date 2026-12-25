@@ -8,10 +8,10 @@ use App\Content\Locales;
 use App\Content\Models\Term;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
 use App\Shop\Coupons\Coupon;
 use App\Shop\Http\Requests\CouponRequest;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -37,6 +37,7 @@ final class CouponController
                 'max_uses' => $coupon->max_uses,
                 'used' => $coupon->used,
                 'once_per_email' => $coupon->once_per_email,
+                'not_on_sale' => $coupon->not_on_sale,
                 'categories' => $coupon->categories ?? [],
                 'starts_at' => $input($coupon->starts_at),
                 'ends_at' => $input($coupon->ends_at),

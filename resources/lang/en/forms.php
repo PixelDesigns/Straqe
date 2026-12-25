@@ -30,12 +30,16 @@ return [
         'error' => 'Failed: :message',
         'unreachable' => 'The service cannot be reached at the moment. Try again later.',
     ],
+    'payment' => ['problem_subject' => 'Please look at this payment: :name'],
     'export' => [
+        'amount' => 'Amount', 'currency' => 'Currency',
         'date' => 'Date',
         'page' => 'Page',
     ],
     'submissions_deleted' => '{1} :count submission deleted.|[2,*] :count submissions deleted.',
     'errors' => [
+        'payment_amount' => 'To take a payment, enter an amount above zero or choose a number or calculated field.',
+        'payment_email' => 'To take a payment, the form needs a required e-mail field that is always shown.',
         'too_many' => 'A form can have at most :max fields.',
         'type' => 'Unknown field type.',
         'key' => 'The identifier of the field “:label” is wrong or repeated: it may only contain lowercase letters, digits and underscores, starting with a letter.',
@@ -46,6 +50,8 @@ return [
     ],
     'public' => [
         'no_room' => 'We cannot take more files right now. Please try later or send them by e-mail.',
+        'pay_off' => 'Online payment is not available right now. Please try again later.',
+        'pay_choose' => 'Choose how you want to pay.',
         'trap' => 'Leave this field empty',
         'choose' => 'Choose…',
         'yes' => 'Yes',

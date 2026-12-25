@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $max_uses
  * @property int $used by the orders not cancelled
  * @property bool $once_per_email
+ * @property bool $not_on_sale items on sale are left out of it
  * @property list<string>|null $categories translation groups of product categories
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
@@ -34,7 +35,7 @@ class Coupon extends Model
     protected $table = 'shop_coupons';
 
     /** @var array<string, mixed> */
-    protected $attributes = ['used' => 0, 'once_per_email' => false, 'enabled' => true];
+    protected $attributes = ['used' => 0, 'once_per_email' => false, 'not_on_sale' => false, 'enabled' => true];
 
     /** "nyar 10" → "NYAR10": typed by the customer as it comes. */
     public static function normalize(string $code): string
@@ -47,7 +48,7 @@ class Coupon extends Model
     {
         return [
             'percent' => 'integer', 'amount' => 'integer', 'min_total' => 'integer', 'max_uses' => 'integer', 'used' => 'integer',
-            'once_per_email' => 'boolean', 'enabled' => 'boolean', 'categories' => 'array', 'starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime',
+            'once_per_email' => 'boolean', 'not_on_sale' => 'boolean', 'enabled' => 'boolean', 'categories' => 'array', 'starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime',
         ];
     }
 }

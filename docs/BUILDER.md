@@ -383,6 +383,13 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **A vásznon** a megjelenés a „Lejátszás” gombbal nézhető meg; ami görgetéshez vagy egérhez kötött, az csak a kész oldalon.
 - **Paritás:** a `87-motion-effects` és a `builder-design/08-motion` minta. Teszt: `MotionTest`.
 
+## 12r. Események és foglalás elemei (D-149, D-150)
+
+- **Események:** `event-info`, `event-program`, `event-list`, `event-live`; részletek: [EVENTS.md](EVENTS.md).
+- **Foglalás:** `booking-form`, `booking-calendar`, `booking-hours`, `booking-next`; részletek: [BOOKING.md](BOOKING.md).
+- Mindkettő beágyazásként jut a builderbe (`Embeds`): a HTML-t a modul rajzolja, a sablon csak a keretet és az elrendezés jelölőit. Kikapcsolt modulnál az elemek nem kínálkoznak fel.
+- **Paritás:** a `88-events` és a `89-booking` minta.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

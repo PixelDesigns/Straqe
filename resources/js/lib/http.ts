@@ -28,13 +28,23 @@ export async function requestJson<T>(
     try {
         const headers = {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
+            // The browser itself writes the type of a form with files.
+            ...(body instanceof FormData
+                ? {}
+                : { 'Content-Type': 'application/json' }),
             'X-XSRF-TOKEN': xsrfToken(),
         };
         const init: RequestInit =
             method === 'GET'
                 ? { headers }
-                : { method, headers, body: JSON.stringify(body ?? {}) };
+                : {
+                      method,
+                      headers,
+                      body:
+                          body instanceof FormData
+                              ? body
+                              : JSON.stringify(body ?? {}),
+                  };
         const response = await fetch(url, init);
         // The server answered: the session's clock starts again (SessionGuard.vue).
         window.dispatchEvent(new Event('cms:server'));

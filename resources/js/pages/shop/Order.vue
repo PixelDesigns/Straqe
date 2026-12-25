@@ -7,8 +7,8 @@ import { computed, watch } from 'vue';
 import FormField from '@/components/FormField.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import OnlinePayments from '@/components/shop/OnlinePayments.vue';
-import type { OnlinePayment } from '@/components/shop/OnlinePayments.vue';
+import OnlinePayments from '@/components/payments/OnlinePayments.vue';
+import type { OnlinePayment } from '@/components/payments/OnlinePayments.vue';
 import OrderBadge from '@/components/shop/OrderBadge.vue';
 import OrderInvoices from '@/components/shop/OrderInvoices.vue';
 import type { OrderInvoice } from '@/components/shop/OrderInvoices.vue';
@@ -77,6 +77,8 @@ const props = defineProps<{
         note: string | null;
         staff_note: string | null;
         tracking: string | null;
+        /** The parcels in it, with the carrier's page. */
+        parcels: { code: string; url: string | null }[];
         coupon: string | null;
         lead: LeadSourceRow | null;
         total: string;
@@ -457,6 +459,26 @@ function eventText(event: (typeof props.events)[number]): string {
                             v-model="form.tracking"
                             maxlength="200"
                         />
+                        <p
+                            v-if="order.parcels.some((parcel) => parcel.url)"
+                            class="flex flex-wrap gap-x-3 text-sm"
+                        >
+                            <a
+                                v-for="parcel in order.parcels.filter(
+                                    (item) => item.url,
+                                )"
+                                :key="parcel.code"
+                                :href="parcel.url ?? ''"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="underline underline-offset-4"
+                                >{{
+                                    t('shop.orders.follow', {
+                                        code: parcel.code,
+                                    })
+                                }}</a
+                            >
+                        </p>
                     </FormField>
                     <FormField
                         :label="t('shop.orders.staff_note')"
@@ -536,11 +558,13 @@ function eventText(event: (typeof props.events)[number]): string {
                     :order-id="order.id"
                     :invoices="invoices"
                     :invoicing="invoicing"
+                    :paid="order.payment_status === 'paid'"
                 />
                 <OnlinePayments
                     v-if="payments.length"
                     :payments="payments"
                     :currency="currency"
+                    :help="t('payments.list.help_order')"
                 />
                 <section class="space-y-3 rounded-lg border p-4 text-sm">
                     <h2 class="font-semibold">

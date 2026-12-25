@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Orders;
 
 use App\Core\Leads\LeadSources;
+use App\Core\Payments\Payments;
 use App\Core\Privacy\PersonalDataSource;
 use App\Shop\Cart\Cart;
 use App\Shop\Custom\CustomData;
@@ -128,6 +129,7 @@ final readonly class OrderData implements PersonalDataSource
             app(LeadSources::class)->forget('order', [$order->id]);
 
             if ($order->created_at->lt($limit) || ($order->status === 'cancelled' && $order->payment_status === 'pending')) {
+                app(Payments::class)->forget(OrderPayments::TYPE, [$order->id]);
                 $order->delete();
             } else {
                 $order->forceFill([

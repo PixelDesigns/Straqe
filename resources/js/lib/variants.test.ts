@@ -10,7 +10,13 @@ import {
 const option = (id: string, ...values: string[]): ShopOption => ({
     id,
     name: id,
-    values: values.map((value) => ({ id: value, name: value })),
+    look: 'list',
+    values: values.map((value) => ({
+        id: value,
+        name: value,
+        color: null,
+        image: null,
+    })),
 });
 const simple = { ...newVariant(), id: '1', price: '100', sku: 'A', stock: 4 };
 

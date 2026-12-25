@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Shop\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Money\Price;
 use App\Core\Settings\Settings;
 use App\Shop\Models\Product;
-use App\Shop\Pricing\Price;
 use App\Shop\Products\ProductService;
 use App\Shop\ShopSettings;
 use App\Shop\Tax\Countries;

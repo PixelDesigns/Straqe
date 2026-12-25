@@ -1,0 +1,498 @@
+{
+    "key": "event",
+    "label": {
+        "singular": {
+            "hu": "Esemény",
+            "en": "Event"
+        },
+        "plural": {
+            "hu": "Események",
+            "en": "Events"
+        }
+    },
+    "icon": "calendar",
+    "hierarchical": false,
+    "public": true,
+    "url": {
+        "prefix": "/esemenyek"
+    },
+    "supports": ["revisions", "scheduling", "builder", "password"],
+    "taxonomies": ["event_category"],
+    "fields": [
+        {
+            "key": "mode",
+            "type": "select",
+            "label": {
+                "hu": "Mi ez?",
+                "en": "What is it?"
+            },
+            "help": {
+                "hu": "A folyamat lépéseinek nincs időpontja: a naptárban sem jelenik meg.",
+                "en": "The steps of a process have no time, and it does not show in the calendar."
+            },
+            "options": {
+                "event": {
+                    "hu": "Esemény",
+                    "en": "Event"
+                },
+                "process": {
+                    "hu": "Folyamat lépésekkel",
+                    "en": "Process with steps"
+                }
+            },
+            "default": "event",
+            "required": true,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "state",
+            "type": "select",
+            "label": {
+                "hu": "Állapot",
+                "en": "State"
+            },
+            "options": {
+                "scheduled": {
+                    "hu": "Megtartjuk",
+                    "en": "Goes ahead"
+                },
+                "postponed": {
+                    "hu": "Elhalasztva",
+                    "en": "Postponed"
+                },
+                "cancelled": {
+                    "hu": "Elmarad",
+                    "en": "Cancelled"
+                }
+            },
+            "default": "scheduled",
+            "required": true,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "start",
+            "type": "datetime",
+            "label": {
+                "hu": "Kezdete",
+                "en": "Starts"
+            },
+            "help": {
+                "hu": "Enélkül az esemény nem jelenik meg a listákban és a naptárban.",
+                "en": "Without it the event shows in no list and no calendar."
+            },
+            "indexed": true,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "end",
+            "type": "datetime",
+            "label": {
+                "hu": "Vége",
+                "en": "Ends"
+            },
+            "indexed": true,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "all_day",
+            "type": "toggle",
+            "label": {
+                "hu": "Egész napos",
+                "en": "All day"
+            },
+            "editable_by": "client"
+        },
+        {
+            "key": "place",
+            "type": "text",
+            "label": {
+                "hu": "Helyszín",
+                "en": "Venue"
+            },
+            "indexed": true,
+            "max": 160,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "address",
+            "type": "text",
+            "label": {
+                "hu": "Cím",
+                "en": "Address"
+            },
+            "max": 200,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "online",
+            "type": "url",
+            "label": {
+                "hu": "Online csatlakozás címe",
+                "en": "Link to join online"
+            },
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "link",
+            "type": "link",
+            "label": {
+                "hu": "Gomb (jegy, jelentkezés máshol)",
+                "en": "Button (tickets, signing up elsewhere)"
+            },
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "summary",
+            "type": "textarea",
+            "label": {
+                "hu": "Rövid leírás",
+                "en": "Short description"
+            },
+            "help": {
+                "hu": "A listákban és a megosztáskor jelenik meg.",
+                "en": "Shown in the lists and when shared."
+            },
+            "max": 400,
+            "editable_by": "client"
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "label": {
+                "hu": "Kép",
+                "en": "Image"
+            },
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "description",
+            "type": "richtext",
+            "label": {
+                "hu": "Leírás",
+                "en": "Description"
+            },
+            "editable_by": "client"
+        },
+        {
+            "key": "moderator",
+            "type": "text",
+            "label": {
+                "hu": "Házigazda, moderátor",
+                "en": "Host, moderator"
+            },
+            "max": 120,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "organizer",
+            "type": "text",
+            "label": {
+                "hu": "Szervező",
+                "en": "Organizer"
+            },
+            "help": {
+                "hu": "Üresen a webhely neve kerül a Google-adatokba.",
+                "en": "Empty: Google is told the name of the site."
+            },
+            "max": 120,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "repeat",
+            "type": "group",
+            "label": {
+                "hu": "Ismétlődés",
+                "en": "Recurrence"
+            },
+            "fields": [
+                {
+                    "key": "every",
+                    "type": "select",
+                    "label": {
+                        "hu": "Ismétlődik",
+                        "en": "Repeats"
+                    },
+                    "options": {
+                        "never": {
+                            "hu": "Nem ismétlődik",
+                            "en": "Does not repeat"
+                        },
+                        "day": {
+                            "hu": "Naponta",
+                            "en": "Daily"
+                        },
+                        "week": {
+                            "hu": "Hetente",
+                            "en": "Weekly"
+                        },
+                        "month": {
+                            "hu": "Havonta, ugyanazon a napon (pl. 15-én)",
+                            "en": "Monthly, on the same date (e.g. the 15th)"
+                        },
+                        "month_weekday": {
+                            "hu": "Havonta, ugyanazon a hét napján (pl. az első hétfőn)",
+                            "en": "Monthly, on the same weekday (e.g. the first Monday)"
+                        },
+                        "year": {
+                            "hu": "Évente",
+                            "en": "Yearly"
+                        }
+                    },
+                    "default": "never",
+                    "width": "half"
+                },
+                {
+                    "key": "interval",
+                    "type": "number",
+                    "label": {
+                        "hu": "Hányanként",
+                        "en": "Every"
+                    },
+                    "help": {
+                        "hu": "Például 2 = minden második héten.",
+                        "en": "For example 2 = every second week."
+                    },
+                    "min": 1,
+                    "max": 52,
+                    "step": 1,
+                    "default": 1,
+                    "width": "half"
+                },
+                {
+                    "key": "weekdays",
+                    "type": "select",
+                    "label": {
+                        "hu": "Mely napokon (heti ismétlődésnél)",
+                        "en": "On which days (weekly)"
+                    },
+                    "help": {
+                        "hu": "Üresen a kezdés napján.",
+                        "en": "Empty: on the day it starts."
+                    },
+                    "options": {
+                        "mon": {
+                            "hu": "Hétfő",
+                            "en": "Monday"
+                        },
+                        "tue": {
+                            "hu": "Kedd",
+                            "en": "Tuesday"
+                        },
+                        "wed": {
+                            "hu": "Szerda",
+                            "en": "Wednesday"
+                        },
+                        "thu": {
+                            "hu": "Csütörtök",
+                            "en": "Thursday"
+                        },
+                        "fri": {
+                            "hu": "Péntek",
+                            "en": "Friday"
+                        },
+                        "sat": {
+                            "hu": "Szombat",
+                            "en": "Saturday"
+                        },
+                        "sun": {
+                            "hu": "Vasárnap",
+                            "en": "Sunday"
+                        }
+                    },
+                    "multiple": true
+                },
+                {
+                    "key": "until",
+                    "type": "date",
+                    "label": {
+                        "hu": "Utolsó nap",
+                        "en": "Last day"
+                    },
+                    "help": {
+                        "hu": "Üresen nincs vége: mindig a következő két év alkalmai látszanak.",
+                        "en": "Empty: it has no end, always the next two years are shown."
+                    },
+                    "width": "half"
+                },
+                {
+                    "key": "skipped",
+                    "type": "repeater",
+                    "label": {
+                        "hu": "Elmaradó alkalmak",
+                        "en": "Cancelled dates"
+                    },
+                    "help": {
+                        "hu": "Ezeken a napokon az alkalom „Elmarad” jelzést kap.",
+                        "en": "On these days it is marked as cancelled."
+                    },
+                    "max_items": 100,
+                    "fields": [
+                        {
+                            "key": "date",
+                            "type": "date",
+                            "label": {
+                                "hu": "Nap",
+                                "en": "Day"
+                            },
+                            "required": true,
+                            "width": "half"
+                        }
+                    ]
+                }
+            ],
+            "editable_by": "client"
+        },
+        {
+            "key": "program",
+            "type": "repeater",
+            "label": {
+                "hu": "Program",
+                "en": "Program"
+            },
+            "help": {
+                "hu": "Az esemény előadásai vagy a folyamat lépései, a megjelenés sorrendjében.",
+                "en": "The talks of the event or the steps of the process, in the order shown."
+            },
+            "max_items": 200,
+            "fields": [
+                {
+                    "key": "title",
+                    "type": "text",
+                    "label": {
+                        "hu": "Cím",
+                        "en": "Title"
+                    },
+                    "required": true,
+                    "max": 200
+                },
+                {
+                    "key": "date",
+                    "type": "date",
+                    "label": {
+                        "hu": "Nap",
+                        "en": "Day"
+                    },
+                    "help": {
+                        "hu": "Üresen az előző tétel napja, az elsőnél az esemény első napja.",
+                        "en": "Empty: the day of the item before, for the first one the first day of the event."
+                    },
+                    "width": "third"
+                },
+                {
+                    "key": "start",
+                    "type": "time",
+                    "label": {
+                        "hu": "Kezdete",
+                        "en": "Starts"
+                    },
+                    "width": "third"
+                },
+                {
+                    "key": "end",
+                    "type": "time",
+                    "label": {
+                        "hu": "Vége",
+                        "en": "Ends"
+                    },
+                    "width": "third"
+                },
+                {
+                    "key": "text",
+                    "type": "textarea",
+                    "label": {
+                        "hu": "Leírás",
+                        "en": "Description"
+                    },
+                    "max": 2000
+                },
+                {
+                    "key": "place",
+                    "type": "text",
+                    "label": {
+                        "hu": "Helyszín, terem",
+                        "en": "Venue, room"
+                    },
+                    "max": 160,
+                    "width": "half"
+                },
+                {
+                    "key": "online",
+                    "type": "url",
+                    "label": {
+                        "hu": "Online csatlakozás címe",
+                        "en": "Link to join online"
+                    },
+                    "width": "half"
+                },
+                {
+                    "key": "speakers",
+                    "type": "relation",
+                    "label": {
+                        "hu": "Előadók",
+                        "en": "Speakers"
+                    },
+                    "to": ["speaker"],
+                    "multiple": true
+                },
+                {
+                    "key": "track",
+                    "type": "text",
+                    "label": {
+                        "hu": "Szekció, sáv",
+                        "en": "Track"
+                    },
+                    "help": {
+                        "hu": "A rácsos elrendezésben egy oszlop; szűrni is lehet rá. Üresen mindenkinek szól.",
+                        "en": "A column in the grid layout; can be filtered too. Empty: for everybody."
+                    },
+                    "max": 60,
+                    "width": "third"
+                },
+                {
+                    "key": "badge",
+                    "type": "text",
+                    "label": {
+                        "hu": "Címke",
+                        "en": "Badge"
+                    },
+                    "help": {
+                        "hu": "Például workshop, szünet.",
+                        "en": "For example workshop, break."
+                    },
+                    "max": 40,
+                    "width": "third"
+                },
+                {
+                    "key": "color",
+                    "type": "color",
+                    "label": {
+                        "hu": "Szín",
+                        "en": "Color"
+                    },
+                    "width": "third"
+                },
+                {
+                    "key": "note",
+                    "type": "text",
+                    "label": {
+                        "hu": "Kiemelt megjegyzés",
+                        "en": "Highlighted note"
+                    },
+                    "max": 300
+                }
+            ],
+            "editable_by": "client"
+        }
+    ]
+}

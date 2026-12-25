@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { Download, Paperclip, Pencil, Search, Star } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -16,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { confirm } from '@/composables/useConfirm';
 import { useFormats } from '@/composables/useFormats';
-import { t } from '@/lib/i18n';
+import { t, type TranslationKey } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
 
 type Row = {
@@ -26,6 +27,7 @@ type Row = {
     starred: boolean;
     files: number;
     locale: string | null;
+    payment: { status: string; amount: string } | null;
     values: Record<string, string>;
 };
 
@@ -265,6 +267,21 @@ async function remove(): Promise<void> {
                             :href="urls.submission(row.id)"
                             class="hover:underline"
                             >{{ formats.dateTime(row.created_at) }}</Link
+                        >
+                        <Badge
+                            v-if="row.payment"
+                            class="ml-2"
+                            :variant="
+                                row.payment.status === 'paid'
+                                    ? 'default'
+                                    : 'secondary'
+                            "
+                            >{{ row.payment.amount }} ·
+                            {{
+                                t(
+                                    `payments.statuses.${row.payment.status}` as TranslationKey,
+                                )
+                            }}</Badge
                         >
                     </TableCell>
                     <TableCell

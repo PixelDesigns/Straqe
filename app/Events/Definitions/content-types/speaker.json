@@ -1,0 +1,75 @@
+{
+    "key": "speaker",
+    "label": {
+        "singular": {
+            "hu": "Előadó",
+            "en": "Speaker"
+        },
+        "plural": {
+            "hu": "Előadók",
+            "en": "Speakers"
+        }
+    },
+    "icon": "megaphone",
+    "hierarchical": false,
+    "public": false,
+    "menu": "type.event",
+    "supports": ["revisions"],
+    "fields": [
+        {
+            "key": "photo",
+            "type": "media",
+            "label": {
+                "hu": "Fénykép",
+                "en": "Photo"
+            },
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "role",
+            "type": "text",
+            "label": {
+                "hu": "Beosztás",
+                "en": "Position"
+            },
+            "max": 120,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "company",
+            "type": "text",
+            "label": {
+                "hu": "Cég, szervezet",
+                "en": "Company"
+            },
+            "max": 120,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "about",
+            "type": "textarea",
+            "label": {
+                "hu": "Bemutatkozás",
+                "en": "About"
+            },
+            "help": {
+                "hu": "A nevére kattintva jelenik meg.",
+                "en": "Shown when the name is clicked."
+            },
+            "max": 2000,
+            "editable_by": "client"
+        },
+        {
+            "key": "website",
+            "type": "url",
+            "label": {
+                "hu": "Weboldal vagy profil",
+                "en": "Website or profile"
+            },
+            "editable_by": "client"
+        }
+    ]
+}

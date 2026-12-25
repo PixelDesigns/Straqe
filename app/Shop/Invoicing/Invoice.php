@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $status one of the constants
  * @property string|null $error
  * @property string|null $cancels_id the invoice a reversal is of
+ * @property CarbonImmutable|null $paid_at when the provider was told that it is paid
  * @property CarbonImmutable $created_at
  * @property-read Order $order
  */
@@ -52,6 +53,12 @@ class Invoice extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['paid_at' => 'immutable_datetime'];
     }
 
     /** Has a number, so it can be downloaded. */

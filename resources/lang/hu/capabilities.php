@@ -18,6 +18,7 @@ return [
         'privacy' => 'Adatvédelem',
         'comments' => 'Hozzászólások',
         'api' => 'API',
+        'booking' => 'Foglalás',
         'shop' => 'Webshop',
         'developer' => 'Fejlesztő',
     ],
@@ -80,6 +81,10 @@ return [
     ],
     'redirects' => [
         'manage' => 'Átirányítások és a 404-napló kezelése',
+    ],
+    'booking' => [
+        'manage' => 'Foglalások kezelése',
+        'settings' => 'Foglalási beállítások, szolgáltatások',
     ],
     'shop' => [
         'orders' => 'Rendelések megtekintése és kezelése',

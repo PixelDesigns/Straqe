@@ -35,7 +35,7 @@ npm run build
 runtime=(
     .htaccess LICENSE VERSION artisan composer.json
     app bootstrap config database/migrations public
-    resources/builder resources/forms resources/lang resources/shop resources/views
+    resources/builder resources/forms resources/lang resources/payments resources/shop resources/views
     routes storage vendor
 )
 tar -cf - "${runtime[@]}" | tar -xf - -C "$target"

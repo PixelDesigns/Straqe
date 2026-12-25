@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shop\Http\Requests;
 
+use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
 use App\Shop\Coupons\Coupon;
-use App\Shop\Pricing\Price;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -43,6 +43,7 @@ class CouponRequest extends FormRequest
             'min_total' => $price,
             'max_uses' => ['nullable', 'integer', 'between:1,1000000'],
             'once_per_email' => ['boolean'],
+            'not_on_sale' => ['boolean'],
             'categories' => ['array', 'max:50'],
             'categories.*' => ['string', 'max:26'],
             'starts_at' => ['nullable', 'date_format:'.SiteTime::INPUT_FORMAT],
@@ -80,6 +81,7 @@ class CouponRequest extends FormRequest
             'min_total' => $money('min_total'),
             'max_uses' => $this->filled('max_uses') ? $this->integer('max_uses') : null,
             'once_per_email' => $this->boolean('once_per_email'),
+            'not_on_sale' => $this->boolean('not_on_sale'),
             'categories' => array_values(array_unique(array_map(strval(...), (array) $this->input('categories', [])))) ?: null,
             'starts_at' => $date('starts_at'),
             'ends_at' => $date('ends_at'),

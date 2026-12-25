@@ -9,7 +9,6 @@ use App\Shop\Http\Controllers\ImportController;
 use App\Shop\Http\Controllers\InvoiceController;
 use App\Shop\Http\Controllers\InvoicingSettingsController;
 use App\Shop\Http\Controllers\OrderController;
-use App\Shop\Http\Controllers\PaymentController;
 use App\Shop\Http\Controllers\ProductController;
 use App\Shop\Http\Controllers\ShopPagesController;
 use App\Shop\Http\Controllers\ShopSettingsController;
@@ -28,14 +27,10 @@ Route::middleware('auth')->prefix('shop')->name('shop.')->group(function (): voi
         Route::post('{order}/downloads', 'renewDownloads')->name('downloads');
     });
 
-    Route::middleware('can:shop.orders')->controller(PaymentController::class)->prefix('payments/{payment}')->name('payments.')->group(function (): void {
-        Route::post('check', 'check')->name('check');
-        Route::post('refund', 'refund')->name('refund');
-    });
-
     Route::middleware('can:shop.orders')->controller(InvoiceController::class)->group(function (): void {
         Route::post('orders/{order}/invoice', 'issue')->name('invoices.issue');
         Route::post('invoices/{invoice}/cancel', 'cancel')->name('invoices.cancel');
+        Route::post('invoices/{invoice}/pay', 'pay')->name('invoices.pay');
         Route::get('invoices/{invoice}/pdf', 'pdf')->name('invoices.pdf');
     });
 

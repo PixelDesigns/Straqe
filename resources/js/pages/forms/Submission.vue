@@ -4,10 +4,13 @@ import type { LeadSourceRow } from '@/types/ui';
 import { router } from '@inertiajs/vue3';
 import { Download, Star, Trash2 } from '@lucide/vue';
 import PageHeader from '@/components/PageHeader.vue';
+import OnlinePayments from '@/components/payments/OnlinePayments.vue';
+import type { OnlinePayment } from '@/components/payments/OnlinePayments.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { confirm } from '@/composables/useConfirm';
 import { useFormats } from '@/composables/useFormats';
-import { t } from '@/lib/i18n';
+import { t, type TranslationKey } from '@/lib/i18n';
 import { formatBytes } from '@/lib/media';
 import { urls } from '@/lib/urls';
 
@@ -20,6 +23,9 @@ const props = defineProps<{
         lead: LeadSourceRow | null;
         starred: boolean;
         newsletter: string | null;
+        pay_status: string | null;
+        pay_currency: string | null;
+        payments: OnlinePayment[];
         answers: {
             key: string;
             label: string;
@@ -118,6 +124,24 @@ async function remove(): Promise<void> {
             <h2 class="font-semibold">{{ t('leads.lead') }}</h2>
             <LeadSource :lead="submission.lead" />
         </section>
+
+        <template v-if="submission.pay_status">
+            <Badge
+                :variant="
+                    submission.pay_status === 'paid' ? 'default' : 'secondary'
+                "
+                >{{
+                    t(
+                        `payments.statuses.${submission.pay_status}` as TranslationKey,
+                    )
+                }}</Badge
+            >
+            <OnlinePayments
+                v-if="submission.payments.length && submission.pay_currency"
+                :payments="submission.payments"
+                :currency="submission.pay_currency"
+            />
+        </template>
 
         <dl class="divide-y rounded-xl border bg-card">
             <div

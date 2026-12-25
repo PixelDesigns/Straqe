@@ -24,7 +24,7 @@ php -r '
     foreach (["test_cms_2", "test_cms_3", "test_cms_4"] as $name) { $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"); }
 ' || exit 1
 
-group one cms_testing tests/Feature/Core tests/Feature/Comments tests/Feature/PublicHomeTest.php &
+group one cms_testing tests/Feature/Core tests/Feature/Comments tests/Feature/Events tests/Feature/Booking tests/Feature/PublicHomeTest.php &
 group two test_cms_2 $(ls -d tests/Unit/* | grep -v ArchitectureTest) tests/Feature/Builder tests/Feature/Rendering tests/Feature/Forms tests/Feature/Media &
 # Reads the whole program into memory (400 MB), so it has a process of its own; no database.
 group four test_cms_4 tests/Unit/ArchitectureTest.php &

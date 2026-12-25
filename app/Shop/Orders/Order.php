@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Orders;
 
-use App\Shop\Pricing\Price;
+use App\Core\Money\Price;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

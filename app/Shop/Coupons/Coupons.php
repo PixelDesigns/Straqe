@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Shop\Coupons;
 
 use App\Core\Http\ClientIp;
+use App\Core\Money\Price;
 use App\Shop\Cart\Basket;
 use App\Shop\Cart\Line;
 use App\Shop\Orders\Order;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +82,10 @@ final readonly class Coupons
 
         $eligible = $this->eligible($coupon, $basket);
 
+        if ($eligible === [] && $coupon->not_on_sale && array_any($basket->lines, fn (Line $line): bool => $line->onSale)) {
+            return (string) __('shop_public.coupon.on_sale');
+        }
+
         if ($coupon->kind === 'shipping') {
             return $basket->needsShipping && $eligible !== [] ? new Discount($coupon, [], true) : (string) __('shop_public.coupon.nothing');
         }
@@ -104,13 +108,13 @@ final readonly class Coupons
     }
 
     /**
-     * The goods it is for: all, or those in its categories and below them.
+     * The goods it is for: all, or those in its categories and below them; not those on sale, when it says so.
      *
      * @return list<Line>
      */
     private function eligible(Coupon $coupon, Basket $basket): array
     {
-        $items = array_values(array_filter($basket->lines, fn (Line $line): bool => $line->kind === 'item'));
+        $items = array_values(array_filter($basket->lines, fn (Line $line): bool => $line->kind === 'item' && ! ($coupon->not_on_sale && $line->onSale)));
 
         if (($coupon->categories ?? []) === []) {
             return $items;

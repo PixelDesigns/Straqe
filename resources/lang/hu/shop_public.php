@@ -59,6 +59,7 @@ return [
         'bad_tax_number' => 'Ez nem magyar adószám. A formája: 12345678-1-42.',
         'bad_phone' => 'Ez nem tűnik telefonszámnak.',
         'not_ready' => 'A rendelés most nem érhető el. Kérjük, nézz vissza később, vagy vedd fel velünk a kapcsolatot.',
+        'too_heavy' => 'Ez a rendelés nehezebb annál, amit szállítani tudunk. Vegyél ki belőle, vagy kérj tőlünk egyedi ajánlatot.',
         'changed' => 'Az összeg vagy a kosár tartalma közben megváltozott. Nézd át újra, és ha így is megfelel, küldd el a rendelést.',
         'too_many' => 'Túl sok rendelés érkezett rövid idő alatt. Próbáld újra egy óra múlva.',
         'no_stock' => 'Ebből már nincs elég: :name.',
@@ -198,6 +199,7 @@ return [
         'unknown' => 'Nincs ilyen kupon.',
         'expired' => 'Ez a kupon most nem érvényes.',
         'used_up' => 'Ez a kupon elfogyott.',
+        'on_sale' => 'Ez a kupon akciós termékekre nem érvényes.',
         'min' => 'Ez a kupon :price feletti vásárlásnál érvényes.',
         'once' => 'Ezt a kupont ezzel az e-mail-címmel már felhasználtad.',
         'nothing' => 'Ez a kupon a kosárban lévő termékekre nem érvényes.',
@@ -254,25 +256,15 @@ return [
     ],
     'pay' => [
         'order' => 'Rendelés: :number',
-        'button' => 'Fizetek most',
         'test' => 'Teszt üzemmód: valódi fizetés nem történik, ezzel a móddal ne rendelj.',
         'waiting' => 'Fizetendő: :total. A rendelésed :hours óráig tartjuk fenn; ha addig nem érkezik meg a fizetés, magától törlődik.',
-        'paid' => 'Sikeres fizetés, köszönjük!',
-        'id' => ':name, tranzakcióazonosító: :id',
-        'authorized' => 'Sikeres fizetés, köszönjük! A szolgáltató végleges visszaigazolása néhány percen belül megérkezik, erről levelet küldünk.',
-        'processing' => 'A fizetést elindítottad, a visszaigazolására várunk. Amint megérkezik, levélben értesítünk; addig ne fizess újra.',
-        'failed' => "Sikertelen fizetés.\n:name, tranzakcióazonosító: :id\nKérjük, ellenőrizd a megadott adatokat. Ha mindent helyesen adtál meg, a visszautasítás okáról a kártyádat kibocsátó bank tud felvilágosítást adni.",
-        'cancelled' => 'Megszakítottad a fizetést. Nem történt terhelés.',
-        'expired' => 'Lejárt a fizetésre adott idő. Nem történt terhelés.',
-        'unfinished' => 'A fizetés még nem fejeződött be.',
         'error' => 'A fizetési oldal most nem érhető el. A rendelésed megvan, próbáld újra néhány perc múlva.',
         'mail' => 'Ha a fizetést még nem fejezted be, a rendelésed oldalán 24 óráig megteheted. Fizetés nélkül a rendelés ezután törlődik.',
-        'simplepay_logo' => 'SimplePay vásárlói tájékoztató',
-        // Barion's and SimplePay's own required texts.
-        'statements' => [
-            'barion' => 'A fizetés a Barion oldalán történik, a bankkártyád adatai hozzánk nem jutnak el. Neki a nevedet, az e-mail-címedet és a rendelés tételeit adjuk át. A szolgáltatást nyújtó Barion Payment Zrt. a Magyar Nemzeti Bank felügyelete alatt álló intézmény, engedélyének száma: H-EN-I-1064/2013.',
-            'simplepay' => "A fizetés indításával elfogadom az adattovábbítási nyilatkozatot:\nTudomásul veszem, hogy a(z) :company (:seat) adatkezelő által a(z) :site felhasználói adatbázisában tárolt alábbi személyes adataim átadásra kerülnek a SimplePay Zrt., mint adatfeldolgozó részére. Az adatkezelő által továbbított adatok köre az alábbi: név, e-mail-cím, telefonszám, számlázási cím, a rendelés száma és összege.\nAz adatfeldolgozó által végzett adatfeldolgozási tevékenység jellege és célja a SimplePay Adatkezelési tájékoztatóban, az alábbi linken tekinthető meg: https://simplepay.hu/adatkezelesi-tajekoztatok/",
-            'stripe' => 'A fizetés a Stripe oldalán történik, a bankkártyád adatai hozzánk nem jutnak el. Neki az e-mail-címedet, a rendelés számát és összegét adjuk át.',
+        // What the provider gets of an order.
+        'data' => [
+            'barion' => 'a rendelés tételeit',
+            'simplepay' => 'név, e-mail-cím, telefonszám, számlázási cím, a rendelés száma és összege',
+            'stripe' => 'a rendelés számát és összegét',
         ],
     ],
     'order' => [
@@ -290,6 +282,7 @@ return [
         'thanks' => 'Köszönjük a rendelésed! A visszaigazolást elküldtük ide: :email.',
         'status' => 'Állapot',
         'tracking' => 'Csomagkövetés',
+        'follow' => 'A csomag követése',
         'reference' => 'Közlemény: :number, összeg: :total',
         'statuses' => [
             'new' => 'Beérkezett',

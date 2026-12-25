@@ -7,10 +7,10 @@ namespace App\Shop\Products;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Locales;
 use App\Content\Models\Entry;
+use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 
 /** What the product panel of the editor and the list of products show. */
@@ -24,7 +24,7 @@ final readonly class ProductForm
         $product = ProductService::of($entry);
         $variants = $product === null ? collect() : $product->variants;
         $rates = $this->shop->rates();
-        $media = array_values(array_unique(array_filter($variants->pluck('media_id')->all())));
+        $media = ProductService::pictures($product);
 
         return [
             'values' => [
@@ -42,7 +42,8 @@ final readonly class ProductForm
                 'options' => array_map(fn (array $option): array => [
                     'id' => $option['id'],
                     'name' => Product::nameIn($option['name'], $entry->locale, $this->locales->default()),
-                    'values' => array_map(fn (array $value): array => ['id' => $value['id'], 'name' => Product::nameIn($value['name'], $entry->locale, $this->locales->default())], $option['values']),
+                    'look' => $option['look'] ?? 'list',
+                    'values' => array_map(fn (array $value): array => ['id' => $value['id'], 'name' => Product::nameIn($value['name'], $entry->locale, $this->locales->default()), 'color' => $value['color'] ?? null, 'image' => $value['image'] ?? null], $option['values']),
                 ], $product->options ?? []),
                 'variants' => $variants->map(fn (Variant $variant): array => [
                     'id' => $variant->id,

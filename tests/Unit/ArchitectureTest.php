@@ -14,15 +14,23 @@ arch('process and eval functions are never used at runtime')
 // Layering (spec 5.1): a layer may only use the ones below it.
 arch('the core does not know the higher layers')
     ->expect('App\Core')
-    ->not->toUse(['App\Content', 'App\Media', 'App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
+    ->not->toUse(['App\Content', 'App\Media', 'App\Api', 'App\Blog', 'App\Booking', 'App\Builder', 'App\Comments', 'App\Events', 'App\Forms', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
 
 arch('content and media do not know the higher layers')
     ->expect(['App\Content', 'App\Media'])
-    ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
+    ->not->toUse(['App\Api', 'App\Blog', 'App\Booking', 'App\Builder', 'App\Comments', 'App\Events', 'App\Forms', 'App\Languages', 'App\Shop', 'App\Showcase', 'App\Popups', 'App\Rendering']);
 
 arch('the showcase modules only bring definitions')
     ->expect('App\Showcase')
     ->toOnlyUse(['App\Content\Schema', 'Illuminate\Support']);
+
+arch('the booking module knows only the content')
+    ->expect('App\Booking')
+    ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Events', 'App\Forms', 'App\Languages', 'App\Media', 'App\Popups', 'App\Rendering', 'App\Shop', 'App\Showcase']);
+
+arch('the events module knows only the content')
+    ->expect('App\Events')
+    ->not->toUse(['App\Api', 'App\Blog', 'App\Booking', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Media', 'App\Popups', 'App\Rendering', 'App\Shop', 'App\Showcase']);
 
 arch('the popups module only brings its definition')
     ->expect('App\Popups')
@@ -60,11 +68,11 @@ arch('the comments module knows no other module')
 
 arch('the API module knows no other module')
     ->expect('App\Api')
-    ->not->toUse(['App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Rendering']);
+    ->not->toUse(['App\Blog', 'App\Booking', 'App\Builder', 'App\Comments', 'App\Events', 'App\Forms', 'App\Languages', 'App\Rendering']);
 
 arch('the shop module knows no other module')
     ->expect('App\Shop')
-    ->not->toUse(['App\Api', 'App\Blog', 'App\Builder', 'App\Comments', 'App\Forms', 'App\Languages', 'App\Rendering', 'App\Media']);
+    ->not->toUse(['App\Api', 'App\Blog', 'App\Booking', 'App\Builder', 'App\Comments', 'App\Events', 'App\Forms', 'App\Languages', 'App\Rendering', 'App\Media']);
 
 // A letter of the queue may find its subject deleted: QueuedMail knows what to do then.
 arch('every letter is a QueuedMail')

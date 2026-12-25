@@ -51,7 +51,7 @@ test('an editor cannot write anything either', function (): void {
         }
     }
 
-    expect($checked)->toBe(34);
+    expect($checked)->toBe(35);
 });
 
 test('the menu only shows what the user may open, grouped into submenus', function (): void {
@@ -68,6 +68,7 @@ test('the menu only shows what the user may open, grouped into submenus', functi
         'Kezdőlap', 'Oldalak',
         'Bejegyzések › Összes', 'Bejegyzések › Kategóriák', 'Bejegyzések › Címkék', 'Bejegyzések › Hozzászólások',
         'Webshop › Rendelések', 'Webshop › Vevők', 'Webshop › Elállások', 'Webshop › Termékek', 'Webshop › Termékkategóriák', 'Webshop › Kuponok', 'Webshop › Import és export',
+        'Események › Összes', 'Események › Eseménykategóriák', 'Események › Előadók',
         'Referenciák › Összes', 'Referenciák › Iparágak',
         'Szolgáltatások', 'Médiatár', 'Űrlapok',
     ])

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Forms;
 
 use App\Core\Leads\LeadSources;
+use App\Core\Money\Price;
 use App\Core\Privacy\PersonalDataSource;
 use App\Forms\Models\Submission;
 use App\Forms\Models\SubmissionFile;
@@ -82,6 +83,10 @@ final readonly class SubmissionData implements PersonalDataSource
         foreach ($submission->data as $answer) {
             $label = $answer['label'] !== '' ? $answer['label'] : $answer['key'];
             $fields[isset($fields[$label]) ? "{$label} ({$answer['key']})" : $label] = is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value'];
+        }
+
+        if ($submission->pay_status !== null) {
+            $fields[(string) __('payments.title')] = Price::format((int) $submission->pay_amount, (string) $submission->pay_currency).', '.__("payments.statuses.{$submission->pay_status}");
         }
 
         $source = app(LeadSources::class)->text('form', $submission->id);

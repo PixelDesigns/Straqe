@@ -708,7 +708,9 @@
             "action": "Művelet",
             "other": "Egyéb",
             "site": "Saját elemek",
-            "shop": "Webshop"
+            "shop": "Webshop",
+            "events": "Események",
+            "booking": "Foglalás"
         },
         "elements": {
             "section": "Szekció",
@@ -770,7 +772,15 @@
             "content-slide": "Tartalomdia",
             "logo": "Logó",
             "reading-time": "Olvasási idő",
-            "reading-progress": "Olvasási folyamatjelző"
+            "reading-progress": "Olvasási folyamatjelző",
+            "event-info": "Esemény adatai",
+            "event-program": "Esemény programja",
+            "event-list": "Eseménylista, naptár",
+            "event-live": "Most zajlik",
+            "booking-form": "Foglalási űrlap",
+            "booking-calendar": "Szabad napok",
+            "booking-hours": "Nyitvatartás",
+            "booking-next": "Közelgő foglalások"
         },
         "defaults": {
             "heading": "Címsor",
@@ -1714,6 +1724,106 @@
                     "diamond": "Rombusz",
                     "diagonal": "Átlósan"
                 }
+            },
+            "event-program": {
+                "event": {
+                    "name": "Esemény",
+                    "empty": "A megnyitott esemény"
+                },
+                "layout": {
+                    "vertical": "Idővonal",
+                    "alternating": "Idővonal két oldalt",
+                    "carousel": "Lapozható kártyák",
+                    "grid": "Rács napokkal és sávokkal",
+                    "steps": "Lépések egymás mellett",
+                    "cards": "Számozott kártyák"
+                },
+                "cards": {
+                    "name": "Keret a tételek körül"
+                },
+                "dim": {
+                    "name": "A véget ért tételek halványak"
+                },
+                "filter": {
+                    "name": "Szűrő a sávokra és címkékre"
+                },
+                "calendar": {
+                    "name": "„Naptárba” gombok"
+                },
+                "faces": {
+                    "name": "Az előadók fényképe"
+                },
+                "more": {
+                    "name": "Ennyi tétel látszik elsőre (0 = mind)"
+                }
+            },
+            "event-list": {
+                "list": {
+                    "name": "Mely események"
+                },
+                "layout": {
+                    "rows": "Lista",
+                    "cards": "Kártyák",
+                    "compact": "Tömör lista",
+                    "month": "Havi naptár"
+                },
+                "limit": {
+                    "name": "Ennyi látszik elsőre",
+                    "all": "Mind",
+                    "6": "6",
+                    "9": "9",
+                    "12": "12"
+                },
+                "more": {
+                    "name": "„Továbbiak” gomb"
+                },
+                "pictures": {
+                    "name": "Képek"
+                },
+                "summary": {
+                    "name": "Rövid leírás"
+                }
+            },
+            "event-live": {
+                "event": {
+                    "name": "Esemény"
+                }
+            },
+            "booking-form": {
+                "source": {
+                    "name": "Szolgáltatás"
+                },
+                "layout": {
+                    "list": "Lista",
+                    "cards": "Kártyák",
+                    "side": "Összegzés oldalt",
+                    "rail": "Lépések oldalt"
+                },
+                "accent": {
+                    "name": "Kiemelés"
+                },
+                "accent_text": {
+                    "name": "Szöveg a kiemelésen"
+                }
+            },
+            "booking-calendar": {
+                "source": {
+                    "name": "Szolgáltatás",
+                    "empty": "Válassz szolgáltatást"
+                }
+            },
+            "booking-hours": {
+                "source": {
+                    "name": "Melyik nyitvatartás"
+                },
+                "now": {
+                    "name": "Csak azt mutassa, nyitva van-e most"
+                }
+            },
+            "booking-next": {
+                "source": {
+                    "name": "Mit mutasson"
+                }
             }
         },
         "slides": {
@@ -2260,6 +2370,24 @@
             "family-name": "Vezetéknév",
             "bday": "Születési dátum",
             "url": "Webcím"
+        },
+        "payment": {
+            "title": "Fizetés",
+            "enabled": "A beküldéshez fizetni kell",
+            "help": "A beküldést elmentjük, és a látogató a szolgáltató oldalán fizet. Az értesítő és a visszaigazoló levél csak a sikeres fizetés után megy ki. Számlát a rendszer nem készít.",
+            "none": "Nincs beállított fizetési szolgáltató ehhez a pénznemhez.",
+            "setup": "Online fizetés beállítása",
+            "currency": "Pénznem",
+            "source": "Az összeg forrása",
+            "fixed": "Fix összeg",
+            "from_field": "Mező: {name}",
+            "amount": "Fizetendő összeg",
+            "amount_help": "A végső, bruttó összeg.",
+            "field_help": "Ha a mező értéke nulla, a beküldés fizetés nélkül megy el.",
+            "name": "Megnevezés",
+            "name_help": "Ezt látja a látogató a fizetési oldalon. Üresen az űrlap neve.",
+            "gateways": "Fizetési módok",
+            "gateways_help": "Ha egyet sem jelölsz ki, mindegyik beállított szolgáltató választható."
         }
     },
     "integrations": {
@@ -2364,7 +2492,9 @@
         "gcm_event": "A Tag Manager a választáskor a cms_consent_update eseményt kapja (cms_consent_statistics, cms_consent_marketing), erre indítható trigger.",
         "gtm_developer": "A Tag Managert csak fejlesztő állíthatja, mert bármilyen kódot betölthet.",
         "gtm_category": "A Tag Manager ehhez a hozzájáruláshoz kötött",
-        "gtm_category_help": "A konténer csak ezután töltődik be. Ha hirdetési címke is van benne, maradjon a marketing."
+        "gtm_category_help": "A konténer csak ezután töltődik be. Ha hirdetési címke is van benne, maradjon a marketing.",
+        "events": "Vásárlások és elküldött űrlapok jelentése a mérőkódoknak",
+        "events_help": "A GA4 „purchase” és „generate_lead”, a Meta „Purchase” és „Lead” eseményt kap, csak a látogató hozzájárulása után. A vásárlás értéke nettó, szállítás nélkül. Ha a Tag Managerben már van ilyen címkéd, kapcsold ki, különben duplán számolna."
     },
     "analytics": {
         "title": "Statisztika",
@@ -2798,7 +2928,7 @@
             "note": "A vevő megjegyzése",
             "customer_page": "A vevő oldala",
             "tracking": "Csomagszám vagy link",
-            "tracking_help": "A vevő a rendelése oldalán és az „Átadva a futárnak” levélben látja.",
+            "tracking_help": "A vevő a rendelése oldalán és az „Átadva a futárnak” levélben kattintható linkként látja. Több csomagnál vesszővel válaszd el a számokat.",
             "staff_note": "Belső megjegyzés",
             "staff_note_help": "A vevő nem látja.",
             "notify": "Értesítés a vevőnek e-mailben",
@@ -2828,7 +2958,9 @@
                 "invoice": "Számla: {value}",
                 "storno": "Sztornó: {value}",
                 "invoice_failed": "Nem készült el a számla: {value}",
-                "downloads": "Letöltési linkek megújítva"
+                "downloads": "Letöltési linkek megújítva",
+                "invoice_paid": "A számlázóban fizetett: {value}",
+                "invoice_unpaid": "A számlázóban nem sikerült fizetettre jelölni: {value}"
             },
             "anonymized": "A vevő személyes adatait töröltük, csak a számlához szükségesek maradtak meg.",
             "tax": {
@@ -2848,27 +2980,6 @@
                 "twice": "újabb fizetés érkezett a már rendezett rendelésre",
                 "cancelled": "törölt rendelésre érkezett fizetés",
                 "mismatch": "eltérő összeg vagy pénznem érkezett"
-            },
-            "online": {
-                "title": "Online fizetés",
-                "test": "teszt",
-                "statuses": {
-                    "started": "Elindítva",
-                    "processing": "Feldolgozás alatt",
-                    "paid": "Sikeres",
-                    "failed": "Sikertelen",
-                    "cancelled": "Megszakítva",
-                    "expired": "Lejárt vagy el sem indult",
-                    "authorized": "Jóváhagyva, lezárásra vár"
-                },
-                "transaction": "Tranzakció: {id}",
-                "refunded": "Visszatérítve: {amount}",
-                "check": "Állapot lekérdezése",
-                "refund": "Visszatérítés",
-                "amount": "Összeg ({currency})",
-                "confirm": "{amount} visszakerül a vevőhöz arra a kártyára vagy számlára, amellyel fizetett, és levelet kap róla. Ez nem vonható vissza.",
-                "help": "A készletet nem változtatja: ha a termék is visszajön, a rendelést is töröld.",
-                "mismatch": "Eltérő összeg vagy pénznem érkezett: ellenőrizd a szolgáltató felületén."
             },
             "invoices": {
                 "title": "Számla",
@@ -2890,7 +3001,9 @@
                     "failed": "Sikertelen",
                     "cancelled": "Sztornózva"
                 },
-                "pending_help": "A következő próbálkozás előbb megnézi, elkészült-e, így nem lesz kettő."
+                "pending_help": "A következő próbálkozás előbb megnézi, elkészült-e, így nem lesz kettő.",
+                "paid": "fizetett",
+                "pay": "Fizetettre jelölés"
             },
             "export": "{carrier}: export",
             "export_help": "A még fel nem adott (beérkezett vagy feldolgozás alatti), kifizetett vagy utánvétes rendelések, a szolgáltató tömeges feltöltő formátumában.",
@@ -2903,7 +3016,8 @@
                 "until": "eddig: {date}",
                 "waiver": "A vevő kérte az azonnali teljesítést, és tudomásul vette, hogy elveszíti az elállási jogot ({date})."
             },
-            "coupon": "Kupon"
+            "coupon": "Kupon",
+            "follow": "{code} követése"
         },
         "checkout": {
             "title": "Szállítás és fizetés",
@@ -2948,34 +3062,6 @@
             "everywhere": "Mindenhova",
             "withdrawal": "Elállás a szerződéstől",
             "withdrawal_help": "2026. június 19. óta minden webshopban kötelező. A link a termékoldalon, a kosárnál, a rendelés oldalán és a levelekben magától ott van. Tedd ki a láblécbe is: a builderben az „Elállás link” elemmel, vagy menüpontként ezzel a címmel:",
-            "online": {
-                "no_currency": "Ez a szolgáltató nem fogadja el a bolt pénznemét ({currency}).",
-                "test": "Teszt üzemmód (valódi pénz nem mozog)",
-                "test_help": "Próbáld végig egy rendeléssel, és csak utána vedd ki a pipát, az éles kulccsal együtt.",
-                "stripe_test": "Hogy teszt vagy éles, azt a kulcs dönti el: az sk_test_ kezdetű tesztel, az sk_live_ kezdetű éles.",
-                "no_fee": "Online fizetésért a vevőtől nem kérhető külön díj.",
-                "saved": "Megadva. Csak akkor írj ide, ha cserélni akarod.",
-                "payee": "A Barion-tárca e-mail-címe",
-                "payee_help": "Ide érkezik a pénz. A teszt és az éles tárca címe eltérhet.",
-                "barion_key": "Titkos kulcs (POSKey)",
-                "barion_key_help": "A Barionban: Boltjaim → a bolt részletei. A teszt (test.barion.com) és az éles boltnak külön kulcsa van.",
-                "merchant": "Kereskedői azonosító (MERCHANT)",
-                "simplepay_key": "Titkos kulcs (SECRET_KEY)",
-                "simplepay_key_help": "A SimplePay kereskedői felületén: a fiók Technikai adatai. A teszt és az éles fióknak külön kulcsa van.",
-                "company": "A kereskedő cégneve",
-                "seat": "A kereskedő székhelye",
-                "company_help": "A SimplePay kötelező adattovábbítási nyilatkozatába kerül, úgy, ahogy a szerződésben szerepel.",
-                "stripe_key": "Titkos kulcs (Secret key)",
-                "stripe_key_help": "A Stripe-ban: Developers → API keys.",
-                "stripe_webhook": "Értesítés aláírókulcsa (Signing secret)",
-                "stripe_webhook_help": "A Stripe-ban: Developers → Webhooks, a lenti címmel létrehozott végpontnál. whsec_ kezdetű.",
-                "notify_url": "Értesítési cím",
-                "notify_help": {
-                    "simplepay": "Ezt a SimplePay kereskedői felületén kell megadni: Technikai adatok → IPN URL.",
-                    "stripe": "A Stripe-ban ezzel a címmel hozz létre végpontot, ezekkel az eseményekkel: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded."
-                },
-                "barion_notify": "Az értesítési címet a Barion magától megkapja, azt nem kell beállítani. A bolt jóváhagyásához a Barion a logóját is kéri az oldalra (pl. a láblécbe): ezt a Barion oldaláról töltsd le."
-            },
             "packeta": {
                 "title": "Packeta",
                 "key": "API-kulcs",
@@ -2983,7 +3069,32 @@
                 "sender": "Feladó jelölése",
                 "sender_help": "Ha a Packetánál több feladód van, a webshopé (pl. sajatbolt.hu). Egyébként maradhat üresen."
             },
-            "point_help": "A vevő a szolgáltató térképén választ csomagpontot; a térkép csak ennél a módnál töltődik be. A Foxpost csak Magyarországra szállít."
+            "point_help": "A vevő a szolgáltató térképén választ csomagpontot; a térkép csak ennél a módnál töltődik be. A Foxpost csak Magyarországra szállít.",
+            "min_weight": "Ettől a súlytól (g)",
+            "max_weight": "Eddig a súlyig (g)",
+            "weight_help": "A kosár súlya a termékeknél megadott súlyokból adódik össze; ahol nincs megadva, az 0 grammnak számít. Eltérő díjhoz vegyél fel több szállítási módot, külön súlyhatárral.",
+            "carrier": "Futárszolgálat (csomagkövetéshez)",
+            "carriers": {
+                "gls": "GLS",
+                "foxpost": "Foxpost",
+                "packeta": "Packeta",
+                "mpl": "MPL (Magyar Posta)",
+                "dpd": "DPD",
+                "sameday": "Sameday",
+                "dhl": "DHL",
+                "ups": "UPS",
+                "fedex": "FedEx",
+                "other": "Másik, saját címmel"
+            },
+            "tracking_url": "A csomagkövetés címe",
+            "tracking_url_help": "A {code} helyére kerül a csomagszám.",
+            "online": {
+                "no_currency": "Ez a szolgáltató nem fogadja el a bolt pénznemét ({currency}).",
+                "no_fee": "Online fizetésért a vevőtől nem kérhető külön díj.",
+                "not_ready": "Előbb add meg az adatait az Online fizetés oldalon.",
+                "settings": "Online fizetés beállításai",
+                "is_test": "Teszt üzemmódban van: valódi pénz nem mozog."
+            }
         },
         "no_withdrawal": "Nem lehet elállni a vásárlásától (egyedi vagy higiéniai termék)",
         "withdrawals": {
@@ -3105,7 +3216,8 @@
                 "once_per_email": "Egy e-mail-címmel csak egyszer",
                 "categories": "Csak ezekre a kategóriákra",
                 "note": "Megjegyzés (csak nektek)",
-                "enabled": "Bekapcsolva"
+                "enabled": "Bekapcsolva",
+                "not_on_sale": "Akciós termékre nem érvényes"
             },
             "always": "Időkorlát nélkül"
         },
@@ -3139,7 +3251,14 @@
             "no_address": "A vevő a rendelés után, a saját linkjén látja.",
             "no_builder": "A sablonokhoz a Builder modul és fejlesztői jog kell.",
             "styles": "A gombok és mezők a Design → Elemstílusok Gomb, Űrlap – mező és Űrlap – címke beállítását követik."
-        }
+        },
+        "look": "Választó",
+        "looks": {
+            "list": "Lenyíló lista",
+            "buttons": "Gombok",
+            "swatches": "Színminták"
+        },
+        "color": "Szín"
     },
     "leads": {
         "title": "Lead-források",
@@ -3273,5 +3392,317 @@
         "over_text": "Lépj be újra egy másik lapon, aztán itt folytathatod: amit ezen a lapon szerkesztettél, megvan.",
         "login": "Belépés új lapon",
         "resume": "Beléptem, folytatom"
+    },
+    "payments": {
+        "title": "Online fizetés",
+        "description": "A fizetési szolgáltatóknál lévő fiókjaid. Ezekkel fizetnek a boltban, az űrlapokon és a foglalásnál. A kártyaadat a szolgáltató oldalán marad, ide nem kerül.",
+        "off_note": "Kikapcsoláskor a mentett kulcsa törlődik.",
+        "currencies": "Pénznemek: {list}",
+        "gateways": {
+            "barion": "Barion",
+            "simplepay": "SimplePay (OTP)",
+            "stripe": "Stripe"
+        },
+        "test": "Teszt üzemmód (valódi pénz nem mozog)",
+        "test_help": "Próbáld végig egy rendeléssel, és csak utána vedd ki a pipát, az éles kulccsal együtt.",
+        "stripe_test": "Hogy teszt vagy éles, azt a kulcs dönti el: az sk_test_ kezdetű tesztel, az sk_live_ kezdetű éles.",
+        "saved": "Megadva. Csak akkor írj ide, ha cserélni akarod.",
+        "payee": "A Barion-tárca e-mail-címe",
+        "payee_help": "Ide érkezik a pénz. A teszt és az éles tárca címe eltérhet.",
+        "barion_key": "Titkos kulcs (POSKey)",
+        "barion_key_help": "A Barionban: Boltjaim → a bolt részletei. A teszt (test.barion.com) és az éles boltnak külön kulcsa van.",
+        "merchant": "Kereskedői azonosító (MERCHANT)",
+        "simplepay_key": "Titkos kulcs (SECRET_KEY)",
+        "simplepay_key_help": "A SimplePay kereskedői felületén: a fiók Technikai adatai. A teszt és az éles fióknak külön kulcsa van.",
+        "company": "A kereskedő cégneve",
+        "seat": "A kereskedő székhelye",
+        "company_help": "A SimplePay kötelező adattovábbítási nyilatkozatába kerül, úgy, ahogy a szerződésben szerepel.",
+        "stripe_key": "Titkos kulcs (Secret key)",
+        "stripe_key_help": "A Stripe-ban: Developers → API keys.",
+        "stripe_webhook": "Értesítés aláírókulcsa (Signing secret)",
+        "stripe_webhook_help": "A Stripe-ban: Developers → Webhooks, a lenti címmel létrehozott végpontnál. whsec_ kezdetű.",
+        "notify_url": "Értesítési cím",
+        "notify_help": {
+            "simplepay": "Ezt a SimplePay kereskedői felületén kell megadni: Technikai adatok → IPN URL.",
+            "stripe": "A Stripe-ban ezzel a címmel hozz létre végpontot, ezekkel az eseményekkel: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded."
+        },
+        "barion_notify": "Az értesítési címet a Barion magától megkapja, azt nem kell beállítani. A bolt jóváhagyásához a Barion a logóját is kéri az oldalra (pl. a láblécbe): ezt a Barion oldaláról töltsd le.",
+        "list": {
+            "title": "Online fizetés",
+            "test": "teszt",
+            "statuses": {
+                "started": "Elindítva",
+                "processing": "Feldolgozás alatt",
+                "paid": "Sikeres",
+                "failed": "Sikertelen",
+                "cancelled": "Megszakítva",
+                "expired": "Lejárt vagy el sem indult",
+                "authorized": "Jóváhagyva, lezárásra vár"
+            },
+            "transaction": "Tranzakció: {id}",
+            "refunded": "Visszatérítve: {amount}",
+            "check": "Állapot lekérdezése",
+            "refund": "Visszatérítés",
+            "amount": "Összeg ({currency})",
+            "confirm": "{amount} visszakerül a vevőhöz arra a kártyára vagy számlára, amellyel fizetett, és levelet kap róla. Ez nem vonható vissza.",
+            "mismatch": "Eltérő összeg vagy pénznem érkezett: ellenőrizd a szolgáltató felületén.",
+            "help_order": "A készletet nem változtatja: ha a termék is visszajön, a rendelést is töröld."
+        },
+        "statuses": {
+            "pending": "Fizetésre vár",
+            "paid": "Kifizetve",
+            "refunded": "Visszatérítve"
+        }
+    },
+    "events": {
+        "panel": {
+            "title": "Program táblázatból",
+            "help": "CSV-fájl, akár Excelből mentve. Az oszlopok neveit a letöltött táblázat mutatja.",
+            "export": "Letöltés",
+            "import": "Beolvasás…",
+            "replace": "A mostani program helyére",
+            "done": "{count} tétel beolvasva.",
+            "unknown": "Nem található előadó: {names}. Vedd fel őket az Előadók között, majd válaszd ki a tételnél.",
+            "lost_title": "Beolvasod a fájlt?",
+            "lost_text": "A beolvasás menti a programot és újratölti az oldalt: ami a szerkesztőben még nincs mentve, elvész.",
+            "failed": "A beolvasás nem sikerült.",
+            "feed": "Feliratkozható naptár az összes eseménnyel"
+        }
+    },
+    "booking": {
+        "off": "Kikapcsolva",
+        "up": "Feljebb",
+        "down": "Lejjebb",
+        "edit": "Szerkesztés",
+        "name": "Név",
+        "email": "E-mail-cím",
+        "phone": "Telefonszám",
+        "note": "Megjegyzés",
+        "price": "Ár",
+        "people": "Hány fő",
+        "service": "Szolgáltatás",
+        "staff": "Munkatárs",
+        "location": "Helyszín",
+        "when": "Időpont",
+        "customer": "Vendég",
+        "closed": "Zárva",
+        "from": "ettől",
+        "to": "eddig",
+        "add_part": "Még egy időszak",
+        "remove_part": "Időszak törlése",
+        "days": {
+            "mon": "Hétfő",
+            "tue": "Kedd",
+            "wed": "Szerda",
+            "thu": "Csütörtök",
+            "fri": "Péntek",
+            "sat": "Szombat",
+            "sun": "Vasárnap"
+        },
+        "statuses": {
+            "pending": "Válaszra vár",
+            "unpaid": "Fizetésre vár",
+            "confirmed": "Visszaigazolva",
+            "completed": "Lezajlott",
+            "cancelled": "Lemondva"
+        },
+        "views": {
+            "upcoming": "Közelgő",
+            "pending": "Válaszra vár",
+            "past": "Korábbi",
+            "cancelled": "Lemondott",
+            "all": "Mind"
+        },
+        "kinds": {
+            "time": "Időpont",
+            "days": "Egész napok",
+            "group": "Csoportos alkalom",
+            "queue": "Sorszám",
+            "request": "Ajánlatkérés"
+        },
+        "kinds_help": {
+            "time": "Egy vendég egy időpontra foglal, például hajvágás vagy konzultáció. A szabad időpontokat a nyitvatartásból és a foglalásokból számoljuk.",
+            "days": "A vendég első és utolsó napot választ, például kölcsönzésnél vagy szállásnál.",
+            "group": "Meghirdetett időpontok adott létszámra, például jógaóra vagy tanfolyam. Az időpontokat mentés után az „Időpontok” gombbal veheted fel.",
+            "queue": "A vendég egy napra kap sorszámot, pontos időpont nélkül.",
+            "request": "Nincs időpont: a vendég leírja, mire van szüksége, te pedig válaszolsz."
+        },
+        "payments": {
+            "none": "Nincs online fizetés",
+            "full": "A teljes összeg előre",
+            "percent": "Előleg, százalékban",
+            "fixed": "Előleg, fix összeg"
+        },
+        "letters": {
+            "received": "Megérkezett a kérés (jóváhagyásra vár)",
+            "confirmed": "Visszaigazolás",
+            "cancelled": "Lemondás vagy elutasítás",
+            "completed": "Köszönő levél az időpont után",
+            "reminder": "Emlékeztető az időpont előtt"
+        },
+        "waits": {
+            "title": "Várólista",
+            "help": "Ha a napon felszabadul egy időpont, sorban kapnak levelet, két óra különbséggel.",
+            "told": "Értesítve"
+        },
+        "list": {
+            "title": "Foglalások",
+            "description": "A webhelyről érkezett és a kézzel felvett foglalások.",
+            "empty": "Itt most nincs foglalás.",
+            "search": "Név, e-mail, telefon vagy szám…",
+            "all_services": "Minden szolgáltatás",
+            "all_staff": "Minden munkatárs",
+            "export": "Letöltés (CSV)",
+            "new": "Új foglalás",
+            "new_help": "Telefonos vagy személyes foglaláshoz. A nyitvatartáson kívül is felveheted, de két foglalás nem eshet egybe.",
+            "start": "Kezdés",
+            "units": "Hány egység",
+            "days": "Hány nap",
+            "tell": "Kapjon visszaigazoló levelet",
+            "series": "heti ismétlés része",
+            "paid": "Befizetve: {amount}",
+            "due": "Előre fizetendő: {amount}",
+            "lead": "Honnan jött",
+            "accept": "Elfogadás",
+            "accept_request": "Megválaszoltam",
+            "decline": "Elutasítás",
+            "cancel": "Lemondás",
+            "cancel_sure": "Lemondás elküldése",
+            "complete": "Lezárás",
+            "move": "Áthelyezés",
+            "move_sure": "Áthelyezés",
+            "new_time": "Új időpont",
+            "message": "Üzenet a vendégnek",
+            "message_help": "A lemondásról szóló levélbe kerül.",
+            "no_email": "Nincs e-mail-címe, ezért levelet nem kap.",
+            "refund_help": "A befizetett összeg nem jár vissza magától: lent, a fizetésnél indíthatod a visszatérítést.",
+            "refund_note": "A visszatérítés nem mondja le a foglalást.",
+            "admin_note": "Belső jegyzet",
+            "admin_note_help": "Csak itt látszik, a vendég nem kapja meg.",
+            "page": "A vendég oldala",
+            "delete_title": "Foglalás törlése",
+            "delete_text": "A(z) {number} foglalás végleg törlődik, levél nem megy róla. Ha a vendégnek is tudnia kell róla, inkább mondd le."
+        },
+        "services": {
+            "title": "Szolgáltatások",
+            "description": "Amit a vendégek lefoglalhatnak. A sorrend a webhelyen is ez.",
+            "new": "Új szolgáltatás",
+            "edit": "Szolgáltatás szerkesztése",
+            "empty": "Még nincs szolgáltatás. Vedd fel az elsőt, és a foglalás máris működik a nyitvatartásod szerint.",
+            "delete_title": "Szolgáltatás törlése",
+            "delete_text": "„{name}” törlődik. A meglévő foglalások megmaradnak. Ha csak szüneteltetnéd, inkább kapcsold ki.",
+            "kind": "Fajta",
+            "text": "Rövid leírás",
+            "minutes": "Időtartam (perc)",
+            "step": "Kezdési időpontok",
+            "every": "{count} percenként",
+            "bands": "Egymás után, a hossza szerint",
+            "units_min": "Legkevesebb egység",
+            "units_max": "Legtöbb egység",
+            "units_help": "Ha több mint 1, a vendég választhat hosszt, pl. 1–4 óra.",
+            "days_min": "Legkevesebb nap",
+            "days_max": "Legtöbb nap",
+            "buffer_before": "Szünet előtte (perc)",
+            "buffer_after": "Szünet utána (perc)",
+            "numbers": "Sorszámok naponta",
+            "capacity": "Férőhely",
+            "notice": "Legkésőbb hány órával előtte",
+            "horizon": "Hány napra előre",
+            "weeks": "Heti ismétlés, legfeljebb",
+            "weeks_help": "Ha több mint 1, a vendég egyszerre több hétre is lefoglalhatja ugyanazt az időpontot.",
+            "price_time": "Ár egységenként ({currency})",
+            "price_days": "Ár naponta ({currency})",
+            "price_group": "Ár fejenként ({currency})",
+            "price_queue": "Ár ({currency})",
+            "price_request": "Irányár ({currency})",
+            "price_help": "Amit a vendég fizet, adóval együtt. Üresen nem írunk árat.",
+            "payment": "Fizetés foglaláskor",
+            "no_provider": "Ehhez az Integrációk → Online fizetés oldalon kell szolgáltatót beállítani.",
+            "deposit_percent": "Előleg (%)",
+            "deposit_fixed": "Előleg ({currency})",
+            "approval": "Jóvá kell hagynom",
+            "holds": "A kérés addig is foglalja az időpontot",
+            "own_hours": "Csak bizonyos napokon vagy órákban",
+            "some_staff": "Csak bizonyos munkatársaknál",
+            "some_locations": "Csak bizonyos helyszíneken",
+            "color": "Jelölőszín",
+            "enabled": "Foglalható"
+        },
+        "sessions": {
+            "title": "{name}: időpontok",
+            "button": "Időpontok",
+            "help": "Egy sorozatot is felvehetsz: ugyanaz az időpont minden héten.",
+            "start": "Első időpont",
+            "weeks": "Hány héten át",
+            "add": "Hozzáadás",
+            "empty": "Nincs közelgő időpont.",
+            "none": "Nincs közelgő időpontja, ezért nem foglalható.",
+            "cancel": "Lemondás",
+            "cancel_title": "Időpont lemondása",
+            "cancel_text": "{when}: {count} hely foglalt. Minden jelentkező levelet kap a lemondásról.",
+            "delete_text": "{when}: még senki nem foglalt, az időpont törlődik."
+        },
+        "settings": {
+            "title": "Foglalási beállítások",
+            "description": "Nyitvatartás, munkatársak, helyszínek, szabadnapok, levelek és szabályok.",
+            "open": "A foglalási oldal",
+            "tabs": {
+                "hours": "Nyitvatartás",
+                "staff": "Munkatársak",
+                "locations": "Helyszínek",
+                "days-off": "Szabadnapok",
+                "letters": "Levelek",
+                "rules": "Szabályok",
+                "calendar": "Naptár"
+            },
+            "hours_help": "Ekkor lehet foglalni, hacsak egy helyszínnek, munkatársnak vagy szolgáltatásnak nincs saját ideje.",
+            "staff_help": "Ha nincs munkatárs, egyszerre egy foglalás lehet. Munkatársakkal mindenkinek saját naptára van.",
+            "role": "Beosztás",
+            "staff_email_help": "Ide is megy értesítés a saját foglalásairól.",
+            "works_at": "Hol dolgozik (ha egyik sincs bejelölve: mindenhol)",
+            "own_hours": "Saját időbeosztás",
+            "bookable": "Foglalható",
+            "add_staff": "Új munkatárs",
+            "locations_help": "Csak akkor kell, ha több helyen fogadtok vendéget: ilyenkor a vendég helyszínt is választ.",
+            "address": "Cím",
+            "add_location": "Új helyszín",
+            "days_off_help": "Ünnep, szabadság, rendezvény: ezeken a napokon nem lehet foglalni.",
+            "first": "Első nap",
+            "last": "Utolsó nap",
+            "reason": "Megnevezés",
+            "reason_help": "A nyitvatartásnál a látogatók is látják, ha mindenkire vonatkozik.",
+            "everybody": "Mindenki",
+            "everywhere": "Minden helyszín",
+            "add_day_off": "Új szabadnap",
+            "letters_help": "Üresen hagyva a halványan látható szöveg megy ki. A részletek és a gomb magától a levél aljára kerül. Használható:",
+            "subject": "Tárgy",
+            "body": "Szöveg",
+            "notify": "Értesítések címe",
+            "notify_help": "Üresen: {email}",
+            "phone": "Telefonszám",
+            "phones": {
+                "hidden": "Nem kérjük",
+                "optional": "Megadható",
+                "required": "Kötelező"
+            },
+            "cancel_hours": "Lemondás, áthelyezés eddig (óra)",
+            "cancel_help": "Ennyivel a kezdés előtt még módosíthatja a vendég. 0: a kezdésig.",
+            "reminder_hours": "Emlékeztető levél (óra)",
+            "reminder_help": "Ennyivel a kezdés előtt megy ki. 0: nincs emlékeztető.",
+            "currency": "Pénznem",
+            "pay_minutes": "Fizetésre adott idő (perc)",
+            "pay_help": "Ha addig nem fizet, az időpont felszabadul.",
+            "gateways": "Online fizetés",
+            "gateways_help": "Ha egyik sincs bejelölve, mindegyik beállított szolgáltató választható. Számlát a foglalásról a rendszer nem készít.",
+            "not_ready": "nincs beállítva",
+            "choose_staff": "A vendég választhat munkatársat",
+            "wait": "Várólista a betelt napokra",
+            "feed": "Naptárcím",
+            "feed_help": "Ezzel a titkos címmel a foglalások megjelennek a Google, az Apple vagy az Outlook naptárban. Aki ismeri a címet, látja a vendégek nevét és telefonszámát, ezért csak munkatársnak add oda.",
+            "feed_create": "Naptárcím készítése",
+            "feed_new": "Új cím",
+            "feed_remove": "Kikapcsolás",
+            "feed_sure": "A mostani cím azonnal megszűnik: minden naptárban, amely ezt használja, leáll a frissítés."
+        }
     }
 }

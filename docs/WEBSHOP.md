@@ -48,6 +48,7 @@ Döntések (2026-12-19, D-109). A Webshop kikapcsolható **modul** (`app/Shop`, 
 - Ha egy kupon miatt a végösszeg 0 Ft, a rendelés azonnal fizetett, a szolgáltatóhoz nem megy kérés.
 - Törölt rendelésre utólag érkező pénznél nem készül magától számla: a bolt levelet kap, és ő dönt.
 - A kulcsok titkosított beállítások. Minden szolgáltatónak van teszt üzemmódja.
+- A kulcsok helye az **Integrációk → Online fizetés** (D-147), mert az űrlap és a foglalás is ezeket használja; a Szállítás és fizetés oldalon csak az választható ki, mivel lehet a boltban fizetni.
 
 ### Vevői fiók
 - A vevő **nem** admin-felhasználó: külön tábla, külön belépés, külön süti; az adminba semmilyen módon nem léphet át. Ugyanazok a belépési korlátok védik, mint az admint (D-108).
@@ -176,6 +177,13 @@ Döntések (2026-12-19, D-109). A Webshop kikapcsolható **modul** (`app/Shop`, 
 - **Kupon:** Webshop → Kuponok (jog: `shop.products`). Százalékos, fix összegű (bruttó) vagy ingyenes szállítás; legkisebb kosárérték, felhasználási korlát, e-mail-címenként egyszer, kezdet és vége, termékkategóriára szűkítés (az alkategóriák is). A vevő a kosárban váltja be (Enterrel is); hibás kódra óránként 20 próbálkozás. A kedvezmény **ÁFA-kulcsonként külön sorba** kerül (a termékek arányában), pozitív összeggel, `discount` fajtával: a végösszeg, az ÁFA-összesítő, a számla (negatív tétel) és a levél ebből számol. Barionnál kuponos rendelésnél egy tétel megy (a rendelés), mert a negatív tételt ott nem használjuk. Az ingyenes szállítás határánál a kedvezmény utáni összeg számít. A törölt rendelés visszaadja a felhasználást. Ha a kupon a pénztárban már nem használható (elfogyott, ezzel a címmel már beváltották), az összegzés leveszi és kiírja.
 - **CSV-import és -export:** Webshop → Import és export. Az export a WooCommerce exportjának oszlopait adja (bruttó árakkal, kategóriaúttal, képcímekkel, változatokkal); az import ezt és a WooCommerce saját fájlját is olvassa, angol vagy magyar oszlopnevekkel (a magyar nevek a WooCommerce hivatalos fordításából), vesszővel, pontosvesszővel vagy tabbal, UTF-8 vagy Windows-1250 kódolással. A cikkszám (vagy a mi azonosítónk) alapján a meglévő termék frissül, a többi új lesz; a kategóriák hiányzó szintjei létrejönnek. A sorban fut, 25 másodperces darabokban; az oldal mutatja az állását és a kimaradt sorokat. A képeket termékenként külön feladat tölti le (`Core\Http\RemoteFile`: csak nyilvános címről, a szerver saját hálózata, átirányítással sem, legfeljebb 20 MB), a Médiatár feltöltési ellenőrzésein át (`MediaLibrary::import`); az azonos kép nem tárolódik kétszer. Nem jön át: fordítás, vevő, rendelés, csoportos és külső termék; a letölthető termék szolgáltatásként jön, a fájlját kézzel kell hozzáadni.
 - **Elhagyott kosár:** Bolt beállításai → „Elhagyott kosár emlékeztető” (alapból ki). Ha be van kapcsolva, a pénztárban egy nem bejelölt jelölőnégyzettel kérheti a vevő; csak neki megy, egyszer, 24 órával a kosár utolsó módosítása után (7 napnál régebbi kosárnak nem). A levélben a kosár tartalma, egy link, amely bármely böngészőben visszahozza a kosarat, és leiratkozás (`List-Unsubscribe` fejléccel is). A cím a titkosított pénztáradatok között van; a kosár 30 nap után törlődik, a GDPR-törlés is viszi.
+
+**Kiegészítések (2026-12-25, D-146):**
+- **Csomagkövetés:** a szállítási módnál kiválasztott futárszolgálat oldalára visz a rendelés oldalán és a levélben is; „egyéb” futárnál saját cím adható meg `{code}` helyőrzővel. Több csomagszám is beírható. A címeket a futárok bármikor megváltoztathatják (`Shipping\Tracking::CARRIERS`).
+- **Változatok kinézete:** lista, gombok vagy színminta (szín vagy kép), tulajdonságonként. A termékoldalon látszik; szkript nélkül a lista marad.
+- **Súlyhatár:** szállítási módonként legkisebb és legnagyobb súly. A súly nélküli termék 0 gramm.
+- **Kupon:** „Akciós termékre nem érvényes” jelölő.
+- **Számla kifizetése:** az utólag fizetett rendelés (utánvét, átutalás) számláját a rendszer a számlázóban is fizetettre állítja; ha nem sikerül, a rendelésnél látszik és megismételhető.
 
 Az M15.3 végén már működő bolt van (utánvéttel és átutalással, belföldre). Az elállási funkció miatt **éles bolt leghamarabb az M15.4 után** indulhat.
 

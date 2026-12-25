@@ -1,5 +1,25 @@
-export type ShopValue = { id: string; name: string };
-export type ShopOption = { id: string; name: string; values: ShopValue[] };
+export type ShopValue = {
+    id: string;
+    name: string;
+    /** Of its swatch: a colour, or a picture from the library. */
+    color: string | null;
+    image: string | null;
+};
+export const LOOKS = ['list', 'buttons', 'swatches'] as const;
+export type ShopOption = {
+    id: string;
+    name: string;
+    /** How it is chosen on the product's page. */
+    look: (typeof LOOKS)[number];
+    values: ShopValue[];
+};
+
+export const newValue = (name: string): ShopValue => ({
+    id: shortId(),
+    name,
+    color: null,
+    image: null,
+});
 export type ShopVariant = {
     /** Null until it is saved. */
     id: string | null;

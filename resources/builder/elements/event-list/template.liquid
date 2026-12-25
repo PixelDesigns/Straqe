@@ -1,0 +1,7 @@
+<{{ tag }}{{ attrs }} data-cms-events data-layout="{{ s.layout }}"
+{%- if s.layout == "cards" %} data-columns="{{ s.columns }}"{% endif -%}
+{%- if s.layout != "month" and s.limit != "all" %} data-limit="{{ s.limit }}"{% if s.more %} data-more{% endif %}{% endif -%}
+{%- unless s.pictures %} data-faceless{% endunless -%}
+{%- unless s.summary %} data-short{% endunless -%}
+{%- if s.accent != "" %} style="--ev-accent:{{ s.accent }}"{% endif -%}
+>{{ s.list }}</{{ tag }}>

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Forms\Models;
 
 use App\Core\Leads\LeadSources;
+use App\Core\Payments\Payments;
+use App\Forms\FormPayments;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -22,6 +24,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $page
  * @property string|null $locale the language of the page it was sent from
  * @property string|null $newsletter pending, ok or "error|message" (D-086)
+ * @property string|null $pay_token of the visitor's page (FormPayments)
+ * @property string|null $pay_gateway
+ * @property int|null $pay_amount
+ * @property string|null $pay_currency
+ * @property string|null $pay_status pending, paid or refunded; null: nothing to pay
+ * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $read_at
  * @property bool $starred
  * @property CarbonImmutable $created_at
@@ -53,12 +61,15 @@ class Submission extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['data' => 'array', 'starred' => 'boolean', 'read_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime'];
+        return ['data' => 'array', 'starred' => 'boolean', 'read_at' => 'immutable_datetime', 'paid_at' => 'immutable_datetime', 'pay_amount' => 'integer', 'created_at' => 'immutable_datetime'];
     }
 
     protected static function booted(): void
     {
-        // Where it came from goes with it.
-        static::deleted(fn (self $submission) => app(LeadSources::class)->forget('form', [$submission->id]));
+        // Where it came from and its payments go with it.
+        static::deleted(function (self $submission): void {
+            app(LeadSources::class)->forget('form', [$submission->id]);
+            app(Payments::class)->forget(FormPayments::TYPE, [$submission->id]);
+        });
     }
 }

@@ -312,6 +312,108 @@ export const mockups: Record<string, MockupShape[]> = {
         dot(34, 18, 2.4, STRONG),
     ],
 
+    'booking-form.layout.list': [4, 14, 24].flatMap((y) => [
+        box(5, y, 38, 8, SOFT + 0.06, 1.5),
+        line(9, y + 3.2, 18, STRONG),
+    ]),
+    'booking-form.layout.cards': [4, 26].flatMap((x) =>
+        [4, 19].flatMap((y) => [
+            box(x, y, 18, 12, SOFT + 0.06, 1.5),
+            line(x + 3, y + 3.5, 9, STRONG),
+            line(x + 3, y + 7, 11),
+        ]),
+    ),
+    'booking-form.layout.side': [
+        ...[4, 14, 24].map((y) => box(3, y, 26, 8, SOFT + 0.06, 1.5)),
+        box(32, 4, 13, 20, MID, 1.5),
+        line(34, 8, 8, STRONG),
+        line(34, 13, 9, STRONG),
+    ],
+    'booking-form.layout.rail': [
+        ...[6, 14, 22].flatMap((y) => [
+            dot(5, y, 1.5, STRONG),
+            line(8, y - 0.8, 7),
+        ]),
+        box(17, 4, 1, 28, MID, 0.5),
+        ...[4, 14, 24].map((y) => box(21, y, 24, 8, SOFT + 0.06, 1.5)),
+    ],
+    'event-program.layout.vertical': [5, 14.5, 24].flatMap((y) => [
+        line(4, y + 1, 7),
+        dot(15, y + 2, 1.8, STRONG),
+        box(20, y, 24, 7, SOFT + 0.06, 1.5),
+        line(22, y + 2.7, 14),
+    ]),
+    'event-program.layout.alternating': [
+        box(23.4, 3, 1.2, 30, SOFT + 0.06, 0.6),
+        ...[4, 14.5, 25].flatMap((y, index) => [
+            dot(24, y + 3, 1.8, STRONG),
+            box(index % 2 ? 29 : 3, y, 16, 7, MID, 1.5),
+        ]),
+    ],
+    'event-program.layout.carousel': [
+        ...[-7, 9, 25, 41].flatMap((x) => [
+            box(x, 6, 14, 19, SOFT + 0.06, 1.5),
+            line(x + 2, 9, 7, STRONG),
+            line(x + 2, 13, 10),
+        ]),
+        dot(21, 30, 1.6, STRONG),
+        dot(27, 30, 1.6, STRONG),
+    ],
+    'event-program.layout.grid': [
+        ...[3, 17.5, 32].map((x) => line(x, 4, 9, STRONG)),
+        box(3, 8, 42, 4, SOFT + 0.06, 1),
+        box(3, 14, 13, 18, MID, 1.5),
+        box(17.5, 14, 13, 8, MID, 1.5),
+        box(17.5, 24, 13, 8, MID, 1.5),
+        box(32, 14, 13, 13, MID, 1.5),
+    ],
+    'event-program.layout.steps': [
+        box(8, 11.4, 32, 1.2, SOFT + 0.06, 0.6),
+        ...[8, 24, 40].flatMap((x) => [
+            dot(x, 12, 3.6, STRONG),
+            line(x - 5, 19, 10),
+            line(x - 5, 23, 10, SOFT + 0.06),
+        ]),
+    ],
+    'event-program.layout.cards': [3, 25].flatMap((x) =>
+        [3, 19].flatMap((y) => [
+            box(x, y, 20, 14, SOFT + 0.06, 1.5),
+            box(x + 2.5, y + 2.5, 4, 4, STRONG, 1),
+            line(x + 2.5, y + 9, 12),
+        ]),
+    ),
+    'event-list.layout.rows': [4, 14, 24].flatMap((y) => [
+        box(3, y, 7, 8, STRONG, 1.5),
+        line(14, y + 1.5, 18),
+        line(14, y + 5, 12, SOFT + 0.06),
+        box(36, y, 9, 8, MID, 1.5),
+    ]),
+    'event-list.layout.cards': [3, 17.5, 32].flatMap((x) => [
+        box(x, 5, 13, 26, SOFT + 0.06, 1.5),
+        box(x, 5, 13, 10, MID, 1.5),
+        line(x + 2, 18, 8, STRONG),
+        line(x + 2, 22, 6),
+    ]),
+    'event-list.layout.compact': [6, 13, 20, 27].flatMap((y) => [
+        line(4, y, 22, STRONG),
+        line(32, y, 12),
+    ]),
+    'event-list.layout.month': [
+        line(4, 4, 14, STRONG),
+        ...[0, 1, 2].flatMap((row) =>
+            [0, 1, 2, 3, 4].map((column) =>
+                box(
+                    4 + column * 8.2,
+                    9 + row * 8,
+                    7.2,
+                    7,
+                    (row * 5 + column) % 6 === 2 ? STRONG : SOFT + 0.06,
+                    1,
+                ),
+            ),
+        ),
+    ],
+
     'content-slides.layout.slide-overlay': [
         box(3, 5, 42, 26, MID, 2),
         box(6, 13, 17, 14, 1, 1.5),

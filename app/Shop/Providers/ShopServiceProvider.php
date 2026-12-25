@@ -19,6 +19,8 @@ use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
+use App\Core\Payments\Gateways;
+use App\Core\Payments\Payments;
 use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
@@ -32,7 +34,6 @@ use App\Shop\Custom\Upload;
 use App\Shop\Customers\CustomerData;
 use App\Shop\Customers\CustomerService;
 use App\Shop\Downloads\Downloads;
-use App\Shop\Http\Controllers\PaymentController;
 use App\Shop\Import\ProductImport;
 use App\Shop\Import\ShopImport;
 use App\Shop\Invoicing\Invoicers;
@@ -40,9 +41,8 @@ use App\Shop\Invoicing\Invoices;
 use App\Shop\Invoicing\InvoicingSettings;
 use App\Shop\Orders\OrderChanged;
 use App\Shop\Orders\OrderData;
+use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrdersCard;
-use App\Shop\Payments\Gateways;
-use App\Shop\Payments\Payments;
 use App\Shop\Products\ProductForm;
 use App\Shop\Products\ProductService;
 use App\Shop\Shipping\PickupPoints;
@@ -122,6 +122,7 @@ class ShopServiceProvider extends ServiceProvider
                 ...array_map(fn (string $carrier): array => Disclosures::item('service', 'pickup', $carrier === 'gls' ? 'GLS' : ucfirst($carrier), 'action'), $carriers),
             ];
         }));
+        $this->callAfterResolving(Payments::class, fn (Payments $payments) => $payments->register(OrderPayments::TYPE, fn (): OrderPayments => $this->app->make(OrderPayments::class)));
         $this->app->make(PersonalData::class)->register('orders', fn (): OrderData => $this->app->make(OrderData::class));
         $this->app->make(PersonalData::class)->register('customers', fn (): CustomerData => $this->app->make(CustomerData::class));
         Event::listen(function (MaintenanceRan $event): void {
@@ -140,7 +141,7 @@ class ShopServiceProvider extends ServiceProvider
             $this->app->make(Invoices::class)->changed($event);
         });
         Event::listen(function (MinutePassed $event): void {
-            $this->app->make(Payments::class)->sweep();
+            $this->app->make(OrderPayments::class)->sweep();
             $this->app->make(ProductService::class)->turnSales();
             $this->app->make(Reminders::class)->send();
         });
@@ -155,7 +156,7 @@ class ShopServiceProvider extends ServiceProvider
             fn (array $entries): array => $this->app->make(ProductForm::class)->columns($entries),
         );
         $extensions->addMediaReferences(fn (Entry $entry): array => $entry->type === ProductService::TYPE
-            ? ['variants' => array_values(array_filter(ProductService::of($entry)?->variants->pluck('media_id')->all() ?? [])), 'downloads' => array_column(ProductService::of($entry)->downloads ?? [], 'media')]
+            ? ['variants' => ProductService::pictures(ProductService::of($entry)), 'downloads' => array_column(ProductService::of($entry)->downloads ?? [], 'media')]
             : []);
 
         // The public side (M15.2): the builder's elements, the built-in looks, search engines, the API.
@@ -184,8 +185,6 @@ class ShopServiceProvider extends ServiceProvider
         Route::bind('product', fn (string $id): Entry => Entry::query()->withoutGlobalScope(Entry::SAVED)->where('type', ProductService::TYPE)->findOrFail($id));
 
         if (! $this->app->routesAreCached()) {
-            // From the servers of the payment providers: no session, no CSRF token (PaymentController::notify).
-            Route::post('fizetes-ertesites/{gateway}', [PaymentController::class, 'notify'])->whereIn('gateway', array_keys(Gateways::ALL))->name(Payments::NOTIFY_ROUTE);
             Route::middleware('web')->prefix(config()->string('cms.admin_path'))->group(base_path('routes/shop.php'));
         }
     }

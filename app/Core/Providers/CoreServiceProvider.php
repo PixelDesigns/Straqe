@@ -13,6 +13,7 @@ use App\Core\Backup\Restored;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
 use App\Core\Http\Controllers\BackupController;
+use App\Core\Http\Controllers\PaymentController;
 use App\Core\Install\EnvironmentFile;
 use App\Core\Install\Installation;
 use App\Core\Install\InstallCode;
@@ -24,6 +25,8 @@ use App\Core\Models\User;
 use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\ModuleState;
 use App\Core\Navigation\Navigation;
+use App\Core\Payments\Gateways;
+use App\Core\Payments\Payments;
 use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\ErasureLedger;
 use App\Core\Privacy\PersonalData;
@@ -35,6 +38,7 @@ use App\Core\Settings\Settings;
 use App\Core\System\Check;
 use App\Core\System\CheckStatus;
 use App\Core\System\MaintenanceRan;
+use App\Core\System\MinutePassed;
 use App\Core\System\SystemHealth;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -80,6 +84,7 @@ class CoreServiceProvider extends ServiceProvider
         Event::listen(Restored::class, fn () => $this->app->make(ErasureLedger::class)->replay(fn (string $email): array => $this->app->make(PersonalData::class)->erase($email, record: false)));
         Event::listen(MaintenanceRan::class, fn () => $this->app->make(ErasureLedger::class)->prune());
         $this->app->singleton(DashboardCards::class);
+        $this->app->singleton(Payments::class);
         $this->app->singleton(Settings::class, fn (): Settings => new Settings(
             Cache::store(config()->string('cms.settings_cache_store')),
         ));
@@ -98,6 +103,13 @@ class CoreServiceProvider extends ServiceProvider
             Route::get(config()->string('cms.admin_path').'/system/restore/{token}', [BackupController::class, 'status'])
                 ->where('token', '[A-Za-z0-9]{40}')->name('system.restore.status');
         }
+
+        // From the servers of the payment providers: no session, no CSRF token (D-147).
+        if (! $this->app->routesAreCached()) {
+            Route::post('fizetes-ertesites/{gateway}', [PaymentController::class, 'notify'])->whereIn('gateway', array_keys(Gateways::ALL))->name(Payments::NOTIFY_ROUTE);
+        }
+
+        Event::listen(fn (MinutePassed $event) => $this->app->make(Payments::class)->sweep());
 
         $this->configureDefaults();
         $this->configureProxies();
@@ -183,6 +195,9 @@ class CoreServiceProvider extends ServiceProvider
         // The social profiles (M10.3): [{network, url}], in their order.
         $settings->define('social.profiles', []);
 
+        // The accounts at the online payment providers (D-147).
+        Gateways::define($settings);
+
         $settings->define('security.session_lifetime', 120);
         $settings->define(AdminWatch::SETTING, encrypted: true, autoload: false);
         // Two years; the IP address goes after 90 days (M10.4).
@@ -258,6 +273,7 @@ class CoreServiceProvider extends ServiceProvider
         // Search engines, measuring and social (D-103).
         $navigation->section('marketing', 'site', 'marketing', 'search', 126);
         $navigation->section('integrations', 'site', 'integrations', 'plug', 135);
+        $navigation->register('site', 'payments', 'site.payments', 'card', 'settings.general', 138, section: 'integrations');
         // The system group is two submenus (D-105): the tools of looking after the site, and the developer's.
         $navigation->section('tools', 'system', 'tools', 'wrench', 205);
         $navigation->section('developer', 'system', 'developer', 'blocks', 240);

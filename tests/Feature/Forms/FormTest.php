@@ -46,7 +46,7 @@ afterEach(fn () => File::deleteDirectory(config()->string('cms.page_cache')));
 test('the form element shows the form on the page, with its fields and traps', function (): void {
     $html = $this->get($this->page->path)->assertOk()->getContent();
 
-    expect($html)->toContain('<form class="b-form-body" method="post" action="'.$this->page->path.'" data-form="'.$this->form->id.'" data-cms-lead>')
+    expect($html)->toContain('<form class="b-form-body" method="post" action="'.$this->page->path.'" data-form="'.$this->form->id.'" data-name="'.$this->form->name.'" data-cms-lead>')
         ->toContain('name="_website"')
         ->toContain('<input class="b-form-input" type="email" name="f[email]"')
         ->toContain('<option data-value="0">Ajánlat</option>')

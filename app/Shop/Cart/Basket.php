@@ -31,6 +31,12 @@ final readonly class Basket
         return array_sum(array_map(fn (Line $line): int => $line->gross, $this->lines));
     }
 
+    /** In grams; an item without a weight counts as nothing. */
+    public function weight(): int
+    {
+        return array_sum(array_map(fn (Line $line): int => $line->weight * $line->quantity, $this->lines));
+    }
+
     public function count(): int
     {
         return array_sum(array_map(fn (Line $line): int => $line->quantity, $this->lines));

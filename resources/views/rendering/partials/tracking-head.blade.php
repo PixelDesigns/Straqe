@@ -8,16 +8,19 @@
 @if ($tracking->ga4() !== '')
 @if ($tracking->mode() === 'advanced')
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $tracking->ga4() }}"></script>
-<script>gtag('js',new Date());gtag('config','{{ $tracking->ga4() }}');</script>
+<script>gtag('js',new Date());gtag('config','{{ $tracking->ga4() }}'{!! ($frame ?? false) ? ',{send_page_view:false}' : '' !!});</script>
 @else
 <script type="text/plain" data-cms-consent="statistics" data-src="https://www.googletagmanager.com/gtag/js?id={{ $tracking->ga4() }}"></script>
-<script type="text/plain" data-cms-consent="statistics">gtag('js',new Date());gtag('config','{{ $tracking->ga4() }}');</script>
+<script type="text/plain" data-cms-consent="statistics">gtag('js',new Date());gtag('config','{{ $tracking->ga4() }}'{!! ($frame ?? false) ? ',{send_page_view:false}' : '' !!});</script>
 @endif
 @endif
 @if ($tracking->pixel() !== '')
-<script type="text/plain" data-cms-consent="marketing">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('consent','grant');fbq('init','{{ $tracking->pixel() }}');fbq('track','PageView');</script>
+<script type="text/plain" data-cms-consent="marketing">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('consent','grant');fbq('init','{{ $tracking->pixel() }}');{!! ($frame ?? false) ? '' : "fbq('track','PageView');" !!}</script>
 @endif
-@if (app(\App\Core\Leads\LeadSources::class)->enabled())
+@if ($tracking->measures())
+@include('rendering.partials.tracking-events')
+@endif
+@if (! ($frame ?? false) && app(\App\Core\Leads\LeadSources::class)->enabled())
 @include('rendering.partials.lead-source')
 @endif
 @endif

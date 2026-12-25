@@ -9,6 +9,7 @@ use App\Core\Mail\QueuedMail;
 use App\Shop\Checkout\Methods;
 use App\Shop\Downloads\Downloads;
 use App\Shop\Orders\Order;
+use App\Shop\Shipping\Tracking;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
 use App\Shop\Storefront\WithdrawalPage;
@@ -33,6 +34,7 @@ class OrderMail extends QueuedMail
         return new Content(markdown: 'shop.mail-order', with: [
             'order' => $order,
             'what' => $this->what,
+            'parcels' => app(Tracking::class)->of($order),
             'amount' => $this->amount,
             'unpaid' => $this->what === 'placed' && Methods::isOnline($order->payment_key),
             'downloads' => $this->what === 'downloads' ? app(Downloads::class)->links($order) : [],

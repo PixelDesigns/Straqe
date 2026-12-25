@@ -91,9 +91,18 @@ Egy ügyféloldalhoz három dolog hiányzik még: **menü** a fejlécbe és a l�
 
 Az M6 után: telepítés a választott tárhelyre, valódi domainnel (`APP_URL`), éles e-mail-küldéssel, a gyorsítótár és a SEO ellenőrzésével (Google Search Console, megosztás-előnézet), egy-két hét figyeléssel.
 
+## 7a. Fizetés az űrlapban (D-148)
+
+- **Beállítás:** az űrlap szerkesztőjének Fizetés részében: fix összeg vagy egy számított mező értéke, pénznem, és hogy melyik szolgáltatóval lehet fizetni. A kulcsok az Integrációk → Online fizetés oldalon vannak. Kötelező e-mail mező kell hozzá.
+- **Menete:** a beküldés előbb mentődik, utána a látogató a szolgáltató oldalára kerül. Az összeget a szerver számolja ki. Kifizetettnek csak a szolgáltató lekérdezett állapota jelöli.
+- **Levelek:** az értesítő, a visszaigazoló és a hírlevél-feliratkozás csak a fizetés után megy.
+- **Sikertelen fizetés:** a beküldés „nincs kifizetve” állapotban marad, a látogató a saját oldaláról újra próbálhatja.
+- **Visszatérítés:** a beküldés oldalán, részben vagy egészben.
+- **Számla nem készül**, és a számlázó sem kap adatot.
+
 ## 8. Ami kimarad (később)
 
-Feltételes mezők (egy mező csak akkor látszik, ha …), több lépéses űrlap, számított mezők, fizetés az űrlapban, beküldések automatikus törlése (az M10 GDPR-eszközeinél), vírusellenőrzés, mega menü.
+Feltételes mezők (egy mező csak akkor látszik, ha …), több lépéses űrlap, számított mezők, beküldések automatikus törlése (az M10 GDPR-eszközeinél), vírusellenőrzés, mega menü.
 
 ## 9. Elfogadási feltételek (M6)
 

@@ -166,7 +166,8 @@ test('a lost answer: the next try asks for the invoice first, so there are never
     $this->szamlazz->down = false;
     $this->post("/admin/shop/orders/{$order->id}/invoice")->assertSessionHasNoErrors();
     expect(Invoice::query()->sole()->only(['status', 'number']))->toBe(['status' => 'issued', 'number' => 'WEB-2026-1'])
-        ->and(array_map(fn (array $sent) => $sent[0], $this->szamlazz->sent))->toBe(['action-xmlagentxmlfile', 'action-szamla_agent_xml']);
+        ->and(array_map(fn (array $sent) => $sent[0], $this->szamlazz->sent))// Whether the lost one was made as a paid one is not known: it is said again.
+        ->toBe(['action-xmlagentxmlfile', 'action-szamla_agent_xml', 'action-szamla_agent_kifiz']);
 });
 
 test('refused: the shop hears about it after the last try, and can make it by hand', function (): void {
@@ -310,4 +311,54 @@ test('a storno whose answer was lost is looked for before it is made again', fun
     $this->szamlazz->sent = [];
     $this->post("/admin/shop/invoices/{$invoice->id}/cancel")->assertSessionHasNoErrors();
     expect($this->szamlazz->sent[0][0])->toBe('action-szamla_agent_xml')->and($invoice->refresh()->status)->toBe('cancelled');
+});
+
+test('cash on delivery: the money came, and the invoicing service hears about it', function (): void {
+    ($this->szamlazzAnswers)();
+    $order = ($this->buy)('cod');
+    $this->actingAs($this->developer)->put("/admin/shop/orders/{$order->id}", ['status' => 'shipped', 'payment_status' => 'pending', 'notify' => false]);
+    $invoice = Invoice::query()->sole();
+    expect($invoice->paid_at)->toBeNull();
+
+    // Refused: it is on the order, with a button to try again.
+    $this->szamlazz->error = 'Hiányzó adat';
+    ($this->markPaid)($order->refresh())->assertSessionHasNoErrors();
+    expect($invoice->refresh()->paid_at)->toBeNull();
+    app(Invoices::class)->payFailed($invoice->id, 'Számlázz.hu 57: Hiányzó adat');
+    expect($order->events()->where('type', 'invoice_unpaid')->count())->toBe(1);
+
+    $this->szamlazz->error = null;
+    $this->szamlazz->sent = [];
+    $this->post("/admin/shop/invoices/{$invoice->id}/pay")->assertSessionHasNoErrors();
+    [$field, $xml] = $this->szamlazz->sent[0];
+    expect($field)->toBe('action-szamla_agent_kifiz')
+        ->and(array_map(fn ($node) => $node->getName(), iterator_to_array($xml->beallitasok->children(), false)))->toBe(['szamlaagentkulcs', 'szamlaszam', 'additiv', 'valaszVerzio'])
+        ->and((string) $xml->beallitasok->szamlaszam)->toBe($invoice->number)->and((string) $xml->beallitasok->additiv)->toBe('false')
+        ->and((string) $xml->kifizetes->jogcim)->toBe('utánvét')->and((string) $xml->kifizetes->osszeg)->toBe('3000')
+        ->and($invoice->refresh()->paid_at)->not->toBeNull();
+
+    // Once is enough.
+    $this->post("/admin/shop/invoices/{$invoice->id}/pay")->assertSessionHasNoErrors();
+    expect($this->szamlazz->sent)->toHaveCount(1);
+    $writer = User::factory()->create(['role_id' => Role::query()->forceCreate(['key' => 'iro', 'name' => 'Író', 'capabilities' => ['shop.products']])->id]);
+    $this->actingAs($writer)->post("/admin/shop/invoices/{$invoice->id}/pay")->assertForbidden();
+});
+
+test('an invoice made as a paid one is not told again; Billingo gets the payment of the others', function (): void {
+    app(Settings::class)->set(['shop.invoicing' => ['provider' => 'billingo', 'electronic' => true, 'prefix' => '', 'block' => 42]]);
+    Http::fake(['api.billingo.hu/v3/*' => fn (Sent $sent) => match (true) {
+        str_ends_with($sent->url(), '/partners') => Http::response(['id' => 7], 201),
+        str_ends_with($sent->url(), '/documents') => Http::response(['id' => 99, 'invoice_number' => 'BIL-2026-1'], 201),
+        default => Http::response([]),
+    }]);
+    $order = ($this->buy)('transfer');
+    ($this->markPaid)($order);
+    expect(Invoice::query()->sole()->paid_at)->not->toBeNull();
+    Http::assertNotSent(fn (Sent $sent): bool => str_ends_with($sent->url(), '/payments'));
+
+    $other = ($this->buy)('cod');
+    $this->put("/admin/shop/orders/{$other->id}", ['status' => 'shipped', 'payment_status' => 'pending', 'notify' => false]);
+    ($this->markPaid)($other->refresh())->assertSessionHasNoErrors();
+    Http::assertSent(fn (Sent $sent): bool => $sent->method() === 'PUT' && str_ends_with($sent->url(), '/documents/99/payments') && $sent->data()[0]['price'] === 3000.0 && $sent->data()[0]['payment_method'] === 'cash_on_delivery');
+    expect($other->events()->where('type', 'invoice_paid')->count())->toBe(1);
 });

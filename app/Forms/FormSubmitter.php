@@ -7,19 +7,14 @@ namespace App\Forms;
 use App\Content\Embeds\EmbedResult;
 use App\Content\Locales;
 use App\Core\Http\ClientIp;
-use App\Core\Language\AdminLanguage;
 use App\Core\Leads\LeadSources;
-use App\Core\Settings\Settings;
 use App\Forms\Jobs\SubscribeToNewsletter;
 use App\Forms\Logic\FormLogic;
-use App\Forms\Mail\SubmissionConfirmation;
-use App\Forms\Mail\SubmissionNotification;
 use App\Forms\Models\Form;
 use App\Forms\Models\Submission;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 
@@ -30,16 +25,13 @@ use Illuminate\Support\Facades\Validator;
  */
 final readonly class FormSubmitter
 {
-    public function __construct(private FormFiles $files, private Settings $settings, private Captcha $captcha, private Locales $locales, private LeadSources $leads) {}
+    public function __construct(private FormFiles $files, private SubmissionLetters $letters, private FormPayments $payments, private Captcha $captcha, private Locales $locales, private LeadSources $leads) {}
 
     /** Faster than this from opening the page to sending, only a robot is (the script measures it). */
     public const int MIN_MILLISECONDS = 3000;
 
     /** Sends of one form from one address in a minute. */
     public const int PER_MINUTE = 5;
-
-    /** Thank-you letters to one address in an hour, from all the forms together. */
-    public const int CONFIRMS_PER_HOUR = 3;
 
     /** More links than this in the answers looks like spam. */
     public const int MAX_LINKS = 3;
@@ -101,7 +93,16 @@ final readonly class FormSubmitter
             return $thanks;
         }
 
-        $answers = $this->answers($form, $request, $visible, FormLogic::numbers($form->fields, $given, $visible));
+        $numbers = FormLogic::numbers($form->fields, $given, $visible);
+        $pay = $settings['payment'];
+        $amount = $pay['enabled'] ? FormPayments::amount($pay, $numbers) : 0;
+        $gateway = $amount > 0 ? $this->gateway($request, $pay) : null;
+
+        if ($amount > 0 && $gateway === null) {
+            return new EmbedResult(false, (string) __($this->payments->gateways($pay) === [] ? 'forms.public.pay_off' : 'forms.public.pay_choose'), old: $this->old($request), status: 422);
+        }
+
+        $answers = $this->answers($form, $request, $visible, $numbers);
         $submission = DB::transaction(function () use ($form, $request, $answers): Submission {
             $submission = Submission::query()->create([
                 'form_id' => $form->id,
@@ -123,35 +124,35 @@ final readonly class FormSubmitter
         });
 
         // Where the visitor came from, if they let the browser keep it (D-123).
-        $this->leads->record($request, 'form', $submission->id);
-        $this->notify($form, $submission, $settings);
+        $this->leads->record($request, 'form', $submission->id, ...($gateway === null ? [] : [$amount, $pay['currency']]));
         $this->subscribe($form, $submission, $settings['newsletter']);
+
+        // The letters go when it is paid (D-148).
+        if ($gateway !== null) {
+            $this->payments->owe($submission, $gateway, $amount, $pay['currency']);
+
+            return new EmbedResult(true, $settings['success'], $this->payments->start($submission));
+        }
+
+        $this->letters->send($submission);
 
         return $thanks;
     }
 
     /**
-     * The e-mails go through the queue (the cron sends them), so the visitor
-     * does not wait for the mail server.
+     * How the visitor pays: the one chosen, or the only one.
      *
-     * @param  array{notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}}  $settings
+     * @param  array{enabled: bool, currency: string, gateways: list<string>, amount: string, field: string, title: string}  $pay
      */
-    private function notify(Form $form, Submission $submission, array $settings): void
+    private function gateway(Request $request, array $pay): ?string
     {
-        $recipients = $settings['notify']['to'] ?: array_filter([$this->settings->string('mail.from_address')]);
+        $gateways = $this->payments->gateways($pay);
 
-        if ($settings['notify']['enabled'] && $recipients !== []) {
-            Mail::to($recipients)->locale(app(AdminLanguage::class)->ofAddress($recipients[0]))->queue(new SubmissionNotification($submission->id));
-        }
-
-        $address = collect($submission->data)->firstWhere('key', $settings['confirm']['field'])['value'] ?? null;
-
-        // Whose address it is, nobody knows: the site must not write to a stranger again and again.
-        if ($settings['confirm']['enabled'] && is_string($address) && filter_var($address, FILTER_VALIDATE_EMAIL) !== false
-            && RateLimiter::attempt('form-confirm:'.sha1(mb_strtolower($address)), self::CONFIRMS_PER_HOUR, fn (): bool => true, 3600)) {
-            // In the language the visitor wrote in.
-            Mail::to($address)->locale($submission->locale ?? $this->locales->default())->queue(new SubmissionConfirmation($submission->id));
-        }
+        return match (true) {
+            count($gateways) === 1 => $gateways[0],
+            in_array($request->input('_pay'), $gateways, true) => $request->string('_pay')->toString(),
+            default => null,
+        };
     }
 
     private function looksLikeSpam(Request $request): bool

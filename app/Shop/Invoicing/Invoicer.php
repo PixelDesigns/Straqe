@@ -29,6 +29,13 @@ interface Invoicer
     public function cancel(Invoice $original, Invoice $storno, Order $order): Issued;
 
     /**
+     * The invoice was paid since it was made. Saying it twice changes nothing.
+     *
+     * @throws InvoiceException
+     */
+    public function pay(Invoice $invoice, Order $order): void;
+
+    /**
      * @return string the PDF
      *
      * @throws InvoiceException

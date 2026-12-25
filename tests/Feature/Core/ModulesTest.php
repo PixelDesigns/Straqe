@@ -47,7 +47,7 @@ function freshApplication(): Application
 }
 
 test('everything is on until it is switched off', function (): void {
-    expect(app(Modules::class)->providers())->toHaveCount(10)
+    expect(app(Modules::class)->providers())->toHaveCount(12)
         ->and(array_keys(app(SchemaRepository::class)->get()->types))->toContain('page', 'post', 'referencia');
 });
 

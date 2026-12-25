@@ -1,0 +1,26 @@
+{
+    "type": "booking-next",
+    "group": "booking",
+    "icon": "list",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "role"
+    ],
+    "settings": [
+        {
+            "key": "source",
+            "type": "embed",
+            "source": "booking-next",
+            "initial": "all",
+            "client": false
+        }
+    ]
+}

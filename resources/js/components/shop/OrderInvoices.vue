@@ -17,6 +17,8 @@ export type OrderInvoice = {
     number: string | null;
     provider: string;
     error: string | null;
+    /** The service knows that it is paid. */
+    paid: boolean;
     created_at: string;
 };
 
@@ -25,6 +27,8 @@ const props = defineProps<{
     invoices: OrderInvoice[];
     /** A service is set up. */
     invoicing: boolean;
+    /** The order is paid. */
+    paid: boolean;
 }>();
 
 const format = useFormats();
@@ -121,6 +125,9 @@ async function cancel(invoice: OrderInvoice): Promise<void> {
                     )
                 }}
                 · {{ format.dateTime(invoice.created_at) }}
+                <template v-if="invoice.paid">
+                    · {{ t('shop.orders.invoices.paid') }}</template
+                >
             </p>
             <p v-if="invoice.error" class="text-destructive">
                 {{ invoice.error }}
@@ -133,7 +140,7 @@ async function cancel(invoice: OrderInvoice): Promise<void> {
             </p>
             <div
                 v-if="['issued', 'cancelled'].includes(invoice.status)"
-                class="flex gap-2"
+                class="flex flex-wrap gap-2"
             >
                 <Button variant="outline" size="sm" as-child>
                     <a
@@ -154,6 +161,20 @@ async function cancel(invoice: OrderInvoice): Promise<void> {
                     @click="cancel(invoice)"
                 >
                     {{ t('shop.orders.invoices.cancel') }}
+                </Button>
+                <Button
+                    v-if="
+                        paid &&
+                        !invoice.paid &&
+                        invoice.kind === 'invoice' &&
+                        invoice.status === 'issued'
+                    "
+                    variant="outline"
+                    size="sm"
+                    :disabled="busy"
+                    @click="send(urls.shopInvoice(invoice.id, 'pay'))"
+                >
+                    {{ t('shop.orders.invoices.pay') }}
                 </Button>
             </div>
         </div>

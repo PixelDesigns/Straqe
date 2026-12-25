@@ -1,0 +1,25 @@
+{
+    "type": "event-info",
+    "group": "events",
+    "icon": "calendar",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "role"
+    ],
+    "settings": [
+        {
+            "key": "info",
+            "type": "module",
+            "source": "event.info",
+            "client": false
+        }
+    ]
+}

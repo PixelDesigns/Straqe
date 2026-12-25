@@ -29,9 +29,9 @@ use App\Core\Settings\SiteTime;
  */
 final readonly class DynamicData
 {
-    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop|row)\.[a-z][a-z0-9_]{0,39})$/';
+    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop|event|row)\.[a-z][a-z0-9_]{0,39})$/';
 
-    private const array TEXT_FIELDS = ['text', 'textarea', 'email', 'number', 'select', 'toggle', 'color', 'date', 'datetime', 'relation', 'terms', 'content_types'];
+    private const array TEXT_FIELDS = ['text', 'textarea', 'email', 'number', 'select', 'toggle', 'color', 'date', 'datetime', 'time', 'relation', 'terms', 'content_types'];
 
     public function __construct(private FieldTypes $fieldTypes, private SchemaRepository $schema, private SiteTime $time, private PublicUrls $urls, private TypeViews $views) {}
 

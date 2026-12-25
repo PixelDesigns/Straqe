@@ -58,6 +58,7 @@ return [
         'bad_tax_number' => 'Das ist keine ungarische Steuernummer. Ihre Form: 12345678-1-42.',
         'bad_phone' => 'Das scheint keine Telefonnummer zu sein.',
         'not_ready' => 'Bestellungen sind derzeit nicht möglich. Bitte versuchen Sie es später oder kontaktieren Sie uns.',
+        'too_heavy' => 'Diese Bestellung ist schwerer, als wir versenden können. Bitte nehmen Sie etwas heraus oder fragen Sie uns nach einem individuellen Angebot.',
         'changed' => 'Die Summe oder der Inhalt des Warenkorbs hat sich geändert. Bitte prüfen Sie die Bestellung und senden Sie sie erneut ab.',
         'too_many' => 'Zu viele Bestellungen in kurzer Zeit. Bitte versuchen Sie es in einer Stunde erneut.',
         'no_stock' => 'Davon ist nicht mehr genug vorhanden: :name.',
@@ -197,6 +198,7 @@ return [
         'unknown' => 'Diesen Gutschein gibt es nicht.',
         'expired' => 'Dieser Gutschein ist derzeit nicht gültig.',
         'used_up' => 'Dieser Gutschein ist aufgebraucht.',
+        'on_sale' => 'Dieser Gutschein gilt nicht für reduzierte Artikel.',
         'min' => 'Dieser Gutschein gilt ab einem Einkaufswert von :price.',
         'once' => 'Sie haben diesen Gutschein mit dieser E-Mail-Adresse bereits eingelöst.',
         'nothing' => 'Dieser Gutschein gilt nicht für die Produkte in Ihrem Warenkorb.',
@@ -253,25 +255,15 @@ return [
     ],
     'pay' => [
         'order' => 'Bestellung :number',
-        'button' => 'Jetzt bezahlen',
         'test' => 'Testmodus: Es findet keine echte Zahlung statt, bitte bestellen Sie nicht mit dieser Zahlungsart.',
         'waiting' => 'Zu zahlen: :total. Wir halten Ihre Bestellung :hours Stunden lang; geht bis dahin keine Zahlung ein, wird sie automatisch storniert.',
-        'paid' => 'Zahlung erfolgreich, vielen Dank!',
-        'id' => ':name, Transaktionsnummer: :id',
-        'authorized' => 'Zahlung erfolgreich, vielen Dank! Die endgültige Bestätigung des Anbieters trifft in wenigen Minuten ein, wir senden Ihnen dazu eine E-Mail.',
-        'processing' => 'Sie haben die Zahlung gestartet, wir warten auf die Bestätigung. Sobald sie eintrifft, erhalten Sie eine E-Mail; bitte zahlen Sie bis dahin nicht erneut.',
-        'failed' => "Zahlung fehlgeschlagen.\n:name, Transaktionsnummer: :id\nBitte prüfen Sie Ihre Angaben. Sind alle korrekt, kann Ihnen die kartenausgebende Bank den Grund der Ablehnung nennen.",
-        'cancelled' => 'Sie haben die Zahlung abgebrochen. Es wurde nichts abgebucht.',
-        'expired' => 'Die Zeit für die Zahlung ist abgelaufen. Es wurde nichts abgebucht.',
-        'unfinished' => 'Die Zahlung ist noch nicht abgeschlossen.',
         'error' => 'Die Zahlungsseite ist gerade nicht erreichbar. Ihre Bestellung ist gespeichert; bitte versuchen Sie es in einigen Minuten erneut.',
         'mail' => 'Falls Sie die Zahlung noch nicht abgeschlossen haben, können Sie das 24 Stunden lang auf der Seite Ihrer Bestellung tun. Danach wird eine unbezahlte Bestellung storniert.',
-        'simplepay_logo' => 'SimplePay-Zahlungsinformationen',
-        // Barion's and SimplePay's own required texts.
-        'statements' => [
-            'barion' => 'Sie bezahlen auf der Seite von Barion; Ihre Kartendaten erreichen uns nicht. Wir übermitteln Ihren Namen, Ihre E-Mail-Adresse und die Artikel der Bestellung. Anbieter ist die Barion Payment Zrt., ein von der Ungarischen Nationalbank beaufsichtigtes Institut, Zulassungsnummer: H-EN-I-1064/2013.',
-            'simplepay' => "Mit dem Start der Zahlung akzeptiere ich die Erklärung zur Datenübermittlung:\nIch nehme zur Kenntnis, dass die folgenden personenbezogenen Daten, die der Verantwortliche :company (:seat) in der Nutzerdatenbank von :site speichert, an die SimplePay Zrt. als Auftragsverarbeiter übermittelt werden: Name, E-Mail-Adresse, Telefonnummer, Rechnungsadresse, Nummer und Betrag der Bestellung.\nArt und Zweck der Verarbeitung durch den Auftragsverarbeiter finden Sie in der Datenschutzerklärung von SimplePay: https://simplepay.hu/adatkezelesi-tajekoztatok/",
-            'stripe' => 'Sie bezahlen auf der Seite von Stripe; Ihre Kartendaten erreichen uns nicht. Wir übermitteln Ihre E-Mail-Adresse sowie Nummer und Betrag der Bestellung.',
+        // What the provider gets of an order.
+        'data' => [
+            'barion' => 'die Artikel der Bestellung',
+            'simplepay' => 'Name, E-Mail-Adresse, Telefonnummer, Rechnungsadresse, Nummer und Betrag der Bestellung',
+            'stripe' => 'Nummer und Betrag der Bestellung',
         ],
     ],
     'order' => [
@@ -289,6 +281,7 @@ return [
         'thanks' => 'Vielen Dank für Ihre Bestellung! Die Bestätigung haben wir an :email gesendet.',
         'status' => 'Status',
         'tracking' => 'Sendungsverfolgung',
+        'follow' => 'Paket verfolgen',
         'reference' => 'Verwendungszweck: :number, Betrag: :total',
         'statuses' => [
             'new' => 'Eingegangen',

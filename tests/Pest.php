@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
-pest()->use(RefreshDatabase::class)->in('Feature/Core', 'Feature/Media', 'Feature/Builder', 'Feature/Rendering', 'Feature/Forms', 'Feature/Comments', 'Feature/Shop');
+pest()->use(RefreshDatabase::class)->in('Feature/Core', 'Feature/Media', 'Feature/Builder', 'Feature/Rendering', 'Feature/Forms', 'Feature/Comments', 'Feature/Events', 'Feature/Booking', 'Feature/Shop');
 
 /**
  * An empty database for the tests that cannot run in a transaction. Building

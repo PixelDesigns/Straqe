@@ -11,6 +11,10 @@ use App\Content\Views\ModulePage;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SameOrigin;
 use App\Core\Leads\LeadSources;
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
+use App\Core\Payments\PaymentException;
+use App\Core\Payments\Payments;
 use App\Shop\Cart\Basket;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
@@ -35,13 +39,12 @@ use App\Shop\Orders\Order;
 use App\Shop\Orders\OrderAccess;
 use App\Shop\Orders\OrderException;
 use App\Shop\Orders\OrderLine;
+use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrderService;
-use App\Shop\Payments\GatewaySettings;
-use App\Shop\Payments\PaymentException;
-use App\Shop\Payments\Payments;
-use App\Shop\Pricing\Price;
+use App\Shop\Orders\PurchaseEvent;
 use App\Shop\Shipping\PickupPointException;
 use App\Shop\Shipping\PickupPoints;
+use App\Shop\Shipping\Tracking;
 use App\Shop\ShopSettings;
 use App\Shop\Tax\Countries;
 use App\Shop\Tax\HungarianTaxNumber;
@@ -105,7 +108,7 @@ final readonly class ShopPages
         private Taxes $taxes,
         private WithdrawalPage $withdrawal,
         private Payments $payments,
-        private GatewaySettings $gateways,
+        private Gateways $gateways,
         private Invoices $invoices,
         private PickupPoints $points,
         private CustomerService $customers,
@@ -190,12 +193,14 @@ final readonly class ShopPages
             (string) __('shop_public.order.title', ['number' => $order->number]),
             $this->view('order', [
                 'order' => $order,
+                'measured' => PurchaseEvent::of($order),
+                'parcels' => app(Tracking::class)->of($order),
                 'isNew' => $request->query('uj') === '1',
                 'withdrawal' => $this->withdrawal->link($order->token),
                 'countries' => Countries::names($this->locales->current()),
                 'instructions' => $order->payment_status === 'pending' && $order->status !== 'cancelled' ? $this->note($payment['notes'] ?? []) : '',
-                'payment' => $this->payments->last($order),
-                'canPay' => $this->payments->canPay($order),
+                'payment' => $this->payments->last(OrderPayments::TYPE, $order->id),
+                'canPay' => $this->payments->canPay(OrderPayments::TYPE, $order->id),
                 'back' => $request->query(self::PAY),
                 'statement' => $this->statement($order->payment_key),
                 'payUrl' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::PAY).$carry,
@@ -288,8 +293,7 @@ final readonly class ShopPages
 
     private function paid(Request $request, Order $order): RedirectResponse
     {
-        // Asking the provider each time somebody reloads would be too much.
-        RateLimiter::attempt("shop-paid:{$order->id}", 20, fn () => $this->payments->back($order, $request), 600);
+        $this->payments->back(OrderPayments::TYPE, $order->id, $request);
 
         return $this->to(self::ORDER."/{$order->token}?".self::PAY.'=1');
     }
@@ -298,7 +302,7 @@ final readonly class ShopPages
     private function toPayment(Order $order): RedirectResponse
     {
         try {
-            $url = $this->payments->start($order);
+            $url = $this->payments->start(OrderPayments::TYPE, $order->id);
         } catch (PaymentException) {
             return $this->to(self::ORDER."/{$order->token}?".self::PAY.'=hiba');
         }
@@ -435,6 +439,8 @@ final readonly class ShopPages
         $shipping = $this->methods->shipping($basket, $tax, null, $discount);
         $payments = $this->methods->payments($basket, $tax);
         $errors = [];
+        // There are methods, only not for a parcel this heavy.
+        $heavy = $basket->needsShipping && $shipping === [] && array_any($this->shop->shipping(), fn (array $method): bool => $method['enabled'] && ($method['max_weight'] ?? null) !== null);
 
         if ($request->isMethod('POST')) {
             if (! SameOrigin::passes($request)) {
@@ -493,12 +499,13 @@ final readonly class ShopPages
             'errors' => $errors,
             'privacy' => $this->pageUrl('shop.privacy_page'),
             'notes' => $basket->notes,
-            'simplepay' => isset($payments['simplepay']) ? $this->simplePayLogo() : '',
+            'simplepay' => isset($payments['simplepay']) ? Gateways::simplePayLogo($this->locales->current()) : '',
             'packeta' => $this->points->packeta()['key'],
             'customer' => $customer,
             'addresses' => $customer?->addresses()->get() ?? collect(),
             'account' => $this->urls->to('/'.AccountPages::PATH.'/belepes'),
             'ready' => $payments !== [] && ($shipping !== [] || ! $basket->needsShipping),
+            'heavy' => $heavy,
             'discount' => $discount,
             'reminds' => $this->shop->reminds(),
         ]), $errors === [] ? 200 : 422, [$this->carts->count($basket->count())], private: true, embed: ShopPageEmbed::key('checkout'));
@@ -753,7 +760,7 @@ final readonly class ShopPages
                 'countries' => $countries, 'foreign' => false, 'withdrawal' => $this->withdrawal->link(), 'statement' => '', 'terms' => null, 'privacy' => null,
             ]),
             'order' => $this->view('order', [
-                'order' => $this->sampleOrder($basket, $shipping, $payment, $typed), 'isNew' => true, 'withdrawal' => $this->withdrawal->link(), 'countries' => $countries,
+                'order' => $this->sampleOrder($basket, $shipping, $payment, $typed), 'measured' => null, 'parcels' => [], 'isNew' => true, 'withdrawal' => $this->withdrawal->link(), 'countries' => $countries,
                 'instructions' => (string) __('shop_public.sample.instructions'), 'payment' => null, 'canPay' => false, 'back' => null, 'statement' => '', 'payUrl' => '#',
                 'invoices' => [], 'invoiceError' => false, 'downloads' => [],
             ]),
@@ -799,19 +806,7 @@ final readonly class ShopPages
     /** What the customer has to know about the provider before paying; the texts are the ones the providers ask for. */
     private function statement(string $payment): string
     {
-        return Methods::isOnline($payment) ? (string) __("shop_public.pay.statements.{$payment}", [
-            'company' => $this->gateways->text('simplepay', 'company'),
-            'seat' => $this->gateways->text('simplepay', 'seat'),
-            'site' => (string) parse_url(config()->string('app.url'), PHP_URL_HOST),
-        ]) : '';
-    }
-
-    /** Asked for by SimplePay's rules: where the payment is chosen, linked to its own information. */
-    private function simplePayLogo(): string
-    {
-        $info = $this->locales->current() === 'hu' ? 'Fizetesi_tajekoztato' : 'Payment_information';
-
-        return '<a class="shop-logo" href="https://simplepartner.hu/PaymentService/'.$info.'.pdf" target="_blank" rel="noopener"><img width="200" height="50" alt="'.e(__('shop_public.pay.simplepay_logo')).'" src="data:image/png;base64,'.base64_encode((string) file_get_contents(resource_path('shop/simplepay.png'))).'"></a>';
+        return Methods::isOnline($payment) ? $this->gateways->statement($payment, (string) __("shop_public.pay.data.{$payment}")) : '';
     }
 
     /** @param array<string, string> $notes */

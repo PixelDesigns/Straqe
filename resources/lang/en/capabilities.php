@@ -18,6 +18,7 @@ return [
         'privacy' => 'Privacy',
         'comments' => 'Comments',
         'api' => 'API',
+        'booking' => 'Booking',
         'shop' => 'Web shop',
         'developer' => 'Developer',
     ],
@@ -80,6 +81,10 @@ return [
     ],
     'redirects' => [
         'manage' => 'Manage redirects and the 404 log',
+    ],
+    'booking' => [
+        'manage' => 'Manage bookings',
+        'settings' => 'Booking settings and services',
     ],
     'shop' => [
         'orders' => 'View and handle orders',

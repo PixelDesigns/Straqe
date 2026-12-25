@@ -1,0 +1,18 @@
+{
+    "key": "event_category",
+    "label": {
+        "singular": {
+            "hu": "Eseménykategória",
+            "en": "Event category"
+        },
+        "plural": {
+            "hu": "Eseménykategóriák",
+            "en": "Event categories"
+        }
+    },
+    "hierarchical": true,
+    "public": true,
+    "url": {
+        "prefix": "/esemeny-kategoria"
+    }
+}

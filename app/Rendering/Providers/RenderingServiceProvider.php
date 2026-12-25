@@ -35,6 +35,7 @@ use App\Core\System\MaintenanceRan;
 use App\Media\Models\Media;
 use App\Rendering\Api\ApiController;
 use App\Rendering\Cache\PageCache;
+use App\Rendering\Consent\MeasureController;
 use App\Rendering\Consent\Tracking;
 use App\Rendering\Http\Controllers\CacheController;
 use App\Rendering\Http\Controllers\ConsentSettingsController;
@@ -89,6 +90,7 @@ final class RenderingServiceProvider extends ServiceProvider
                 $tracking->ga4() !== '' ? Disclosures::item('storage', 'ga4', '_ga, _ga_*', 'statistics') : null,
                 $tracking->gtm() !== '' ? Disclosures::item('service', 'gtm', 'Google Tag Manager', $tracking->gtmCategory() === 'statistics' ? 'statistics' : 'marketing') : null,
                 $tracking->pixel() !== '' ? Disclosures::item('storage', 'pixel', '_fbp, _fbc', 'marketing') : null,
+                $tracking->measures() ? Disclosures::item('storage', 'measured', 'cms_measured', 'statistics') : null,
                 $this->app->make(LeadSources::class)->enabled() ? Disclosures::item('storage', 'lead', 'cms_lead, cms_gclid', 'marketing') : null,
                 Disclosures::item('storage', 'password', 'cms_page_*'),
                 Disclosures::item('service', 'video', 'YouTube / Vimeo / TikTok', 'action'),
@@ -122,6 +124,8 @@ final class RenderingServiceProvider extends ServiceProvider
         $settings->define('tracking.custom_category', 'marketing');
         // A container may hold advertising tags: by default it waits for the marketing consent.
         $settings->define('tracking.gtm_category', 'marketing');
+        // Purchases and sent forms, told to the codes above.
+        $settings->define('tracking.events', true);
         $settings->define('consent.mode', 'basic');
         $settings->define('consent.always', false);
         $settings->define('consent.texts', []);
@@ -143,6 +147,7 @@ final class RenderingServiceProvider extends ServiceProvider
             // Like the pages: no session, no cookie.
             Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
             Route::get('llms.txt', LlmsController::class)->name('llms');
+            Route::get(MeasureController::PATH, MeasureController::class)->name('measure');
             if ($this->app->make(ModuleState::class)->isModuleEnabled('api')) {
                 // The read-only public API (M10.6): with a key, without a session; nothing when the API module is off.
                 Route::middleware(RequireApiKey::class)->prefix('api/v1')->name('api.')->controller(ApiController::class)->group(function (): void {

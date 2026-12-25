@@ -708,7 +708,9 @@
             "action": "Action",
             "other": "Other",
             "site": "Custom elements",
-            "shop": "Web shop"
+            "shop": "Web shop",
+            "events": "Events",
+            "booking": "Booking"
         },
         "elements": {
             "section": "Section",
@@ -770,7 +772,15 @@
             "content-slide": "Content slide",
             "logo": "Logo",
             "reading-time": "Reading time",
-            "reading-progress": "Reading progress"
+            "reading-progress": "Reading progress",
+            "event-info": "Event details",
+            "event-program": "Event program",
+            "event-list": "Event list, calendar",
+            "event-live": "Happening now",
+            "booking-form": "Booking form",
+            "booking-calendar": "Free days",
+            "booking-hours": "Opening hours",
+            "booking-next": "Coming up"
         },
         "defaults": {
             "heading": "Heading",
@@ -1714,6 +1724,106 @@
                     "diamond": "Diamond",
                     "diagonal": "Diagonal"
                 }
+            },
+            "event-program": {
+                "event": {
+                    "name": "Event",
+                    "empty": "The event opened"
+                },
+                "layout": {
+                    "vertical": "Timeline",
+                    "alternating": "Timeline on both sides",
+                    "carousel": "Carousel",
+                    "grid": "Grid of days and tracks",
+                    "steps": "Steps side by side",
+                    "cards": "Numbered cards"
+                },
+                "cards": {
+                    "name": "Border around the items"
+                },
+                "dim": {
+                    "name": "Finished items are dimmed"
+                },
+                "filter": {
+                    "name": "Filter by track and badge"
+                },
+                "calendar": {
+                    "name": "“Add to calendar” buttons"
+                },
+                "faces": {
+                    "name": "Photos of the speakers"
+                },
+                "more": {
+                    "name": "Items shown at first (0 = all)"
+                }
+            },
+            "event-list": {
+                "list": {
+                    "name": "Which events"
+                },
+                "layout": {
+                    "rows": "List",
+                    "cards": "Cards",
+                    "compact": "Compact list",
+                    "month": "Month calendar"
+                },
+                "limit": {
+                    "name": "Shown at first",
+                    "all": "All",
+                    "6": "6",
+                    "9": "9",
+                    "12": "12"
+                },
+                "more": {
+                    "name": "“Load more” button"
+                },
+                "pictures": {
+                    "name": "Images"
+                },
+                "summary": {
+                    "name": "Short description"
+                }
+            },
+            "event-live": {
+                "event": {
+                    "name": "Event"
+                }
+            },
+            "booking-form": {
+                "source": {
+                    "name": "Service"
+                },
+                "layout": {
+                    "list": "List",
+                    "cards": "Cards",
+                    "side": "Summary beside it",
+                    "rail": "Steps beside it"
+                },
+                "accent": {
+                    "name": "Accent"
+                },
+                "accent_text": {
+                    "name": "Text on the accent"
+                }
+            },
+            "booking-calendar": {
+                "source": {
+                    "name": "Service",
+                    "empty": "Choose a service"
+                }
+            },
+            "booking-hours": {
+                "source": {
+                    "name": "Which opening hours"
+                },
+                "now": {
+                    "name": "Only show whether it is open now"
+                }
+            },
+            "booking-next": {
+                "source": {
+                    "name": "What to show"
+                }
             }
         },
         "slides": {
@@ -2260,6 +2370,24 @@
             "family-name": "Family name",
             "bday": "Date of birth",
             "url": "Web address"
+        },
+        "payment": {
+            "title": "Payment",
+            "enabled": "Sending the form has to be paid",
+            "help": "The submission is saved and the visitor pays on the page of the provider. The notification and the confirmation e-mails go out only after a successful payment. The system does not issue an invoice.",
+            "none": "No payment provider is set up for this currency.",
+            "setup": "Set up online payment",
+            "currency": "Currency",
+            "source": "Where the amount comes from",
+            "fixed": "Fixed amount",
+            "from_field": "Field: {name}",
+            "amount": "Amount to pay",
+            "amount_help": "The final amount, including VAT.",
+            "field_help": "If the field gives zero, the form is sent without payment.",
+            "name": "Name of the payment",
+            "name_help": "The visitor sees this on the payment page. Empty: the name of the form.",
+            "gateways": "Payment methods",
+            "gateways_help": "If none is ticked, every provider that is set up can be chosen."
         }
     },
     "integrations": {
@@ -2364,7 +2492,9 @@
         "gcm_event": "On the choice Tag Manager gets the cms_consent_update event (cms_consent_statistics, cms_consent_marketing), which can start a trigger.",
         "gtm_developer": "Only a developer can set Tag Manager, because it can load any code.",
         "gtm_category": "Tag Manager waits for this consent",
-        "gtm_category_help": "The container loads only after it. If it holds advertising tags too, keep it on marketing."
+        "gtm_category_help": "The container loads only after it. If it holds advertising tags too, keep it on marketing.",
+        "events": "Report purchases and sent forms to the tracking codes",
+        "events_help": "GA4 gets “purchase” and “generate_lead”, Meta gets “Purchase” and “Lead”, only after the visitor's consent. The value of a purchase is net, without shipping. If your Tag Manager already has such tags, switch this off, or they count twice."
     },
     "analytics": {
         "title": "Statistics",
@@ -2798,7 +2928,7 @@
             "note": "Note from the customer",
             "customer_page": "The customer's page",
             "tracking": "Tracking number or link",
-            "tracking_help": "The customer sees it on the page of the order and in the “Handed to the courier” letter.",
+            "tracking_help": "The customer sees it as a link on the page of the order and in the letter about shipping. With more parcels, separate the numbers with a comma.",
             "staff_note": "Internal note",
             "staff_note_help": "The customer does not see it.",
             "notify": "Notify the customer by e-mail",
@@ -2828,7 +2958,9 @@
                 "invoice": "Invoice: {value}",
                 "storno": "Cancellation: {value}",
                 "invoice_failed": "The invoice was not made: {value}",
-                "downloads": "Download links renewed"
+                "downloads": "Download links renewed",
+                "invoice_paid": "Paid at the invoicing service: {value}",
+                "invoice_unpaid": "Could not be marked as paid at the invoicing service: {value}"
             },
             "anonymized": "The customer's personal details were deleted, only those needed for the invoice remain.",
             "tax": {
@@ -2848,27 +2980,6 @@
                 "twice": "another payment arrived for an order already settled",
                 "cancelled": "a payment arrived for a cancelled order",
                 "mismatch": "a different amount or currency arrived"
-            },
-            "online": {
-                "title": "Online payment",
-                "test": "test",
-                "statuses": {
-                    "started": "Started",
-                    "processing": "Processing",
-                    "paid": "Successful",
-                    "failed": "Failed",
-                    "cancelled": "Interrupted",
-                    "expired": "Expired or never started",
-                    "authorized": "Approved, waiting to be closed"
-                },
-                "transaction": "Transaction: {id}",
-                "refunded": "Refunded: {amount}",
-                "check": "Check status",
-                "refund": "Refund",
-                "amount": "Amount ({currency})",
-                "confirm": "{amount} goes back to the customer, to the card or account they paid with, and they get a letter about it. This cannot be undone.",
-                "help": "It does not change the stock: if the product comes back too, cancel the order as well.",
-                "mismatch": "A different amount or currency arrived: check it at the payment provider."
             },
             "invoices": {
                 "title": "Invoice",
@@ -2890,7 +3001,9 @@
                     "failed": "Failed",
                     "cancelled": "Cancelled"
                 },
-                "pending_help": "The next attempt first looks whether it was made, so there will not be two."
+                "pending_help": "The next attempt first looks whether it was made, so there will not be two.",
+                "paid": "paid",
+                "pay": "Mark as paid"
             },
             "export": "{carrier}: export",
             "export_help": "Orders not posted yet (received or processing) that are paid or cash on delivery, in the format of the carrier's bulk upload.",
@@ -2903,7 +3016,8 @@
                 "until": "until: {date}",
                 "waiver": "The customer asked for immediate delivery and accepted that they lose the right of withdrawal ({date})."
             },
-            "coupon": "Coupon"
+            "coupon": "Coupon",
+            "follow": "Track {code}"
         },
         "checkout": {
             "title": "Shipping and payment",
@@ -2948,34 +3062,6 @@
             "everywhere": "Everywhere",
             "withdrawal": "Withdrawal from the contract",
             "withdrawal_help": "Required in every web shop since 19 June 2026. The link is on the product page, at the cart, on the page of the order and in the letters by itself. Put it into the footer too: with the “Withdrawal link” element of the builder, or as a menu item with this address:",
-            "online": {
-                "no_currency": "This provider does not accept the currency of the shop ({currency}).",
-                "test": "Test mode (no real money moves)",
-                "test_help": "Go through it with an order first, and only then untick it, together with entering the live key.",
-                "stripe_test": "The key decides whether it is test or live: one starting with sk_test_ is for testing, one starting with sk_live_ is live.",
-                "no_fee": "Customers cannot be charged a separate fee for paying online.",
-                "saved": "Set. Only write here if you want to replace it.",
-                "payee": "E-mail address of the Barion wallet",
-                "payee_help": "The money arrives here. The address of the test and the live wallet may differ.",
-                "barion_key": "Secret key (POSKey)",
-                "barion_key_help": "In Barion: My shops → details of the shop. The test shop (test.barion.com) and the live one have separate keys.",
-                "merchant": "Merchant ID (MERCHANT)",
-                "simplepay_key": "Secret key (SECRET_KEY)",
-                "simplepay_key_help": "On SimplePay's merchant site: the technical data of the account. The test and the live account have separate keys.",
-                "company": "Company name of the merchant",
-                "seat": "Registered office of the merchant",
-                "company_help": "It goes into SimplePay's compulsory data transfer statement, exactly as it is in the contract.",
-                "stripe_key": "Secret key",
-                "stripe_key_help": "In Stripe: Developers → API keys.",
-                "stripe_webhook": "Signing secret of the notification",
-                "stripe_webhook_help": "In Stripe: Developers → Webhooks, at the endpoint created with the address below. It starts with whsec_.",
-                "notify_url": "Notification address",
-                "notify_help": {
-                    "simplepay": "Enter this on SimplePay's merchant site: Technical data → IPN URL.",
-                    "stripe": "In Stripe create an endpoint with this address and with these events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded."
-                },
-                "barion_notify": "Barion gets the notification address by itself, there is nothing to set. To approve the shop Barion also asks for its logo on the site (e.g. in the footer): download it from Barion's website."
-            },
             "packeta": {
                 "title": "Packeta",
                 "key": "API key",
@@ -2983,7 +3069,32 @@
                 "sender": "Sender label",
                 "sender_help": "If you have several senders at Packeta, that of the web shop (e.g. myshop.com). Otherwise it can stay empty."
             },
-            "point_help": "Customers choose a parcel point on the provider's map; the map is only loaded with this method. Foxpost only ships within Hungary."
+            "point_help": "Customers choose a parcel point on the provider's map; the map is only loaded with this method. Foxpost only ships within Hungary.",
+            "min_weight": "From this weight (g)",
+            "max_weight": "Up to this weight (g)",
+            "weight_help": "The weight of the cart is added up from the weights of the products; one without a weight counts as 0 grams. For different prices, add more shipping methods, each with its own limits.",
+            "carrier": "Carrier (for tracking)",
+            "carriers": {
+                "gls": "GLS",
+                "foxpost": "Foxpost",
+                "packeta": "Packeta",
+                "mpl": "MPL (Hungarian Post)",
+                "dpd": "DPD",
+                "sameday": "Sameday",
+                "dhl": "DHL",
+                "ups": "UPS",
+                "fedex": "FedEx",
+                "other": "Another, with its address"
+            },
+            "tracking_url": "Tracking address",
+            "tracking_url_help": "The number of the parcel goes in place of {code}.",
+            "online": {
+                "no_currency": "This provider does not accept the currency of the shop ({currency}).",
+                "no_fee": "Customers cannot be charged a separate fee for paying online.",
+                "not_ready": "Enter its details on the Online payment page first.",
+                "settings": "Settings of online payment",
+                "is_test": "It is in test mode: no real money moves."
+            }
         },
         "no_withdrawal": "No right of withdrawal (custom-made or hygiene product)",
         "withdrawals": {
@@ -3105,7 +3216,8 @@
                 "once_per_email": "Only once for an e-mail address",
                 "categories": "Only for these categories",
                 "note": "Note (only for you)",
-                "enabled": "On"
+                "enabled": "On",
+                "not_on_sale": "Not valid for items on sale"
             },
             "always": "No time limit"
         },
@@ -3139,7 +3251,14 @@
             "no_address": "The customer sees it after ordering, at a link of their own.",
             "no_builder": "The templates need the Builder module and developer permission.",
             "styles": "The buttons and fields follow the Button, Form – field and Form – label settings of Design → Element styles."
-        }
+        },
+        "look": "Chooser",
+        "looks": {
+            "list": "Drop-down list",
+            "buttons": "Buttons",
+            "swatches": "Swatches"
+        },
+        "color": "Colour"
     },
     "leads": {
         "title": "Lead sources",
@@ -3273,5 +3392,317 @@
         "over_text": "Sign in again on another tab, then carry on here: what you edited on this tab is still here.",
         "login": "Sign in on a new tab",
         "resume": "I am signed in, carry on"
+    },
+    "payments": {
+        "title": "Online payment",
+        "description": "Your accounts at the payment providers. The shop, the forms and the bookings are paid with these. Card details stay on the provider's page and never come here.",
+        "off_note": "Switching it off deletes its saved key.",
+        "currencies": "Currencies: {list}",
+        "gateways": {
+            "barion": "Barion",
+            "simplepay": "SimplePay (OTP)",
+            "stripe": "Stripe"
+        },
+        "test": "Test mode (no real money moves)",
+        "test_help": "Go through it with an order first, and only then untick it, together with entering the live key.",
+        "stripe_test": "The key decides whether it is test or live: one starting with sk_test_ is for testing, one starting with sk_live_ is live.",
+        "saved": "Set. Only write here if you want to replace it.",
+        "payee": "E-mail address of the Barion wallet",
+        "payee_help": "The money arrives here. The address of the test and the live wallet may differ.",
+        "barion_key": "Secret key (POSKey)",
+        "barion_key_help": "In Barion: My shops → details of the shop. The test shop (test.barion.com) and the live one have separate keys.",
+        "merchant": "Merchant ID (MERCHANT)",
+        "simplepay_key": "Secret key (SECRET_KEY)",
+        "simplepay_key_help": "On SimplePay's merchant site: the technical data of the account. The test and the live account have separate keys.",
+        "company": "Company name of the merchant",
+        "seat": "Registered office of the merchant",
+        "company_help": "It goes into SimplePay's compulsory data transfer statement, exactly as it is in the contract.",
+        "stripe_key": "Secret key",
+        "stripe_key_help": "In Stripe: Developers → API keys.",
+        "stripe_webhook": "Signing secret of the notification",
+        "stripe_webhook_help": "In Stripe: Developers → Webhooks, at the endpoint created with the address below. It starts with whsec_.",
+        "notify_url": "Notification address",
+        "notify_help": {
+            "simplepay": "Enter this on SimplePay's merchant site: Technical data → IPN URL.",
+            "stripe": "In Stripe create an endpoint with this address and with these events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded."
+        },
+        "barion_notify": "Barion gets the notification address by itself, there is nothing to set. To approve the shop Barion also asks for its logo on the site (e.g. in the footer): download it from Barion's website.",
+        "list": {
+            "title": "Online payment",
+            "test": "test",
+            "statuses": {
+                "started": "Started",
+                "processing": "Processing",
+                "paid": "Successful",
+                "failed": "Failed",
+                "cancelled": "Interrupted",
+                "expired": "Expired or never started",
+                "authorized": "Approved, waiting to be closed"
+            },
+            "transaction": "Transaction: {id}",
+            "refunded": "Refunded: {amount}",
+            "check": "Check status",
+            "refund": "Refund",
+            "amount": "Amount ({currency})",
+            "confirm": "{amount} goes back to the customer, to the card or account they paid with, and they get a letter about it. This cannot be undone.",
+            "mismatch": "A different amount or currency arrived: check it at the payment provider.",
+            "help_order": "It does not change the stock: if the product comes back too, cancel the order as well."
+        },
+        "statuses": {
+            "pending": "Waiting for payment",
+            "paid": "Paid",
+            "refunded": "Refunded"
+        }
+    },
+    "events": {
+        "panel": {
+            "title": "Program from a table",
+            "help": "A CSV file, also as saved by Excel. The downloaded table shows the names of the columns.",
+            "export": "Download",
+            "import": "Read a file…",
+            "replace": "Replace the program so far",
+            "done": "{count} items read.",
+            "unknown": "No such speaker: {names}. Add them under Speakers, then pick them at the item.",
+            "lost_title": "Read the file?",
+            "lost_text": "The program is saved and the page is loaded again: what is not saved in the editor yet will be lost.",
+            "failed": "The file could not be read.",
+            "feed": "Calendar of all events to subscribe to"
+        }
+    },
+    "booking": {
+        "off": "Off",
+        "up": "Move up",
+        "down": "Move down",
+        "edit": "Edit",
+        "name": "Name",
+        "email": "E-mail address",
+        "phone": "Phone number",
+        "note": "Note",
+        "price": "Price",
+        "people": "People",
+        "service": "Service",
+        "staff": "Staff",
+        "location": "Location",
+        "when": "Time",
+        "customer": "Customer",
+        "closed": "Closed",
+        "from": "from",
+        "to": "until",
+        "add_part": "Another period",
+        "remove_part": "Remove the period",
+        "days": {
+            "mon": "Monday",
+            "tue": "Tuesday",
+            "wed": "Wednesday",
+            "thu": "Thursday",
+            "fri": "Friday",
+            "sat": "Saturday",
+            "sun": "Sunday"
+        },
+        "statuses": {
+            "pending": "Waiting for an answer",
+            "unpaid": "Waiting for payment",
+            "confirmed": "Confirmed",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "views": {
+            "upcoming": "Upcoming",
+            "pending": "Waiting for an answer",
+            "past": "Past",
+            "cancelled": "Cancelled",
+            "all": "All"
+        },
+        "kinds": {
+            "time": "Appointment",
+            "days": "Whole days",
+            "group": "Group session",
+            "queue": "Queue number",
+            "request": "Quote request"
+        },
+        "kinds_help": {
+            "time": "One customer books one time, such as a haircut or a consultation. The free times come from the opening hours and the bookings.",
+            "days": "The customer picks a first and a last day, for example for a rental or a room.",
+            "group": "Announced dates with a number of places, such as a class or a course. Add the dates with the \"Dates\" button after saving.",
+            "queue": "The customer gets a number for a day, without an exact time.",
+            "request": "There is no time: customers write what they need and you answer."
+        },
+        "payments": {
+            "none": "No online payment",
+            "full": "The whole price in advance",
+            "percent": "Deposit, in percent",
+            "fixed": "Deposit, a fixed amount"
+        },
+        "letters": {
+            "received": "The request has arrived (waiting for approval)",
+            "confirmed": "Confirmation",
+            "cancelled": "Cancelled or declined",
+            "completed": "Thank-you letter afterwards",
+            "reminder": "Reminder beforehand"
+        },
+        "waits": {
+            "title": "Waiting list",
+            "help": "When a time becomes free on the day, they get a letter one after the other, two hours apart.",
+            "told": "Notified"
+        },
+        "list": {
+            "title": "Bookings",
+            "description": "Bookings from the website and those written in by hand.",
+            "empty": "There are no bookings here.",
+            "search": "Name, e-mail, phone or number…",
+            "all_services": "All services",
+            "all_staff": "All staff",
+            "export": "Download (CSV)",
+            "new": "New booking",
+            "new_help": "For bookings by phone or in person. It may be outside the opening hours, but two bookings cannot overlap.",
+            "start": "Start",
+            "units": "How many units",
+            "days": "How many days",
+            "tell": "Send a confirmation",
+            "series": "part of a weekly series",
+            "paid": "Paid: {amount}",
+            "due": "To pay in advance: {amount}",
+            "lead": "Where it came from",
+            "accept": "Accept",
+            "accept_request": "Answered",
+            "decline": "Decline",
+            "cancel": "Cancel",
+            "cancel_sure": "Cancel the booking",
+            "complete": "Mark as completed",
+            "move": "Move",
+            "move_sure": "Move it",
+            "new_time": "New time",
+            "message": "Message to the customer",
+            "message_help": "It goes into the letter about the cancellation.",
+            "no_email": "There is no e-mail address, so no letter is sent.",
+            "refund_help": "The money is not returned by itself: start the refund at the payment below.",
+            "refund_note": "A refund does not cancel the booking.",
+            "admin_note": "Internal note",
+            "admin_note_help": "Only shown here, the customer does not see it.",
+            "page": "The customer's page",
+            "delete_title": "Delete the booking",
+            "delete_text": "Booking {number} is deleted for good, without a letter. If the customer has to know, cancel it instead."
+        },
+        "services": {
+            "title": "Services",
+            "description": "What customers can book. The website shows them in this order.",
+            "new": "New service",
+            "edit": "Edit the service",
+            "empty": "There are no services yet. Add the first one and booking works right away in your opening hours.",
+            "delete_title": "Delete the service",
+            "delete_text": "\"{name}\" will be deleted. Its bookings stay. To pause it, switch it off instead.",
+            "kind": "Kind",
+            "text": "Short description",
+            "minutes": "Length (minutes)",
+            "step": "Starting times",
+            "every": "Every {count} minutes",
+            "bands": "One after the other, by its length",
+            "units_min": "Fewest units",
+            "units_max": "Most units",
+            "units_help": "Above 1 the customer can choose a length, such as 1–4 hours.",
+            "days_min": "Fewest days",
+            "days_max": "Most days",
+            "buffer_before": "Break before (minutes)",
+            "buffer_after": "Break after (minutes)",
+            "numbers": "Numbers a day",
+            "capacity": "Places",
+            "notice": "Hours of notice",
+            "horizon": "Days ahead",
+            "weeks": "Weekly repeats, at most",
+            "weeks_help": "Above 1 customers can book the same time for several weeks at once.",
+            "price_time": "Price per unit ({currency})",
+            "price_days": "Price per day ({currency})",
+            "price_group": "Price per person ({currency})",
+            "price_queue": "Price ({currency})",
+            "price_request": "Guide price ({currency})",
+            "price_help": "What the customer pays, with tax. Leave empty to show no price.",
+            "payment": "Payment when booking",
+            "no_provider": "This needs a provider under Integrations → Online payment.",
+            "deposit_percent": "Deposit (%)",
+            "deposit_fixed": "Deposit ({currency})",
+            "approval": "I have to approve it",
+            "holds": "The request keeps the time until then",
+            "own_hours": "Only on certain days or hours",
+            "some_staff": "Only with certain staff",
+            "some_locations": "Only at certain locations",
+            "color": "Colour mark",
+            "enabled": "Can be booked"
+        },
+        "sessions": {
+            "title": "{name}: dates",
+            "button": "Dates",
+            "help": "You can add a series too: the same time every week.",
+            "start": "First date",
+            "weeks": "For how many weeks",
+            "add": "Add",
+            "empty": "No dates to come.",
+            "none": "It has no dates to come, so it cannot be booked.",
+            "cancel": "Cancel",
+            "cancel_title": "Cancel the date",
+            "cancel_text": "{when}: {count} places are taken. Everybody gets a letter about the cancellation.",
+            "delete_text": "{when}: nobody has booked, the date will be deleted."
+        },
+        "settings": {
+            "title": "Booking settings",
+            "description": "Opening hours, staff, locations, days off, letters and rules.",
+            "open": "The booking page",
+            "tabs": {
+                "hours": "Opening hours",
+                "staff": "Staff",
+                "locations": "Locations",
+                "days-off": "Days off",
+                "letters": "Letters",
+                "rules": "Rules",
+                "calendar": "Calendar"
+            },
+            "hours_help": "Bookings are possible at these times, unless a location, a person or a service has its own.",
+            "staff_help": "Without staff there can be one booking at a time. With staff everybody has a calendar of their own.",
+            "role": "Role",
+            "staff_email_help": "Also gets the notices of their own bookings.",
+            "works_at": "Works at (none ticked: everywhere)",
+            "own_hours": "Own hours",
+            "bookable": "Can be booked",
+            "add_staff": "New person",
+            "locations_help": "Only needed if you work at several places: then customers choose a place too.",
+            "address": "Address",
+            "add_location": "New location",
+            "days_off_help": "Holidays, leave, events: no bookings on these days.",
+            "first": "First day",
+            "last": "Last day",
+            "reason": "Name",
+            "reason_help": "Visitors see it with the opening hours if it is for everybody.",
+            "everybody": "Everybody",
+            "everywhere": "All locations",
+            "add_day_off": "New day off",
+            "letters_help": "Left empty, the pale text is sent. The details and the button are added below it. You can use:",
+            "subject": "Subject",
+            "body": "Text",
+            "notify": "Address for notices",
+            "notify_help": "Empty: {email}",
+            "phone": "Phone number",
+            "phones": {
+                "hidden": "Not asked",
+                "optional": "Optional",
+                "required": "Required"
+            },
+            "cancel_hours": "Cancel or move until (hours)",
+            "cancel_help": "How long before the start customers can still change it. 0: until it starts.",
+            "reminder_hours": "Reminder letter (hours)",
+            "reminder_help": "How long before the start it is sent. 0: no reminder.",
+            "currency": "Currency",
+            "pay_minutes": "Time to pay (minutes)",
+            "pay_help": "If it is not paid by then, the time becomes free.",
+            "gateways": "Online payment",
+            "gateways_help": "If none is ticked, every provider that is set up is offered. The system makes no invoices for bookings.",
+            "not_ready": "not set up",
+            "choose_staff": "Customers can choose a person",
+            "wait": "Waiting list for full days",
+            "feed": "Calendar address",
+            "feed_help": "With this secret address the bookings show up in Google, Apple or Outlook calendar. Whoever knows it sees the names and phone numbers of the customers, so only give it to staff.",
+            "feed_create": "Create an address",
+            "feed_new": "New address",
+            "feed_remove": "Switch off",
+            "feed_sure": "The present address stops at once: calendars using it will no longer be updated."
+        }
     }
 }

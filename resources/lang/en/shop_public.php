@@ -58,6 +58,7 @@ return [
         'bad_tax_number' => 'This is not a Hungarian tax number. It looks like 12345678-1-42.',
         'bad_phone' => 'This does not look like a phone number.',
         'not_ready' => 'Ordering is not available right now. Please come back later or contact us.',
+        'too_heavy' => 'This order is heavier than what we can ship. Please take something out of it, or ask us for an individual offer.',
         'changed' => 'The total or the content of the cart has changed. Please review it and send the order again if it still suits you.',
         'too_many' => 'Too many orders in a short time. Please try again in an hour.',
         'no_stock' => 'Not enough left of this: :name.',
@@ -197,6 +198,7 @@ return [
         'unknown' => 'There is no such coupon.',
         'expired' => 'This coupon is not valid now.',
         'used_up' => 'This coupon has run out.',
+        'on_sale' => 'This coupon is not valid for items on sale.',
         'min' => 'This coupon is valid for orders over :price.',
         'once' => 'You have already used this coupon with this e-mail address.',
         'nothing' => 'This coupon does not apply to the products in your cart.',
@@ -253,25 +255,15 @@ return [
     ],
     'pay' => [
         'order' => 'Order :number',
-        'button' => 'Pay now',
         'test' => 'Test mode: no real payment is made, please do not order with this method.',
         'waiting' => 'To pay: :total. We keep your order for :hours hours; if it is not paid by then, it is cancelled automatically.',
-        'paid' => 'Payment successful, thank you!',
-        'id' => ':name, transaction ID: :id',
-        'authorized' => 'Payment successful, thank you! The final confirmation of the provider arrives within a few minutes and we will send you an e-mail about it.',
-        'processing' => 'You have started the payment and we are waiting for its confirmation. We will send you an e-mail when it arrives; please do not pay again until then.',
-        'failed' => "Payment failed.\n:name, transaction ID: :id\nPlease check the details you entered. If they are all correct, the bank that issued your card can tell you why it was declined.",
-        'cancelled' => 'You cancelled the payment. You have not been charged.',
-        'expired' => 'The time for the payment has run out. You have not been charged.',
-        'unfinished' => 'The payment is not complete yet.',
         'error' => 'The payment page is not available right now. We have your order; please try again in a few minutes.',
         'mail' => 'If you have not finished paying, you can do so on the page of your order for 24 hours. An unpaid order is cancelled after that.',
-        'simplepay_logo' => 'SimplePay payment information',
-        // Barion's and SimplePay's own required texts.
-        'statements' => [
-            'barion' => 'You pay on the page of Barion; your card details never reach us. We pass on your name, your e-mail address and the items of your order. The service is provided by Barion Payment Zrt., an institution supervised by the National Bank of Hungary, licence number: H-EN-I-1064/2013.',
-            'simplepay' => "By starting the payment I accept the data transfer statement:\nI acknowledge the following personal data stored in the user account of the data controller :company (:seat) in the user database of :site will be handed over to SimplePay Plc. and is trusted as data processor. The data transferred by the data controller are the following: name, e-mail address, phone number, billing address, order number and amount.\nThe nature and purpose of the data processing activity performed by the data processor in the SimplePay Privacy Policy can be found at the following link: https://simplepay.hu/adatkezelesi-tajekoztatok/",
-            'stripe' => 'You pay on the page of Stripe; your card details never reach us. We pass on your e-mail address, the order number and the amount.',
+        // What the provider gets of an order.
+        'data' => [
+            'barion' => 'the items of your order',
+            'simplepay' => 'name, e-mail address, phone number, billing address, order number and amount',
+            'stripe' => 'the order number and amount',
         ],
     ],
     'order' => [
@@ -289,6 +281,7 @@ return [
         'thanks' => 'Thank you for your order! We have sent the confirmation to :email.',
         'status' => 'Status',
         'tracking' => 'Tracking',
+        'follow' => 'Track the parcel',
         'reference' => 'Reference: :number, amount: :total',
         'statuses' => [
             'new' => 'Received',

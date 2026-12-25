@@ -3,8 +3,10 @@
 declare(strict_types=1);
 use App\Api\Providers\ApiServiceProvider;
 use App\Blog\Providers\BlogServiceProvider;
+use App\Booking\Providers\BookingServiceProvider;
 use App\Builder\Providers\BuilderServiceProvider;
 use App\Comments\Providers\CommentsServiceProvider;
+use App\Events\Providers\EventsServiceProvider;
 use App\Forms\Providers\FormsServiceProvider;
 use App\Languages\Providers\LanguagesServiceProvider;
 use App\Popups\Providers\PopupsServiceProvider;
@@ -58,6 +60,21 @@ return [
         'icon' => 'message',
         'requires' => ['blog'],
         'starts_off' => true,
+    ],
+
+    'booking' => [
+        'provider' => BookingServiceProvider::class,
+        'icon' => 'calendar',
+        'requires' => [],
+        'optional' => true,
+    ],
+
+    'events' => [
+        'provider' => EventsServiceProvider::class,
+        'icon' => 'calendar',
+        'requires' => [],
+        'optional' => true,
+        'address' => '/esemenyek',
     ],
 
     'forms' => [

@@ -1,0 +1,10 @@
+<{{ tag }}{{ attrs }} data-cms-events data-layout="{{ s.layout }}"
+{%- if s.layout == "carousel" or s.layout == "steps" or s.layout == "cards" %} data-columns="{{ s.columns }}"{% endif -%}
+{%- if s.cards %} data-cards{% endif -%}
+{%- if s.dim %} data-dim{% endif -%}
+{%- if s.filter %} data-filter{% endif -%}
+{%- unless s.calendar %} data-plain{% endunless -%}
+{%- unless s.faces %} data-faceless{% endunless -%}
+{%- if s.more != "" %} data-more="{{ s.more }}"{% endif -%}
+{%- if s.accent != "" %} style="--ev-accent:{{ s.accent }}"{% endif -%}
+>{% if s.event != "" %}{{ s.event }}{% else %}{{ s.current }}{% endif %}</{{ tag }}>

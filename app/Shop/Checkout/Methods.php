@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Shop\Checkout;
 
 use App\Content\Locales;
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
 use App\Shop\Cart\Basket;
 use App\Shop\Cart\Line;
 use App\Shop\Coupons\Discount;
 use App\Shop\Models\Product;
-use App\Shop\Payments\Gateways;
-use App\Shop\Pricing\Price;
 use App\Shop\Shipping\PickupPoints;
 use App\Shop\ShopSettings;
 use App\Shop\Tax\Taxation;
@@ -54,7 +54,7 @@ final readonly class Methods
                 }
             }
 
-            if ($method['enabled'] && ($country === null || $countries === [] || in_array($country, $countries, true))) {
+            if ($method['enabled'] && self::carries($method, $basket) && ($country === null || $countries === [] || in_array($country, $countries, true))) {
                 $free = $discount?->freeShipping === true || ($method['free_from'] !== null && $basket->gross() - ($discount?->gross() ?? 0) >= $method['free_from']);
                 $name = $this->text($method['names']);
                 $methods[$method['key']] = new Method($method['key'], $method['kind'], $name, $this->text($method['notes']), $this->line('shipping', $name, $free ? 0 : $method['price'], $method['vat'], $tax, 'physical'), $countries);
@@ -62,6 +62,18 @@ final readonly class Methods
         }
 
         return $methods;
+    }
+
+    /**
+     * Whether the parcel is within the weights of the method.
+     *
+     * @param  array{min_weight?: int|null, max_weight?: int|null}  $method
+     */
+    private static function carries(array $method, Basket $basket): bool
+    {
+        $weight = $basket->weight();
+
+        return $weight >= ($method['min_weight'] ?? 0) && $weight <= ($method['max_weight'] ?? PHP_INT_MAX);
     }
 
     /** @return array<string, Method> by key */

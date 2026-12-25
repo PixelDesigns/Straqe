@@ -6,9 +6,9 @@ namespace App\Shop\Storefront;
 
 use App\Content\Locales;
 use App\Content\Models\Entry;
+use App\Core\Money\Price;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use WeakMap;
 
@@ -55,12 +55,18 @@ final class Offers
         $default = $this->locales->default();
         $options = [];
         $names = [];
+        $looks = [];
 
-        foreach ($product->options ?? [] as $option) {
+        foreach ($product->options ?? [] as $place => $option) {
             $options[] = Product::nameIn($option['name'], $locale, $default);
 
             foreach ($option['values'] as $value) {
-                $names[$value['id']] = Product::nameIn($value['name'], $locale, $default);
+                $name = $names[$value['id']] = Product::nameIn($value['name'], $locale, $default);
+
+                if (($option['look'] ?? 'list') !== 'list') {
+                    $looks[$place] ??= ['look' => $option['look'], 'values' => []];
+                    $looks[$place]['values'][$name] = ['color' => $value['color'] ?? null, 'image' => $value['image'] ?? null];
+                }
             }
         }
 
@@ -79,6 +85,6 @@ final class Offers
 
         $fields = array_map(fn (array $field): array => [...$field, 'label' => Product::nameIn($field['label'], $locale, $default)], $product->fields ?? []);
 
-        return $variants === [] ? null : new Offer($product->translation_group, $currency, $locale, $options, $variants, $fields);
+        return $variants === [] ? null : new Offer($product->translation_group, $currency, $locale, $options, $variants, $fields, $looks);
     }
 }

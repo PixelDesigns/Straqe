@@ -8,7 +8,10 @@
 @endif
 
 @if ($what === 'shipped' && $order->tracking)
-{{ __('shop_public.order.tracking') }}: **{!! \App\Core\Mail\PlainText::inline($order->tracking) !!}**
+@foreach ($parcels as $parcel)
+{{ __('shop_public.order.tracking') }}: @if ($parcel['url'] === null)**{!! \App\Core\Mail\PlainText::inline($parcel['code']) !!}**@else[{!! str_starts_with($parcel['code'], 'http') ? __('shop_public.order.follow') : \App\Core\Mail\PlainText::inline($parcel['code']) !!}](<{!! str_replace(['<', '>', '"'], ['%3C', '%3E', '%22'], $parcel['url']) !!}>)@endif
+
+@endforeach
 @endif
 
 @foreach ($downloads as $file)

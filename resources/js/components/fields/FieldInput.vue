@@ -36,6 +36,7 @@ const components: Record<string, Component> = {
     url: SimpleField,
     number: SimpleField,
     date: SimpleField,
+    time: SimpleField,
     datetime: SimpleField,
     textarea: TextareaField,
     richtext: RichtextField,

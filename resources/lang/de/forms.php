@@ -21,6 +21,8 @@ return [
     ],
     'public' => [
         'no_room' => 'Wir können gerade keine weiteren Dateien annehmen. Bitte versuchen Sie es später oder senden Sie sie per E-Mail.',
+        'pay_off' => 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte versuchen Sie es später.',
+        'pay_choose' => 'Bitte wählen Sie eine Zahlungsart.',
         'trap' => 'Dieses Feld leer lassen',
         'choose' => 'Bitte wählen…',
         'yes' => 'Ja',

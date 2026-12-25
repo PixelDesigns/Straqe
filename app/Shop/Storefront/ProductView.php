@@ -9,7 +9,7 @@ use App\Content\Fields\ReferenceField;
 use App\Content\Models\Entry;
 use App\Content\Views\Listing;
 use App\Content\Views\TypeView;
-use App\Shop\Pricing\Price;
+use App\Core\Money\Price;
 use App\Shop\ShopSettings;
 use Closure;
 

@@ -6,10 +6,10 @@ namespace App\Shop\Http\Requests;
 
 use App\Content\Fields\MediaLibrary;
 use App\Content\Models\Entry;
+use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\Products\ProductService;
 use App\Shop\ShopSettings;
 use Carbon\CarbonImmutable;
@@ -31,9 +31,12 @@ class ProductRequest extends FormRequest
             'options' => ['present', 'list', 'max:'.ProductService::MAX_OPTIONS],
             'options.*.id' => [...$id, 'distinct'],
             'options.*.name' => ['required', 'string', 'max:60'],
+            'options.*.look' => ['in:'.implode(',', Product::LOOKS)],
             'options.*.values' => ['required', 'list', 'min:1', 'max:'.ProductService::MAX_VALUES],
             'options.*.values.*.id' => [...$id, 'distinct'],
             'options.*.values.*.name' => ['required', 'string', 'max:60'],
+            'options.*.values.*.color' => ['nullable', 'string', 'regex:/^#[0-9a-f]{6}$/i'],
+            'options.*.values.*.image' => ['nullable', 'string'],
             'variants' => ['required', 'list', 'min:1', 'max:'.ProductService::MAX_VARIANTS],
             'variants.*.id' => ['present', 'nullable', 'string', 'distinct'],
             'variants.*.values' => ['present', 'list'],
@@ -96,7 +99,7 @@ class ProductRequest extends FormRequest
         return ['variants.*.price.regex' => (string) __('shop.errors.price')];
     }
 
-    /** @return array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, values: list<array{id: string, name: string}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
+    /** @return array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
     public function product(): array
     {
         $data = $this->validated();
@@ -122,7 +125,7 @@ class ProductRequest extends FormRequest
             ];
         }
 
-        /** @var array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, values: list<array{id: string, name: string}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
+        /** @var array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
         return $data;
     }
 
@@ -139,6 +142,14 @@ class ProductRequest extends FormRequest
         $taken = Variant::query()->whereIn('sku', $skus)->whereKeyNot($own)->pluck('sku')->map(fn (mixed $sku): string => mb_strtolower((string) $sku))->all();
         $images = app(MediaLibrary::class)->existing(array_values(array_filter(array_column($input['variants'], 'media'))), ['image']);
         $seen = [];
+
+        foreach ($input['options'] as $index => $option) {
+            $swatches = array_values(array_filter(array_column($option['values'], 'image')));
+
+            if ($swatches !== [] && array_diff($swatches, app(MediaLibrary::class)->existing($swatches, ['image'])) !== []) {
+                $validator->errors()->add("options.{$index}.values", (string) __('shop.errors.image'));
+            }
+        }
 
         foreach ($input['variants'] as $index => $variant) {
             $fits = count($variant['values']) === count($allowed)

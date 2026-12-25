@@ -97,8 +97,8 @@ test('no page of the admin sends Hungarian texts to an English user', function (
 
     /** @var RouteDefinition $route */
     foreach (Route::getRoutes()->getRoutes() as $route) {
-        // The design's names and the cookie texts are the site's own data, in its language.
-        if (in_array($route->uri(), ['admin/design', 'admin/site/consent'], true)) {
+        // The design's names, the cookie texts and the built-in words of the booking letters are the site's own data, in its language.
+        if (in_array($route->uri(), ['admin/design', 'admin/site/consent', 'admin/booking/settings'], true)) {
             continue;
         }
 

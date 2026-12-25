@@ -11,9 +11,9 @@ use App\Content\Models\Entry;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\Money\Price;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
-use App\Shop\Pricing\Price;
 use App\Shop\ShopSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +46,7 @@ final readonly class ProductService
     /**
      * Already checked by ProductRequest.
      *
-     * @param  array{kind: string, vat: string, track_stock: bool, no_withdrawal?: bool, options: list<array{id: string, name: string, values: list<array{id: string, name: string}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price?: string|null}>, sale_from?: CarbonImmutable|null, sale_until?: CarbonImmutable|null, downloads?: list<string>, download_days?: int|null, download_count?: int|null, fields?: list<array{id: string, type: string, required: bool, label: string}>}  $input
+     * @param  array{kind: string, vat: string, track_stock: bool, no_withdrawal?: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price?: string|null}>, sale_from?: CarbonImmutable|null, sale_until?: CarbonImmutable|null, downloads?: list<string>, download_days?: int|null, download_count?: int|null, fields?: list<array{id: string, type: string, required: bool, label: string}>}  $input
      */
     public function save(Entry $entry, array $input, User $user): void
     {
@@ -195,6 +195,14 @@ final readonly class ProductService
         return $starting->count() + $ending->count();
     }
 
+    /** @return list<string> the pictures of the variants and of the swatches */
+    public static function pictures(?Product $product): array
+    {
+        $ids = $product === null ? [] : [...$product->variants->pluck('media_id')->all(), ...array_merge(...array_map(fn (array $option): array => array_column($option['values'], 'image'), $product->options ?? []))];
+
+        return array_values(array_unique(array_filter($ids, is_string(...))));
+    }
+
     /** The names of the options in another set of languages. */
     public function indexAll(): void
     {
@@ -325,8 +333,8 @@ final readonly class ProductService
     /**
      * The names in the entry's language beside those of the others.
      *
-     * @param  list<array{id: string, name: string, values: list<array{id: string, name: string}>}>  $options
-     * @return list<array{id: string, name: array<string, string>, values: list<array{id: string, name: array<string, string>}>}>|null
+     * @param  list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>  $options
+     * @return list<array{id: string, name: array<string, string>, look: string, values: list<array{id: string, name: array<string, string>, color: string|null, image: string|null}>}>|null
      */
     private function options(Product $product, array $options, string $locale): ?array
     {
@@ -343,9 +351,12 @@ final readonly class ProductService
         $result = array_map(fn (array $option): array => [
             'id' => $option['id'],
             'name' => [...$known[$option['id']] ?? [], $locale => $option['name']],
+            'look' => $option['look'] ?? 'list',
             'values' => array_map(fn (array $value): array => [
                 'id' => $value['id'],
                 'name' => [...$known["{$option['id']}.{$value['id']}"] ?? [], $locale => $value['name']],
+                'color' => $value['color'] ?? null,
+                'image' => $value['image'] ?? null,
             ], $option['values']),
         ], $options);
 

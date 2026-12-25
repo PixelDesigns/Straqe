@@ -45,7 +45,10 @@ final readonly class FormService
      */
     public function update(Form $form, string $name, array $fields, array $settings, User $user): void
     {
-        $form->update(['name' => $name, 'fields' => FormDefinition::fields($fields), 'settings' => FormDefinition::settings($settings, $form->locale)]);
+        $fields = FormDefinition::fields($fields);
+        $settings = FormDefinition::settings($settings, $form->locale);
+        FormDefinition::checkPayment($fields, $settings);
+        $form->update(['name' => $name, 'fields' => $fields, 'settings' => $settings]);
         $this->log->log('form.updated', $form, ['name' => $name], $user);
         event(new PublicContentChanged);
     }

@@ -49,6 +49,7 @@ type Coupon = {
     max_uses: number | null;
     used: number;
     once_per_email: boolean;
+    not_on_sale: boolean;
     categories: string[];
     starts_at: string | null;
     ends_at: string | null;
@@ -72,6 +73,7 @@ const blank = {
     min_total: '',
     max_uses: '' as number | string,
     once_per_email: false,
+    not_on_sale: false,
     categories: [] as string[],
     starts_at: '',
     ends_at: '',
@@ -95,6 +97,7 @@ function openForm(coupon: Coupon | null): void {
                   min_total: coupon.min_total ?? '',
                   max_uses: coupon.max_uses ?? '',
                   once_per_email: coupon.once_per_email,
+                  not_on_sale: coupon.not_on_sale,
                   categories: [...coupon.categories],
                   starts_at: coupon.starts_at ?? '',
                   ends_at: coupon.ends_at ?? '',
@@ -366,6 +369,10 @@ const kinds = (['percent', 'fixed', 'shipping'] as const).map((kind) => ({
                     <Label class="flex items-center gap-2 font-normal">
                         <Checkbox v-model="form.once_per_email" />
                         {{ t('shop.coupons.fields.once_per_email') }}
+                    </Label>
+                    <Label class="flex items-center gap-2 font-normal">
+                        <Checkbox v-model="form.not_on_sale" />
+                        {{ t('shop.coupons.fields.not_on_sale') }}
                     </Label>
                     <fieldset v-if="categories.length" class="grid gap-2">
                         <legend class="text-sm font-medium">

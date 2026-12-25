@@ -30,6 +30,11 @@ final readonly class InvoiceController
         return $this->try(fn () => $this->invoices->cancel($invoice, $this->user($request)), __('shop.invoice_cancelled'));
     }
 
+    public function pay(Request $request, Invoice $invoice): RedirectResponse
+    {
+        return $this->try(fn () => $this->invoices->pay($invoice, $this->user($request)), __('shop.invoice_paid'));
+    }
+
     public function pdf(Invoice $invoice): Response
     {
         try {

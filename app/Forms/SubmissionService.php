@@ -7,6 +7,7 @@ namespace App\Forms;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
+use App\Core\Payments\Payments;
 use App\Forms\Models\Form;
 use App\Forms\Models\Submission;
 
@@ -36,6 +37,8 @@ final readonly class SubmissionService
     public function deleteForm(Form $form): void
     {
         Submission::query()->where('form_id', $form->id)->each(fn (Submission $submission) => $this->files->forget($submission));
-        app(LeadSources::class)->forget('form', array_values(Submission::query()->where('form_id', $form->id)->pluck('id')->map(fn (mixed $id): string => (string) $id)->all()));
+        $ids = array_values(Submission::query()->where('form_id', $form->id)->pluck('id')->map(fn (mixed $id): string => (string) $id)->all());
+        app(LeadSources::class)->forget('form', $ids);
+        app(Payments::class)->forget(FormPayments::TYPE, $ids);
     }
 }

@@ -12,6 +12,7 @@ const types: Record<string, string> = {
     url: 'url',
     number: 'number',
     date: 'date',
+    time: 'time',
     datetime: 'datetime-local',
 };
 

@@ -6,7 +6,7 @@
         <p class="shop-note" role="status">{{ $note }}</p>
     @endforeach
     @if (! $ready)
-        <p class="shop-error" role="alert">{{ __('shop_public.checkout.not_ready') }}</p>
+        <p class="shop-error" role="alert">{{ __($heavy ? 'shop_public.checkout.too_heavy' : 'shop_public.checkout.not_ready') }}</p>
     @else
     @if ($errors !== [])
         <p class="shop-error" role="alert">{{ __('shop_public.checkout.fix') }}</p>

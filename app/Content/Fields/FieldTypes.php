@@ -13,7 +13,7 @@ final class FieldTypes
 {
     private const array CLASSES = [
         TextField::class, TextareaField::class, RichtextField::class, NumberField::class, ToggleField::class,
-        SelectField::class, DateField::class, DatetimeField::class, EmailField::class, UrlField::class,
+        SelectField::class, DateField::class, DatetimeField::class, TimeField::class, EmailField::class, UrlField::class,
         LinkField::class, ColorField::class, MediaField::class, RelationField::class, TermsField::class,
         GroupField::class, RepeaterField::class, ContentTypesField::class,
     ];

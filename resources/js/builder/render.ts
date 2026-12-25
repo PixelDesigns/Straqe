@@ -101,7 +101,7 @@ export function dynamic(
 
 /** Data named inside a text; the same pattern as BlockRenderer::TOKEN. */
 export const TOKEN =
-    /\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|row)\.[a-z][a-z0-9_]{0,39})\}/g;
+    /\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|event|row)\.[a-z][a-z0-9_]{0,39})\}/g;
 
 /** Like BlockRenderer::tokens(): {title}, {fields.price} inside a text. */
 export function tokens(

@@ -68,18 +68,34 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Menus by drag and drop, with a mobile menu that works without JavaScript
 - Forms with conditional fields, several steps, calculated fields and file upload
 - Submissions in the admin, CSV export, notification and confirmation e-mails
+- Payment inside a form: a fixed amount or a calculated one, with Barion, SimplePay or Stripe
 - Spam protection built in; Turnstile, hCaptcha or reCAPTCHA can be added
 - Newsletter sign-up: Mailchimp, MailerLite, Brevo, Sender
 
 ### Shop
 
-- Products with variants, stock, downloadable products, services, and texts or files given by the customer
-- Sale prices with a schedule and the lowest price of the previous 30 days, coupons, abandoned cart e-mail
+- Products with variants (as a list, buttons or colour swatches), stock, downloadable products, services, and texts or files given by the customer
+- Sale prices with a schedule and the lowest price of the previous 30 days, coupons (not for items on sale, if you wish), abandoned cart e-mail
 - Hungarian, EU (OSS, VIES check) and international VAT; ten currencies, one per shop
 - Payment: Barion, SimplePay, Stripe, bank transfer, cash on delivery; refunds from the admin
 - Invoicing: Számlázz.hu, Billingo
-- Shipping: own methods, Foxpost, GLS and Packeta pickup points, parcel data export
+- Shipping: own methods, Foxpost, GLS and Packeta pickup points, weight limits, parcel data export, links to follow the parcel
 - Guest checkout or customer accounts, online withdrawal form, product import from CSV (WooCommerce too)
+
+### Events
+
+- Events with speakers, categories and a program with parallel tracks; processes described in steps
+- Recurring events, with single dates that can be cancelled
+- Lists, a month calendar, what is on now; calendar files to download or subscribe to
+- The program read from and written to a CSV file
+
+### Booking
+
+- Appointments, rentals by the day, group classes, queue numbers and requests for a quote
+- Opening hours, days off, staff and locations; free times are counted from all of them
+- Customers move or cancel their booking on a page of their own; waiting list for full days
+- Full payment, a deposit, or none; confirmations and reminders by e-mail
+- A secret calendar address for Google Calendar or a phone
 
 ### Languages, search engines, marketing
 
@@ -87,7 +103,7 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Several languages with their own addresses, linked translations and hreflang
 - SEO title, description and sharing image per page, sitemap, robots.txt, RSS, structured data, optional llms.txt
 - Redirects with a log of missing pages and CSV import
-- Google Analytics 4, Tag Manager and Meta Pixel; visitor statistics on the dashboard
+- Google Analytics 4, Tag Manager and Meta Pixel, with purchases and sent forms after consent; visitor statistics on the dashboard
 - Lead sources: which campaign or site a form submission or an order came from
 
 ### Privacy
@@ -112,10 +128,9 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 
 ### Not there yet
 
-- Event calendar and booking
 - Importing a whole WordPress site (only products can be imported)
 
-The shop's payment, invoicing and parcel services need your own contracts and keys, and not all of them have been tried with a live account. Have an accountant check the VAT settings before you sell.
+Payments in a form or for a booking make no invoice, only the shop does. The payment, invoicing and parcel services need your own contracts and keys, and not all of them have been tried with a live account. Have an accountant check the VAT settings before you sell.
 
 ## Development
 

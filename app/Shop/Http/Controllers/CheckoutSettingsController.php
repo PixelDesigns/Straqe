@@ -7,13 +7,12 @@ namespace App\Shop\Http\Controllers;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
 use App\Core\Settings\Settings;
 use App\Shop\Checkout\Methods;
-use App\Shop\Payments\Gateways;
-use App\Shop\Payments\GatewaySettings;
-use App\Shop\Payments\Payments;
-use App\Shop\Pricing\Price;
 use App\Shop\Shipping\PickupPoints;
+use App\Shop\Shipping\Tracking;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\WithdrawalPage;
 use App\Shop\Tax\Countries;
@@ -28,7 +27,7 @@ use Inertia\Response;
 /** Webshop → Szállítás és fizetés. Access is checked by the "can" middleware of the routes. */
 final readonly class CheckoutSettingsController
 {
-    public function show(ShopSettings $shop, Settings $settings, Locales $locales, Gateways $gateways, GatewaySettings $online, PickupPoints $points): Response
+    public function show(ShopSettings $shop, Settings $settings, Locales $locales, Gateways $gateways, PickupPoints $points): Response
     {
         $page = fn (string $key): ?array => ($entry = Entry::query()->find($settings->string($key), ['id', 'title', 'type'])) === null ? null : ['id' => $entry->id, 'title' => $entry->title, 'type' => $entry->type];
         $rates = $shop->rates();
@@ -42,38 +41,40 @@ final readonly class CheckoutSettingsController
                 'shipping' => array_map(fn (array $method): array => [
                     ...$method,
                     'countries' => $method['countries'] ?? [],
+                    'min_weight' => $method['min_weight'] ?? null,
+                    'max_weight' => $method['max_weight'] ?? null,
+                    'carrier' => $method['carrier'] ?? '',
+                    'tracking_url' => $method['tracking_url'] ?? '',
                     'names' => (object) $method['names'],
                     'notes' => (object) $method['notes'],
                     'price' => Price::decimal($method['price']),
                     'vat' => $vat($method['vat']),
                     'free_from' => $method['free_from'] === null ? null : Price::decimal($method['free_from']),
                 ], $shop->shipping()),
-                'gateways' => array_map(fn (string $key): array => ['test' => $online->isTest($key), ...array_map(fn (string $field): string => $online->text($key, $field), array_combine(GatewaySettings::FIELDS[$key], GatewaySettings::FIELDS[$key]))], array_combine(array_keys(Gateways::ALL), array_keys(Gateways::ALL))),
-                'secrets' => array_fill_keys(Gateways::SECRETS, ''),
                 'packeta' => $points->packeta(),
                 'payments' => array_map(fn (array $method): array => [
                     ...$method, 'notes' => (object) $method['notes'], 'fee' => Price::decimal($method['fee']), 'vat' => $vat($method['vat']),
                 ], $shop->payments()),
             ],
+            // Their keys are on Integrációk → Online fizetés, for the whole site.
             'gateways' => array_map(fn (string $key): array => [
                 'takes' => in_array($shop->currency(), $gateways->get($key)?->currencies() ?? [], true),
-                // For the provider's own settings.
-                'notify_url' => route(Payments::NOTIFY_ROUTE, $key),
+                'ready' => $gateways->get($key)?->isReady() === true,
+                'test' => $gateways->get($key)?->isTest() === true,
             ], array_combine(array_keys(Gateways::ALL), array_keys(Gateways::ALL))),
-            // Only whether it is there: a key never goes back to the browser.
-            'hasSecret' => array_map(fn (string $key): bool => $online->secret($key) !== '', array_combine(Gateways::SECRETS, Gateways::SECRETS)),
             'pages' => ['terms_page' => $page('shop.terms_page'), 'privacy_page' => $page('shop.privacy_page')],
             // For the methods that do not go everywhere.
             'countries' => array_map(fn (string $code): array => ['code' => $code, 'name' => Countries::name($code, app()->getLocale())], $shop->countries()),
             'withdrawalUrl' => rtrim(config()->string('app.url'), '/').'/'.WithdrawalPage::PATH,
             'languages' => $locales->options(),
             'rates' => $rates,
+            'carriers' => array_keys(Tracking::CARRIERS),
             'currency' => $shop->currency(),
             'exempt' => $shop->isExempt(),
         ]);
     }
 
-    public function update(Request $request, Settings $settings, ShopSettings $shop, Locales $locales, ActivityLogger $log, Gateways $gateways, GatewaySettings $online): RedirectResponse
+    public function update(Request $request, Settings $settings, ShopSettings $shop, Locales $locales, ActivityLogger $log, Gateways $gateways): RedirectResponse
     {
         $price = ['required', 'string', 'regex:/^\d{1,9}(\.\d{1,4})?$/'];
         $vat = ['required', 'string', Rule::in(array_column($shop->rates(), 'key'))];
@@ -91,6 +92,10 @@ final readonly class CheckoutSettingsController
             'shipping.*.notes.*' => ['nullable', 'string', 'max:500'],
             'shipping.*.countries' => ['array'],
             'shipping.*.countries.*' => ['string', Rule::in($shop->countries())],
+            'shipping.*.min_weight' => ['nullable', 'integer', 'between:0,10000000'],
+            'shipping.*.max_weight' => ['nullable', 'integer', 'between:1,10000000', 'gte:shipping.*.min_weight'],
+            'shipping.*.carrier' => ['nullable', 'string', Rule::in([...array_keys(Tracking::CARRIERS), Tracking::OTHER])],
+            'shipping.*.tracking_url' => ['nullable', 'string', 'max:300', 'required_if:shipping.*.carrier,'.Tracking::OTHER, 'regex:#^https?://[^\s]+$#i', 'regex:/\{code\}/'],
             'shipping.*.price' => $price,
             'shipping.*.vat' => $vat,
             'shipping.*.free_from' => ['present', 'nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,4})?$/'],
@@ -99,19 +104,18 @@ final readonly class CheckoutSettingsController
             'payments.*.notes.*' => ['nullable', 'string', 'max:2000'],
             'payments.*.fee' => $price,
             'payments.*.vat' => $vat,
-            'gateways' => ['required', 'array:'.implode(',', array_keys(Gateways::ALL))],
-            'gateways.*.test' => ['required', 'boolean'],
-            ...$this->onlineRules($request, $shop, $gateways, $online),
-            'secrets' => ['array:'.implode(',', Gateways::SECRETS)],
+            ...$this->onlineRules($request, $shop, $gateways),
             'packeta.key' => [in_array('packeta', array_column(array_filter((array) $request->input('shipping'), fn (mixed $method): bool => is_array($method) && ($method['enabled'] ?? false)), 'kind'), true) ? 'required' : 'nullable', 'string', 'regex:/^[A-Za-z0-9]{16}$/'],
             'packeta.sender' => ['nullable', 'string', 'max:64'],
-        ], ['regex' => __('shop.errors.price')], [
+        ], ['shipping.*.tracking_url.regex' => __('shop.errors.tracking_url'), 'regex' => __('shop.errors.price')], [
             "shipping.*.names.{$default}" => __('shop.fields.method_name'),
             'shipping.*.price' => __('shop.fields.price'),
+            'shipping.*.min_weight' => __('shop.fields.min_weight'),
+            'shipping.*.max_weight' => __('shop.fields.max_weight'),
+            'shipping.*.tracking_url' => __('shop.fields.tracking_url'),
             'shipping.*.free_from' => __('shop.fields.free_from'),
             'payments.*.fee' => __('shop.fields.fee'),
             'packeta.key' => __('shop.fields.packeta_key'),
-            ...array_map(fn (string $field): string => (string) __("shop.fields.{$field}"), ['gateways.barion.payee' => 'payee', 'gateways.simplepay.merchant' => 'merchant', 'gateways.simplepay.company' => 'company', 'gateways.simplepay.seat' => 'seat', ...array_fill_keys(array_map(fn (string $key): string => "secrets.{$key}", Gateways::SECRETS), 'secret')]),
         ]);
         $known = array_column($shop->shipping(), 'key');
         $texts = fn (mixed $texts): array => array_filter(array_intersect_key((array) $texts, array_flip($locales->all())), fn (mixed $text): bool => is_string($text) && $text !== '');
@@ -130,6 +134,10 @@ final readonly class CheckoutSettingsController
                 'price' => Price::parse($method['price']) ?? 0,
                 'vat' => $method['vat'],
                 'countries' => array_values(array_unique($method['countries'] ?? [])),
+                'min_weight' => isset($method['min_weight']) ? (int) $method['min_weight'] : null,
+                'max_weight' => isset($method['max_weight']) ? (int) $method['max_weight'] : null,
+                'carrier' => (string) ($method['carrier'] ?? ''),
+                'tracking_url' => ($method['carrier'] ?? '') === Tracking::OTHER ? (string) ($method['tracking_url'] ?? '') : '',
                 'free_from' => $method['free_from'] === null ? null : Price::parse($method['free_from']),
             ], $input['shipping']),
             'shop.payments' => array_map(fn (array $method): array => [
@@ -139,9 +147,6 @@ final readonly class CheckoutSettingsController
                 'vat' => $method['vat'],
             ], $input['payments']),
             'shop.packeta' => ['key' => (string) ($input['packeta']['key'] ?? ''), 'sender' => trim((string) ($input['packeta']['sender'] ?? ''))],
-            'shop.gateways' => array_map(fn (array $gateway): array => array_map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, [...$gateway, 'test' => (bool) $gateway['test']]), array_filter($input['gateways'], is_array(...))),
-            // An empty one keeps what is there.
-            ...collect((array) ($input['secrets'] ?? []))->filter(fn (mixed $secret): bool => is_string($secret) && trim($secret) !== '')->mapWithKeys(fn (string $secret, string $key): array => ["shop.{$key}" => trim($secret)])->all(),
         ]);
         $log->log('settings.updated', meta: ['section' => 'shop']);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.settings_saved')]);
@@ -150,28 +155,18 @@ final readonly class CheckoutSettingsController
     }
 
     /**
-     * A provider that is switched on needs everything filled in, and the currency of the shop.
+     * A provider that is switched on needs its keys, and the currency of the shop.
      *
      * @return array<string, list<mixed>>
      */
-    private function onlineRules(Request $request, ShopSettings $shop, Gateways $gateways, GatewaySettings $online): array
+    private function onlineRules(Request $request, ShopSettings $shop, Gateways $gateways): array
     {
         $rules = [];
-        $secrets = ['barion' => ['barion_key'], 'simplepay' => ['simplepay_key'], 'stripe' => ['stripe_key', 'stripe_webhook']];
 
         foreach (array_keys(Gateways::ALL) as $key) {
-            $isOn = $request->boolean("payments.{$key}.enabled");
-
-            if ($isOn && ! in_array($shop->currency(), $gateways->get($key)?->currencies() ?? [], true)) {
-                $rules["payments.{$key}.enabled"] = ['required', fn (string $attribute, mixed $value, Closure $fail) => $fail(__('shop.errors.gateway_currency', ['currency' => $shop->currency()]))];
-            }
-
-            foreach (GatewaySettings::FIELDS[$key] as $field) {
-                $rules["gateways.{$key}.{$field}"] = [$isOn ? 'required' : 'nullable', 'string', $field === 'payee' ? 'email' : 'min:1', 'max:200'];
-            }
-
-            foreach ($secrets[$key] as $secret) {
-                $rules["secrets.{$secret}"] = [$isOn && $online->secret($secret) === '' ? 'required' : 'nullable', 'string', 'max:500', ...($secret === 'stripe_key' ? ['regex:/^\s*[sr]k_(test|live)_\w+\s*$/'] : []), ...($secret === 'stripe_webhook' ? ['starts_with:whsec_'] : [])];
+            if ($request->boolean("payments.{$key}.enabled") && ! $gateways->takes($key, $shop->currency())) {
+                $problem = in_array($shop->currency(), $gateways->get($key)?->currencies() ?? [], true) ? 'gateway_ready' : 'gateway_currency';
+                $rules["payments.{$key}.enabled"] = ['required', fn (string $attribute, mixed $value, Closure $fail) => $fail(__("shop.errors.{$problem}", ['currency' => $shop->currency()]))];
             }
         }
 

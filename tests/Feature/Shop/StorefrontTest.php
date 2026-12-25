@@ -14,6 +14,7 @@ use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
 use App\Media\Models\MediaStatus;
 use App\Rendering\Api\EntryPresenter;
+use App\Shop\Products\ProductForm;
 use App\Shop\Products\ProductService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -261,4 +262,20 @@ test('the API tells what a visitor sees, not how many there are', function (): v
     expect($answer['product'])->toMatchArray(['currency' => 'HUF', 'options' => ['Méret']])
         ->and(array_map(fn (array $variant): array => [$variant['values'], $variant['price'], $variant['in_stock']], $answer['product']['variants']))->toBe([[['S'], '5000', true], [['L'], '6000', false]])
         ->and(array_keys($answer['product']['variants'][0]))->toBe(['id', 'values', 'sku', 'price', 'in_stock']);
+});
+
+test('an option can be chosen by buttons or swatches', function (): void {
+    $entry = ($this->product)('Póló', ['M/Kék' => ['1000', 5]]);
+    $form = app(ProductForm::class)->data($entry)['values'];
+    expect($form['options'][1])->toMatchArray(['look' => 'list'])->and($form['options'][1]['values'][0])->toMatchArray(['color' => null, 'image' => null]);
+    $form['options'][1]['look'] = 'swatches';
+    $form['options'][1]['values'][0]['color'] = '#1155cc';
+    $this->actingAs($this->developer)->putJson("/admin/shop/products/{$entry->id}", $form)->assertOk();
+    $html = (string) $this->get($entry->fresh()->path)->getContent();
+    expect($html)->toContain('data-looks=\'{"1":{"look":"swatches","values":{"Kék":{"color":"#1155cc","image":null}}}}\'')->toContain('data-options=\'["Méret","Szín"]\'');
+
+    $form['options'][1]['values'][0]['color'] = 'red;background:url(x)';
+    $this->putJson("/admin/shop/products/{$entry->id}", $form)->assertJsonValidationErrors('options.1.values.0.color');
+    $form['options'][1]['values'][0] = [...$form['options'][1]['values'][0], 'color' => null, 'image' => 'nincs'];
+    $this->putJson("/admin/shop/products/{$entry->id}", $form)->assertJsonValidationErrors('options.1.values');
 });

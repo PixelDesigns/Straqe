@@ -304,3 +304,16 @@ test('a Hungarian tax number is checked, another one is not', function (): void 
     ($this->visit)('POST', '/penztar', [...$this->details, 'company' => 'Kft.', 'tax_number' => '12345678-1-42'])->assertStatus(422)->assertSee('Ez nem magyar adószám');
     ($this->visit)('POST', '/penztar', [...$this->details, 'company' => 'Kft.', 'tax_number' => '12345676-1-42'])->assertRedirect('/penztar/osszegzes');
 });
+
+test('a coupon can leave out what is on sale', function (): void {
+    $cap = ($this->product)('Sapka', 2000, ['variant' => ['sale_price' => ($this->net)(1000)]]);
+    $mug = ($this->product)('Bögre', 3000);
+    $this->actingAs($this->developer)->post('/admin/shop/coupons', ['code' => 'TIZ', 'kind' => 'percent', 'percent' => 10, 'not_on_sale' => true, 'enabled' => true])->assertSessionHasNoErrors();
+
+    ($this->visit)('POST', '/kosar', ['variant' => $cap->id]);
+    ($this->visit)('POST', '/kosar', ['apply_coupon' => '1', 'coupon' => 'TIZ'])->assertStatus(422)->assertSee('akciós termékekre nem érvényes');
+    ($this->visit)('POST', '/kosar', ['variant' => $mug->id]);
+    ($this->visit)('POST', '/kosar', ['apply_coupon' => '1', 'coupon' => 'TIZ'])->assertRedirect('/kosar');
+    // Of the mug only.
+    ($this->visit)('GET', '/kosar')->assertSee("−300\u{a0}Ft", false);
+});

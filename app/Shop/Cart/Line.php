@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Cart;
 
-use App\Shop\Pricing\Price;
+use App\Core\Money\Price;
 
 /** Something to pay for: an item, the shipping or the fee of the payment. */
 final readonly class Line
@@ -38,6 +38,10 @@ final readonly class Line
         public array $custom = [],
         /** The product's entry, for the coupons of a category. */
         public ?string $entry = null,
+        /** At a sale price: some coupons do not take from it. */
+        public bool $onSale = false,
+        /** Of one, in grams. */
+        public int $weight = 0,
     ) {
         $this->gross = $unitGross * $quantity;
         // From what is paid, so that net and VAT always add up to it.

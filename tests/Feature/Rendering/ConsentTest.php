@@ -141,3 +141,22 @@ test('the choice carries its time, and it can always be opened again', function 
         ->toContain('t:Math.floor(Date.now()/1000)')
         ->toContain("o.setAttribute('data-cms-consent-open','')");
 });
+
+test('purchases and sent forms are told to the codes agreed to, and the unseen page counts no visit (D-146)', function (): void {
+    // Nothing to tell anybody.
+    $this->get('/cms-meres')->assertNotFound();
+    app(Settings::class)->set(['tracking.ga4' => 'G-ABC1234567', 'tracking.meta_pixel' => '123456789012']);
+
+    expect($this->get($this->page->path)->getContent())
+        ->toContain('window.cmsEvents=')
+        ->toContain('<script type="text/plain" data-cms-consent="statistics">cmsEvents.listen(\'ga4\'')
+        ->toContain('<script type="text/plain" data-cms-consent="marketing">cmsEvents.listen(\'pixel\'')
+        ->not->toContain('<script>cmsEvents.listen');
+
+    $frame = $this->get('/cms-meres')->assertOk()->assertHeader('X-Robots-Tag', 'noindex');
+    expect($frame->getContent())->toContain('send_page_view:false')->not->toContain("'PageView'")->not->toContain('id="cms-consent"')->toContain("cmsEvents.listen('ga4'");
+
+    app(Settings::class)->set(['tracking.events' => false]);
+    $this->get('/cms-meres')->assertNotFound();
+    expect($this->get($this->page->path)->getContent())->toContain('G-ABC1234567')->not->toContain('cmsEvents.listen');
+});

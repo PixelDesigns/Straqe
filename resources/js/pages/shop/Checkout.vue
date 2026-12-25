@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EntryPicker from '@/components/content/EntryPicker.vue';
@@ -7,12 +7,8 @@ import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import GatewaySettings from '@/components/shop/GatewaySettings.vue';
-import type {
-    Gateway,
-    GatewayKey,
-} from '@/components/shop/GatewaySettings.vue';
 import PriceInput from '@/components/shop/PriceInput.vue';
+import ShippingParcel from '@/components/shop/ShippingParcel.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -34,6 +30,12 @@ type Shipping = {
     free_from: string | null;
     /** Where it goes; empty for everywhere the shop sells. */
     countries: string[];
+    /** In grams. */
+    min_weight: number | null;
+    max_weight: number | null;
+    /** Whose page the parcel can be followed on. */
+    carrier: string;
+    tracking_url: string;
 };
 type Payment = {
     enabled: boolean;
@@ -50,19 +52,17 @@ const props = defineProps<{
         privacy_page: string | null;
         shipping: Shipping[];
         payments: Record<string, Payment>;
-        gateways: Record<GatewayKey, Gateway>;
-        secrets: Record<string, string>;
         packeta: { key: string; sender: string };
     };
-    /** Whether a provider takes the shop's currency, and where it sends its notifications. */
-    gateways: Record<GatewayKey, { takes: boolean; notify_url: string }>;
-    hasSecret: Record<string, boolean>;
+    /** Whether a provider takes the shop's currency, and has its keys (the Online payment page). */
+    gateways: Record<string, { takes: boolean; ready: boolean; test: boolean }>;
     pages: Record<PageKey, { id: string; title: string } | null>;
     countries: { code: string; name: string }[];
     /** Of the page of the online withdrawal, for the footer. */
     withdrawalUrl: string;
     languages: { code: string; name: string }[];
     rates: { key: string; name: string; rate: number }[];
+    carriers: string[];
     currency: string;
     exempt: boolean;
 }>();
@@ -100,7 +100,7 @@ const rateOf = (key: string): number =>
     props.exempt
         ? 0
         : (props.rates.find((rate) => rate.key === key)?.rate ?? 0);
-const isOnline = (key: string): key is GatewayKey => key in props.gateways;
+const isOnline = (key: string): boolean => key in props.gateways;
 const several = props.languages.length > 1;
 const inLanguage = (label: string, language: { name: string }): string =>
     several ? `${label} (${language.name})` : label;
@@ -124,6 +124,10 @@ function add(): void {
         vat: props.rates[0].key,
         free_from: null,
         countries: [],
+        min_weight: null,
+        max_weight: null,
+        carrier: '',
+        tracking_url: '',
     });
 }
 
@@ -296,6 +300,16 @@ const textareaClass =
                         />
                     </FormField>
                 </div>
+                <ShippingParcel
+                    v-model:min-weight="method.min_weight"
+                    v-model:max-weight="method.max_weight"
+                    v-model:carrier="method.carrier"
+                    v-model:tracking-url="method.tracking_url"
+                    :followed="method.kind === 'delivery'"
+                    :carriers="carriers"
+                    :errors="errors"
+                    :name="`shipping.${index}`"
+                />
                 <fieldset
                     v-if="method.kind !== 'pickup' && countries.length > 1"
                     class="space-y-2"
@@ -422,7 +436,7 @@ const textareaClass =
                         v-model="payment.enabled"
                         :disabled="
                             isOnline(key) &&
-                            !gateways[key].takes &&
+                            !(gateways[key].takes && gateways[key].ready) &&
                             !payment.enabled
                         "
                     />
@@ -438,15 +452,23 @@ const textareaClass =
                     v-if="errors[`payments.${key}.enabled`]"
                     :message="errors[`payments.${key}.enabled`]"
                 />
-                <GatewaySettings
-                    v-if="isOnline(key) && payment.enabled"
-                    v-model:gateway="form.gateways[key]"
-                    v-model:secrets="form.secrets"
-                    :name="key"
-                    :has-secret="hasSecret"
-                    :notify-url="gateways[key].notify_url"
-                    :errors="errors"
-                />
+                <div
+                    v-if="isOnline(key)"
+                    class="space-y-1 text-sm text-muted-foreground"
+                >
+                    <p v-if="!gateways[key].ready">
+                        {{ t('shop.checkout.online.not_ready') }}
+                    </p>
+                    <template v-else-if="payment.enabled">
+                        <p v-if="gateways[key].test">
+                            {{ t('shop.checkout.online.is_test') }}
+                        </p>
+                        <p>{{ t('shop.checkout.online.no_fee') }}</p>
+                    </template>
+                    <Link :href="urls.payments" class="underline">{{
+                        t('shop.checkout.online.settings')
+                    }}</Link>
+                </div>
                 <template v-else-if="payment.enabled">
                     <div class="grid gap-4 sm:grid-cols-3">
                         <FormField

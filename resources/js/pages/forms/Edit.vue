@@ -11,6 +11,8 @@ import {
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import FieldEditor from '@/components/forms/FieldEditor.vue';
+import PaymentSettings from '@/components/forms/PaymentSettings.vue';
+import type { FormPayment } from '@/components/forms/PaymentSettings.vue';
 import {
     keyFrom,
     type EditedField,
@@ -45,6 +47,8 @@ const props = defineProps<{
     uploadLimit: number;
     newsletterProviders: string[];
     captchaProvider: string;
+    /** The payment providers that are ready, by currency. */
+    gateways: Record<string, string[]>;
 }>();
 
 defineOptions({
@@ -67,6 +71,7 @@ type NewsletterSettings = {
 };
 type FormSettings = {
     captcha: boolean;
+    payment: FormPayment;
     newsletter: NewsletterSettings;
     submit: string;
     success: string;
@@ -451,6 +456,15 @@ async function destroy(): Promise<void> {
                             : t('forms.captcha_none')
                     }}
                 </label>
+
+                <h2 class="pt-4 text-sm font-semibold">
+                    {{ t('forms.payment.title') }}
+                </h2>
+                <PaymentSettings
+                    v-model="settings.payment"
+                    :fields="fields"
+                    :gateways="gateways"
+                />
 
                 <h2 class="pt-4 text-sm font-semibold">
                     {{ t('forms.notify_title') }}

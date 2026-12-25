@@ -1,0 +1,1 @@
+.b-bk-next ul{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}.b-bk-next li{display:grid}.b-bk-next li[style] b:before{content:"";display:inline-block;width:.65rem;height:.65rem;margin-right:.5rem;border-radius:50%;background:var(--bk-color)}.b-bk-today{margin:0 0 1rem}

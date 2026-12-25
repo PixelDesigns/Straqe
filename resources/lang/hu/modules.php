@@ -20,6 +20,14 @@ return [
         'name' => 'Hozzászólások',
         'description' => 'Hozzászólások a bejegyzések alatt, jóváhagyással és válaszokkal.',
     ],
+    'booking' => [
+        'name' => 'Időpontfoglalás',
+        'description' => 'Online foglalás szolgáltatásokkal, munkatársakkal, szabad időpontokkal, fizetéssel és emlékeztetővel; csoportos alkalom, bérlés, sorszám és ajánlatkérés is.',
+    ],
+    'events' => [
+        'name' => 'Események',
+        'description' => 'Események programmal, előadókkal és ismétlődéssel, naptárnézet, „Naptárba” gombok; lépésenkénti folyamat is.',
+    ],
     'forms' => [
         'name' => 'Űrlapok',
         'description' => 'Kapcsolati és ajánlatkérő űrlapok, beküldések, spamvédelem.',

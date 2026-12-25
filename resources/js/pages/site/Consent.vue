@@ -20,6 +20,7 @@ const props = defineProps<{
         gtm: string;
         meta_pixel: string;
         mode: 'basic' | 'advanced';
+        events: boolean;
         always: boolean;
         custom_code: string;
         custom_category: 'statistics' | 'marketing';
@@ -182,6 +183,22 @@ function save(): void {
                     {{ t('consent.gcm_event') }}
                 </p>
             </div>
+            <label
+                v-if="form.ga4 || form.gtm || form.meta_pixel"
+                class="flex items-start gap-2 text-sm"
+            >
+                <Checkbox
+                    class="mt-0.5"
+                    :model-value="form.events"
+                    @update:model-value="form.events = $event === true"
+                />
+                <span class="grid gap-1">
+                    {{ t('consent.events') }}
+                    <span class="text-xs text-muted-foreground">{{
+                        t('consent.events_help')
+                    }}</span>
+                </span>
+            </label>
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox
                     :model-value="form.always"

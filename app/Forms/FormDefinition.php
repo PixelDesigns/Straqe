@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
 use App\Forms\Logic\FormLogic;
 use App\Forms\Logic\Formula;
 use App\Forms\Newsletter\Newsletters;
@@ -20,6 +22,9 @@ final class FormDefinition
 
     /** Types that take no answer of their own (M13.4: a step starts a page, a calculation is worked out). */
     public const array NO_INPUT = ['content', 'step', 'calculation'];
+
+    /** Types an amount to pay can come from (D-148). */
+    public const array AMOUNTS = ['calculation', 'number'];
 
     public const int MAX_RULES = 10;
 
@@ -225,7 +230,7 @@ final class FormDefinition
     /**
      * @param  array<mixed>  $settings
      * @param  string|null  $locale  of the form, for the texts that are not set: not of the admin who edits it
-     * @return array{submit: string, success: string, redirect: string, notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}, captcha: bool, newsletter: array{provider: string, list: string, signup: bool, double_optin: bool, tags: list<string>, template: string}}
+     * @return array{submit: string, success: string, redirect: string, notify: array{enabled: bool, to: list<string>, subject: string, body: string}, confirm: array{enabled: bool, field: string, subject: string, body: string}, captcha: bool, newsletter: array{provider: string, list: string, signup: bool, double_optin: bool, tags: list<string>, template: string}, payment: array{enabled: bool, currency: string, gateways: list<string>, amount: string, field: string, title: string}}
      */
     public static function settings(array $settings, ?string $locale = null): array
     {
@@ -234,6 +239,7 @@ final class FormDefinition
         $newsletter = is_array($settings['newsletter'] ?? null) ? $settings['newsletter'] : [];
         $tags = is_array($newsletter['tags'] ?? null) ? $newsletter['tags'] : explode(',', is_string($newsletter['tags'] ?? null) ? $newsletter['tags'] : '');
         $confirm = is_array($settings['confirm'] ?? null) ? $settings['confirm'] : [];
+        $payment = is_array($settings['payment'] ?? null) ? $settings['payment'] : [];
         $recipients = is_array($notify['to'] ?? null) ? $notify['to'] : explode(',', is_string($notify['to'] ?? null) ? $notify['to'] : '');
 
         return [
@@ -270,7 +276,45 @@ final class FormDefinition
                 'tags' => array_slice(array_values(array_unique(array_filter(array_map(fn (mixed $tag): string => self::text($tag, 50), $tags)))), 0, 10),
                 'template' => ctype_digit((string) ($newsletter['template'] ?? '')) ? (string) $newsletter['template'] : '',
             ],
+            // Paid with the send (D-148): a fixed amount, or what a number or calculated field gives.
+            'payment' => [
+                'enabled' => ($payment['enabled'] ?? false) === true,
+                'currency' => isset(Price::CURRENCIES[$payment['currency'] ?? '']) ? $payment['currency'] : 'HUF',
+                // Empty: every provider that is ready.
+                'gateways' => array_values(array_intersect(array_keys(Gateways::ALL), is_array($payment['gateways'] ?? null) ? $payment['gateways'] : [])),
+                'amount' => is_string($payment['amount'] ?? null) && Price::parse($payment['amount']) !== null ? $payment['amount'] : '',
+                'field' => is_string($payment['field'] ?? null) && preg_match('/^[a-z][a-z0-9_]{0,39}$/', $payment['field']) === 1 ? $payment['field'] : '',
+                'title' => self::line($payment['title'] ?? null),
+            ],
         ];
+    }
+
+    /**
+     * A form that takes money needs an amount, and an address to reach the payer at.
+     *
+     * @param  list<array<string, mixed>>  $fields
+     * @param  array{payment: array{enabled: bool, currency: string, gateways: list<string>, amount: string, field: string, title: string}}  $settings
+     *
+     * @throws ValidationException
+     */
+    public static function checkPayment(array $fields, array $settings): void
+    {
+        $payment = $settings['payment'];
+
+        if (! $payment['enabled']) {
+            return;
+        }
+
+        $isField = array_any($fields, fn (array $field): bool => $field['key'] === $payment['field'] && in_array($field['type'], self::AMOUNTS, true));
+        $problem = match (true) {
+            $payment['field'] === '' ? (Price::parse($payment['amount']) ?? 0) === 0 : ! $isField => 'payment_amount',
+            ! array_any($fields, fn (array $field): bool => $field['type'] === 'email' && $field['required'] === true && ! isset($field['conditions'])) => 'payment_email',
+            default => null,
+        };
+
+        if ($problem !== null) {
+            throw ValidationException::withMessages(['settings.payment' => __("forms.errors.{$problem}")]);
+        }
     }
 
     /** A subject: one line, so nothing can be slipped into the mail's headers. */

@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $vat key of a rate in the shop's settings
  * @property bool $track_stock
  * @property bool $no_withdrawal made to order, or a hygiene product: no right to withdraw
- * @property list<array{id: string, name: array<string, string>, values: list<array{id: string, name: array<string, string>}>}>|null $options names by language
+ * @property list<array{id: string, name: array<string, string>, look?: string, values: list<array{id: string, name: array<string, string>, color?: string|null, image?: string|null}>}>|null $options names by language; look is one of LOOKS
  * @property list<array{media: string}>|null $downloads protected files of the media library, for "download"
  * @property int|null $download_days null for the shop's own
  * @property int|null $download_count null for the shop's own
@@ -37,6 +37,9 @@ class Product extends Model
 
     /** What a customer can give for a product made to order. */
     public const array FIELD_TYPES = ['text', 'textarea', 'file'];
+
+    /** How an option is chosen on the product's page: a drop-down list, buttons, or swatches of colour or picture. */
+    public const array LOOKS = ['list', 'buttons', 'swatches'];
 
     protected $table = 'shop_products';
 

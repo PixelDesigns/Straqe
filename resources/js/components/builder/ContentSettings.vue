@@ -34,7 +34,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useBuilder } from '@/composables/useBuilder';
 import { requestJson } from '@/lib/http';
-import { t } from '@/lib/i18n';
+import { findText, t } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
 import type { EntryOption, FieldValue } from '@/types/content';
 import type { MediaSummary } from '@/types/media';
@@ -914,7 +914,13 @@ function visible(setting: SettingDefinition): boolean {
                             :id="`${baseId}-${setting.key}`"
                             :model-value="text(setting.key)"
                             :options="[
-                                { value: '', label: t('builder.embed_choose') },
+                                {
+                                    value: '',
+                                    label:
+                                        findText(
+                                            `builder.own.${node.type}.${setting.key}.empty`,
+                                        ) ?? t('builder.embed_choose'),
+                                },
                                 ...(
                                     builder.embeds[setting.source ?? ''] ?? []
                                 ).map((item) => ({

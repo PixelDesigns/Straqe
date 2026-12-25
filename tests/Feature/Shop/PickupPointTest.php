@@ -158,7 +158,7 @@ test('a Packeta method needs the key of the account', function (): void {
     $method = fn (string $kind): array => ['key' => null, 'enabled' => true, 'kind' => $kind, 'names' => ['hu' => 'Csomagpont'], 'notes' => [], 'price' => '0', 'vat' => 'normal', 'free_from' => null, 'countries' => []];
     $payment = ['enabled' => true, 'notes' => [], 'fee' => '0', 'vat' => 'normal'];
     $values = ['notify' => null, 'terms_page' => null, 'privacy_page' => null, 'shipping' => [$method('packeta')], 'payments' => ['cod' => $payment, 'transfer' => $payment, 'barion' => [...$payment, 'enabled' => false], 'simplepay' => [...$payment, 'enabled' => false], 'stripe' => [...$payment, 'enabled' => false]],
-        'gateways' => ['barion' => ['test' => true, 'payee' => ''], 'simplepay' => ['test' => true, 'merchant' => '', 'company' => '', 'seat' => ''], 'stripe' => ['test' => true]], 'secrets' => [], 'packeta' => ['key' => '', 'sender' => '']];
+        'packeta' => ['key' => '', 'sender' => '']];
     $this->actingAs($this->developer)->put('/admin/shop/checkout', $values)->assertSessionHasErrors('packeta.key');
     $this->put('/admin/shop/checkout', [...$values, 'packeta' => ['key' => 'abcdefgh12345678', 'sender' => 'bolt.hu']])->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('shop.packeta'))->toBe(['key' => 'abcdefgh12345678', 'sender' => 'bolt.hu']);

@@ -74,6 +74,7 @@ Ikonok: `file-text`, `newspaper`, `briefcase`, `wrench`, `users`, `star`, `heart
 | `toggle` | – | igen |
 | `select` | `options` (`{ "kulcs": "Felirat" }`), `multiple` | igen |
 | `date`, `datetime` | – | igen |
+| `time` | – (óra és perc dátum nélkül) | nem |
 | `email`, `url` | – | igen |
 | `link` | – (belső bejegyzés vagy webcím, felirat, új lap) | nem |
 | `color` | – | nem |
@@ -126,6 +127,8 @@ A `page` (Oldal) és a `post` (Bejegyzés) a magban van. Ha a `site/` mappában 
 ## Kész típusok: Referenciák és Szolgáltatások
 
 Két modul, amely alapból ki van kapcsolva (Kezdőlap vagy Rendszer → Modulok): a `project` (`/referenciak`, `industry` iparágakkal) és a `service` (`/szolgaltatasok`, hierarchikus). A `site/` mappából ugyanúgy bővíthetők, mint a `page`. Ha a webhelynek már van saját, bekapcsolt típusa ugyanazon a címen, az marad, a modulé nem jelenik meg.
+
+Az **Események** modul két típusa: `event` (`/esemenyek`, `event_category` kategóriákkal) és `speaker` (előadók); lásd [EVENTS.md](EVENTS.md).
 
 ## Kikapcsolás
 

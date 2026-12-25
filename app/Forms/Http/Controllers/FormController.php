@@ -6,6 +6,8 @@ namespace App\Forms\Http\Controllers;
 
 use App\Content\Locales;
 use App\Core\Models\User;
+use App\Core\Money\Price;
+use App\Core\Payments\Gateways;
 use App\Forms\Captcha;
 use App\Forms\FormDefinition;
 use App\Forms\FormMarkup;
@@ -85,6 +87,8 @@ final readonly class FormController
             // Only the services with a key can be picked (Settings → Integrations).
             'newsletterProviders' => app(Newsletters::class)->configured(),
             'captchaProvider' => app(Captcha::class)->provider(),
+            // The providers that can be paid with, by currency (Integrációk → Online fizetés).
+            'gateways' => array_map(app(Gateways::class)->ready(...), array_combine(array_keys(Price::CURRENCIES), array_keys(Price::CURRENCIES))),
             // The host's own limit: a field cannot take more.
             'uploadLimit' => FormMarkup::maxMegabytes(['max_mb' => FormDefinition::FILE_MAX_MB]),
         ]);

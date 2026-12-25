@@ -17,6 +17,7 @@ use App\Content\Views\TypeViews;
 use App\Core\Modules\ModuleState;
 use App\Core\Settings\Settings;
 use App\Rendering\Cache\PageCache;
+use App\Rendering\Consent\Tracking;
 
 /**
  * A whole page for a visitor or a preview: the builder's parts when the
@@ -129,6 +130,8 @@ final readonly class PageRenderer
             'baseCss' => self::baseCss(),
             'preview' => $preview,
             'tracking' => $tracking && ! $preview,
+            // A page without the measuring codes may still have something to tell them.
+            'measure' => ! $tracking && ! $preview && str_contains($page->main, 'data-cms-measure') && app(Tracking::class)->measures(),
             'noindex' => $head->noindex || $preview,
         ])->render();
     }
