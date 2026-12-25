@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Blocks;
 
+use App\Builder\Rendering\Logos;
 use App\Builder\Styles\StyleCompiler;
 
 final class BlockTree
@@ -19,7 +20,13 @@ final class BlockTree
         $ids = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            foreach (is_array($node['settings'] ?? null) ? $node['settings'] : [] as $value) {
+            foreach (is_array($node['settings'] ?? null) ? $node['settings'] : [] as $key => $value) {
+                if ($key === 'logos') {
+                    array_push($ids, ...Logos::mediaIds($value));
+
+                    continue;
+                }
+
                 // One file, or the files of a gallery.
                 foreach (is_array($value) && array_is_list($value) ? $value : [$value] as $id) {
                     if (is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1) {

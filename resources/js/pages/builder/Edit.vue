@@ -26,6 +26,7 @@ import type {
     DynamicSource,
     ElementDefinition,
     QueryResult,
+    ShownPage,
 } from '@/builder/types';
 import BuilderCanvas from '@/components/builder/BuilderCanvas.vue';
 import ElementLibrary from '@/components/builder/ElementLibrary.vue';
@@ -97,6 +98,8 @@ const props = defineProps<{
     prefix: string;
     languages: string;
     breadcrumbs: string;
+    /** Which page the canvas shows, for the logo of a page. */
+    page: ShownPage;
     sets: Record<string, string[]> | [];
     setMedia: Record<string, BuilderMedia> | [];
     mediaFolders: { id: string; name: string; depth: number; count: number }[];
@@ -154,6 +157,7 @@ const builder = createBuilder(
         prefix: props.prefix,
         languages: props.languages,
         breadcrumbs: props.breadcrumbs,
+        page: props.page,
         sets: Array.isArray(props.sets) ? {} : props.sets,
         mediaFolders: props.mediaFolders,
         social: props.social,

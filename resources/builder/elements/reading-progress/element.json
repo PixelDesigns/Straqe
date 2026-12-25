@@ -1,0 +1,52 @@
+{
+    "type": "reading-progress",
+    "group": "action",
+    "icon": "reading-progress",
+    "styles": "line",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "place",
+            "type": "select",
+            "options": [
+                "top",
+                "bottom",
+                "inline"
+            ],
+            "default": "top",
+            "visual": true
+        },
+        {
+            "key": "of",
+            "type": "select",
+            "options": [
+                "page",
+                "content"
+            ],
+            "default": "content",
+            "client": false
+        },
+        {
+            "key": "thickness",
+            "type": "number",
+            "min": 1,
+            "max": 24,
+            "default": 4,
+            "client": false
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "track",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

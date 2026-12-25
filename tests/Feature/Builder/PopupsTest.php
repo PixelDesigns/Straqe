@@ -138,7 +138,7 @@ test('the scripts of the mobile panel, the slider and the animations come with t
         ->toContain('data-effect="fade" data-loop data-thumbs')
         ->toContain('b-slider-thumb')
         ->toContain('data-cms-animate="lines"')
-        ->toContain("className='cms-w'")
+        ->toContain('window.cmsSplit = function')
         ->toContain('data-cms-scroll="parallax" data-cms-strength="1"')
         ->toContain('animation-timeline:view()');
 });

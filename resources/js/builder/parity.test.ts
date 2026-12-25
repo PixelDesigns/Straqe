@@ -10,6 +10,7 @@ import type {
     DynamicValue,
     ElementDefinition,
     QueryResult,
+    ShownPage,
 } from './types';
 
 /*
@@ -71,6 +72,7 @@ test.each(samples)('%s gives the same HTML and CSS as the server', (name) => {
         share?: { url: string; title: string };
         locale?: string;
         now?: string;
+        page?: Partial<ShownPage>;
     };
 
     expect(
@@ -90,6 +92,7 @@ test.each(samples)('%s gives the same HTML and CSS as the server', (name) => {
             share: sample.share,
             locale: sample.locale,
             now: sample.now,
+            page: sample.page,
         }),
     ).toBe(readFileSync(`${folder}/${name}.html`, 'utf8'));
     expect(compileStyles(sample.tree, sample.media, sample.sections)).toBe(

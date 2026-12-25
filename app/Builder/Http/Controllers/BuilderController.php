@@ -14,6 +14,7 @@ use App\Builder\Design\StyleClasses;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Media\VideoPoster;
+use App\Builder\Rendering\ShownPage;
 use App\Builder\Templates\BreadcrumbMarkup;
 use App\Builder\Templates\DynamicData;
 use App\Builder\Templates\EmbedMarkup;
@@ -137,6 +138,8 @@ class BuilderController
             'queries' => (object) $queryResults,
             'queryTypes' => $asDeveloper ? $this->queryTypes() : [],
             'shownEntry' => $shown?->id,
+            // Which page it is, for the logo of a page (Logos).
+            'page' => ShownPage::of($shown, $shown->type ?? '')->toArray(),
             // The pictures of the galleries that show a folder, and the folders to choose from (never a protected one).
             'sets' => (object) ($sets = $this->media->sets([...$blocks, ...($autosaved ?? []), ...$frameBlocks])),
             'setMedia' => (object) $this->media->forIds(array_values(array_unique(array_merge([], ...array_values($sets))))),

@@ -190,6 +190,7 @@ function rules(
             if (
                 values &&
                 isSet(values[one]) &&
+                values[one] !== 'none' &&
                 !isSet(values[other]) &&
                 isSet(base[other])
             ) {
@@ -237,6 +238,9 @@ function declarationsOf(
         }
 
         if (property.name === OVERLAY) {
+            // Over a background video too (.b-bg in base.css).
+            declarations.push(`--b-overlay:${value}`);
+
             if (!pictured) {
                 declarations.push(`background-image:${value}`);
             }

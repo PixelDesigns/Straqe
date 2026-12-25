@@ -7,7 +7,7 @@ namespace App\Builder\Styles;
 /** Breakpoints, states and the CSS properties the builder offers (resources/builder/config.json). */
 final class StyleCatalog
 {
-    /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>}|null */
+    /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}}|null */
     private ?array $config = null;
 
     /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}>|null */
@@ -90,10 +90,16 @@ final class StyleCatalog
         return $keys;
     }
 
-    /** @return array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>} */
+    /** @return array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>} the movements of a whole site (D-145) */
+    public function motion(): array
+    {
+        return $this->config()['motion'];
+    }
+
+    /** @return array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}} */
     private function config(): array
     {
-        /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>} */
+        /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}} */
         return $this->config ??= json_decode((string) file_get_contents($this->file), true, flags: JSON_THROW_ON_ERROR);
     }
 }

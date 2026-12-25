@@ -8,14 +8,16 @@ import { useBuilder } from '@/composables/useBuilder';
 import { useBuilderClipboard } from '@/composables/useBuilderClipboard';
 import { t } from '@/lib/i18n';
 import AdvancedSettings from './AdvancedSettings.vue';
+import AnimationEditor from './AnimationEditor.vue';
 import StyleSettings from './StyleSettings.vue';
 
-/** The right panel: the style of the selected element, its advanced settings below. */
+/** The right panel: the style of the selected element, how it moves, its advanced settings below. */
 const builder = useBuilder();
 const clipboard = useBuilderClipboard(builder);
 /** Tag, attributes and the like belong to one element. */
 const several = computed(() => builder.selectedIds.value.length > 1);
 const advancedOpen = useLocalStorage('cms.builder.advanced-open', false);
+const motionOpen = useLocalStorage('cms.builder.motion-open', false);
 </script>
 
 <template>
@@ -57,6 +59,35 @@ const advancedOpen = useLocalStorage('cms.builder.advanced-open', false);
         </div>
         <div class="relative min-h-0 flex-1 overflow-y-auto">
             <StyleSettings :node="builder.selected.value" />
+            <section v-if="!several" class="border-t">
+                <button
+                    type="button"
+                    class="flex w-full items-center gap-1 px-3 py-2.5 text-sm font-medium"
+                    :aria-expanded="motionOpen"
+                    @click="motionOpen = !motionOpen"
+                >
+                    <ChevronRight
+                        class="size-4 text-muted-foreground transition-transform"
+                        :class="{ 'rotate-90': motionOpen }"
+                    />
+                    {{ t('builder.animation.title') }}
+                    <span
+                        v-if="builder.selected.value.animation"
+                        class="ml-1 size-1.5 rounded-full bg-primary"
+                        :title="t('builder.animation.set')"
+                    >
+                        <span class="sr-only">{{
+                            t('builder.animation.set')
+                        }}</span>
+                    </span>
+                </button>
+                <AnimationEditor
+                    v-if="motionOpen"
+                    :key="`m-${builder.selected.value.id}`"
+                    class="px-4 pb-4"
+                    :node="builder.selected.value"
+                />
+            </section>
             <section v-if="!several" class="border-t">
                 <button
                     type="button"

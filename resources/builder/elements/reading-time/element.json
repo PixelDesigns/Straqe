@@ -1,0 +1,37 @@
+{
+    "type": "reading-time",
+    "group": "action",
+    "icon": "reading-time",
+    "styles": "text",
+    "nestable": false,
+    "tags": [
+        "div",
+        "p",
+        "span"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "text",
+            "type": "text",
+            "default": {
+                "hu": "{min} perc olvasás",
+                "en": "{min} min read",
+                "de": "{min} Min. Lesezeit"
+            }
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "initial": "clock"
+        },
+        {
+            "key": "wpm",
+            "type": "number",
+            "min": 80,
+            "max": 500,
+            "default": 200,
+            "client": false
+        }
+    ]
+}

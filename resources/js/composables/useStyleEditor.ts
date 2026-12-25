@@ -1,6 +1,7 @@
 import { inject, provide } from 'vue';
 import type { InjectionKey } from 'vue';
 import type { StyleProperty } from '@/builder/types';
+import type { VariableChoices } from '@/builder/variables';
 
 /** What the fields of the style panel share: reading and writing one map. */
 export type StyleEditor = {
@@ -10,7 +11,10 @@ export type StyleEditor = {
     /** What applies otherwise (a wider breakpoint, no state), or null. */
     inherited: (name: string) => string | null;
     set: (name: string, value: string) => void;
-    suggestions: (property: StyleProperty) => string[];
+    /** The variables of the design that fit a property, for the picker. */
+    variables: (property: StyleProperty) => VariableChoices;
+    /** The background video, where the element can have one (an id of the media library, or null). */
+    video?: { current: () => string | null; set: (id: string | null) => void };
     /** The fonts of the design to choose from: the value written and the name shown. */
     fonts: () => { value: string; label: string }[];
 };

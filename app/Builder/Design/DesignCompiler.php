@@ -44,6 +44,10 @@ final readonly class DesignCompiler
             $parts[] = ":root{{$root}}";
         }
 
+        // How the pages follow each other, and what is laid over their edges.
+        $motion = self::motion($design['motion'] ?? null, $this->catalog);
+        array_push($parts, ...array_values(array_intersect_key($motion, ['transition' => true, 'fog' => true])));
+
         $base = is_array($design['base'] ?? null) ? $design['base'] : [];
         $targets = [];
 
@@ -154,7 +158,31 @@ final readonly class DesignCompiler
             }
         }
 
+        foreach (array_intersect_key(self::motion($design['motion'] ?? null, $this->catalog), ['ease' => true, 'speed' => true, 'distance' => true]) as $name => $value) {
+            $declarations[] = "--cms-{$name}:{$value}";
+        }
+
         return implode(';', $declarations);
+    }
+
+    /**
+     * The chosen movements of the site as CSS, by their name.
+     *
+     * @return array<string, string>
+     */
+    public static function motion(mixed $chosen, StyleCatalog $catalog): array
+    {
+        $css = [];
+
+        foreach (['ease' => 'eases', 'speed' => 'speeds', 'distance' => 'distances', 'transition' => 'transitions', 'fog' => 'fogs'] as $name => $list) {
+            $choice = is_array($chosen) ? ($chosen[$name] ?? null) : null;
+
+            if (is_string($choice) && isset($catalog->motion()[$list][$choice])) {
+                $css[$name] = $catalog->motion()[$list][$choice];
+            }
+        }
+
+        return $css;
     }
 
     /** A variable may hold a length, a color, a number or a short text (font stack, shadow). */

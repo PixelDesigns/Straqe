@@ -2,6 +2,7 @@
 import A11ySettings from './A11ySettings.vue';
 import IconPicker from './IconPicker.vue';
 import ItemList from './ItemList.vue';
+import LogoRules from './LogoRules.vue';
 import VisualOptions from './VisualOptions.vue';
 import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
@@ -121,6 +122,8 @@ const settings = computed(() =>
               (setting) =>
                   // Nothing to set: the module fills it in.
                   setting.type !== 'module' &&
+                  // Beside the other backgrounds, in the style panel.
+                  !setting.panel &&
                   wanted(setting) &&
                   !(setting.type === 'embed' && setting.default) &&
                   (builder.asDeveloper ||
@@ -663,6 +666,7 @@ function visible(setting: SettingDefinition): boolean {
                     </template>
                     <RichtextField
                         v-else-if="setting.type === 'richtext'"
+                        panel
                         :id="`${baseId}-${setting.key}`"
                         :aria-labelledby="`${baseId}-${setting.key}-label`"
                         :model-value="text(setting.key)"
@@ -670,6 +674,11 @@ function visible(setting: SettingDefinition): boolean {
                             (html: FieldValue | undefined) =>
                                 set(setting.key, html ?? '')
                         "
+                    />
+                    <LogoRules
+                        v-else-if="setting.type === 'logos'"
+                        :model-value="value(setting.key)"
+                        @update:model-value="set(setting.key, $event)"
                     />
                     <VisualOptions
                         v-else-if="setting.type === 'select' && setting.visual"

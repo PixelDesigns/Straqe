@@ -18,7 +18,6 @@ const props = defineProps<{
     /** A plain number is also right (line-height). */
     unitless?: boolean;
     invalid?: boolean;
-    list?: string;
 }>();
 
 const focused = ref(false);
@@ -75,7 +74,6 @@ function blurred(): void {
         :placeholder="placeholder"
         :aria-invalid="invalid || undefined"
         :title="invalid ? t('builder.invalid_value') : undefined"
-        :list="list"
         spellcheck="false"
         autocomplete="off"
         @focus="focused = true"

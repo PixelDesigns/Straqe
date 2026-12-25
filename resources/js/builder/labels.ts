@@ -35,3 +35,6 @@ export const breakpointLabel = (key: string): string =>
     lookup(`builder.breakpoints.${key}`, key);
 export const stateLabel = (state: string): string =>
     lookup(`builder.states.${state || 'base'}`, state);
+/** Under the small drawing of a state. */
+export const shortStateLabel = (state: string): string =>
+    lookup(`builder.states_short.${state || 'base'}`, stateLabel(state));

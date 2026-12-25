@@ -1,0 +1,46 @@
+{
+    "type": "logo",
+    "group": "action",
+    "icon": "logo",
+    "styles": "media",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "image_scrolled",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "alt",
+            "type": "text"
+        },
+        {
+            "key": "linked",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "link",
+            "type": "link",
+            "when": "linked"
+        },
+        {
+            "key": "logos",
+            "type": "logos"
+        }
+    ]
+}

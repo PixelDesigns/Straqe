@@ -17,6 +17,7 @@ import {
     safeHref as safeHrefOf,
 } from './html';
 import { isValidStyleValue } from './styleValue';
+import { pickLogo } from './logos';
 import type {
     BuilderNode,
     ElementDefinition,
@@ -513,6 +514,27 @@ function prepareSettings(
             .filter((found) => found !== null);
     }
 
+    if (definition.type === 'logo') {
+        Object.assign(prepared, logo(settings, prepared, context));
+    }
+
+    if (definition.type === 'reading-time') {
+        // Like BlockRenderer: on the canvas a sample, where there is nothing to read.
+        const words = context.page?.words ?? 0;
+        const pace = Math.max(1, prepared.wpm as number);
+        const minutes =
+            words > 0
+                ? Math.max(1, Math.floor((words + Math.floor(pace / 2)) / pace))
+                : context.editor
+                  ? 3
+                  : 0;
+        prepared.minutes = minutes;
+        prepared.text = String(prepared.text).replaceAll(
+            '{min}',
+            String(minutes),
+        );
+    }
+
     // Like BlockRenderer: the film of a slide, in the player of its provider.
     if (definition.type === 'content-slide') {
         const url = typeof settings.film === 'string' ? settings.film : '';
@@ -557,6 +579,51 @@ function prepareSettings(
     }
 
     return prepared;
+}
+
+/** Like BlockRenderer::logo(): the logo of the page shown, linked to the home page unless told otherwise. */
+function logo(
+    settings: Record<string, unknown>,
+    prepared: Record<string, unknown>,
+    context: RenderContext,
+): Record<string, unknown> {
+    const page = {
+        ids: [],
+        above: [],
+        type: '',
+        words: 0,
+        site: '',
+        ...context.page,
+    };
+    const rule = pickLogo(settings.logos, page);
+    const alt = prepared.alt !== '' ? prepared.alt : escapeHtml(page.site);
+    const image = rule ? media(rule.image, context) : null;
+    const found = {
+        alt,
+        link: (rule && rule.url !== ''
+            ? link({ url: rule.url })
+            : prepared.link) ?? {
+            href: escapeHtml(`${context.prefix ?? ''}/`),
+            extra: '',
+        },
+    };
+
+    if (!rule || !image) {
+        return found;
+    }
+
+    return {
+        ...found,
+        image,
+        image_scrolled:
+            rule.scrolled === '' ? null : media(rule.scrolled, context),
+        alt:
+            rule.alt !== ''
+                ? escapeHtml(rule.alt)
+                : image.alt !== ''
+                  ? image.alt
+                  : alt,
+    };
 }
 
 function media(

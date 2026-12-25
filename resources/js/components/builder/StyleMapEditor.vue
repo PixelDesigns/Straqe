@@ -3,7 +3,7 @@ import { useLocalStorage } from '@vueuse/core';
 import { ChevronRight, RotateCcw } from '@lucide/vue';
 import { computed } from 'vue';
 import { breakpoints, propertiesByName } from '@/builder/definitions';
-import type { Design, VariableGroup } from '@/builder/design';
+import type { Design } from '@/builder/design';
 import { propertyLabel, styleGroupLabel } from '@/builder/labels';
 import {
     otherSection,
@@ -16,8 +16,11 @@ import type {
     StyleSection,
 } from '@/builder/styleLayout';
 import type { StyleProperty } from '@/builder/types';
+import { variableChoices } from '@/builder/variables';
 import { provideStyleEditor } from '@/composables/useStyleEditor';
+import type { StyleEditor } from '@/composables/useStyleEditor';
 import { t } from '@/lib/i18n';
+import BackgroundEditor from './BackgroundEditor.vue';
 import StyleAlignGrid from './StyleAlignGrid.vue';
 import StyleClip from './StyleClip.vue';
 import StyleFilter from './StyleFilter.vue';
@@ -45,6 +48,8 @@ const props = defineProps<{
     defaults?: Record<string, string>;
     /** The groups to offer, in this order, and the properties to leave out: an element's profile. Without it everything. */
     profile?: StyleProfile;
+    /** The element can have a background video, set beside the picture. */
+    video?: StyleEditor['video'];
 }>();
 
 const variantKey = computed(() =>
@@ -119,18 +124,6 @@ function set(name: string, value: string): void {
     }
 }
 
-const colorSuggestions = computed(() =>
-    (props.design?.colors ?? []).map((color) => `var(--color-${color.key})`),
-);
-/** Each group where it fits: spacing for margins and gaps, sizes for the font size. */
-const variablesOf = (group: VariableGroup): string[] =>
-    (props.design?.variables ?? [])
-        .filter((variable) => (variable.group ?? 'other') === group)
-        .map((variable) => `var(--${variable.key})`);
-const spacingSuggestions = computed(() => variablesOf('spacing'));
-const sizeSuggestions = computed(() => variablesOf('size'));
-const otherSuggestions = computed(() => variablesOf('other'));
-const gaps = ['gap', 'row-gap', 'column-gap'];
 /** The fonts of the design, by the name the designer gave them (and the family behind it). */
 const fontChoices = computed(() =>
     (props.design?.fonts ?? [])
@@ -143,10 +136,6 @@ const fontChoices = computed(() =>
                     : font.family,
         })),
 );
-const fontSuggestions = computed(() =>
-    fontChoices.value.map((font) => font.value),
-);
-
 provideStyleEditor({
     property: (name) => {
         const found = propertiesByName[name];
@@ -159,18 +148,8 @@ provideStyleEditor({
     inherited,
     set,
     fonts: () => fontChoices.value,
-    suggestions: (property) =>
-        property.name === 'font-family'
-            ? fontSuggestions.value
-            : property.kind === 'color'
-              ? colorSuggestions.value
-              : property.name === 'font-size'
-                ? sizeSuggestions.value
-                : property.group === 'spacing' || gaps.includes(property.name)
-                  ? spacingSuggestions.value
-                  : ['length', 'number', 'text'].includes(property.kind)
-                    ? otherSuggestions.value
-                    : [],
+    video: props.video,
+    variables: (property) => variableChoices(props.design, property),
 });
 
 // A name in more than one section (gap, align-items) does not open them all.
@@ -273,6 +252,10 @@ function clear(section: StyleSection): void {
     for (const name of sectionProperties(section)) {
         set(name, '');
     }
+
+    if (section.key === 'background') {
+        props.video?.set(null);
+    }
 }
 
 function clearAll(): void {
@@ -291,14 +274,14 @@ function rowLabel(cell: StyleCell): string {
         ? t(`builder.style_captions.${cell.text}`)
         : cell.kind === 'align'
           ? t('builder.alignment')
-          : cell.kind === 'stack'
+          : cell.kind === 'stack' || cell.kind === 'background'
             ? ''
             : propertyLabel(cell.name);
 }
 
 function rowSet(cell: StyleCell): boolean {
     const names =
-        cell.kind === 'sides'
+        cell.kind === 'sides' || cell.kind === 'background'
             ? cell.names
             : cell.kind === 'align'
               ? ['justify-content', 'align-items']
@@ -390,15 +373,21 @@ function countSet(section: StyleSection): number {
                     v-for="(cell, index) in rows(section)"
                     :key="`${section.key}-${index}-${variantKey}`"
                 >
+                    <BackgroundEditor v-if="cell.kind === 'background'" />
                     <div
-                        v-if="rowShown(cell)"
-                        class="grid min-h-8 grid-cols-[minmax(5.5rem,36%)_minmax(0,1fr)] items-center gap-3"
-                        :class="{
-                            'items-start':
-                                cell.kind === 'sides' ||
-                                cell.kind === 'align' ||
-                                cell.kind === 'filter',
-                        }"
+                        v-else-if="rowShown(cell)"
+                        class="grid min-h-8"
+                        :class="
+                            cell.kind === 'sides'
+                                ? 'gap-1.5'
+                                : [
+                                      'grid-cols-[minmax(5.5rem,36%)_minmax(0,1fr)] gap-3',
+                                      cell.kind === 'align' ||
+                                      cell.kind === 'filter'
+                                          ? 'items-start'
+                                          : 'items-center',
+                                  ]
+                        "
                     >
                         <span
                             class="text-[13px] leading-tight"
@@ -408,7 +397,6 @@ function countSet(section: StyleSection): number {
                                     : 'text-muted-foreground',
                                 {
                                     'pt-2':
-                                        cell.kind === 'sides' ||
                                         cell.kind === 'align' ||
                                         cell.kind === 'filter',
                                 },
@@ -441,7 +429,6 @@ function countSet(section: StyleSection): number {
                         <StyleClip
                             v-else-if="cell.kind === 'clip'"
                             :name="cell.name"
-                            :presets="cell.presets"
                         />
                         <StyleSegmented
                             v-else-if="cell.kind === 'segmented'"

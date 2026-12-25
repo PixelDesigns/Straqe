@@ -117,6 +117,7 @@ function paint(): void {
             social: builder.socialMarkup,
             share: builder.share,
             locale: builder.locale,
+            page: builder.page,
         };
         const framed = (blocks: typeof header, kind: string): string =>
             blocks.length > 0

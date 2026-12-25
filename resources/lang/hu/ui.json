@@ -767,7 +767,10 @@
             "testimonials": "Vélemények",
             "video-gallery": "Videógaléria",
             "content-slides": "Tartalomdiák",
-            "content-slide": "Tartalomdia"
+            "content-slide": "Tartalomdia",
+            "logo": "Logó",
+            "reading-time": "Olvasási idő",
+            "reading-progress": "Olvasási folyamatjelző"
         },
         "defaults": {
             "heading": "Címsor",
@@ -972,7 +975,15 @@
             "list2_marker": "2. lista jelölője",
             "list3_title": "3. lista címe",
             "list3": "3. lista (soronként egy)",
-            "list3_marker": "3. lista jelölője"
+            "list3_marker": "3. lista jelölője",
+            "image_scrolled": "Logó görgetés után",
+            "linked": "Kattintható",
+            "logos": "Más logó bizonyos oldalakon",
+            "wpm": "Olvasási tempó (szó/perc)",
+            "place": "Hol legyen?",
+            "of": "Mit mérjen?",
+            "thickness": "Vastagság (px)",
+            "track": "A sáv háttere"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -1333,27 +1344,14 @@
             "incomplete": "Egy feltétel még nincs kitöltve: mentéskor elmarad."
         },
         "animation": {
-            "title": "Animáció görgetésre",
-            "help": "Amikor az elem a képernyőre ér, így jelenik meg. Akinek a gépén „kevesebb mozgás” van beállítva, annál nincs animáció. Hover-effekthez a Stílus panel „Hover” állapotát használd.",
-            "type": "Mozgás",
-            "none": "Nincs",
-            "types": {
-                "fade": "Elhalványulás",
-                "slide-up": "Beúszás alulról",
-                "slide-down": "Beúszás felülről",
-                "slide-left": "Beúszás jobbról",
-                "slide-right": "Beúszás balról",
-                "zoom": "Nagyítás",
-                "lines": "Szöveg soronként beúszva",
-                "scroll-parallax": "Görgetéshez kötve: parallax",
-                "scroll-fade": "Görgetéshez kötve: elhalványulás",
-                "scroll-zoom": "Görgetéshez kötve: nagyítás"
-            },
+            "title": "Mozgás",
+            "help": "Válaszd ki, hogyan mozogjon az elem. Akinek a gépén „kevesebb mozgás” van beállítva, annál minden a helyén áll. Hover-effekthez a Stílus panel „Egér fölötte” állapotát használd.",
             "duration": "Időtartam",
             "durations": {
                 "300": "Gyors (0,3 mp)",
                 "600": "Közepes (0,6 mp)",
-                "1000": "Lassú (1 mp)"
+                "1000": "Lassú (1 mp)",
+                "1500": "Hosszú (1,5 mp)"
             },
             "delay": "Késleltetés",
             "delays": {
@@ -1376,7 +1374,66 @@
                 "2": "Közepes",
                 "3": "Erős"
             },
-            "scroll_help": "A mozgás a görgetést követi, nem egyszer játszódik le. Régebbi böngészőben, amely ezt nem ismeri, az elem mozdulatlan marad."
+            "scroll_help": "A mozgás a görgetést követi, nem egyszer játszódik le. Régebbi böngészőben, amely ezt nem ismeri, az elem mozdulatlan marad.",
+            "choose": "Mozgás kiválasztása",
+            "other": "Másik mozgás",
+            "close": "Mégsem",
+            "remove": "Mozgás levétele",
+            "groups": {
+                "enter": "Megjelenés görgetésre",
+                "text": "Szöveg",
+                "scroll": "Görgetéshez kötve",
+                "mouse": "Egérhez kötve"
+            },
+            "about": {
+                "lit": "A halvány szöveg a görgetéssel együtt világosodik ki. A még halvány rész is olvasható marad.",
+                "frame": "A kép lassabban mozog, mint az oldal, de a kerete a helyén marad. Képhez vagy képes dobozhoz való.",
+                "expand": "Kártyaként indul, és görgetésre a teljes szélességét kitölti, vagy fordítva. Szekcióhoz való.",
+                "window": "A kép a helyéről kinyílva kitölti a szekcióját, a szekció többi tartalma fölötte marad. Tedd a Kép elemre.",
+                "frost": "Elmosott üveg húzódik a háttérkép vagy háttérvideó fölé, így a szöveg olvasható lesz rajta. Szekcióhoz való, háttérképpel.",
+                "color": "Az így jelölt, egyszínű hátterű szekciók mind annak a színét veszik fel, amelyik épp a képernyő közepén van. Legalább kettőn kapcsold be.",
+                "pointer": "Finoman elmozdul az egér mozgására. Telefonon mozdulatlan.",
+                "tilt": "A kártya enyhén megdől arra, amerre az egér van. Telefonon mozdulatlan.",
+                "light": "Fényfolt követi az egeret az elemen. Telefonon nem látszik."
+            },
+            "options": {
+                "shape": {
+                    "name": "Hogyan nyíljon?"
+                },
+                "mode": {
+                    "name": "Irány",
+                    "grow": "Kártyából teljes szélesség",
+                    "shrink": "Teljes szélességből kártya"
+                },
+                "hold": {
+                    "name": "Megállítás görgetés közben",
+                    "none": "Nincs, halad az oldallal",
+                    "short": "Egy képernyőnyi görgetésig áll",
+                    "long": "Két képernyőnyi görgetésig áll"
+                },
+                "by": {
+                    "name": "Mi világosodjon ki egyszerre?",
+                    "words": "Szavak",
+                    "letters": "Betűk",
+                    "lines": "Sorok"
+                },
+                "tone": {
+                    "name": "Tónus",
+                    "dark": "Sötét",
+                    "light": "Világos"
+                }
+            },
+            "small": "Telefonon és tableten is",
+            "page_only": "A vásznon nem látszik: nézd meg az oldal előnézetében.",
+            "ease": "Gyorsulás",
+            "eases": {
+                "site": "Gyorsulás: a Design szerint",
+                "soft": "Lágy megérkezés",
+                "smooth": "Lassan indul és érkezik",
+                "standard": "Egyenletesebb",
+                "bounce": "Kis túllendüléssel"
+            },
+            "set": "Van beállítva mozgás"
         },
         "poster_from_video": "Kép a videóból",
         "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból.",
@@ -1591,12 +1648,169 @@
                     "left": "Bal oldal",
                     "right": "Jobb oldal"
                 }
+            },
+            "logo": {
+                "image": {
+                    "name": "Logó (SVG, PNG, WebP)"
+                },
+                "alt": {
+                    "name": "A logó neve felolvasóknak"
+                },
+                "link": {
+                    "name": "Hivatkozás (üresen a főoldal)"
+                }
+            },
+            "reading-time": {
+                "text": {
+                    "name": "Szöveg ({min} helyére kerül a perc)"
+                }
+            },
+            "reading-progress": {
+                "color": {
+                    "name": "A csík színe"
+                },
+                "place": {
+                    "top": "Az ablak tetején",
+                    "bottom": "Az ablak alján",
+                    "inline": "Itt, a helyén"
+                },
+                "of": {
+                    "page": "Az egész oldalt",
+                    "content": "A tartalmat (fejléc és lábléc nélkül)"
+                }
+            },
+            "animation": {
+                "type": {
+                    "fade": "Halványan megjelenik",
+                    "slide-up": "Beúszás alulról",
+                    "slide-down": "Beúszás felülről",
+                    "slide-left": "Beúszás jobbról",
+                    "slide-right": "Beúszás balról",
+                    "zoom": "Nagyítás",
+                    "blur": "Elmosásból kiélesedik",
+                    "clip": "Kinyílik egy formából",
+                    "lines": "Soronként beúszik",
+                    "words": "Szavanként beúszik",
+                    "letters": "Betűnként beúszik",
+                    "lit": "Kivilágosodik görgetésre",
+                    "scroll-parallax": "Parallax",
+                    "scroll-fade": "Elhalványulás görgetésre",
+                    "scroll-zoom": "Nagyítás görgetésre",
+                    "frame": "Kép mozog a keretében",
+                    "expand": "Teljes szélességre nyílik",
+                    "window": "Kép kitölti a szekciót",
+                    "frost": "Üveg húzódik a háttérre",
+                    "color": "Színváltás a szekciók közt",
+                    "pointer": "Követi az egeret",
+                    "tilt": "Megdől az egér alatt",
+                    "light": "Fény követi az egeret"
+                },
+                "shape": {
+                    "up": "Alulról felfelé",
+                    "down": "Felülről lefelé",
+                    "left": "Jobbról balra",
+                    "right": "Balról jobbra",
+                    "circle": "Kör",
+                    "diamond": "Rombusz",
+                    "diagonal": "Átlósan"
+                }
             }
         },
         "slides": {
             "auto": "Automatikus",
             "nothing": "Semmi",
             "kept": "A kézzel felvett {count} tétel megmaradt, de most a fenti forrás tartalma látszik."
+        },
+        "states_short": {
+            "base": "Alap",
+            ":scrolled": "Görgetés után",
+            ":parent-hover": "Egér a szülőn",
+            ":hover": "Egér fölötte",
+            ":focus-visible": "Fókusz",
+            ":active": "Lenyomva"
+        },
+        "state_has_values": "{name} (van benne beállítás)",
+        "variables": {
+            "choose": "Változó választása",
+            "choose_for": "Változó választása: {name}",
+            "search": "Változó keresése",
+            "remove": "Változó elvétele",
+            "remove_from": "Változó elvétele: {name}",
+            "none_found": "Nincs ilyen változó.",
+            "empty": "Ide illő változó még nincs. A Design oldalon vehetsz fel.",
+            "groups": {
+                "color": "Színek",
+                "spacing": "Térközök",
+                "size": "Betűméretek",
+                "other": "Egyéb változók"
+            }
+        },
+        "background": {
+            "kind": "Milyen legyen a háttér?",
+            "kinds": {
+                "color": "Szín",
+                "image": "Kép",
+                "video": "Videó",
+                "gradient": "Színátmenet"
+            },
+            "color": "Szín",
+            "color_under": "Szín alatta",
+            "image": "Kép",
+            "video": "Videófájl",
+            "poster": "Kép betöltésig",
+            "video_help": "A videó hang nélkül, magától ismétlődve megy, szünet gombbal. A „Kép betöltésig” látszik, amíg a videó betölt, és annak, aki kevesebb mozgást kért.",
+            "remove": "Levétel",
+            "over_image": "Színátmenet a kép fölött",
+            "over_video": "Színátmenet a videó fölött",
+            "ready": "Kész átfedések"
+        },
+        "gradient": {
+            "kind": "Színátmenet fajtája",
+            "kinds": {
+                "linear": "Egyenes",
+                "radial": "Körkörös"
+            },
+            "direction": "Irány",
+            "angle": "{angle} fok",
+            "degrees": "Irány fokban",
+            "shape": "A kör közepe",
+            "shapes": {
+                "center": "Középről",
+                "top_left": "Bal felső sarokból",
+                "top_right": "Jobb felső sarokból",
+                "bottom_left": "Bal alsó sarokból",
+                "bottom_right": "Jobb alsó sarokból"
+            },
+            "color": "Szín",
+            "opacity": "Fedés %",
+            "place": "Hely %",
+            "pick": "{number}. szín kiválasztása",
+            "value": "{number}. szín",
+            "opacity_of": "{number}. szín fedése (%)",
+            "place_of": "{number}. szín helye (%)",
+            "remove": "{number}. szín törlése",
+            "add": "Szín hozzáadása",
+            "typed": "Színátmenet értéke"
+        },
+        "logos": {
+            "help": "Egyetlen Logó elem elég: itt add meg, melyik oldalon legyen más. Ahol egyik sem illik, a fenti logó látszik.",
+            "number": "{number}. logó",
+            "image": "Logó",
+            "scrolled": "Görgetés után",
+            "remove_scrolled": "Görgetés utáni levétele",
+            "pages": "Ezeken az oldalakon",
+            "add_page": "Oldal vagy bejegyzés",
+            "remove_page": "Levétel: {title}",
+            "below": "Az alattuk lévő oldalakon is",
+            "more": "Tartalomtípus, hivatkozás, név",
+            "types": "Minden ilyen tartalomnál",
+            "url": "Hova vigyen?",
+            "url_placeholder": "Üresen: mint a fő logó",
+            "alt": "A logó neve felolvasóknak",
+            "up": "{number}. logó feljebb",
+            "down": "{number}. logó lejjebb",
+            "remove": "{number}. logó törlése",
+            "add": "Logó más oldalakra"
         }
     },
     "modules": {
@@ -1685,6 +1899,7 @@
             "other": "Egyéb változók",
             "base": "Tipográfiai stílusok",
             "elements": "Elemstílusok",
+            "motion": "Mozgás",
             "classes": "Osztályok"
         },
         "fluid": {
@@ -1702,6 +1917,51 @@
         "parts": {
             "form-input": "Űrlap – mező (a bolt mezői is)",
             "form-label": "Űrlap – címke (a bolt címkéi is)"
+        },
+        "motion": {
+            "title": "Mozgás az egész webhelyen",
+            "help": "A mozgások közös jellege. Magát a mozgást az elemeknél állítod be, a builder jobb oldali paneljének Mozgás részében.",
+            "play": "Lejátszás",
+            "ease": {
+                "name": "Gyorsulás",
+                "help": "Hogyan induljanak és érkezzenek meg az elemek.",
+                "default": "Alap",
+                "soft": "Lágy megérkezés",
+                "smooth": "Lassan indul és érkezik",
+                "standard": "Egyenletesebb"
+            },
+            "speed": {
+                "name": "Tempó",
+                "help": "Minden megjelenés és oldalváltás tempója egyszerre.",
+                "default": "Normál",
+                "fast": "Gyorsabb",
+                "slow": "Lassabb"
+            },
+            "distance": {
+                "name": "Beúszás távolsága",
+                "help": "Mekkora utat tesz meg az, ami beúszik.",
+                "default": "Közepes",
+                "small": "Rövid",
+                "large": "Hosszú"
+            },
+            "transition": {
+                "name": "Oldalváltás",
+                "help": "Átmenet, amikor a látogató másik oldalra lép. A mindig látszó fejléc a helyén marad. Ahol a böngésző nem ismeri, az oldal egyszerűen betölt.",
+                "default": "Nincs",
+                "fade": "Áttűnés",
+                "slide": "Oldalra csúszás",
+                "push": "Az új oldal alulról feltol",
+                "zoom": "Finom nagyítás",
+                "curtain": "Függöny alulról",
+                "circle": "Kör középről"
+            },
+            "fog": {
+                "name": "Elmosódó szél",
+                "help": "A képernyő szélén a tartalom finoman elmosódva tűnik el.",
+                "default": "Nincs",
+                "bottom": "Alul",
+                "both": "Alul és felül"
+            }
         }
     },
     "cache": {

@@ -23,5 +23,15 @@
         "describedby",
         "role"
     ],
-    "settings": []
+    "settings": [
+        {
+            "key": "video",
+            "type": "media",
+            "accept": [
+                "video"
+            ],
+            "client": false,
+            "panel": "background"
+        }
+    ]
 }

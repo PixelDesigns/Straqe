@@ -3,19 +3,16 @@ import { router } from '@inertiajs/vue3';
 import { Download, Plus, Upload, X } from '@lucide/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { toast } from 'vue-sonner';
-import {
-    breakpoints,
-    elements,
-    elementsByType,
-    states,
-} from '@/builder/definitions';
+import { breakpoints, elements, elementsByType } from '@/builder/definitions';
 import { styleProfile } from '@/builder/styleLayout';
 import config from '../../../builder/config.json';
 import { baseSelectors, systemFonts } from '@/builder/design';
 import type { Design, StyleClass } from '@/builder/design';
-import { breakpointLabel, elementLabel, stateLabel } from '@/builder/labels';
+import { breakpointLabel, elementLabel } from '@/builder/labels';
 import LengthField from '@/components/builder/LengthField.vue';
+import StateOptions from '@/components/builder/StateOptions.vue';
 import StyleMapEditor from '@/components/builder/StyleMapEditor.vue';
+import DesignMotion from '@/components/builder/DesignMotion.vue';
 import DesignVariables from '@/components/design/DesignVariables.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
@@ -50,6 +47,8 @@ const start = (design: Design): { design: Design } => ({
             !design.elements || Array.isArray(design.elements)
                 ? {}
                 : design.elements,
+        motion:
+            !design.motion || Array.isArray(design.motion) ? {} : design.motion,
     },
 });
 const form = useNestedForm(start(props.design));
@@ -63,6 +62,7 @@ const tabs = [
     'spacing',
     'other',
     'elements',
+    'motion',
     'classes',
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -73,6 +73,7 @@ const hashes: Record<Tab, string> = {
     other: 'valtozok',
     base: 'tipografiai-stilusok',
     elements: 'elemstilusok',
+    motion: 'mozgas',
     classes: 'osztalyok',
 };
 // A link saved with an earlier name of a tab still opens it.
@@ -831,18 +832,13 @@ function importFile(event: Event): void {
                             "
                             class="w-40"
                         />
-                        <NativeSelect
-                            v-model="state"
-                            :aria-label="t('builder.state')"
-                            :options="
-                                ['', ...states].map((item) => ({
-                                    value: item,
-                                    label: stateLabel(item),
-                                }))
-                            "
-                            class="w-56"
-                        />
                     </div>
+                    <StateOptions
+                        v-model="state"
+                        :label="t('builder.state')"
+                        :style-map="baseStyle"
+                        :breakpoint="breakpoint"
+                    />
                     <StyleMapEditor
                         :key="selector"
                         :style-map="baseStyle"
@@ -888,18 +884,13 @@ function importFile(event: Event): void {
                             "
                             class="w-40"
                         />
-                        <NativeSelect
-                            v-model="state"
-                            :aria-label="t('builder.state')"
-                            :options="
-                                ['', ...states].map((item) => ({
-                                    value: item,
-                                    label: stateLabel(item),
-                                }))
-                            "
-                            class="w-56"
-                        />
                     </div>
+                    <StateOptions
+                        v-model="state"
+                        :label="t('builder.state')"
+                        :style-map="elementStyle"
+                        :breakpoint="breakpoint"
+                    />
                     <StyleMapEditor
                         :key="elementType"
                         :style-map="elementStyle"
@@ -912,6 +903,24 @@ function importFile(event: Event): void {
                         "
                     />
                 </section>
+            </div>
+            <div
+                v-show="tab === 'motion'"
+                id="design-panel-motion"
+                role="tabpanel"
+                aria-labelledby="design-tab-motion"
+                class="space-y-4"
+            >
+                <div>
+                    <h2 class="font-medium">{{ t('design.motion.title') }}</h2>
+                    <p class="text-sm text-muted-foreground">
+                        {{ t('design.motion.help') }}
+                    </p>
+                </div>
+                <DesignMotion
+                    :model-value="form.data.design.motion ?? {}"
+                    @update:model-value="form.data.design.motion = $event"
+                />
             </div>
             <div v-show="tab !== 'classes'">
                 <Button type="submit" :disabled="form.isSaving.value">{{

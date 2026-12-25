@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { X } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
 import { propertyLabel } from '@/builder/labels';
 import type { Prefix } from '@/builder/styleLayout';
 import { isValidStyleValue } from '@/builder/styleValue';
+import { variableName } from '@/builder/variables';
 import MediaPicker from '@/components/media/MediaPicker.vue';
 import { useOptionalBuilder } from '@/composables/useBuilder';
 import { useStyleEditor } from '@/composables/useStyleEditor';
 import LengthField from './LengthField.vue';
+import VariablePicker from './VariablePicker.vue';
 import { t } from '@/lib/i18n';
 import type { MediaSummary } from '@/types/media';
 
@@ -27,8 +30,28 @@ const value = computed({
     set: (next: string) => editor.set(props.name, next),
 });
 const inherited = computed(() => editor.inherited(props.name));
-const suggestions = computed(() =>
-    property.value ? editor.suggestions(property.value) : [],
+const variables = computed(() =>
+    property.value ? editor.variables(property.value) : [],
+);
+/** A chosen variable stands in the field by its name; its cross gives the field back for typing. */
+const chosen = computed(() => {
+    const name = variableName(value.value);
+
+    return name === null
+        ? null
+        : (variables.value
+              .flatMap((group) => group.items)
+              .find((item) => item.name === name) ?? {
+              name,
+              label: '',
+              shown: value.value,
+          });
+});
+const offersVariables = computed(
+    () =>
+        property.value !== undefined &&
+        ['length', 'number', 'text', 'color'].includes(property.value.kind) &&
+        props.name !== 'font-family',
 );
 const invalid = computed(
     () =>
@@ -181,6 +204,31 @@ function picked([item]: MediaSummary[]): void {
             />
         </template>
 
+        <template v-else-if="offersVariables && chosen">
+            <span
+                v-if="property.kind === 'color'"
+                class="size-4 shrink-0 rounded-sm border border-black/10"
+                :style="{ background: chosen.shown }"
+            />
+            <span
+                class="min-w-0 flex-1 truncate font-medium text-primary"
+                :title="`${chosen.name}: ${chosen.shown}`"
+                >{{ chosen.label || chosen.name }}</span
+            >
+            <button
+                :id="id"
+                type="button"
+                class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                :title="t('builder.variables.remove')"
+                :aria-label="
+                    t('builder.variables.remove_from', { name: label })
+                "
+                @click="value = ''"
+            >
+                <X class="size-3.5" />
+            </button>
+        </template>
+
         <template v-else-if="property.kind === 'length'">
             <LengthField
                 :id="id"
@@ -190,11 +238,7 @@ function picked([item]: MediaSummary[]): void {
                 :label="label"
                 :unitless="name === 'line-height'"
                 :invalid="invalid"
-                :list="suggestions.length ? `${id}-list` : undefined"
             />
-            <datalist v-if="suggestions.length" :id="`${id}-list`">
-                <option v-for="item in suggestions" :key="item" :value="item" />
-            </datalist>
         </template>
 
         <template v-else>
@@ -219,16 +263,20 @@ function picked([item]: MediaSummary[]): void {
                 :id="id"
                 v-model="value"
                 :class="input"
-                :list="suggestions.length ? `${id}-list` : undefined"
                 :placeholder="inherited ?? undefined"
                 :aria-invalid="invalid || undefined"
                 :title="invalid ? t('builder.invalid_value') : undefined"
                 spellcheck="false"
                 autocomplete="off"
             />
-            <datalist v-if="suggestions.length" :id="`${id}-list`">
-                <option v-for="item in suggestions" :key="item" :value="item" />
-            </datalist>
         </template>
+
+        <VariablePicker
+            v-if="offersVariables"
+            :choices="variables"
+            :current="value"
+            :label="label"
+            @pick="value = $event"
+        />
     </div>
 </template>

@@ -27,6 +27,8 @@ import type { MediaSummary } from '@/types/media';
 
 defineOptions({ inheritAttrs: false });
 
+/** "panel": it sits in a panel that scrolls by itself, without the admin's top bar over it. */
+defineProps<{ panel?: boolean }>();
 const value = defineModel<FieldValue>();
 const attrs = useAttrs();
 
@@ -239,7 +241,8 @@ const buttons = computed(() => {
         <div
             role="toolbar"
             :aria-label="t('fields.toolbar')"
-            class="z-10 flex flex-wrap gap-0.5 rounded-t-md border-b bg-background p-1 lg:sticky lg:top-[3.75rem]"
+            class="z-10 flex flex-wrap gap-0.5 rounded-t-md border-b bg-background p-1"
+            :class="panel ? 'sticky top-0' : 'lg:sticky lg:top-[3.75rem]'"
         >
             <Button
                 v-for="button in buttons"

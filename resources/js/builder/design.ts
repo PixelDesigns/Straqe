@@ -36,7 +36,12 @@ export type Design = {
     base: Record<string, Record<string, Record<string, string>>>;
     /** By element type (button, section …): what each of them starts with. */
     elements?: Record<string, Record<string, Record<string, string>>>;
+    /** The movements of the whole site (D-145), by the names of config.json. */
+    motion?: DesignMotion;
 };
+export type DesignMotion = Partial<
+    Record<'ease' | 'speed' | 'distance' | 'transition' | 'fog', string>
+>;
 export type StyleClass = {
     id: string;
     name: string;
@@ -48,6 +53,45 @@ export const KEY = /^[a-z][a-z0-9-]{0,39}$/;
 export const CLASS_NAME = /^[a-z][a-z0-9-]{0,59}$/;
 const FAMILY = /^[A-Za-z0-9 -]{1,60}$/;
 export const baseSelectors: string[] = config.baseSelectors;
+
+const motionLists: Record<keyof DesignMotion, Record<string, string>> = {
+    ease: config.motion.eases,
+    speed: config.motion.speeds,
+    distance: config.motion.distances,
+    transition: config.motion.transitions,
+    fog: config.motion.fogs,
+};
+/** What each can be set to. */
+export const MOTION_CHOICES = Object.fromEntries(
+    Object.entries(motionLists).map(([name, list]) => [
+        name,
+        Object.keys(list),
+    ]),
+) as Record<keyof DesignMotion, string[]>;
+
+/** The chosen movements of the site as CSS, by their name; the same as DesignCompiler::motion(). */
+export function motionOf(chosen: unknown): DesignMotion {
+    const css: DesignMotion = {};
+
+    for (const name of Object.keys(motionLists) as (keyof DesignMotion)[]) {
+        const choice = isRecord(chosen) ? chosen[name] : undefined;
+
+        if (
+            typeof choice === 'string' &&
+            Object.hasOwn(motionLists[name], choice)
+        ) {
+            css[name] = motionLists[name][choice];
+        }
+    }
+
+    return css;
+}
+
+/** A named easing as CSS, for playing a movement in the admin. */
+export const easeOf = (name: string | undefined): string =>
+    name === 'bounce'
+        ? 'cubic-bezier(.34,1.56,.64,1)'
+        : (motionLists.ease[name ?? ''] ?? 'cubic-bezier(.2,.6,.2,1)');
 
 const kind = (name: StyleProperty['kind']): StyleProperty => ({
     name: 'variable',
@@ -72,6 +116,15 @@ export function compileDesign(
 
     if (root !== '') {
         parts.push(`:root{${root}}`);
+    }
+
+    // How the pages follow each other, and what is laid over their edges.
+    const motion = motionOf(design.motion);
+
+    for (const css of [motion.transition, motion.fog]) {
+        if (css !== undefined) {
+            parts.push(css);
+        }
     }
 
     const base = isRecord(design.base) ? design.base : {};
@@ -208,6 +261,14 @@ function rootVariables(design: Partial<Design>): string {
             declarations.push(
                 `--font-${font.key}:"${font.family}"${fallback === '' ? '' : `, ${fallback}`}`,
             );
+        }
+    }
+
+    const motion = motionOf(design.motion);
+
+    for (const name of ['ease', 'speed', 'distance'] as const) {
+        if (motion[name] !== undefined) {
+            declarations.push(`--cms-${name}:${motion[name]}`);
         }
     }
 

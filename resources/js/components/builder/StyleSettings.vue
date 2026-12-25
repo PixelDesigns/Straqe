@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
-import { elementsByType, states } from '@/builder/definitions';
+import { elementsByType } from '@/builder/definitions';
 import { breakpointLabel, stateLabel } from '@/builder/labels';
 import type { BuilderNode } from '@/builder/types';
-import NativeSelect from '@/components/NativeSelect.vue';
 import { useBuilder } from '@/composables/useBuilder';
 import { t } from '@/lib/i18n';
 import { elementDefaults, styleProfile } from '@/builder/styleLayout';
+import StateOptions from './StateOptions.vue';
 import StyleMapEditor from './StyleMapEditor.vue';
 
 const props = defineProps<{ node: BuilderNode }>();
@@ -16,10 +16,6 @@ const id = useId();
 const newClass = ref('');
 const classError = ref(false);
 
-const stateOptions = ['', ...states].map((state) => ({
-    value: state,
-    label: stateLabel(state),
-}));
 const nodeClasses = computed(() =>
     (props.node.classes ?? [])
         .map((classId) =>
@@ -48,6 +44,28 @@ const defaults = computed(() =>
 );
 const profile = computed(() =>
     styleProfile(elementsByType[props.node.type]?.styles),
+);
+/** A background video belongs to the element itself: not to a class, a state or a screen size. */
+const video = computed(() =>
+    !target.value &&
+    elementsByType[props.node.type]?.settings.some(
+        (setting) => setting.panel === 'background',
+    )
+        ? {
+              current: (): string | null => {
+                  const id = props.node.settings.video;
+
+                  return typeof id === 'string' && id !== '' ? id : null;
+              },
+              set: (id: string | null): void => {
+                  if (id === null) {
+                      delete props.node.settings.video;
+                  } else {
+                      props.node.settings.video = id;
+                  }
+              },
+          }
+        : undefined,
 );
 /** The tags to choose from, where the profile puts the choice into a group (a heading's level). */
 const tags = computed(() =>
@@ -163,13 +181,14 @@ function add(): void {
         </div>
 
         <div class="grid gap-1.5">
-            <label :for="`${id}-state`" class="text-sm font-medium">{{
+            <span :id="`${id}-state`" class="text-sm font-medium">{{
                 t('builder.state')
-            }}</label>
-            <NativeSelect
-                :id="`${id}-state`"
+            }}</span>
+            <StateOptions
                 v-model="builder.state.value"
-                :options="stateOptions"
+                :labelledby="`${id}-state`"
+                :style-map="target ? target.style : node.style"
+                :breakpoint="builder.breakpoint.value"
             />
             <p class="text-xs text-muted-foreground">
                 {{
@@ -205,6 +224,7 @@ function add(): void {
             :design="builder.design"
             :defaults="defaults"
             :profile="target ? undefined : profile"
+            :video="video"
         >
             <template v-if="tags.length > 1" #[`before-${profile.tag}`]>
                 <div

@@ -177,7 +177,8 @@ final readonly class StyleCompiler
 
             // The picture and its overlay are one declaration: where only one changes, the other comes from the base.
             foreach ([['background-image', self::OVERLAY], [self::OVERLAY, 'background-image']] as [$own, $other]) {
-                if (isset($values[$own]) && ! isset($values[$other]) && isset($base[$other])) {
+                // "none" takes the whole background off, its overlay too.
+                if (isset($values[$own]) && $values[$own] !== 'none' && ! isset($values[$other]) && isset($base[$other])) {
                     $values[$other] = $base[$other];
                 }
             }
@@ -224,6 +225,9 @@ final readonly class StyleCompiler
             $value = trim($value);
 
             if ($name === self::OVERLAY) {
+                // Over a background video too (.b-bg in base.css).
+                $declarations[] = "--b-overlay:{$value}";
+
                 // Alone it is the background itself (the order of config.json: the picture comes first).
                 if (! $pictured) {
                     $declarations[] = "background-image:{$value}";

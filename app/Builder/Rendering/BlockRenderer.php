@@ -307,6 +307,18 @@ final readonly class BlockRenderer
             $prepared['query'] = rawurlencode(is_string($settings['address'] ?? null) ? trim($settings['address']) : '');
         }
 
+        if ($definition->type === 'logo') {
+            $prepared = [...$prepared, ...$this->logo($settings, $prepared, $context)];
+        }
+
+        if ($definition->type === 'reading-time') {
+            // On the canvas of a header there is no page to read: a sample shows.
+            $words = $context->page->words;
+            $pace = max(1, is_int($prepared['wpm']) ? $prepared['wpm'] : 200);
+            $prepared['minutes'] = $words > 0 ? max(1, intdiv($words + intdiv($pace, 2), $pace)) : ($context->editor ? 3 : 0);
+            $prepared['text'] = str_replace('{min}', (string) $prepared['minutes'], is_string($prepared['text']) ? $prepared['text'] : '');
+        }
+
         // The film of a slide, in the player of its provider.
         if ($definition->type === 'content-slide') {
             $url = is_string($settings['film'] ?? null) ? $settings['film'] : '';
@@ -334,6 +346,34 @@ final readonly class BlockRenderer
         }
 
         return $prepared;
+    }
+
+    /**
+     * The logo of the page shown: its own one where there is a rule for it
+     * (Logos), a link to the home page unless another address is given, and
+     * the name of the site where nothing names it.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  array<string, mixed>  $prepared
+     * @return array<string, mixed>
+     */
+    private function logo(array $settings, array $prepared, RenderContext $context): array
+    {
+        $rule = Logos::pick($settings['logos'] ?? null, $context->page);
+        $alt = $prepared['alt'] !== '' ? $prepared['alt'] : Html::escape($context->page->site);
+        $link = $rule !== null && $rule['url'] !== '' ? $this->link(['url' => $rule['url']]) : $prepared['link'];
+        $logo = ['alt' => $alt, 'link' => $link ?? ['href' => Html::escape($context->prefix.'/'), 'extra' => '']];
+
+        if ($rule === null || ($image = $this->media($rule['image'], $context)) === null) {
+            return $logo;
+        }
+
+        return [
+            ...$logo,
+            'image' => $image,
+            'image_scrolled' => $rule['scrolled'] === '' ? null : $this->media($rule['scrolled'], $context),
+            'alt' => $rule['alt'] !== '' ? Html::escape($rule['alt']) : ($image['alt'] !== '' ? $image['alt'] : $alt),
+        ];
     }
 
     /**

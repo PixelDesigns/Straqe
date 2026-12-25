@@ -445,6 +445,173 @@ export const mockups: Record<string, MockupShape[]> = {
         box(34, 19, 11, 13),
         line(17, 17, 14, STRONG),
     ],
+    // How an element moves: where it is in the end, and faint, where it comes from.
+    'animation.type.fade': [box(12, 9, 24, 18, SOFT), box(16, 12, 16, 12, MID)],
+    'animation.type.slide-up': [
+        box(12, 5, 24, 15, MID),
+        box(12, 16, 24, 15, SOFT),
+        path('M24 32V24M21 27l3-3 3 3'),
+    ],
+    'animation.type.slide-down': [
+        box(12, 16, 24, 15, MID),
+        box(12, 5, 24, 15, SOFT),
+        path('M24 4v8M21 9l3 3 3-3'),
+    ],
+    'animation.type.slide-left': [
+        box(6, 10, 22, 16, MID),
+        box(18, 10, 22, 16, SOFT),
+        path('M44 18h-9M38 15l-3 3 3 3'),
+    ],
+    'animation.type.slide-right': [
+        box(20, 10, 22, 16, MID),
+        box(8, 10, 22, 16, SOFT),
+        path('M4 18h9M10 15l3 3-3 3'),
+    ],
+    'animation.type.zoom': [
+        box(8, 6, 32, 24, SOFT),
+        box(15, 11, 18, 14, MID),
+        path('M13 13V10h3M35 23v3h-3'),
+    ],
+    'animation.type.blur': [
+        box(8, 6, 32, 24, 0.1, 6),
+        box(11, 8, 26, 20, 0.14, 5),
+        box(15, 11, 18, 14, MID, 3),
+    ],
+    'animation.type.clip': [
+        box(10, 5, 28, 26, SOFT),
+        box(10, 16, 28, 15, STRONG),
+        path('M24 13V7M21 10l3-3 3 3', MID),
+    ],
+    'animation.type.lines': [
+        line(8, 9, 32, STRONG),
+        line(8, 15, 28),
+        line(8, 21, 30, SOFT),
+        path('M24 31v-5M22 28l2-2 2 2'),
+    ],
+    'animation.type.words': [
+        line(6, 17, 10, STRONG),
+        line(19, 17, 9),
+        line(31, 20, 11, SOFT),
+    ],
+    'animation.type.letters': [
+        ...[6, 11, 16].map((x) => box(x, 13, 3.5, 9, STRONG, 0.8)),
+        ...[21, 26].map((x) => box(x, 14.5, 3.5, 9, MID, 0.8)),
+        ...[31, 36].map((x) => box(x, 17, 3.5, 9, SOFT, 0.8)),
+    ],
+    'animation.type.lit': [
+        line(7, 10, 34, STRONG),
+        line(7, 17, 16, STRONG),
+        line(25, 17, 14, SOFT),
+        line(7, 24, 28, SOFT),
+    ],
+    'animation.type.scroll-parallax': [
+        box(7, 5, 15, 20, SOFT),
+        box(26, 11, 15, 20, MID),
+        path('M44 26V14M42 16l2-2 2 2'),
+    ],
+    'animation.type.scroll-fade': [
+        box(10, 4, 28, 8, MID),
+        box(10, 14, 28, 8, 0.26),
+        box(10, 24, 28, 8, 0.12),
+    ],
+    'animation.type.scroll-zoom': [
+        box(9, 3, 30, 13, MID),
+        box(16, 21, 16, 10, SOFT),
+        path('M44 27V11M42 13l2-2 2 2'),
+    ],
+    'animation.type.frame': [
+        box(8, 6, 32, 24, SOFT),
+        path('M8 26l10-11 8 8 5-5 9 8v4H8Z', MID),
+        path('M35 9v7M33 14l2 2 2-2'),
+    ],
+    'animation.type.expand': [
+        box(3, 6, 42, 24, SOFT, 0),
+        box(12, 9, 24, 18, MID, 4),
+        path('M9 18H5M7 16l-2 2 2 2M39 18h4M41 16l2 2-2 2'),
+    ],
+    'animation.type.window': [
+        box(3, 4, 42, 28, SOFT, 1),
+        box(18, 12, 12, 12, STRONG),
+        path('M15 10l-6-4M9 10V6h4M33 26l6 4M39 26v4h-4', MID),
+    ],
+    'animation.type.frost': [
+        path('M4 30l12-14 9 9 6-6 13 11Z', MID),
+        box(4, 17, 40, 15, 0.3, 2),
+        line(10, 22, 22, STRONG),
+        line(10, 26, 16, STRONG),
+    ],
+    'animation.type.color': [
+        box(4, 3, 40, 14, SOFT, 0),
+        box(4, 19, 40, 14, MID, 0),
+        line(9, 9, 18, STRONG),
+        line(9, 25, 18, STRONG),
+    ],
+    'animation.type.pointer': [
+        box(8, 6, 28, 22, SOFT),
+        box(11, 9, 22, 16, MID),
+        path('M33 20l9 4-4 1.4L36.5 30Z'),
+    ],
+    'animation.type.tilt': [
+        path('M11 10l25-4v25l-25-5Z', MID),
+        path('M33 20l9 4-4 1.4L36.5 30Z'),
+    ],
+    'animation.type.light': [
+        box(8, 6, 32, 24, SOFT),
+        dot(27, 17, 9, 0.22),
+        dot(27, 17, 5, 0.35),
+        path('M27 17l9 4-4 1.4L30.5 27Z'),
+    ],
+    'animation.shape.up': [
+        box(12, 4, 24, 28, SOFT),
+        box(12, 18, 24, 14, MID),
+        path('M24 15V8M21 11l3-3 3 3'),
+    ],
+    'animation.shape.down': [
+        box(12, 4, 24, 28, SOFT),
+        box(12, 4, 24, 14, MID),
+        path('M24 21v7M21 25l3 3 3-3'),
+    ],
+    'animation.shape.left': [
+        box(8, 6, 32, 24, SOFT),
+        box(24, 6, 16, 24, MID),
+        path('M21 18h-8M16 15l-3 3 3 3'),
+    ],
+    'animation.shape.right': [
+        box(8, 6, 32, 24, SOFT),
+        box(8, 6, 16, 24, MID),
+        path('M27 18h8M32 15l3 3-3 3'),
+    ],
+    'animation.shape.circle': [box(8, 6, 32, 24, SOFT), dot(24, 18, 9, MID)],
+    'animation.shape.diamond': [
+        box(8, 6, 32, 24, SOFT),
+        path('M24 8l11 10-11 10-11-10Z', MID),
+    ],
+    'animation.shape.diagonal': [
+        box(8, 6, 32, 24, SOFT),
+        path('M8 6l32 24H8Z', MID),
+    ],
+    'reading-progress.place.top': [
+        box(4, 3, 40, 30, SOFT, 2.5),
+        box(4, 3, 24, 3, STRONG, 0),
+        line(9, 13, 26),
+        line(9, 18, 30),
+        line(9, 23, 20),
+    ],
+    'reading-progress.place.bottom': [
+        box(4, 3, 40, 30, SOFT, 2.5),
+        line(9, 9, 26),
+        line(9, 14, 30),
+        line(9, 19, 20),
+        box(4, 30, 24, 3, STRONG, 0),
+    ],
+    'reading-progress.place.inline': [
+        box(4, 3, 40, 30, SOFT, 2.5),
+        line(9, 8, 26),
+        box(9, 14, 30, 3, MID, 1.5),
+        box(9, 14, 18, 3, STRONG, 1.5),
+        line(9, 22, 30),
+        line(9, 27, 20),
+    ],
 };
 
 export const mockup = (
@@ -452,3 +619,70 @@ export const mockup = (
     setting: string,
     choice: string,
 ): MockupShape[] | undefined => mockups[`${element}.${setting}.${choice}`];
+
+/** The arrow of a mouse, its tip at x, y. */
+const cursor = (x: number, y: number): MockupShape =>
+    path(`M${x} ${y}v10.5l2.6-2.4 1.7 3.9 2-.9-1.7-3.8 3.6-.2Z`, 1);
+
+/** The states a style can be given for, by the key of the style variant ("" is the plain one). */
+export const stateDrawings: Record<string, MockupShape[]> = {
+    '': [box(9, 12, 30, 12, MID, 3), line(16, 17.2, 16, STRONG)],
+    ':hover': [
+        box(9, 9, 30, 12, STRONG, 3),
+        line(16, 14.2, 16, SOFT),
+        cursor(29, 17),
+    ],
+    ':parent-hover': [
+        box(4, 3, 40, 30, SOFT, 3),
+        path(
+            'M7 3h34a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3h-34a3 3 0 0 1-3-3v-24a3 3 0 0 1 3-3',
+            MID,
+        ),
+        box(9, 8, 20, 10, STRONG, 2.5),
+        cursor(33, 19),
+    ],
+    ':focus-visible': [
+        path(
+            'M10 8h28a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-28a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5',
+            1,
+        ),
+        box(9, 12, 30, 12, MID, 3),
+        line(16, 17.2, 16, STRONG),
+    ],
+    ':active': [
+        box(12, 13, 24, 9, STRONG, 2.5),
+        path('M7 10l-2.5-2', MID),
+        path('M6 17.5h-3', MID),
+        path('M41 10l2.5-2', MID),
+        path('M42 17.5h3', MID),
+        cursor(27, 18),
+    ],
+    ':scrolled': [
+        box(4, 3, 40, 30, SOFT, 2.5),
+        box(4, 3, 40, 7, STRONG, 2.5),
+        line(9, 15, 22),
+        line(9, 19, 16),
+        path('M37 15v12', STRONG),
+        path('M34 24l3 3 3-3', STRONG),
+    ],
+};
+
+/** What can stand behind an element (BackgroundEditor). */
+export const backgroundDrawings: Record<
+    'color' | 'image' | 'video' | 'gradient',
+    MockupShape[]
+> = {
+    color: [box(6, 5, 36, 26, MID, 3)],
+    image: [
+        box(6, 5, 36, 26, SOFT, 3),
+        dot(16, 13, 3, STRONG),
+        path('M8 29l10-9 6 5 7-8 9 12Z', MID),
+    ],
+    video: [box(6, 5, 36, 26, SOFT, 3), path('M20 11.5v13l11-6.5Z', STRONG)],
+    gradient: [
+        box(6, 5, 9, 26, 0.12, 0),
+        box(15, 5, 9, 26, 0.32, 0),
+        box(24, 5, 9, 26, 0.56, 0),
+        box(33, 5, 9, 26, STRONG, 0),
+    ],
+};

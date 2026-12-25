@@ -7,7 +7,6 @@ import { isAttributeName, isCssId } from '@/builder/html';
 import { isSafeCss } from '@/builder/styleValue';
 import type { BuilderNode } from '@/builder/types';
 import FormField from '@/components/FormField.vue';
-import AnimationEditor from './AnimationEditor.vue';
 import ConditionsEditor from './ConditionsEditor.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
@@ -158,7 +157,6 @@ function attributes(): { name: string; value: string }[] {
             </Button>
         </fieldset>
         <ConditionsEditor :node="node" />
-        <AnimationEditor :node="node" />
         <FormField
             :label="t('builder.custom_css')"
             :help="t('builder.custom_css_help')"

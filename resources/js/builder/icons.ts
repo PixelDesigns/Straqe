@@ -1,4 +1,7 @@
 import {
+    BadgeCheck,
+    BookOpenText,
+    ScrollText,
     AppWindow,
     Blocks,
     ChevronsRight,
@@ -94,6 +97,9 @@ const ICONS: Record<string, LucideIcon> = {
     marquee: MoveHorizontal,
     map: MapPin,
     toc: ListOrdered,
+    logo: BadgeCheck,
+    'reading-time': BookOpenText,
+    'reading-progress': ScrollText,
     'entry-nav': ArrowLeftRight,
     'author-box': UserRound,
     icon: Shapes,

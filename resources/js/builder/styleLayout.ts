@@ -55,7 +55,9 @@ export type StyleCell =
     /** Functions with sliders (blur, brightness …); "glass": with a frosted glass button. */
     | { kind: 'filter'; name: string; glass?: boolean }
     /** A shape to cut to, from a list or typed. */
-    | { kind: 'clip'; name: string; presets?: 'clips' | 'overlays' }
+    | { kind: 'clip'; name: string }
+    /** Color, picture, video, gradient and the overlay together (BackgroundEditor). */
+    | { kind: 'background'; names: string[] }
     /** The 3×3 grid of justify-content and align-items. */
     | { kind: 'align' }
     /** Cells under each other in one column. */
@@ -285,12 +287,17 @@ export const styleSections: StyleSection[] = [
         key: 'background',
         open: true,
         cells: [
-            field('background-color', undefined, true),
-            field('background-image', undefined, true),
-            { kind: 'clip', name: 'background-overlay', presets: 'overlays' },
-            field('background-size'),
-            field('background-repeat'),
-            field('background-position', undefined, true),
+            {
+                kind: 'background',
+                names: [
+                    'background-color',
+                    'background-image',
+                    'background-overlay',
+                    'background-size',
+                    'background-repeat',
+                    'background-position',
+                ],
+            },
         ],
     },
     {
@@ -324,7 +331,7 @@ function names(cells: StyleCell[]): string[] {
             ? names(cell.cells)
             : cell.kind === 'align'
               ? ['justify-content', 'align-items']
-              : cell.kind === 'sides'
+              : cell.kind === 'sides' || cell.kind === 'background'
                 ? [...cell.names]
                 : [cell.name],
     );

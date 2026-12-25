@@ -12,6 +12,7 @@ use App\Builder\Design\StyleClasses;
 use App\Builder\Rendering\BlockRenderer;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\RenderContext;
+use App\Builder\Rendering\ShownPage;
 use App\Builder\Styles\StyleCompiler;
 use App\Builder\Templates\BreadcrumbMarkup;
 use App\Builder\Templates\DynamicData;
@@ -173,14 +174,54 @@ final readonly class BuilderPage
             app(PageCache::class)->expireAt($flips);
         }
 
+        $page = ShownPage::of($entry, $entry->type ?? $frameType);
+        $context = $context->withPage($page);
+        $drawn = $main === [] && $fallback !== null ? $fallback() : $this->renderer->render($main, $context);
+
+        // The reading time is that of the content, known only once it is drawn; then what shows it is drawn again.
+        if ($entry !== null && $this->shows('reading-time', $everything)) {
+            $context = $context->withPage($page->withWords($this->wordsOf($own, $data, $drawn, $context)));
+            $drawn = $main === [] ? $drawn : $this->renderer->render($main, $context);
+        }
+
         return new RenderedPage(
             header: self::sticky($this->renderer->render($headerTree, $context), $header),
-            main: $main === [] && $fallback !== null ? $fallback() : $this->renderer->render($main, $context),
+            main: $drawn,
             footer: $this->renderer->render([...$footerTree, ...$popups], $context),
             defaultsCss: $this->styles->compileDefaults($all, $sections),
             designCss: $this->design->css(),
             pageCss: $this->styles->compileElements($all, $media, $sections),
             schema: FaqSchema::from($main),
         );
+    }
+
+    /** @param  list<array<string, mixed>>  $tree */
+    private function shows(string $type, array $tree): bool
+    {
+        foreach (StyleCompiler::flatten($tree) as $node) {
+            if (($node['type'] ?? null) === $type) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The words of the entry's own content where a template shows it (not
+     * those of the related articles beside it), or of everything drawn.
+     *
+     * @param  list<array<string, mixed>>|null  $own
+     * @param  array<string, array{kind: string, value: string}>  $data
+     */
+    private function wordsOf(?array $own, array $data, string $drawn, RenderContext $context): int
+    {
+        $html = $own === null ? '' : $this->renderer->render($own, $context);
+
+        foreach ($own === null ? [] : $data as $value) {
+            $html .= $value['kind'] === 'html' ? ' '.$value['value'] : '';
+        }
+
+        return ShownPage::words($html) ?: ShownPage::words($drawn);
     }
 }

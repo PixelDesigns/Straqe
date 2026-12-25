@@ -1,1 +1,1 @@
-<{{ tag }}{{ attrs }}>{{ children }}</{{ tag }}>
+<{{ tag }}{{ attrs }}>{% if s.video %}<div class="b-bg" aria-hidden="true"><video class="b-bg-video" src="{{ s.video.url }}" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-cms-bgvideo></video></div>{% endif %}{{ children }}</{{ tag }}>

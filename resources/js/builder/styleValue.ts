@@ -14,7 +14,7 @@ const PATTERNS: Record<string, RegExp> = {
     color: /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab)\([0-9a-z\s.,%/+-]*\)|var\(--[a-z0-9-]+\)|[a-z]{3,20})$/i,
     text: /^[a-z0-9\s.,%#()\-+*/'"_]+$/i,
     gradient: /^(?:linear|radial|conic)-gradient\([a-z0-9\s.,%#()\-+*/]+\)$/i,
-    image: /^(?:media:[0-9a-hjkmnp-tv-z]{26}|(?:linear|radial|conic)-gradient\([a-z0-9\s.,%#()\-+*/]+\))$/i,
+    image: /^(?:none|media:[0-9a-hjkmnp-tv-z]{26}|(?:linear|radial|conic)-gradient\([a-z0-9\s.,%#()\-+*/]+\))$/i,
 };
 const MAX_LENGTH = 300;
 

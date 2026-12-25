@@ -37,6 +37,19 @@ export type BuilderMedia = {
     srcset: string;
 };
 
+/** What the elements know of the page they are drawn on; the same as App\Builder\Rendering\ShownPage. */
+export type ShownPage = {
+    /** The entry and its translations. */
+    ids: string[];
+    /** The pages above it the same way, the nearest first. */
+    above: string[][];
+    type: string;
+    /** Of the content, 0 where there is nothing to read. */
+    words: number;
+    /** The name of the site. */
+    site: string;
+};
+
 export type RenderContext = {
     media: Record<string, BuilderMedia>;
     /** Marks every element with data-bid for the canvas. */
@@ -65,6 +78,7 @@ export type RenderContext = {
     sets?: Record<string, string[]>;
     /** Set while the slides of a content slides element are drawn: what they share. */
     slide?: { level: string; layout: string };
+    page?: Partial<ShownPage>;
     /** The page shared by the share element, both URL-encoded. */
     share?: { url: string; title: string };
     /** The language drawn, for the language conditions. */
@@ -160,7 +174,9 @@ export type SettingDefinition = {
         | 'number'
         | 'color'
         | 'folder'
-        | 'slot';
+        | 'slot'
+        /** The logos of certain pages (LogoRules). */
+        | 'logos';
     options?: string[];
     /** For "select": the panel shows the choices as small drawings (builder/mockups.ts), not as a list. */
     visual?: boolean;
@@ -174,6 +190,8 @@ export type SettingDefinition = {
     accept?: ('image' | 'video' | 'audio' | 'document')[];
     /** Name in the panel; the built-in ones come from the language file. */
     label?: string;
+    /** "background": set in the background group of the style panel, not among the contents. */
+    panel?: 'background';
     /** false: not for clients even if it holds content (image sizes). */
     client?: boolean;
     /**

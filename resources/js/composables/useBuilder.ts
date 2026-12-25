@@ -32,6 +32,7 @@ import type {
     DynamicSource,
     DynamicValue,
     QueryResult,
+    ShownPage,
 } from '@/builder/types';
 import { ulid } from '@/builder/ulid';
 import { requestJson } from '@/lib/http';
@@ -97,6 +98,8 @@ export type SectionData = {
     prefix?: string;
     /** The language switcher's list for this page, drawn by the server. */
     languages?: string;
+    /** Which page the canvas shows (ShownPage on the server). */
+    page?: ShownPage;
     /** The items of the breadcrumbs element for the page the canvas shows. */
     breadcrumbs?: string;
     /** The pictures of the galleries that show a folder (BuilderMedia::sets). */
@@ -1020,6 +1023,7 @@ export function createBuilder(
         languageMarkup: sectionData.languages ?? '',
         entryType: sectionData.entryType ?? '',
         breadcrumbMarkup: sectionData.breadcrumbs ?? '',
+        page: sectionData.page,
         sets,
         mediaFolders: sectionData.mediaFolders ?? [],
         socialMarkup: sectionData.social ?? '',

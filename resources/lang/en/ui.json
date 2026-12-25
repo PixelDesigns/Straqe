@@ -767,7 +767,10 @@
             "testimonials": "Testimonials",
             "video-gallery": "Video gallery",
             "content-slides": "Content slides",
-            "content-slide": "Content slide"
+            "content-slide": "Content slide",
+            "logo": "Logo",
+            "reading-time": "Reading time",
+            "reading-progress": "Reading progress"
         },
         "defaults": {
             "heading": "Heading",
@@ -972,7 +975,15 @@
             "list2_marker": "Marker of list 2",
             "list3_title": "Title of list 3",
             "list3": "List 3 (one per line)",
-            "list3_marker": "Marker of list 3"
+            "list3_marker": "Marker of list 3",
+            "image_scrolled": "Logo after scrolling",
+            "linked": "Clickable",
+            "logos": "Another logo on certain pages",
+            "wpm": "Reading pace (words a minute)",
+            "place": "Where should it be?",
+            "of": "What should it measure?",
+            "thickness": "Thickness (px)",
+            "track": "Behind the bar"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -1333,27 +1344,14 @@
             "incomplete": "A condition is not filled in yet: it is dropped when you save."
         },
         "animation": {
-            "title": "Animation on scrolling",
-            "help": "How the element appears when it reaches the screen. There is no animation for those who have “reduced motion” set on their device. For a hover effect use the “Hover” state of the Style panel.",
-            "type": "Motion",
-            "none": "None",
-            "types": {
-                "fade": "Fade in",
-                "slide-up": "Slide in from below",
-                "slide-down": "Slide in from above",
-                "slide-left": "Slide in from the right",
-                "slide-right": "Slide in from the left",
-                "zoom": "Zoom in",
-                "lines": "Text coming in line by line",
-                "scroll-parallax": "Tied to scrolling: parallax",
-                "scroll-fade": "Tied to scrolling: fade",
-                "scroll-zoom": "Tied to scrolling: zoom"
-            },
+            "title": "Motion",
+            "help": "Choose how the element moves. For visitors who asked their device for less motion, everything stands in place. For hover effects use the “Mouse over” state of the Style panel.",
             "duration": "Duration",
             "durations": {
                 "300": "Fast (0.3 s)",
                 "600": "Medium (0.6 s)",
-                "1000": "Slow (1 s)"
+                "1000": "Slow (1 s)",
+                "1500": "Long (1.5 s)"
             },
             "delay": "Delay",
             "delays": {
@@ -1376,7 +1374,66 @@
                 "2": "Medium",
                 "3": "Strong"
             },
-            "scroll_help": "The movement follows the scrolling instead of playing once. In an older browser that does not know this the element stays still."
+            "scroll_help": "The movement follows the scrolling instead of playing once. In an older browser that does not know this the element stays still.",
+            "choose": "Choose a motion",
+            "other": "Another motion",
+            "close": "Cancel",
+            "remove": "Remove the motion",
+            "groups": {
+                "enter": "Appearing on scroll",
+                "text": "Text",
+                "scroll": "Tied to scrolling",
+                "mouse": "Tied to the mouse"
+            },
+            "about": {
+                "lit": "The dimmed text lights up along with the scrolling. The part still dimmed stays readable.",
+                "frame": "The picture moves slower than the page while its frame stays in place. For a picture or a box with one.",
+                "expand": "Starts as a card and fills its full width on scrolling, or the other way round. For sections.",
+                "window": "The picture opens from its place to fill its section, the rest of the section stays above it. Put it on the Image element.",
+                "frost": "Frosted glass slides over the background picture or video, so the text on it can be read. For a section with a background picture.",
+                "color": "The sections marked like this, with a plain background color, all take the color of the one in the middle of the screen. Turn it on for at least two.",
+                "pointer": "Moves gently with the mouse. Stands still on phones.",
+                "tilt": "The card tilts slightly towards the mouse. Stands still on phones.",
+                "light": "A spot of light follows the mouse on the element. Not visible on phones."
+            },
+            "options": {
+                "shape": {
+                    "name": "How should it open?"
+                },
+                "mode": {
+                    "name": "Direction",
+                    "grow": "From a card to full width",
+                    "shrink": "From full width to a card"
+                },
+                "hold": {
+                    "name": "Hold while scrolling",
+                    "none": "No, it moves with the page",
+                    "short": "Held for one screen of scrolling",
+                    "long": "Held for two screens of scrolling"
+                },
+                "by": {
+                    "name": "What lights up at a time?",
+                    "words": "Words",
+                    "letters": "Letters",
+                    "lines": "Lines"
+                },
+                "tone": {
+                    "name": "Tone",
+                    "dark": "Dark",
+                    "light": "Light"
+                }
+            },
+            "small": "On phones and tablets too",
+            "page_only": "Not visible on the canvas: look at it in the preview of the page.",
+            "ease": "Easing",
+            "eases": {
+                "site": "Easing: as the design says",
+                "soft": "Soft arrival",
+                "smooth": "Slow start and arrival",
+                "standard": "More even",
+                "bounce": "With a small overshoot"
+            },
+            "set": "A motion is set"
         },
         "poster_from_video": "Image from the video",
         "poster_failed": "The service gave no image for this video. Choose one from the media library.",
@@ -1591,12 +1648,169 @@
                     "left": "Left side",
                     "right": "Right side"
                 }
+            },
+            "logo": {
+                "image": {
+                    "name": "Logo (SVG, PNG, WebP)"
+                },
+                "alt": {
+                    "name": "Name of the logo for screen readers"
+                },
+                "link": {
+                    "name": "Link (the home page if empty)"
+                }
+            },
+            "reading-time": {
+                "text": {
+                    "name": "Text ({min} becomes the minutes)"
+                }
+            },
+            "reading-progress": {
+                "color": {
+                    "name": "Color of the bar"
+                },
+                "place": {
+                    "top": "Top of the window",
+                    "bottom": "Bottom of the window",
+                    "inline": "Here, in its place"
+                },
+                "of": {
+                    "page": "The whole page",
+                    "content": "The content (without header and footer)"
+                }
+            },
+            "animation": {
+                "type": {
+                    "fade": "Fades in",
+                    "slide-up": "Slides in from below",
+                    "slide-down": "Slides in from above",
+                    "slide-left": "Slides in from the right",
+                    "slide-right": "Slides in from the left",
+                    "zoom": "Zooms in",
+                    "blur": "Comes into focus",
+                    "clip": "Opens from a shape",
+                    "lines": "Line by line",
+                    "words": "Word by word",
+                    "letters": "Letter by letter",
+                    "lit": "Lights up on scrolling",
+                    "scroll-parallax": "Parallax",
+                    "scroll-fade": "Fades with the scrolling",
+                    "scroll-zoom": "Zooms with the scrolling",
+                    "frame": "Picture moves in its frame",
+                    "expand": "Opens to full width",
+                    "window": "Picture fills the section",
+                    "frost": "Glass over the background",
+                    "color": "Color changes by section",
+                    "pointer": "Follows the mouse",
+                    "tilt": "Tilts under the mouse",
+                    "light": "Light follows the mouse"
+                },
+                "shape": {
+                    "up": "From the bottom up",
+                    "down": "From the top down",
+                    "left": "Right to left",
+                    "right": "Left to right",
+                    "circle": "Circle",
+                    "diamond": "Diamond",
+                    "diagonal": "Diagonal"
+                }
             }
         },
         "slides": {
             "auto": "Automatic",
             "nothing": "Nothing",
             "kept": "The {count} items added by hand are kept, but the source above is shown now."
+        },
+        "states_short": {
+            "base": "Plain",
+            ":scrolled": "After scrolling",
+            ":parent-hover": "Mouse on parent",
+            ":hover": "Mouse over",
+            ":focus-visible": "Focus",
+            ":active": "Pressed"
+        },
+        "state_has_values": "{name} (has settings)",
+        "variables": {
+            "choose": "Choose a variable",
+            "choose_for": "Choose a variable: {name}",
+            "search": "Search variables",
+            "remove": "Remove the variable",
+            "remove_from": "Remove the variable: {name}",
+            "none_found": "No such variable.",
+            "empty": "No variable fits here yet. Add one on the Design page.",
+            "groups": {
+                "color": "Colors",
+                "spacing": "Spacing",
+                "size": "Font sizes",
+                "other": "Other variables"
+            }
+        },
+        "background": {
+            "kind": "What should the background be?",
+            "kinds": {
+                "color": "Color",
+                "image": "Picture",
+                "video": "Video",
+                "gradient": "Gradient"
+            },
+            "color": "Color",
+            "color_under": "Color under it",
+            "image": "Picture",
+            "video": "Video file",
+            "poster": "Picture until loaded",
+            "video_help": "The video plays without sound, over and over, with a pause button. The \"Picture until loaded\" shows while the video loads, and to those who asked for less motion.",
+            "remove": "Take off",
+            "over_image": "Gradient over the picture",
+            "over_video": "Gradient over the video",
+            "ready": "Ready overlays"
+        },
+        "gradient": {
+            "kind": "Kind of gradient",
+            "kinds": {
+                "linear": "Linear",
+                "radial": "Radial"
+            },
+            "direction": "Direction",
+            "angle": "{angle} degrees",
+            "degrees": "Direction in degrees",
+            "shape": "Center of the circle",
+            "shapes": {
+                "center": "From the center",
+                "top_left": "From the top left",
+                "top_right": "From the top right",
+                "bottom_left": "From the bottom left",
+                "bottom_right": "From the bottom right"
+            },
+            "color": "Color",
+            "opacity": "Opacity %",
+            "place": "Place %",
+            "pick": "Pick color {number}",
+            "value": "Color {number}",
+            "opacity_of": "Opacity of color {number} (%)",
+            "place_of": "Place of color {number} (%)",
+            "remove": "Remove color {number}",
+            "add": "Add a color",
+            "typed": "Value of the gradient"
+        },
+        "logos": {
+            "help": "One logo element is enough: say here on which pages it should differ. Where none fits, the logo above shows.",
+            "number": "Logo {number}",
+            "image": "Logo",
+            "scrolled": "After scrolling",
+            "remove_scrolled": "Take off the one after scrolling",
+            "pages": "On these pages",
+            "add_page": "Page or post",
+            "remove_page": "Take off: {title}",
+            "below": "On the pages under them too",
+            "more": "Content type, link, name",
+            "types": "On all content of this kind",
+            "url": "Where should it lead?",
+            "url_placeholder": "Empty: like the main logo",
+            "alt": "Name of the logo for screen readers",
+            "up": "Move logo {number} up",
+            "down": "Move logo {number} down",
+            "remove": "Remove logo {number}",
+            "add": "Logo for other pages"
         }
     },
     "modules": {
@@ -1685,6 +1899,7 @@
             "other": "Other variables",
             "base": "Typography styles",
             "elements": "Element styles",
+            "motion": "Motion",
             "classes": "Classes"
         },
         "fluid": {
@@ -1702,6 +1917,51 @@
         "parts": {
             "form-input": "Form – field (the shop's fields too)",
             "form-label": "Form – label (the shop's labels too)"
+        },
+        "motion": {
+            "title": "Motion on the whole site",
+            "help": "The common character of the movements. The movement itself is set on the elements, in the Motion part of the right panel of the builder.",
+            "play": "Play",
+            "ease": {
+                "name": "Easing",
+                "help": "How the elements start and arrive.",
+                "default": "Default",
+                "soft": "Soft arrival",
+                "smooth": "Slow start and arrival",
+                "standard": "More even"
+            },
+            "speed": {
+                "name": "Pace",
+                "help": "The pace of everything that appears and of the page transitions at once.",
+                "default": "Normal",
+                "fast": "Faster",
+                "slow": "Slower"
+            },
+            "distance": {
+                "name": "Slide distance",
+                "help": "How far the things that slide in travel.",
+                "default": "Medium",
+                "small": "Short",
+                "large": "Long"
+            },
+            "transition": {
+                "name": "Page transition",
+                "help": "What happens when the visitor goes to another page. A header that is always visible stays in place. Where the browser does not know it, the page simply loads.",
+                "default": "None",
+                "fade": "Fade",
+                "slide": "Slide sideways",
+                "push": "The new page pushes up",
+                "zoom": "Gentle zoom",
+                "curtain": "Curtain from below",
+                "circle": "Circle from the middle"
+            },
+            "fog": {
+                "name": "Blurred edge",
+                "help": "The content disappears gently blurred at the edge of the screen.",
+                "default": "None",
+                "bottom": "At the bottom",
+                "both": "At the bottom and the top"
+            }
         }
     },
     "cache": {

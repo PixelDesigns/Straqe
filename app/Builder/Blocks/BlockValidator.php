@@ -12,6 +12,7 @@ use App\Builder\Rendering\Accessibility;
 use App\Builder\Rendering\Animation;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\Html;
+use App\Builder\Rendering\Logos;
 use App\Builder\Rendering\SlideData;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleValue;
@@ -240,6 +241,8 @@ final class BlockValidator
                 // Several files, in the order they show.
                 'gallery' => is_array($value) ? array_map($this->rememberMedia(...), array_slice(array_values(array_unique(array_filter($value, fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1))), 0, self::MAX_GALLERY)) : null,
                 'link' => $this->link($value),
+                // The logos of certain pages (Logos), their files remembered like any other.
+                'logos' => $this->logos($value),
                 'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
                 // What fills in a part of a slide: a key of the data, or nothing.
                 'slot' => is_string($value) && ($value === SlideData::NONE || $value === 'image' || preg_match(DynamicData::KEY, $value) === 1) ? $value : null,
@@ -339,6 +342,14 @@ final class BlockValidator
         if (is_string($css) && trim($css) !== '') {
             StyleValue::isSafeCss($css) ? $clean['css'] = $css : $this->problems[] = __('builder.errors.bad_css', ['element' => $name]);
         }
+    }
+
+    /** @return list<array{image: string, scrolled: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}>|null */
+    private function logos(mixed $value): ?array
+    {
+        array_map($this->rememberMedia(...), Logos::mediaIds($value));
+
+        return ($rules = Logos::clean($value)) === [] ? null : $rules;
     }
 
     /** @return array{url: string, target: string}|null */
@@ -493,6 +504,13 @@ final class BlockValidator
 
                 if ($setting['type'] === 'media' && is_string($value) && ! in_array($value, $existing, true)) {
                     unset($settings[$setting['key']]);
+                }
+
+                if ($setting['type'] === 'logos' && is_array($value)) {
+                    $settings[$setting['key']] = array_values(array_map(
+                        fn (array $rule): array => in_array($rule['scrolled'], $existing, true) ? $rule : [...$rule, 'scrolled' => ''],
+                        array_filter(Logos::clean($value), fn (array $rule): bool => in_array($rule['image'], $existing, true)),
+                    ));
                 }
 
                 // A gallery bound to a field ({"dynamic": …}) holds no files of its own.

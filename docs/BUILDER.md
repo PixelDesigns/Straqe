@@ -264,7 +264,7 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Menü:** „Almenü: megamenü” (992 px fölött a legfelső almenü teljes szélességű panel, a második szint az oszlopok címe; a legközelebbi szekcióhoz vagy konténerhez igazodik, `:where()`-ben, hogy az elem saját pozíciója erősebb maradjon). „Mobilmenü”: lenyíló, balról vagy jobbról beúszó panel, teljes képernyő. Szkript nélkül a jelölőnégyzetből működik; a szkript a panelt a legfelső rétegbe emeli (`popover`, így szűrős vagy ragadós fejléc sem vágja le), bezáró gombot ad, és Esc-re, kívülre kattintásra, hivatkozásra bezár. Tartalommal (kép, gomb) épített megamenü nincs.
 - **Görgetésre változó fejléc:** a fejléc „Görgetéskor” mezője (`sticky`: elgördül, mindig fent, lefelé elbújik) egy `.cms-header` burkolót ad. Új stílusállapot: „Görgetés után” (`:scrolled` → `:where(.cms-scrolled) .e-…`); a `cms-scrolled` osztályt egy kis szkript teszi a `<html>`-re 40 px után, és csak akkor kerül az oldalra, ha a CSS-ben van ilyen állapot vagy a fejléc ragadós. A vásznon ez az állapot nem látszik.
 - **Diavetítő:** „Váltás: áttűnés” (a diák egymáson, a szkript váltja), „Végtelenített lapozás” (a szkript másolatot tesz mindkét végre, és a görgetés megállásakor visszaugrik a valódi diára; a másolat `inert`), „Bélyegképek” (a dia első képéből, kép nélkül sorszám). Ha a dián saját videó van, csak az aktív dián megy, és az automatikus lapozás megvárja a végét.
-- **Animáció:** „Gyermekei egymás után” (`stagger`), „Szöveg soronként” (`lines`: a szkript szavakra bontja, a sorokat a megjelenéskor számolja), és görgetéshez kötött mozgás (`scroll-parallax`, `scroll-fade`, `scroll-zoom`, erősséggel): tiszta CSS (`animation-timeline: view()`), szkript nélkül; ahol a böngésző nem ismeri, az elem mozdulatlan.
+- **Animáció** (a teljes lista a 12q pontban)**:** „Gyermekei egymás után” (`stagger`), „Szöveg soronként” (`lines`: a szkript szavakra bontja, a sorokat a megjelenéskor számolja), és görgetéshez kötött mozgás (`scroll-parallax`, `scroll-fade`, `scroll-zoom`, erősséggel): tiszta CSS (`animation-timeline: view()`), szkript nélkül; ahol a böngésző nem ismeri, az elem mozdulatlan.
 - **Paritás:** a `70-motion` minta. Tesztek: `PopupsTest`.
 
 ## 12h. Galéria, képek, háttér, adat a szövegben (M17.3 első fele, D-131)
@@ -362,6 +362,26 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Szkript:** a hosszabb szkriptek a `resources/builder/scripts` mappában vannak, az `ElementScripts::inline()` teszi a lapra, a megjegyzések nélkül.
 - **Feltételes mező:** a `when` a szülő beállítását is nézheti (`parent: true`), és `is` nélkül azt, hogy a másik mező ki van-e töltve.
 - **Saját név:** egy elem a közös beállítás- és választásneveket felülírhatja: `builder.own.{elem}.{beállítás}` (`name` vagy a választás).
+
+## 12p. Fejléc-elemek, háttér, változóválasztó (D-144)
+
+- **Logó** (`logo`): SVG, PNG vagy WebP, külön kép görgetés utánra; alapból a főoldalra visz, a hivatkozás átírható. Kép nélkül a webhely neve látszik. „Más logó bizonyos oldalakon”: soronként más kép, név és hivatkozás; az oldal pontos egyezése az első, utána a legközelebbi szülőoldal („az alattuk lévő oldalakon is”), végül a tartalomtípus (`Logos::pick()`, `logos.ts`). Beállítástípus: `logos`.
+- **Olvasási idő** (`reading-time`) és **Olvasási folyamatjelző** (`reading-progress`): az idő az oldal tartalmának szavaiból készül (`ShownPage::words()`, a fejléc és a lábléc nélkül); a vásznon minta látszik.
+- **Melyik oldal látszik:** a `ShownPage` (azonosítók, szülők, típus, szavak, a webhely neve) a `RenderContext::$page`, a TS párja a `context.page`. Egy fejlécbe való elem ebből tudhatja, hol jelenik meg.
+- **Háttér** egy helyen, a Stílus panelen: szín, kép, videó vagy színátmenet (irány, tetszőleges számú szín fedéssel és hellyel), kép és videó fölött külön színátmenet. A videó beállítás marad (`video`), de a panelje a `BackgroundEditor`.
+- **Változók:** minden stílusmező `(x)` gombja kereshető listát ad a design változóiból, értékkel, a mezőhöz illő csoporttal az elején; a Design oldalon is. Az állapotok rajzokból választhatók.
+- **Paritás:** a `85-backgrounds` és a `86-logo-reading` minta. Teszt: `HeaderElementsTest`.
+
+## 12q. Mozgás (D-145)
+
+- **Hol:** a jobb panel „Mozgás” része, rajzokból; csak az kínálkozik fel, aminek az elemnél értelme van (szövegnél a soronként, szavanként, betűnként és a kivilágosodás; képnél az ablak; doboznál a kitágulás, az üveghatás és a színváltás).
+- **Megjelenés görgetésre** (`data-cms-animate`): halványan, négy irányból, nagyítás, elmosásból, formából kinyílva (hét forma), szöveg soronként, szavanként, betűnként; gyermekek egymás után.
+- **Görgetéshez kötve:** parallax, elhalványulás, nagyítás (tiszta CSS), és a szkriptes `data-cms-motion`: `frame` (kép a keretében), `expand` (teljes szélességre táguló kártya), `lit` (kivilágosodó szöveg), `window` (háttérkép ablakként), `frost` (befagyó üveg), `color` (az oldal színe a képernyő közepéhez legközelebbi szekcióé).
+- **Egérre:** `pointer`, `tilt`, `light`; csak ahol valódi egér van.
+- **Az egész webhelyen** (Design → Mozgás): gyorsulás, tempó, beúszás távolsága, oldalváltás (View Transitions), elmosódó szél. A választások a `config.json` `motion` kulcsában vannak, a CSS-t a `DesignCompiler::motion()` / `motionOf()` írja.
+- **Szkriptek:** `split-text.js`, `animations.js`, `motion.js`; mindegyik csak akkor kerül az oldalra, ha kell. Szkript nélkül és `prefers-reduced-motion` mellett minden a helyén, olvashatóan áll.
+- **A vásznon** a megjelenés a „Lejátszás” gombbal nézhető meg; ami görgetéshez vagy egérhez kötött, az csak a kész oldalon.
+- **Paritás:** a `87-motion-effects` és a `builder-design/08-motion` minta. Teszt: `MotionTest`.
 
 ## 13. Elfogadási feltételek (M4)
 
