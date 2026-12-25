@@ -369,7 +369,7 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - **Olvasási idő** (`reading-time`) és **Olvasási folyamatjelző** (`reading-progress`): az idő az oldal tartalmának szavaiból készül (`ShownPage::words()`, a fejléc és a lábléc nélkül); a vásznon minta látszik.
 - **Melyik oldal látszik:** a `ShownPage` (azonosítók, szülők, típus, szavak, a webhely neve) a `RenderContext::$page`, a TS párja a `context.page`. Egy fejlécbe való elem ebből tudhatja, hol jelenik meg.
 - **Háttér** egy helyen, a Stílus panelen: szín, kép, videó vagy színátmenet (irány, tetszőleges számú szín fedéssel és hellyel), kép és videó fölött külön színátmenet. A videó beállítás marad (`video`), de a panelje a `BackgroundEditor`.
-- **Változók:** minden stílusmező `(x)` gombja kereshető listát ad a design változóiból, értékkel, a mezőhöz illő csoporttal az elején; a Design oldalon is. Az állapotok rajzokból választhatók.
+- **Változók:** minden stílusmező végén a hatszög gomb (`VariableIcon`; kitöltött, ha a mezőben most változó van) kereshető listát ad a design változóiból, értékkel, a mezőhöz illő csoporttal az elején; a Design oldalon is. Az állapotok rajzokból választhatók.
 - **Paritás:** a `85-backgrounds` és a `86-logo-reading` minta. Teszt: `HeaderElementsTest`.
 
 ## 12q. Mozgás (D-145)

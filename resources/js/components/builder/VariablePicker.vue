@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Search, Variable } from '@lucide/vue';
+import { Check, Search } from '@lucide/vue';
 import {
     PopoverContent,
     PopoverPortal,
@@ -10,6 +10,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { searchVariables, shortValue } from '@/builder/variables';
 import type { VariableChoices } from '@/builder/variables';
 import { t } from '@/lib/i18n';
+import VariableIcon from './VariableIcon.vue';
 
 /**
  * The variables of the design to choose from: an icon at the end of a field
@@ -28,6 +29,7 @@ const open = ref(false);
 const query = ref('');
 const list = ref<HTMLElement | null>(null);
 const found = computed(() => searchVariables(props.choices, query.value));
+const bound = computed(() => props.current.includes('var(--'));
 const hasColor = computed(() =>
     props.choices.some((group) => group.group === 'color'),
 );
@@ -83,11 +85,12 @@ function walk(event: KeyboardEvent): void {
         <PopoverTrigger as-child>
             <button
                 type="button"
-                class="-mr-1 flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-background aria-expanded:text-primary"
+                class="-mr-1 flex size-6 shrink-0 items-center justify-center rounded outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-background aria-expanded:text-primary"
+                :class="bound ? 'text-primary' : 'text-muted-foreground'"
                 :title="t('builder.variables.choose')"
                 :aria-label="t('builder.variables.choose_for', { name: label })"
             >
-                <Variable class="size-3.5" />
+                <VariableIcon :bound="bound" class="size-4" />
             </button>
         </PopoverTrigger>
         <PopoverPortal>
