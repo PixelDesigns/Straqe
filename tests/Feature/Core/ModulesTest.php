@@ -141,6 +141,12 @@ test('switching off takes the modules built on it along, switching on brings wha
 
 test('the dashboard offers what is off, and switches it on', function (): void {
     $offers = fn (): array => array_column($this->get('/admin')->inertiaProps('offers'), 'key');
+    // The box of the popups stays while they are on, to switch them off there too.
+    expect($offers())->toBe(['popups'])->and($this->get('/admin')->inertiaProps('offers.0.enabled'))->toBeTrue();
+    $this->put('/admin/system/modules/popups', ['enabled' => false])->assertRedirect();
+    expect($offers())->toBe(['popups'])->and($this->get('/admin')->inertiaProps('offers.0.enabled'))->toBeFalse();
+    $this->put('/admin/system/modules/popups', ['enabled' => true])->assertRedirect();
+    $this->delete('/admin/system/modules/popups/offer')->assertRedirect();
     expect($offers())->toBe([]);
 
     app(ModuleState::class)->setModule('blog', false);
@@ -229,7 +235,7 @@ test('popups are a module of their own: switched off none shows and their type i
 
 test('projects and services are modules, but the types of the site go first', function (): void {
     $types = fn (Application $app): array => array_keys($app->make(SchemaRepository::class)->get()->types);
-    $offers = fn (): array => array_column($this->get('/admin')->inertiaProps('offers'), 'key');
+    $offers = fn (): array => array_values(array_diff(array_column($this->get('/admin')->inertiaProps('offers'), 'key'), ['popups']));
 
     // site.example has its own at both addresses: no second one, and nothing to offer.
     expect($types(app()))->toContain('referencia', 'szolgaltatas')->not->toContain('project', 'service');

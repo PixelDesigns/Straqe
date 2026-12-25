@@ -46,6 +46,8 @@ export type ModuleOffer = {
     name: string;
     description: string;
     icon: string;
+    /** On already: its box stays, to switch it off from there. */
+    enabled: boolean;
     requires: string[];
 };
 

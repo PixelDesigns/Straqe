@@ -27,6 +27,7 @@ use App\Showcase\Providers\ServicesServiceProvider;
 | it on the sites that never asked for it.
 | "starts_off": the installer switches it off on a new site; a site that is
 | already running keeps what it has. The dashboard offers what is off.
+| "stays_on_dashboard": its box stays there when it is on, to switch it off too.
 | "address": where its content type lives. A site with a type of its own
 | there keeps that one, and is not offered the module.
 |
@@ -78,6 +79,7 @@ return [
         'icon' => 'app-window',
         'requires' => ['builder'],
         'starts_off' => true,
+        'stays_on_dashboard' => true,
     ],
 
     'projects' => [

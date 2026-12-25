@@ -31,13 +31,15 @@ final class ModuleOffers
         $this->taken[] = $taken;
     }
 
-    /** @return list<array{key: string, name: string, description: string, icon: string, requires: list<string>}> */
+    /** @return list<array{key: string, name: string, description: string, icon: string, enabled: bool, requires: list<string>}> what is off, and what keeps its box while it is on */
     public function all(): array
     {
         $offers = [];
 
         foreach ($this->modules->all() as $key => $module) {
-            if ($this->modules->isEnabled($key) || in_array($key, $this->hidden(), true) || $this->isTaken($module['address'] ?? null)) {
+            $enabled = $this->modules->isEnabled($key);
+
+            if (($enabled && ! ($module['stays_on_dashboard'] ?? false)) || in_array($key, $this->hidden(), true) || $this->isTaken($module['address'] ?? null)) {
                 continue;
             }
 
@@ -48,6 +50,7 @@ final class ModuleOffers
                 'name' => (string) __("modules.{$key}.name"),
                 'description' => (string) __("modules.{$key}.description"),
                 'icon' => $module['icon'] ?? 'blocks',
+                'enabled' => $enabled,
                 'requires' => array_values(array_map(fn (string $other): string => (string) __("modules.{$other}.name"), $requires)),
             ];
         }

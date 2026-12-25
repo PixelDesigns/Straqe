@@ -2,22 +2,39 @@
 import { Link, router } from '@inertiajs/vue3';
 import { X } from '@lucide/vue';
 import { ref } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { confirm } from '@/composables/useConfirm';
 import { navIcon } from '@/lib/icons';
 import { t } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
 import type { ModuleOffer } from '@/types/ui';
 
-/** The features that are off (App\Core\Modules\ModuleOffers): seen here, switched on with one click. */
+/**
+ * The features that are off (App\Core\Modules\ModuleOffers): seen here, switched
+ * on with one click. Some keep their box when they are on, to be switched off.
+ */
 defineProps<{ offers: ModuleOffer[] }>();
 
 const busy = ref('');
 
-function enable(offer: ModuleOffer): void {
+async function toggle(offer: ModuleOffer): Promise<void> {
+    if (
+        offer.enabled &&
+        !(await confirm({
+            title: t('modules.disable_title', { name: offer.name }),
+            text: t('modules.disable_text'),
+            button: t('modules.disable'),
+            destructive: true,
+        }))
+    ) {
+        return;
+    }
+
     busy.value = offer.key;
     router.put(
         urls.module(offer.key),
-        { enabled: true },
+        { enabled: !offer.enabled },
         { preserveScroll: true, onFinish: () => (busy.value = '') },
     );
 }
@@ -44,14 +61,20 @@ function hide(offer: ModuleOffer): void {
             <li
                 v-for="offer in offers"
                 :key="offer.key"
-                class="flex flex-col gap-3 rounded-xl border border-dashed bg-card p-5"
+                class="flex flex-col gap-3 rounded-xl border bg-card p-5"
+                :class="{ 'border-dashed': !offer.enabled }"
             >
                 <div class="flex items-start gap-3">
                     <span class="rounded-lg bg-muted p-2" aria-hidden="true">
                         <component :is="navIcon(offer.icon)" class="size-4" />
                     </span>
-                    <h3 class="min-w-0 flex-1 pt-1.5 text-sm font-semibold">
+                    <h3
+                        class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 pt-1.5 text-sm font-semibold"
+                    >
                         {{ offer.name }}
+                        <Badge v-if="offer.enabled" variant="secondary">{{
+                            t('modules.on')
+                        }}</Badge>
                     </h3>
                     <Button
                         variant="ghost"
@@ -79,10 +102,12 @@ function hide(offer: ModuleOffer): void {
                     size="sm"
                     class="self-start"
                     :disabled="busy !== ''"
-                    :aria-label="`${t('modules.enable')}: ${offer.name}`"
-                    @click="enable(offer)"
+                    :aria-label="`${t(offer.enabled ? 'modules.disable' : 'modules.enable')}: ${offer.name}`"
+                    @click="toggle(offer)"
                 >
-                    {{ t('modules.enable') }}
+                    {{
+                        t(offer.enabled ? 'modules.disable' : 'modules.enable')
+                    }}
                 </Button>
             </li>
         </ul>

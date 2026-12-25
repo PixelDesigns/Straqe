@@ -13,10 +13,10 @@ final readonly class Modules
 {
     public function __construct(private ModuleState $state, private ActivityLogger $log) {}
 
-    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, address?: string}> */
+    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, stays_on_dashboard?: bool, address?: string}> */
     public function all(): array
     {
-        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, address?: string}> */
+        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, stays_on_dashboard?: bool, address?: string}> */
         return config('modules', []);
     }
 
