@@ -1,0 +1,801 @@
+{
+    "type": "content-slides",
+    "group": "media",
+    "icon": "slider",
+    "styles": "widget",
+    "nestable": true,
+    "slides": true,
+    "item": "content-slide",
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "content-slide",
+            "settings": {
+                "heading": {
+                    "hu": "Első kártya",
+                    "en": "First card",
+                    "de": "Erste Karte"
+                },
+                "text": {
+                    "hu": "<p>Rövid leírás az első kártyához.</p>",
+                    "en": "<p>A short description of the first card.</p>",
+                    "de": "<p>Kurze Beschreibung der ersten Karte.</p>"
+                }
+            }
+        },
+        {
+            "type": "content-slide",
+            "settings": {
+                "heading": {
+                    "hu": "Második kártya",
+                    "en": "Second card",
+                    "de": "Zweite Karte"
+                },
+                "text": {
+                    "hu": "<p>Rövid leírás a második kártyához.</p>",
+                    "en": "<p>A short description of the second card.</p>",
+                    "de": "<p>Kurze Beschreibung der zweiten Karte.</p>"
+                }
+            }
+        },
+        {
+            "type": "content-slide",
+            "settings": {
+                "heading": {
+                    "hu": "Harmadik kártya",
+                    "en": "Third card",
+                    "de": "Dritte Karte"
+                },
+                "text": {
+                    "hu": "<p>Rövid leírás a harmadik kártyához.</p>",
+                    "en": "<p>A short description of the third card.</p>",
+                    "de": "<p>Kurze Beschreibung der dritten Karte.</p>"
+                }
+            }
+        }
+    ],
+    "settings": [
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "slide-overlay",
+                "slide-side",
+                "slide-stacked",
+                "slide-peek",
+                "slide-cards",
+                "tiles-bento",
+                "tiles-mosaic",
+                "steps",
+                "panels",
+                "split",
+                "folds",
+                "deck",
+                "icon-cards",
+                "topic-tabs",
+                "tiles-hero",
+                "logo-wall"
+            ],
+            "default": "slide-cards",
+            "client": false
+        },
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "query",
+                "rows",
+                "folder"
+            ],
+            "default": "picked",
+            "client": false
+        },
+        {
+            "key": "query",
+            "type": "query",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "rows",
+            "type": "rows",
+            "when": {
+                "key": "source",
+                "is": [
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "folder",
+            "type": "folder",
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "order",
+            "type": "select",
+            "options": [
+                "az",
+                "za",
+                "newest",
+                "oldest"
+            ],
+            "default": "az",
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "limit",
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "default": 0,
+            "when": {
+                "key": "source",
+                "is": [
+                    "folder"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "image_from",
+            "type": "slot",
+            "fills": "image",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "kicker_from",
+            "type": "slot",
+            "fills": "kicker",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "heading_from",
+            "type": "slot",
+            "fills": "heading",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows",
+                    "folder"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "text_from",
+            "type": "slot",
+            "fills": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "link_from",
+            "type": "slot",
+            "fills": "link",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "show_more",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "more",
+            "type": "text",
+            "default": {
+                "hu": "Elolvasom",
+                "en": "Read more",
+                "de": "Weiterlesen"
+            },
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "empty",
+            "type": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows",
+                    "folder"
+                ]
+            }
+        },
+        {
+            "key": "per_view",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "default": "3",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-cards",
+                    "icon-cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "tiles-bento"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "mosaic",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "tall",
+                "even",
+                "wide"
+            ],
+            "default": "tall",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "tiles-mosaic"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "hero",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "eight",
+                "four"
+            ],
+            "default": "eight",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "tiles-hero"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "mirror",
+            "type": "toggle",
+            "default": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-side",
+                    "split",
+                    "tiles-mosaic",
+                    "tiles-bento",
+                    "steps"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "ratio",
+            "type": "select",
+            "options": [
+                "portrait",
+                "square",
+                "landscape"
+            ],
+            "default": "portrait",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-cards",
+                    "slide-peek"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "height",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large",
+                "screen"
+            ],
+            "default": "medium",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "split",
+                    "steps",
+                    "panels",
+                    "folds",
+                    "tiles-hero"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "box",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "side",
+            "type": "select",
+            "options": [
+                "left",
+                "center",
+                "right"
+            ],
+            "default": "left",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "shade",
+            "type": "select",
+            "options": [
+                "none",
+                "soft",
+                "medium",
+                "strong"
+            ],
+            "default": "medium",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-cards",
+                    "tiles-bento",
+                    "tiles-mosaic",
+                    "tiles-hero",
+                    "panels",
+                    "folds"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "numbers",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "steps"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "zoom",
+            "type": "toggle",
+            "default": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "split",
+                    "steps"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "effect",
+            "type": "select",
+            "options": [
+                "slide",
+                "fade"
+            ],
+            "default": "slide",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "split"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "arrows",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "split",
+                    "slide-peek",
+                    "slide-cards",
+                    "icon-cards",
+                    "deck",
+                    "panels"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "dots",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "split",
+                    "slide-peek",
+                    "slide-cards",
+                    "icon-cards",
+                    "deck",
+                    "panels"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "autoplay",
+            "type": "select",
+            "options": [
+                "off",
+                "3s",
+                "5s",
+                "8s"
+            ],
+            "default": "off",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "split",
+                    "slide-peek",
+                    "slide-cards",
+                    "icon-cards",
+                    "deck",
+                    "steps",
+                    "topic-tabs",
+                    "folds"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "track_rows",
+            "type": "select",
+            "options": [
+                "1",
+                "2"
+            ],
+            "default": "1",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "size",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large",
+                "xl"
+            ],
+            "default": "medium",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "speed",
+            "type": "select",
+            "options": [
+                "slow",
+                "normal",
+                "fast"
+            ],
+            "default": "normal",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "reverse",
+            "type": "toggle",
+            "default": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "alternate",
+            "type": "toggle",
+            "default": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "fade",
+            "type": "toggle",
+            "default": true,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "blend",
+            "type": "toggle",
+            "default": false,
+            "when": {
+                "key": "layout",
+                "is": [
+                    "logo-wall"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "gap",
+            "type": "select",
+            "options": [
+                "none",
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "radius",
+            "type": "select",
+            "options": [
+                "none",
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "steps",
+                    "icon-cards",
+                    "topic-tabs",
+                    "deck"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "box_color",
+            "type": "color",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "split",
+                    "deck",
+                    "icon-cards",
+                    "topic-tabs"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "box_text",
+            "type": "color",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "split",
+                    "deck",
+                    "icon-cards",
+                    "topic-tabs"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "level",
+            "type": "select",
+            "options": [
+                "h2",
+                "h3",
+                "h4",
+                "p"
+            ],
+            "default": "h3",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Kiemelt tartalom",
+                "en": "Featured content",
+                "de": "Ausgewählte Inhalte"
+            }
+        },
+        {
+            "key": "prev",
+            "type": "text",
+            "default": {
+                "hu": "Előző",
+                "en": "Previous",
+                "de": "Zurück"
+            }
+        },
+        {
+            "key": "next",
+            "type": "text",
+            "default": {
+                "hu": "Következő",
+                "en": "Next",
+                "de": "Weiter"
+            }
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Mozgás szüneteltetése",
+                "en": "Pause the motion",
+                "de": "Bewegung anhalten"
+            }
+        },
+        {
+            "key": "close",
+            "type": "text",
+            "default": {
+                "hu": "Bezárás",
+                "en": "Close",
+                "de": "Schließen"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon-cards"
+                ]
+            }
+        }
+    ]
+}

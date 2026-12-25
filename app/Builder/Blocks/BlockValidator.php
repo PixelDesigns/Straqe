@@ -12,6 +12,7 @@ use App\Builder\Rendering\Accessibility;
 use App\Builder\Rendering\Animation;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\Html;
+use App\Builder\Rendering\SlideData;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleValue;
 use App\Builder\Templates\DynamicData;
@@ -240,6 +241,8 @@ final class BlockValidator
                 'gallery' => is_array($value) ? array_map($this->rememberMedia(...), array_slice(array_values(array_unique(array_filter($value, fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $id) === 1))), 0, self::MAX_GALLERY)) : null,
                 'link' => $this->link($value),
                 'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
+                // What fills in a part of a slide: a key of the data, or nothing.
+                'slot' => is_string($value) && ($value === SlideData::NONE || $value === 'image' || preg_match(DynamicData::KEY, $value) === 1) ? $value : null,
                 'query' => is_array($value) ? self::query($value) : null,
                 'menu' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $value : null,
                 // A form's id, or a page of a module ("checkout" of the shop-page embed).

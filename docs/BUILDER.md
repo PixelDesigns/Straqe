@@ -354,6 +354,15 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - A designban: `{"key": "sans", "family": "Straqe Sans", "builtin": "straqe-sans", "files": []}`. A család neve a jegyzékből jön, fájlja nincs.
 - Új verzió: `scripts/build-fonts.py <források> public/fonts resources/builder/fonts.json public/fonts/straqe.css`, a `FAMILIES` verziószámát emelve; utána `UPDATE_BUILDER_FIXTURES=1 php artisan test tests/Unit/Builder`.
 
+## 12o. Tartalomdiák (D-143)
+
+- **Elemek:** `content-slides` (a `slides: true` jelöli) és a rejtett `content-slide` tétel. A tétel sablonja a `slide.layout` és `slide.level` változóból tudja, milyen elrendezésben van (`RenderContext::$slide`).
+- **Források** (`source`): `picked`, `query` (`QueryRunner`, lapozás nélkül), `rows` (ismétlődő mező), `folder` (`BuilderMedia::sets`). A kitöltés beállításai `slot` típusúak (`image_from`, `heading_from` …): üresen a `SlideData::fitting()` választ, `none` = semmi.
+- **Új elrendezés:** egy érték a `layout` listában, stílus a `content-slides/style.css`-ben (`[data-cs=…]`), rajz a `mockups.ts`-ben, felirat a `builder.own.content-slides.layout`-ban, és ha mozog, egy mód a `resources/builder/scripts/content-slides.js`-ben. A minta: `tests/fixtures/builder/83` és `84`.
+- **Szkript:** a hosszabb szkriptek a `resources/builder/scripts` mappában vannak, az `ElementScripts::inline()` teszi a lapra, a megjegyzések nélkül.
+- **Feltételes mező:** a `when` a szülő beállítását is nézheti (`parent: true`), és `is` nélkül azt, hogy a másik mező ki van-e töltve.
+- **Saját név:** egy elem a közös beállítás- és választásneveket felülírhatja: `builder.own.{elem}.{beállítás}` (`name` vagy a választás).
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

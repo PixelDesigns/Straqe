@@ -39,6 +39,8 @@ final readonly class ElementDefinition
         public ?string $rows = null,
         /** @var list<string> What it can tell assistive technology beside its content (Accessibility::OPTIONS). */
         public array $a11y = [],
+        /** Its children are slides, typed by hand or made from data (SlideData). */
+        public bool $slides = false,
     ) {}
 
     /**
@@ -89,6 +91,7 @@ final readonly class ElementDefinition
             ($json['loop'] ?? false) === true,
             is_string($json['rows'] ?? null) ? $json['rows'] : null,
             array_values(array_intersect(Accessibility::OPTIONS, is_array($json['a11y'] ?? null) ? $json['a11y'] : [])),
+            ($json['slides'] ?? false) === true,
         );
     }
 

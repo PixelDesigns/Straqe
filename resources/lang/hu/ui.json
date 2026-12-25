@@ -765,7 +765,9 @@
             "author-box": "Szerző doboza",
             "list-item": "Listatétel",
             "testimonials": "Vélemények",
-            "video-gallery": "Videógaléria"
+            "video-gallery": "Videógaléria",
+            "content-slides": "Tartalomdiák",
+            "content-slide": "Tartalomdia"
         },
         "defaults": {
             "heading": "Címsor",
@@ -934,7 +936,43 @@
             "background": "A forma színe",
             "rotate": "Elforgatás",
             "start_at": "Kezdés ennél a másodpercnél (0 = az elejétől)",
-            "decorative": "Díszítő kép (a felolvasók kihagyják; hivatkozott képnél ne használd)"
+            "decorative": "Díszítő kép (a felolvasók kihagyják; hivatkozott képnél ne használd)",
+            "image_from": "Kép innen",
+            "kicker_from": "Kis felirat innen",
+            "heading_from": "Cím innen",
+            "text_from": "Szöveg innen",
+            "link_from": "Hivatkozás innen",
+            "show_more": "Gomb a kártyákon (kikapcsolva a cím a hivatkozás)",
+            "more": "A gomb felirata",
+            "mosaic": "Minta",
+            "hero": "Minta",
+            "mirror": "Tükrözve",
+            "height": "Magasság",
+            "box": "A szöveg külön dobozban",
+            "side": "A szöveg helye",
+            "shade": "A kép sötétítése a szöveg alatt",
+            "numbers": "Sorszámok",
+            "zoom": "Lassú képmozgás (Ken Burns)",
+            "blend": "Fehér háttér eltüntetése (világos alapon)",
+            "accent": "Kiemelő szín",
+            "box_color": "A szövegdoboz vagy panel színe",
+            "box_text": "A szöveg színe rajta",
+            "level": "A címek szintje",
+            "kicker": "Kis felirat",
+            "focus": "A kép fontos része",
+            "film": "Videó címe (YouTube vagy Vimeo)",
+            "detail": "Részletek (felugró panelen)",
+            "fill": "A kártya háttérszíne",
+            "detail_label": "A részletek gomb neve (felolvasóknak)",
+            "list1_title": "1. lista címe",
+            "list1": "1. lista (soronként egy)",
+            "list1_marker": "1. lista jelölője",
+            "list2_title": "2. lista címe",
+            "list2": "2. lista (soronként egy)",
+            "list2_marker": "2. lista jelölője",
+            "list3_title": "3. lista címe",
+            "list3": "3. lista (soronként egy)",
+            "list3_marker": "3. lista jelölője"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -1049,7 +1087,13 @@
             "4:3": "4:3",
             "1:1": "1:1 (négyzet)",
             "9:16": "9:16 (álló, Shorts / TikTok)",
-            "stack": "Egymás alatt"
+            "stack": "Egymás alatt",
+            "tick": "Pipa",
+            "dash": "Vonal",
+            "cross": "X",
+            "plus": "Plusz",
+            "star": "Csillag",
+            "number": "Sorszám"
         },
         "style_groups": {
             "layout": "Megjelenítés",
@@ -1452,7 +1496,108 @@
         },
         "font_inherited": "— Örökölt: {name} —",
         "font_default": "— Alapértelmezett —",
-        "font_custom": "Egyéni érték beírása…"
+        "font_custom": "Egyéni érték beírása…",
+        "own": {
+            "content-slides": {
+                "layout": {
+                    "slide-overlay": "Szöveg a képen",
+                    "slide-side": "Kép és szöveg egymás mellett",
+                    "slide-stacked": "Kép felül, szöveg alatta",
+                    "slide-peek": "Középre emelt körhinta",
+                    "slide-cards": "Lapozható kártyák",
+                    "tiles-bento": "Bento rács",
+                    "tiles-mosaic": "Mozaik",
+                    "steps": "Lépések nagy képpel",
+                    "panels": "Kinyíló panelek",
+                    "split": "Osztott hero",
+                    "folds": "Vízszintes harmonika",
+                    "deck": "Kártyapakli",
+                    "icon-cards": "Ikonos kártyák",
+                    "topic-tabs": "Tartalomfülek listákkal",
+                    "tiles-hero": "Mozaik hero",
+                    "logo-wall": "Logófal"
+                },
+                "source": {
+                    "name": "Honnan jön a tartalom",
+                    "picked": "Kézzel felvett tételek",
+                    "query": "Bejegyzések",
+                    "rows": "Ismétlődő mező sorai",
+                    "folder": "A médiatár egy mappájának képei"
+                },
+                "query": {
+                    "name": "Mely bejegyzések"
+                },
+                "limit": {
+                    "name": "Legfeljebb ennyi kép (0 = mind)"
+                },
+                "per_view": {
+                    "name": "Egyszerre látható kártyák"
+                },
+                "mosaic": {
+                    "tall": "Egy magas, két kicsi",
+                    "even": "Egyforma",
+                    "wide": "Egy széles, két kicsi"
+                },
+                "hero": {
+                    "eight": "Nyolc csempe a szöveg körül",
+                    "four": "Négy csempe a szöveg mellett"
+                },
+                "side": {
+                    "left": "Balra",
+                    "center": "Középre",
+                    "right": "Jobbra"
+                },
+                "height": {
+                    "screen": "Teljes képernyő"
+                },
+                "shade": {
+                    "soft": "Enyhe",
+                    "medium": "Közepes",
+                    "strong": "Erős"
+                },
+                "size": {
+                    "name": "A logók mérete"
+                },
+                "fade": {
+                    "name": "Elhalványuló szélek"
+                },
+                "gap": {
+                    "name": "Térköz"
+                },
+                "level": {
+                    "h2": "H2",
+                    "h3": "H3",
+                    "h4": "H4",
+                    "p": "Nem címsor (P)"
+                },
+                "empty": {
+                    "name": "Szöveg, ha nincs mit mutatni"
+                }
+            },
+            "content-slide": {
+                "kicker": {
+                    "name": "Kis felirat (tartalomfüleknél a fül neve)"
+                },
+                "button": {
+                    "name": "Gomb felirata (üresen a cím vagy egy nyíl a hivatkozás)"
+                },
+                "video": {
+                    "name": "Háttérvideó (némán, ismétlődve)"
+                },
+                "focus": {
+                    "center": "Közép",
+                    "top": "Fent",
+                    "bottom": "Lent",
+                    "left": "Bal oldal",
+                    "right": "Jobb oldal"
+                }
+            }
+        },
+        "slides": {
+            "auto": "Automatikus",
+            "nothing": "Semmi",
+            "kept": "A kézzel felvett {count} tétel megmaradt, de most a fenti forrás tartalma látszik."
+        }
     },
     "modules": {
         "title": "Modulok",

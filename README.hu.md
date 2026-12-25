@@ -53,6 +53,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Megamenü, beúszó mobilmenü, görgetésre változó fejléc; diavetítő áttűnéssel, végtelenített lapozással, bélyegképekkel és videóval; egymás utáni, soronkénti és görgetéshez kötött animációk
 - Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg
 - Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
+- Tartalomdiák tizenhat elrendezésben (lapozható kártyák, bento, mozaik, kinyíló panelek, lépések nagy képpel, tartalomfülek, logófal …), kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - A panelek az elemhez igazodnak: a Stílus panel csak az elemhez tartozó csoportokat mutatja, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók; a lista, a harmonika, a fülek és a diák tételei a szülő paneljén szerkeszthetők
 - Saját betűtípusok a rendszerben (Straqe Sans, Straqe Text): feltöltés és külső szolgáltató nélkül, nyelvi részekre bontva, hogy egy oldal csak azt töltse le, amire szüksége van
 

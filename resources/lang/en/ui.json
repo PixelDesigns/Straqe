@@ -765,7 +765,9 @@
             "author-box": "Author box",
             "list-item": "List item",
             "testimonials": "Testimonials",
-            "video-gallery": "Video gallery"
+            "video-gallery": "Video gallery",
+            "content-slides": "Content slides",
+            "content-slide": "Content slide"
         },
         "defaults": {
             "heading": "Heading",
@@ -934,7 +936,43 @@
             "background": "Colour of the shape",
             "rotate": "Rotation",
             "start_at": "Start at this second (0 = from the beginning)",
-            "decorative": "Decorative picture (screen readers skip it; not for a linked picture)"
+            "decorative": "Decorative picture (screen readers skip it; not for a linked picture)",
+            "image_from": "Picture from",
+            "kicker_from": "Small caption from",
+            "heading_from": "Heading from",
+            "text_from": "Text from",
+            "link_from": "Link from",
+            "show_more": "Button on the cards (off: the heading is the link)",
+            "more": "Button text",
+            "mosaic": "Pattern",
+            "hero": "Pattern",
+            "mirror": "Mirrored",
+            "height": "Height",
+            "box": "Text in a box of its own",
+            "side": "Place of the text",
+            "shade": "Darken the picture under the text",
+            "numbers": "Numbers",
+            "zoom": "Slow zoom (Ken Burns)",
+            "blend": "Hide white backgrounds (on a light page)",
+            "accent": "Accent colour",
+            "box_color": "Colour of the text box or panel",
+            "box_text": "Colour of the text on it",
+            "level": "Level of the headings",
+            "kicker": "Small caption",
+            "focus": "Important part of the picture",
+            "film": "Address of a film (YouTube or Vimeo)",
+            "detail": "Details (in a panel over the page)",
+            "fill": "Background of the card",
+            "detail_label": "Name of the details button (for screen readers)",
+            "list1_title": "Title of list 1",
+            "list1": "List 1 (one per line)",
+            "list1_marker": "Marker of list 1",
+            "list2_title": "Title of list 2",
+            "list2": "List 2 (one per line)",
+            "list2_marker": "Marker of list 2",
+            "list3_title": "Title of list 3",
+            "list3": "List 3 (one per line)",
+            "list3_marker": "Marker of list 3"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -1049,7 +1087,13 @@
             "4:3": "4:3",
             "1:1": "1:1 (square)",
             "9:16": "9:16 (portrait, Shorts / TikTok)",
-            "stack": "One under the other"
+            "stack": "One under the other",
+            "tick": "Tick",
+            "dash": "Dash",
+            "cross": "Cross",
+            "plus": "Plus",
+            "star": "Star",
+            "number": "Number"
         },
         "style_groups": {
             "layout": "Display",
@@ -1452,7 +1496,108 @@
         },
         "font_inherited": "— Inherited: {name} —",
         "font_default": "— Default —",
-        "font_custom": "Type a value of your own…"
+        "font_custom": "Type a value of your own…",
+        "own": {
+            "content-slides": {
+                "layout": {
+                    "slide-overlay": "Text over the picture",
+                    "slide-side": "Picture and text side by side",
+                    "slide-stacked": "Picture above, text below",
+                    "slide-peek": "Centred carousel",
+                    "slide-cards": "Cards to page through",
+                    "tiles-bento": "Bento grid",
+                    "tiles-mosaic": "Mosaic",
+                    "steps": "Steps with a large picture",
+                    "panels": "Expanding panels",
+                    "split": "Split hero",
+                    "folds": "Horizontal accordion",
+                    "deck": "Card deck",
+                    "icon-cards": "Icon cards",
+                    "topic-tabs": "Content tabs with lists",
+                    "tiles-hero": "Mosaic hero",
+                    "logo-wall": "Logo wall"
+                },
+                "source": {
+                    "name": "Where the content comes from",
+                    "picked": "Items added by hand",
+                    "query": "Entries",
+                    "rows": "Rows of a repeater field",
+                    "folder": "Pictures of a media library folder"
+                },
+                "query": {
+                    "name": "Which entries"
+                },
+                "limit": {
+                    "name": "At most this many pictures (0 = all)"
+                },
+                "per_view": {
+                    "name": "Cards visible at once"
+                },
+                "mosaic": {
+                    "tall": "One tall, two small",
+                    "even": "All the same",
+                    "wide": "One wide, two small"
+                },
+                "hero": {
+                    "eight": "Eight tiles around the text",
+                    "four": "Four tiles beside the text"
+                },
+                "side": {
+                    "left": "Left",
+                    "center": "Centre",
+                    "right": "Right"
+                },
+                "height": {
+                    "screen": "Full screen"
+                },
+                "shade": {
+                    "soft": "Soft",
+                    "medium": "Medium",
+                    "strong": "Strong"
+                },
+                "size": {
+                    "name": "Size of the logos"
+                },
+                "fade": {
+                    "name": "Faded edges"
+                },
+                "gap": {
+                    "name": "Gap"
+                },
+                "level": {
+                    "h2": "H2",
+                    "h3": "H3",
+                    "h4": "H4",
+                    "p": "Not a heading (P)"
+                },
+                "empty": {
+                    "name": "Text when there is nothing to show"
+                }
+            },
+            "content-slide": {
+                "kicker": {
+                    "name": "Small caption (the tab's name with content tabs)"
+                },
+                "button": {
+                    "name": "Button text (empty: the heading or an arrow is the link)"
+                },
+                "video": {
+                    "name": "Background video (muted, repeating)"
+                },
+                "focus": {
+                    "center": "Centre",
+                    "top": "Top",
+                    "bottom": "Bottom",
+                    "left": "Left side",
+                    "right": "Right side"
+                }
+            }
+        },
+        "slides": {
+            "auto": "Automatic",
+            "nothing": "Nothing",
+            "kept": "The {count} items added by hand are kept, but the source above is shown now."
+        }
     },
     "modules": {
         "title": "Modules",

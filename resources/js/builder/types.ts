@@ -63,6 +63,8 @@ export type RenderContext = {
     breadcrumbs?: string;
     /** The pictures of the galleries that show a folder, by gallerySetKey() (BuilderMedia::sets on the server). */
     sets?: Record<string, string[]>;
+    /** Set while the slides of a content slides element are drawn: what they share. */
+    slide?: { level: string; layout: string };
     /** The page shared by the share element, both URL-encoded. */
     share?: { url: string; title: string };
     /** The language drawn, for the language conditions. */
@@ -157,7 +159,8 @@ export type SettingDefinition = {
         | 'rows'
         | 'number'
         | 'color'
-        | 'folder';
+        | 'folder'
+        | 'slot';
     options?: string[];
     /** For "select": the panel shows the choices as small drawings (builder/mockups.ts), not as a list. */
     visual?: boolean;
@@ -173,8 +176,14 @@ export type SettingDefinition = {
     label?: string;
     /** false: not for clients even if it holds content (image sizes). */
     client?: boolean;
-    /** Shown in the panel only while another setting is on (its key), or has one of these values. */
-    when?: string | { key: string; is: string[] };
+    /**
+     * Shown in the panel only while another setting is on (its key), has one
+     * of these values, or (without "is") holds anything; "parent": a setting
+     * of the element around it (a slide's by the layout of all of them).
+     */
+    when?: string | { key: string; is?: string[]; parent?: boolean };
+    /** For "slot": the part of a slide the data named here fills in (SlideData). */
+    fills?: string;
     /** Kept for content made earlier: the panel shows it only while it holds a value. */
     legacy?: boolean;
     default?: unknown;
@@ -218,6 +227,8 @@ export type ElementDefinition = {
     loop?: boolean;
     /** Key of the setting bound to a repeater field: the children repeat for its rows. */
     rows?: string;
+    /** Its children are slides, typed by hand or made from data (the content slides element). */
+    slides?: boolean;
     label?: string | null;
     template: string;
     css: string;

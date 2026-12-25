@@ -1,0 +1,1292 @@
+{
+    "tree": [
+        {
+            "id": "lay000",
+            "type": "content-slides",
+            "settings": {
+                "layout": "slide-overlay"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0001",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0002",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0003",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0004",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0005",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay001",
+            "type": "content-slides",
+            "settings": {
+                "layout": "slide-side"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0006",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0007",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0008",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0009",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0010",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay002",
+            "type": "content-slides",
+            "settings": {
+                "layout": "slide-stacked"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0011",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0012",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0013",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0014",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0015",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay003",
+            "type": "content-slides",
+            "settings": {
+                "layout": "slide-peek"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0016",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0017",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0018",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0019",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0020",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay004",
+            "type": "content-slides",
+            "settings": {
+                "layout": "slide-cards"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0021",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0022",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0023",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0024",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0025",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay005",
+            "type": "content-slides",
+            "settings": {
+                "layout": "tiles-bento"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0026",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0027",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0028",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0029",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0030",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay006",
+            "type": "content-slides",
+            "settings": {
+                "layout": "tiles-mosaic"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0031",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0032",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0033",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0034",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0035",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay007",
+            "type": "content-slides",
+            "settings": {
+                "layout": "steps"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0036",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0037",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0038",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0039",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0040",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay008",
+            "type": "content-slides",
+            "settings": {
+                "layout": "panels"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0041",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0042",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0043",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0044",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0045",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay009",
+            "type": "content-slides",
+            "settings": {
+                "layout": "split"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0046",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0047",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0048",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0049",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0050",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay010",
+            "type": "content-slides",
+            "settings": {
+                "layout": "folds"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0051",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0052",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0053",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0054",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0055",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay011",
+            "type": "content-slides",
+            "settings": {
+                "layout": "deck"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0056",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0057",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0058",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0059",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0060",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay012",
+            "type": "content-slides",
+            "settings": {
+                "layout": "icon-cards"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0061",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0062",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0063",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0064",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0065",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay013",
+            "type": "content-slides",
+            "settings": {
+                "layout": "topic-tabs"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0066",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0067",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0068",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0069",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0070",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay014",
+            "type": "content-slides",
+            "settings": {
+                "layout": "tiles-hero"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0071",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0072",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0073",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0074",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0075",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "lay015",
+            "type": "content-slides",
+            "settings": {
+                "layout": "logo-wall"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0076",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Cím & <b>jel</b>",
+                        "kicker": "Hír",
+                        "text": "<p>Szöveg <strong>vastag</strong></p>",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "link": {
+                            "url": "/rolunk",
+                            "target": "_blank"
+                        },
+                        "focus": "top",
+                        "fill": "#123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0077",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Gombbal",
+                        "link": {
+                            "url": "/x"
+                        },
+                        "button": "Tovább",
+                        "video": "01hvvvvvvvvvvvvvvvvvvvvvv1",
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz2",
+                        "icon": "star",
+                        "detail": "<p>Részlet</p>"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0078",
+                    "type": "content-slide",
+                    "settings": {
+                        "image": "01hzzzzzzzzzzzzzzzzzzzzzz1",
+                        "film": "https://youtu.be/aqz-KE-bpKQ",
+                        "link": {
+                            "url": "/y"
+                        },
+                        "list1_title": "Mikor jó",
+                        "list1": [
+                            "Egy",
+                            "Két <i>"
+                        ],
+                        "list1_marker": "cross",
+                        "list2": [
+                            "Három"
+                        ]
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0079",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Csak film",
+                        "film": "https://vimeo.com/123456"
+                    },
+                    "style": {}
+                },
+                {
+                    "id": "cs0080",
+                    "type": "content-slide",
+                    "settings": {},
+                    "style": {}
+                }
+            ]
+        }
+    ],
+    "media": {
+        "01hzzzzzzzzzzzzzzzzzzzzzz1": {
+            "url": "/media/a.jpg",
+            "alt": "Első \"kép\"",
+            "width": 800,
+            "height": 600,
+            "srcset": ""
+        },
+        "01hzzzzzzzzzzzzzzzzzzzzzz2": {
+            "url": "/media/b.jpg",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        },
+        "01hvvvvvvvvvvvvvvvvvvvvvv1": {
+            "url": "/media/v.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    },
+    "locale": "hu"
+}

@@ -1,0 +1,23 @@
+<{{ tag }}{{ attrs }} data-cms-slides data-cs="{{ s.layout }}"
+{%- if s.layout == "slide-overlay" %} data-full{% unless s.box %} data-pic{% endunless %} data-side="{{ s.side }}"{% endif -%}
+{%- if s.layout == "slide-cards" or s.layout == "tiles-bento" or s.layout == "tiles-mosaic" or s.layout == "tiles-hero" or s.layout == "panels" or s.layout == "folds" %} data-full data-pic{% endif -%}
+{%- if s.layout == "slide-cards" or s.layout == "icon-cards" %} data-per="{{ s.per_view }}"{% endif -%}
+{%- if s.layout == "slide-cards" or s.layout == "slide-peek" %} data-ratio="{{ s.ratio }}"{% endif -%}
+{%- if s.layout == "tiles-bento" %} data-columns="{{ s.columns }}"{% endif -%}
+{%- if s.layout == "tiles-mosaic" %} data-pattern="{{ s.mosaic }}"{% endif -%}
+{%- if s.layout == "tiles-hero" %} data-pattern="{{ s.hero }}"{% endif -%}
+{%- if s.layout == "steps" %}{% if s.numbers %} data-numbers{% endif %}{% endif -%}
+{%- if s.layout == "logo-wall" %} data-rows="{{ s.track_rows }}" data-size="{{ s.size }}" data-speed="{{ s.speed }}"{% if s.reverse %} data-reverse{% endif %}{% if s.alternate %} data-alternate{% endif %}{% if s.fade %} data-fade{% endif %}{% if s.blend %} data-blend{% endif %}{% endif -%}
+{%- if s.shade != "medium" %} data-shade="{{ s.shade }}"{% endif -%}
+{%- if s.height != "medium" %} data-height="{{ s.height }}"{% endif -%}
+{%- if s.gap != "medium" %} data-gap="{{ s.gap }}"{% endif -%}
+{%- if s.radius != "medium" %} data-radius="{{ s.radius }}"{% endif -%}
+{%- if s.layout == "icon-cards" %} data-close="{{ s.close }}"{% endif -%}
+{%- if s.mirror %} data-mirror{% endif -%}
+{%- if s.zoom %} data-zoom{% endif -%}
+{%- if s.arrows %} data-arrows{% endif -%}
+{%- if s.dots %} data-dots{% endif -%}
+{%- if s.effect == "fade" %} data-effect="fade"{% endif -%}
+{%- if s.autoplay != "off" %} data-autoplay="{{ s.autoplay }}"{% endif %} data-prev="{{ s.prev }}" data-next="{{ s.next }}" data-pause="{{ s.pause }}" role="region" aria-label="{{ s.label }}"
+{%- if s.accent != "" or s.box_color != "" or s.box_text != "" %} style="{% if s.accent != "" %}--cs-accent:{{ s.accent }};{% endif %}{% if s.box_color != "" %}--cs-box:{{ s.box_color }};{% endif %}{% if s.box_text != "" %}--cs-ink:{{ s.box_text }};{% endif %}"{% endif -%}
+><div class="b-cs-track">{{ children }}</div></{{ tag }}>

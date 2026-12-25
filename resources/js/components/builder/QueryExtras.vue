@@ -27,6 +27,8 @@ const props = defineProps<{
     /** The fields of the listed type a list can filter and order by. */
     fields: QueryField[];
     baseId: string;
+    /** Whether the list can go on to further pages (slides show all of it at once). */
+    pages?: boolean;
 }>();
 const emit = defineEmits<{ change: [change: Partial<QuerySettings>] }>();
 
@@ -168,7 +170,7 @@ function move(index: number, by: number): void {
                 emit('change', { order_field: String($event) || undefined })
             "
         />
-        <label class="flex items-center gap-2 text-sm">
+        <label v-if="pages" class="flex items-center gap-2 text-sm">
             <Checkbox
                 :model-value="query.paginate"
                 @update:model-value="
@@ -180,7 +182,10 @@ function move(index: number, by: number): void {
             />
             {{ t('builder.query.paginate') }}
         </label>
-        <label v-if="query.paginate" class="flex items-center gap-2 text-sm">
+        <label
+            v-if="pages && query.paginate"
+            class="flex items-center gap-2 text-sm"
+        >
             <Checkbox
                 :model-value="query.more === true"
                 @update:model-value="

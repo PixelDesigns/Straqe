@@ -78,7 +78,10 @@ final readonly class BlockRenderer
             'tag' => $tag,
             'attrs' => $this->attributes($node, $definition, $context),
             's' => $this->settings($definition, $settings, $context),
+            // Of the content slides element a slide is in: what draws all of them alike.
+            'slide' => $context->slide,
             'children' => match (true) {
+                $definition->slides => $this->slides($definition, (string) $node['id'], $children, $settings, $context, $within),
                 $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
                 $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
                 $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
@@ -87,6 +90,49 @@ final readonly class BlockRenderer
                 default => '',
             },
         ]);
+    }
+
+    /**
+     * The slides of the content slides element: the ones typed by hand, or
+     * one for every entry, row or picture its source gives (SlideData).
+     *
+     * @param  list<array<string, mixed>>  $children
+     * @param  array<string, mixed>  $settings
+     * @param  list<string>  $within
+     */
+    private function slides(ElementDefinition $definition, string $id, array $children, array $settings, RenderContext $context, array $within): string
+    {
+        $choice = function (string $key) use ($definition, $settings): string {
+            $setting = $definition->setting($key);
+            $value = $settings[$key] ?? null;
+
+            return is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : (string) ($setting['default'] ?? '');
+        };
+        $inside = $context->withSlide($choice('level'), $choice('layout'));
+        $rows = SlideData::rows($id, $settings, $context);
+
+        if ($rows === null) {
+            return $this->render($children, $inside, $within);
+        }
+
+        if ($rows === []) {
+            $empty = is_string($settings['empty'] ?? null) ? $settings['empty'] : '';
+
+            return $empty === '' ? '' : '<p class="b-query-empty">'.Html::escape($empty).'</p>';
+        }
+
+        $html = '';
+
+        foreach ($rows as $index => $data) {
+            // Not selectable on its own: it is drawn from the data.
+            $html .= $this->node([
+                'id' => SlideData::id($id, $index),
+                'type' => 'content-slide',
+                'settings' => SlideData::settings($definition, $settings, $data, $context->locale),
+            ], $inside->embedded()->withData($data), $within);
+        }
+
+        return $html;
     }
 
     /**
@@ -259,6 +305,13 @@ final readonly class BlockRenderer
         // The address of a map, as an address of the web takes it.
         if ($definition->type === 'map') {
             $prepared['query'] = rawurlencode(is_string($settings['address'] ?? null) ? trim($settings['address']) : '');
+        }
+
+        // The film of a slide, in the player of its provider.
+        if ($definition->type === 'content-slide') {
+            $url = is_string($settings['film'] ?? null) ? $settings['film'] : '';
+            $embed = self::embed('youtube', $url) ?? self::embed('vimeo', $url);
+            $prepared['embed'] = $embed === null ? null : Html::escape($embed);
         }
 
         if ($definition->type === 'video') {

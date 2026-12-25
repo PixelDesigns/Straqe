@@ -1,0 +1,451 @@
+{
+    "tree": [
+        {
+            "id": "qry001",
+            "type": "content-slides",
+            "settings": {
+                "source": "query",
+                "query": {
+                    "source": "post",
+                    "limit": 2
+                },
+                "layout": "slide-cards",
+                "kicker_from": "terms.category",
+                "level": "h2",
+                "more": "Tovább: {title}",
+                "per_view": "4",
+                "ratio": "square",
+                "shade": "strong",
+                "arrows": false,
+                "autoplay": "5s"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0081",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Kézi, nem látszik"
+                    },
+                    "style": {}
+                }
+            ]
+        },
+        {
+            "id": "qry002",
+            "type": "content-slides",
+            "settings": {
+                "source": "query",
+                "query": {
+                    "source": "post",
+                    "limit": 2
+                },
+                "layout": "tiles-bento",
+                "columns": "4",
+                "mirror": true,
+                "show_more": false,
+                "text_from": "none",
+                "heading_from": "published_at",
+                "image_from": "fields.kep"
+            },
+            "style": {}
+        },
+        {
+            "id": "qry003",
+            "type": "content-slides",
+            "settings": {
+                "source": "query",
+                "query": {
+                    "source": "post",
+                    "limit": 2
+                },
+                "layout": "steps",
+                "numbers": false,
+                "link_from": "none",
+                "gap": "large",
+                "radius": "none",
+                "height": "screen",
+                "zoom": true
+            },
+            "style": {}
+        },
+        {
+            "id": "qry004",
+            "type": "content-slides",
+            "settings": {
+                "source": "query",
+                "query": {
+                    "source": "post",
+                    "limit": 2
+                },
+                "empty": "Még nincs <hír>"
+            },
+            "style": {}
+        },
+        {
+            "id": "qry005",
+            "type": "content-slides",
+            "settings": {
+                "source": "query"
+            },
+            "style": {}
+        },
+        {
+            "id": "rws001",
+            "type": "content-slides",
+            "settings": {
+                "source": "rows",
+                "rows": {
+                    "dynamic": "fields.eredmenyek"
+                },
+                "layout": "deck",
+                "accent": "#ff0000",
+                "box_color": "var(--color-surface)",
+                "box_text": "#111",
+                "label": "Eredmények"
+            },
+            "style": {}
+        },
+        {
+            "id": "rws002",
+            "type": "content-slides",
+            "settings": {
+                "source": "rows",
+                "rows": {
+                    "dynamic": "fields.nincs"
+                },
+                "empty": "Üres"
+            },
+            "style": {}
+        },
+        {
+            "id": "rws003",
+            "type": "content-slides",
+            "settings": {
+                "source": "rows",
+                "rows": {
+                    "dynamic": "fields.eredmenyek"
+                },
+                "heading_from": "row.szoveg",
+                "text_from": "row.szam",
+                "show_more": false,
+                "layout": "split"
+            },
+            "style": {}
+        },
+        {
+            "id": "fld001",
+            "type": "content-slides",
+            "settings": {
+                "source": "folder",
+                "folder": "01hfffffffffffffffffffffff",
+                "layout": "logo-wall",
+                "track_rows": "2",
+                "alternate": true,
+                "fade": false,
+                "blend": true,
+                "speed": "fast",
+                "size": "xl"
+            },
+            "style": {}
+        },
+        {
+            "id": "fld002",
+            "type": "content-slides",
+            "settings": {
+                "source": "folder",
+                "folder": "01hfffffffffffffffffffffff",
+                "order": "newest",
+                "limit": 1,
+                "layout": "slide-overlay",
+                "box": false,
+                "side": "center",
+                "effect": "fade",
+                "heading_from": "none",
+                "dots": false
+            },
+            "style": {}
+        },
+        {
+            "id": "fld003",
+            "type": "content-slides",
+            "settings": {
+                "source": "folder",
+                "folder": "nem-ulid"
+            },
+            "style": {}
+        },
+        {
+            "id": "bad001",
+            "type": "content-slides",
+            "settings": {
+                "layout": "nincs-ilyen",
+                "level": "h1",
+                "source": "mas"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "cs0082",
+                    "type": "content-slide",
+                    "settings": {
+                        "heading": "Marad az alap"
+                    },
+                    "style": {}
+                }
+            ]
+        }
+    ],
+    "media": {
+        "01hzzzzzzzzzzzzzzzzzzzzzz1": {
+            "url": "/media/a.jpg",
+            "alt": "Első \"kép\"",
+            "width": 800,
+            "height": 600,
+            "srcset": ""
+        },
+        "01hzzzzzzzzzzzzzzzzzzzzzz2": {
+            "url": "/media/b.jpg",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        },
+        "01hvvvvvvvvvvvvvvvvvvvvvv1": {
+            "url": "/media/v.mp4",
+            "alt": "",
+            "width": null,
+            "height": null,
+            "srcset": ""
+        }
+    },
+    "locale": "en",
+    "data": {
+        "title": {
+            "kind": "text",
+            "value": "Oldal"
+        },
+        "fields.eredmenyek": {
+            "kind": "rows",
+            "value": "[{\"row.szam\":{\"kind\":\"text\",\"value\":\"120 <db>\"},\"row.szoveg\":{\"kind\":\"text\",\"value\":\"ügyfél\"},\"row.kep\":{\"kind\":\"media\",\"value\":\"01hzzzzzzzzzzzzzzzzzzzzzz2\"},\"row.cim\":{\"kind\":\"url\",\"value\":\"/a\"}},{\"row.szam\":{\"kind\":\"text\",\"value\":\"\"},\"row.szoveg\":{\"kind\":\"text\",\"value\":\"díj\"},\"row.kep\":{\"kind\":\"media\",\"value\":\"\"}}]"
+        }
+    },
+    "queries": {
+        "qry001": {
+            "items": [
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Első <hír>"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/elso"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": "2026. 12. 25."
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": "Kivonat & más"
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": "Belső"
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": ""
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz1,01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    }
+                },
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Második"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/masodik"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": ""
+                    }
+                }
+            ],
+            "empty": false,
+            "links": [],
+            "label": ""
+        },
+        "qry002": {
+            "items": [
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Első <hír>"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/elso"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": "2026. 12. 25."
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": "Kivonat & más"
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": "Belső"
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": ""
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz1,01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    }
+                },
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Második"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/masodik"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": ""
+                    }
+                }
+            ],
+            "empty": false,
+            "links": [],
+            "label": ""
+        },
+        "qry003": {
+            "items": [
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Első <hír>"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/elso"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": "2026. 12. 25."
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": "Kivonat & más"
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": "Belső"
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": ""
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz1,01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    }
+                },
+                {
+                    "title": {
+                        "kind": "text",
+                        "value": "Második"
+                    },
+                    "url": {
+                        "kind": "url",
+                        "value": "/blog/masodik"
+                    },
+                    "published_at": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "excerpt": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "terms.category": {
+                        "kind": "text",
+                        "value": ""
+                    },
+                    "fields.kep": {
+                        "kind": "media",
+                        "value": "01hzzzzzzzzzzzzzzzzzzzzzz2"
+                    },
+                    "fields.kepek": {
+                        "kind": "gallery",
+                        "value": ""
+                    }
+                }
+            ],
+            "empty": false,
+            "links": [],
+            "label": ""
+        },
+        "qry004": {
+            "items": [],
+            "empty": true,
+            "links": [],
+            "label": ""
+        }
+    },
+    "sets": {
+        "01hfffffffffffffffffffffff:az:0": [
+            "01hzzzzzzzzzzzzzzzzzzzzzz1",
+            "01hzzzzzzzzzzzzzzzzzzzzzz2"
+        ],
+        "01hfffffffffffffffffffffff:newest:1": [
+            "01hzzzzzzzzzzzzzzzzzzzzzz1"
+        ]
+    }
+}

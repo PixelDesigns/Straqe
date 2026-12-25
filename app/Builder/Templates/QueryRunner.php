@@ -73,6 +73,11 @@ final readonly class QueryRunner
             if ($definition !== null && $definition->loop && is_array($settings['query'] ?? null)) {
                 $results[(string) $node['id']] = $this->one($settings['query'], $current, $entry);
             }
+
+            // Slides made of entries: all of them at once, there is nowhere to put page numbers.
+            if ($definition !== null && $definition->slides && ($settings['source'] ?? null) === 'query' && is_array($settings['query'] ?? null)) {
+                $results[(string) $node['id']] = $this->one([...$settings['query'], 'paginate' => false], $current, $entry);
+            }
         }
 
         return $results;

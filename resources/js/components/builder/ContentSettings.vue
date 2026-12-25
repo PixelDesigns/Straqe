@@ -8,6 +8,8 @@ import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
 import { elementsByType } from '@/builder/definitions';
 import { elementLabel, optionLabel, settingLabel } from '@/builder/labels';
+import { NONE, SLOTS } from '@/builder/slideData';
+import type { Slot } from '@/builder/slideData';
 import { localized } from '@/builder/localized';
 import type {
     BuilderNode,
@@ -90,16 +92,26 @@ function wanted(setting: SettingDefinition): boolean {
         return true;
     }
 
-    const key =
-        typeof setting.when === 'string' ? setting.when : setting.when.key;
+    const rule =
+        typeof setting.when === 'string'
+            ? { key: setting.when, is: ['true'] }
+            : setting.when;
+    // Of the element around it: a slide's settings follow the layout of all of them.
+    const holder =
+        'parent' in rule && rule.parent
+            ? builder.parentOf(props.node.id)
+            : props.node;
     const current =
-        props.node.settings[key] ??
-        elementsByType[props.node.type]?.settings.find((one) => one.key === key)
-            ?.default;
+        holder?.settings[rule.key] ??
+        elementsByType[holder?.type ?? '']?.settings.find(
+            (one) => one.key === rule.key,
+        )?.default;
 
-    return typeof setting.when === 'string'
-        ? current === true
-        : setting.when.is.includes(String(current ?? ''));
+    return rule.is
+        ? rule.is.includes(String(current ?? ''))
+        : Array.isArray(current)
+          ? current.length > 0
+          : current !== undefined && current !== null && current !== '';
 }
 
 const settings = computed(() =>
@@ -117,7 +129,40 @@ const settings = computed(() =>
           ),
 );
 /** The type of the items this element holds (a list's rows): one can be added from here. */
-const itemType = computed(() => elementsByType[props.node.type]?.item ?? '');
+const itemType = computed(() =>
+    fromData.value ? '' : (elementsByType[props.node.type]?.item ?? ''),
+);
+/** Slides made of entries, rows or pictures: none is typed by hand (SlideData). */
+const fromData = computed(
+    () =>
+        (elementsByType[props.node.type]?.slides ?? false) &&
+        !['', 'picked'].includes(text('source')),
+);
+
+/** The data that can fill in a part of a slide ("Automatic" picks what fits). */
+function slotOptions(
+    setting: SettingDefinition,
+): { value: string; label: string }[] {
+    const kinds: string[] = SLOTS[(setting.fills ?? 'heading') as Slot];
+
+    return [
+        {
+            value: '',
+            label: t(
+                setting.fills === 'kicker'
+                    ? 'builder.slides.nothing'
+                    : 'builder.slides.auto',
+            ),
+        },
+        ...(setting.fills === 'kicker'
+            ? []
+            : [{ value: NONE, label: t('builder.slides.nothing') }]),
+        ...builder
+            .slideSources(props.node)
+            .filter((source) => kinds.includes(source.kind))
+            .map((source) => ({ value: source.key, label: source.label })),
+    ];
+}
 
 const textarea =
     'min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring';
@@ -384,6 +429,12 @@ function visible(setting: SettingDefinition): boolean {
             </template>
         </ItemList>
         <p
+            v-if="fromData && node.children?.length"
+            class="rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground"
+        >
+            {{ t('builder.slides.kept', { count: node.children.length }) }}
+        </p>
+        <p
             v-if="settings.length === 0 && !itemType"
             class="text-sm text-muted-foreground"
         >
@@ -408,7 +459,10 @@ function visible(setting: SettingDefinition): boolean {
                         :for="`${baseId}-${setting.key}`"
                         class="text-sm font-medium"
                     >
-                        {{ setting.label ?? settingLabel(setting.key) }}
+                        {{
+                            setting.label ??
+                            settingLabel(setting.key, node.type)
+                        }}
                     </label>
                     <DropdownMenu v-if="sourcesFor(setting).length">
                         <DropdownMenuTrigger as-child>
@@ -502,7 +556,7 @@ function visible(setting: SettingDefinition): boolean {
                         <input
                             type="color"
                             class="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1"
-                            :aria-label="settingLabel(setting.key)"
+                            :aria-label="settingLabel(setting.key, node.type)"
                             :value="
                                 /^#[0-9a-f]{6}$/i.test(text(setting.key))
                                     ? text(setting.key)
@@ -643,7 +697,11 @@ function visible(setting: SettingDefinition): boolean {
                         :options="
                             (setting.options ?? []).map((option) => ({
                                 value: option,
-                                label: optionLabel(option),
+                                label: optionLabel(
+                                    option,
+                                    setting.key,
+                                    node.type,
+                                ),
                             }))
                         "
                         @update:model-value="set(setting.key, $event)"
@@ -672,7 +730,10 @@ function visible(setting: SettingDefinition): boolean {
                                 set(setting.key, $event === true)
                             "
                         />
-                        {{ setting.label ?? settingLabel(setting.key) }}
+                        {{
+                            setting.label ??
+                            settingLabel(setting.key, node.type)
+                        }}
                     </label>
                     <div
                         v-else-if="setting.type === 'gallery'"
@@ -869,6 +930,13 @@ function visible(setting: SettingDefinition): boolean {
                             {{ t('builder.embed_none') }}
                         </p>
                     </div>
+                    <NativeSelect
+                        v-else-if="setting.type === 'slot'"
+                        :id="`${baseId}-${setting.key}`"
+                        :model-value="text(setting.key)"
+                        :options="slotOptions(setting)"
+                        @update:model-value="set(setting.key, $event)"
+                    />
                     <div v-else-if="setting.type === 'rows'" class="grid gap-2">
                         <NativeSelect
                             v-if="sourcesFor(setting).length"
@@ -1050,6 +1118,7 @@ function visible(setting: SettingDefinition): boolean {
                             :query="query(setting.key)"
                             :fields="queryFields(setting.key)"
                             :base-id="`${baseId}-${setting.key}`"
+                            :pages="!elementsByType[node.type]?.slides"
                             @change="setQuery(setting.key, $event)"
                         />
                         <p class="text-xs text-muted-foreground">

@@ -799,6 +799,10 @@ export function createBuilder(
                 // A gallery of a folder asks the server too, like a list.
                 if (
                     elementsByType[node.type]?.loop ||
+                    (elementsByType[node.type]?.slides &&
+                        ['query', 'folder'].includes(
+                            String(node.settings.source),
+                        )) ||
                     (node.type === 'gallery' &&
                         node.settings.source === 'folder')
                 ) {
@@ -810,7 +814,16 @@ export function createBuilder(
         };
         visit(tree.value);
 
-        return JSON.stringify(found.map((node) => [node.id, node.settings]));
+        return JSON.stringify(
+            found.map((node) => {
+                const { source, query, folder, order, limit } = node.settings;
+
+                // Of the slides only what is asked, not how they look.
+                return elementsByType[node.type]?.slides
+                    ? [node.id, source, query, folder, order, limit]
+                    : [node.id, node.settings];
+            }),
+        );
     });
 
     let queryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -895,6 +908,36 @@ export function createBuilder(
 
         return null;
     }
+
+    /** The data the slides of a content slides element can show, by its source. */
+    function slideSources(node: BuilderNode): DynamicSource[] {
+        const { source, query, rows } = node.settings as {
+            source?: string;
+            query?: { source?: string };
+            rows?: { dynamic?: string };
+        };
+
+        if (source === 'query') {
+            return (
+                typeSources[
+                    query?.source === 'current'
+                        ? (template?.type ?? '')
+                        : (query?.source ?? '')
+                ] ?? []
+            );
+        }
+
+        if (source === 'rows') {
+            const around = sourcesInside(node.id) ?? template?.sources ?? [];
+
+            return around.find((one) => one.key === rows?.dynamic)?.rows ?? [];
+        }
+
+        return [];
+    }
+
+    const parentOf = (id: string): BuilderNode | null =>
+        find(tree.value, id)?.parent ?? null;
 
     /** Whether something on this page can fill in an element of a module (a product's price). */
     function knows(key = ''): boolean {
@@ -983,6 +1026,8 @@ export function createBuilder(
         share: sectionData.share ?? { url: '', title: '' },
         queryTypes,
         sourcesInside,
+        slideSources,
+        parentOf,
         knows,
         insertCopies,
         insertTemplate,

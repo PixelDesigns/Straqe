@@ -4,6 +4,8 @@ import { animationAttributes } from './animation';
 import { cleanConditions, passesConditions } from './conditions';
 import { iconSvg } from './iconSet';
 import { elementsByType } from './definitions';
+import { gallerySetKey, rowsOf } from './sets';
+import { slideId, slideRows, slideSettings } from './slideData';
 import { renderTemplate } from './template';
 import {
     escapeHtml,
@@ -17,7 +19,6 @@ import {
 import { isValidStyleValue } from './styleValue';
 import type {
     BuilderNode,
-    DynamicValue,
     ElementDefinition,
     RenderContext,
     StyleProperty,
@@ -169,28 +170,91 @@ export function renderNode(
         tag,
         attrs: attributes(node, definition, context),
         s: prepareSettings(definition, settings, context),
-        children: definition.loop
-            ? loop(node.id, children, settings, context, within)
-            : definition.rows
-              ? rows(
-                    settings[definition.rows],
-                    children,
-                    settings,
-                    context,
-                    within,
-                )
-              : definition.embeds
-                ? embedded(
-                      definition.embeds === CONTENT
-                          ? CONTENT
-                          : settings[definition.embeds],
+        // Of the content slides element a slide is in: what draws all of them alike.
+        slide: context.slide ?? { level: 'h3', layout: '' },
+        children: definition.slides
+            ? slides(node.id, children, settings, context, within)
+            : definition.loop
+              ? loop(node.id, children, settings, context, within)
+              : definition.rows
+                ? rows(
+                      settings[definition.rows],
+                      children,
+                      settings,
                       context,
                       within,
                   )
-                : definition.nestable
-                  ? renderTree(children, context, within)
-                  : '',
+                : definition.embeds
+                  ? embedded(
+                        definition.embeds === CONTENT
+                            ? CONTENT
+                            : settings[definition.embeds],
+                        context,
+                        within,
+                    )
+                  : definition.nestable
+                    ? renderTree(children, context, within)
+                    : '',
     }) as string;
+}
+
+/** Like BlockRenderer::slides(): the slides typed by hand, or one for everything their source gives. */
+function slides(
+    id: string,
+    children: BuilderNode[],
+    settings: Record<string, unknown>,
+    context: RenderContext,
+    within: string[],
+): string {
+    const definition = elementsByType['content-slides'];
+    const choice = (key: string): string => {
+        const setting = definition.settings.find((one) => one.key === key);
+        const value = settings[key];
+        const fallback = setting?.default;
+
+        return typeof value === 'string' && setting?.options?.includes(value)
+            ? value
+            : typeof fallback === 'string'
+              ? fallback
+              : '';
+    };
+    const inside = {
+        ...context,
+        slide: { level: choice('level'), layout: choice('layout') },
+    };
+    const found = slideRows(id, settings, context);
+
+    if (found === null) {
+        return renderTree(children, inside, within);
+    }
+
+    if (found.length === 0) {
+        const empty = typeof settings.empty === 'string' ? settings.empty : '';
+
+        return empty === ''
+            ? ''
+            : `<p class="b-query-empty">${escapeHtml(empty)}</p>`;
+    }
+
+    return found
+        .map((data, index) =>
+            renderNode(
+                {
+                    id: slideId(id, index),
+                    type: 'content-slide',
+                    settings: slideSettings(
+                        settings,
+                        data,
+                        context.locale ?? '',
+                    ),
+                    style: {},
+                },
+                // Not selectable on its own: it is drawn from the data.
+                { ...inside, editor: false, data },
+                within,
+            ),
+        )
+        .join('');
 }
 
 /** Like BlockRenderer::loop(): the children for every entry of the list. */
@@ -235,64 +299,6 @@ function loop(
     }
 
     return html;
-}
-
-const SET_ORDERS = ['az', 'za', 'newest', 'oldest'];
-
-/** Like BuilderMedia::setKey(): what names the pictures of a gallery that shows a folder. */
-export function gallerySetKey(
-    settings: Record<string, unknown>,
-): string | null {
-    const folder = settings.folder;
-
-    if (
-        settings.source !== 'folder' ||
-        typeof folder !== 'string' ||
-        !/^[0-9a-hjkmnp-tv-z]{26}$/.test(folder)
-    ) {
-        return null;
-    }
-
-    const order =
-        typeof settings.order === 'string' &&
-        SET_ORDERS.includes(settings.order)
-            ? settings.order
-            : 'az';
-    const limit = Number.isInteger(settings.limit)
-        ? Math.max(0, Math.min(200, settings.limit as number))
-        : 0;
-
-    return `${folder}:${order}:${limit}`;
-}
-
-/** Like DynamicData::rows(): the rows of a "rows" value, each like the values of an entry. */
-export function rowsOf(json: string): Record<string, DynamicValue>[] {
-    let parsed: unknown = [];
-
-    try {
-        parsed = json === '' ? [] : JSON.parse(json);
-    } catch {
-        return [];
-    }
-
-    return (Array.isArray(parsed) ? parsed : []).map((row: unknown) => {
-        const values: Record<string, DynamicValue> = {};
-
-        for (const [key, value] of Object.entries(isRecord(row) ? row : {})) {
-            if (
-                isRecord(value) &&
-                typeof value.kind === 'string' &&
-                typeof value.value === 'string'
-            ) {
-                values[key] = {
-                    kind: value.kind as DynamicValue['kind'],
-                    value: value.value,
-                };
-            }
-        }
-
-        return values;
-    });
 }
 
 /**
@@ -505,6 +511,13 @@ function prepareSettings(
         prepared.images = (key === null ? [] : (context.sets?.[key] ?? []))
             .map((id) => media(id, context))
             .filter((found) => found !== null);
+    }
+
+    // Like BlockRenderer: the film of a slide, in the player of its provider.
+    if (definition.type === 'content-slide') {
+        const url = typeof settings.film === 'string' ? settings.film : '';
+        const found = embed('youtube', url) ?? embed('vimeo', url);
+        prepared.embed = found === null ? null : escapeHtml(found);
     }
 
     if (definition.type === 'map') {

@@ -12,10 +12,21 @@ export const elementLabel = (type: string): string =>
     elementsByType[type]?.label ?? lookup(`builder.elements.${type}`, type);
 export const groupLabel = (group: string): string =>
     lookup(`builder.groups.${group}`, group);
-export const settingLabel = (key: string): string =>
-    lookup(`builder.settings.${key}`, key);
-export const optionLabel = (value: string): string =>
-    lookup(`builder.options.${value}`, value);
+/** An element may call a setting or a choice by a name of its own (builder.own.{element}.{setting}[.{choice}]). */
+export const settingLabel = (key: string, element = ''): string =>
+    lookup(
+        `builder.own.${element}.${key}.name`,
+        lookup(`builder.settings.${key}`, key),
+    );
+export const optionLabel = (
+    value: string,
+    setting = '',
+    element = '',
+): string =>
+    lookup(
+        `builder.own.${element}.${setting}.${value}`,
+        lookup(`builder.options.${value}`, value),
+    );
 export const propertyLabel = (name: string): string =>
     lookup(`builder.properties.${name}`, name);
 export const styleGroupLabel = (group: string): string =>

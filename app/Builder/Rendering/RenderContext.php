@@ -23,6 +23,7 @@ final readonly class RenderContext
      * @param  string  $now  the site time "YYYY-MM-DDTHH:MM", for the date conditions ('' checks none)
      * @param  string  $breadcrumbs  the items of the breadcrumbs element after the home page (BreadcrumbMarkup)
      * @param  array<string, list<string>>  $sets  the pictures of the galleries that show a folder, by BuilderMedia::setKey()
+     * @param  array{level: string, layout: string}  $slide  while the slides of a content slides element are drawn: what they share
      */
     public function __construct(
         public array $media = [],
@@ -41,12 +42,13 @@ final readonly class RenderContext
         public string $now = '',
         public string $breadcrumbs = '',
         public array $sets = [],
+        public array $slide = ['level' => 'h3', 'layout' => ''],
     ) {}
 
     /** Inside a global section nothing is selectable on its own. */
     public function embedded(): self
     {
-        return new self($this->media, false, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets);
+        return new self($this->media, false, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, $this->slide);
     }
 
     /**
@@ -56,6 +58,12 @@ final readonly class RenderContext
      */
     public function withData(array $data): self
     {
-        return new self($this->media, $this->editor, $this->classes, $this->sections, $data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets);
+        return new self($this->media, $this->editor, $this->classes, $this->sections, $data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, $this->slide);
+    }
+
+    /** For the slides of one content slides element. */
+    public function withSlide(string $level, string $layout): self
+    {
+        return new self($this->media, $this->editor, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, ['level' => $level, 'layout' => $layout]);
     }
 }

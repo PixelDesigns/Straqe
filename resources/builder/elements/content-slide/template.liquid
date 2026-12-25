@@ -1,0 +1,32 @@
+<{{ tag }}{{ attrs }}{% if s.fill != "" %} style="--cs-bg:{{ s.fill }}"{% endif %}{% if s.focus != "center" %} data-focus="{{ s.focus }}"{% endif %}>
+{%- if slide.layout == "logo-wall" -%}
+{%- if s.link %}<a class="b-cs-logo" href="{{ s.link.href }}"{{ s.link.extra }}>{% else %}<span class="b-cs-logo">{% endif -%}
+{%- if s.image %}<img src="{{ s.image.url }}" alt="{% if s.heading != "" %}{{ s.heading }}{% else %}{{ s.image.alt }}{% endif %}" loading="lazy">{% else %}{{ s.heading }}{% endif -%}
+{%- if s.link %}</a>{% else %}</span>{% endif -%}
+{%- else -%}
+{%- if s.image or s.video or s.embed %}<div class="b-cs-media">
+{%- if s.image %}<img src="{{ s.image.url }}" alt="{{ s.image.alt }}" loading="lazy">{% endif -%}
+{%- if s.video %}<video src="{{ s.video.url }}" muted loop playsinline preload="none" aria-hidden="true"></video>{% endif -%}
+{%- if s.embed %}<button type="button" class="b-cs-play" data-cms-video="{{ s.embed }}" data-cms-video-popup data-cms-title="{{ s.heading }}" data-close="{{ s.close_label }}" aria-label="{{ s.play }}{% if s.heading != "" %}: {{ s.heading }}{% endif %}"></button>{% endif -%}
+</div>{% endif -%}
+{%- if slide.layout == "steps" or slide.layout == "panels" or slide.layout == "folds" or slide.layout == "topic-tabs" or slide.layout == "icon-cards" or slide.layout == "deck" %}{% assign arrow = true %}{% elsif s.embed %}{% assign arrow = true %}{% else %}{% assign arrow = false %}{% endif -%}
+<div class="b-cs-body">
+{%- if s.icon != "" %}<span class="b-cs-icon" aria-hidden="true">{{ s.icon }}</span>{% endif -%}
+{%- if s.kicker != "" %}<p class="b-cs-kicker">{{ s.kicker }}</p>{% endif -%}
+{%- if s.heading != "" %}<{{ slide.level }} class="b-cs-heading">{% if s.link and s.button == "" and arrow == false %}<a class="b-cs-cover" href="{{ s.link.href }}"{{ s.link.extra }}>{{ s.heading }}</a>{% else %}{{ s.heading }}{% endif %}</{{ slide.level }}>{% endif -%}
+<div class="b-cs-more">
+{%- if s.text != "" %}<div class="b-cs-text">{{ s.text }}</div>{% endif -%}
+{%- if s.link %}
+{%- if s.button != "" %}<a class="b-button b-cs-button" href="{{ s.link.href }}"{{ s.link.extra }}{% if s.heading != "" %} aria-label="{{ s.button }}: {{ s.heading }}"{% endif %}>{{ s.button }}</a>
+{%- elsif arrow or s.heading == "" %}<a class="b-cs-arrow" href="{{ s.link.href }}"{{ s.link.extra }} aria-label="{% if s.heading != "" %}{{ s.heading }}{% elsif s.image and s.image.alt != "" %}{{ s.image.alt }}{% else %}{{ s.link.href }}{% endif %}"><span aria-hidden="true">→</span></a>{% endif -%}
+{%- endif -%}
+</div>
+{%- if slide.layout == "icon-cards" and s.detail != "" %}<details class="b-cs-detail"><summary aria-label="{{ s.detail_label }}: {{ s.heading }}"><span aria-hidden="true">+</span></summary><div class="b-cs-detail-body">{{ s.detail }}</div></details>{% endif -%}
+</div>
+{%- if slide.layout == "topic-tabs" %}<div class="b-cs-lists">
+{%- if s.list1.size > 0 %}<div class="b-cs-list">{% if s.list1_title != "" %}<p class="b-cs-list-title">{{ s.list1_title }}</p>{% endif %}<ul data-marker="{{ s.list1_marker }}">{% for row in s.list1 %}<li>{{ row }}</li>{% endfor %}</ul></div>{% endif -%}
+{%- if s.list2.size > 0 %}<div class="b-cs-list">{% if s.list2_title != "" %}<p class="b-cs-list-title">{{ s.list2_title }}</p>{% endif %}<ul data-marker="{{ s.list2_marker }}">{% for row in s.list2 %}<li>{{ row }}</li>{% endfor %}</ul></div>{% endif -%}
+{%- if s.list3.size > 0 %}<div class="b-cs-list">{% if s.list3_title != "" %}<p class="b-cs-list-title">{{ s.list3_title }}</p>{% endif %}<ul data-marker="{{ s.list3_marker }}">{% for row in s.list3 %}<li>{{ row }}</li>{% endfor %}</ul></div>{% endif -%}
+</div>{% endif -%}
+{%- endif -%}
+</{{ tag }}>

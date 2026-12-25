@@ -67,7 +67,7 @@ final readonly class BuilderMedia
     }
 
     /**
-     * The pictures of every gallery of the trees that shows a folder of the
+     * The pictures of every gallery (or content slides) of the trees that shows a folder of the
      * media library, by setKey(). Only pictures, and never from a protected
      * folder: those are not for the public.
      *
@@ -79,7 +79,7 @@ final readonly class BuilderMedia
         $sets = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            $key = ($node['type'] ?? null) === 'gallery' && is_array($node['settings'] ?? null) ? self::setKey($node['settings']) : null;
+            $key = in_array($node['type'] ?? null, ['gallery', 'content-slides'], true) && is_array($node['settings'] ?? null) ? self::setKey($node['settings']) : null;
 
             if ($key === null || isset($sets[$key])) {
                 continue;

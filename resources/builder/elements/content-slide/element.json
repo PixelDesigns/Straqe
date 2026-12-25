@@ -1,0 +1,320 @@
+{
+    "type": "content-slide",
+    "group": "media",
+    "icon": "slider",
+    "styles": "box",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "div",
+        "article"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "heading": {
+            "hu": "Új kártya",
+            "en": "New card",
+            "de": "Neue Karte"
+        }
+    },
+    "settings": [
+        {
+            "key": "heading",
+            "type": "text"
+        },
+        {
+            "key": "kicker",
+            "type": "text"
+        },
+        {
+            "key": "text",
+            "type": "richtext"
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "slide-peek",
+                    "slide-cards",
+                    "tiles-bento",
+                    "tiles-mosaic",
+                    "steps",
+                    "panels",
+                    "split",
+                    "folds",
+                    "deck",
+                    "icon-cards",
+                    "tiles-hero",
+                    "logo-wall"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "focus",
+            "type": "select",
+            "options": [
+                "center",
+                "top",
+                "bottom",
+                "left",
+                "right"
+            ],
+            "default": "center",
+            "when": {
+                "key": "image"
+            },
+            "client": false
+        },
+        {
+            "key": "video",
+            "type": "media",
+            "accept": [
+                "video"
+            ],
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "slide-peek",
+                    "slide-cards",
+                    "tiles-bento",
+                    "tiles-mosaic",
+                    "steps",
+                    "panels",
+                    "split",
+                    "folds",
+                    "deck",
+                    "tiles-hero"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "film",
+            "type": "text",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "slide-overlay",
+                    "slide-side",
+                    "slide-stacked",
+                    "slide-peek",
+                    "slide-cards",
+                    "tiles-bento",
+                    "tiles-mosaic",
+                    "steps",
+                    "panels",
+                    "split",
+                    "folds"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon-cards",
+                    "split",
+                    "steps",
+                    "deck"
+                ],
+                "parent": true
+            },
+            "client": false
+        },
+        {
+            "key": "link",
+            "type": "link"
+        },
+        {
+            "key": "button",
+            "type": "text"
+        },
+        {
+            "key": "detail",
+            "type": "richtext",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon-cards"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list1_title",
+            "type": "text",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list1",
+            "type": "list",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list1_marker",
+            "type": "select",
+            "options": [
+                "tick",
+                "dash",
+                "cross",
+                "plus",
+                "arrow",
+                "star",
+                "number"
+            ],
+            "default": "tick",
+            "when": {
+                "key": "list1"
+            },
+            "client": false
+        },
+        {
+            "key": "list2_title",
+            "type": "text",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list2",
+            "type": "list",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list2_marker",
+            "type": "select",
+            "options": [
+                "tick",
+                "dash",
+                "cross",
+                "plus",
+                "arrow",
+                "star",
+                "number"
+            ],
+            "default": "tick",
+            "when": {
+                "key": "list2"
+            },
+            "client": false
+        },
+        {
+            "key": "list3_title",
+            "type": "text",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list3",
+            "type": "list",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "topic-tabs"
+                ],
+                "parent": true
+            }
+        },
+        {
+            "key": "list3_marker",
+            "type": "select",
+            "options": [
+                "tick",
+                "dash",
+                "cross",
+                "plus",
+                "arrow",
+                "star",
+                "number"
+            ],
+            "default": "tick",
+            "when": {
+                "key": "list3"
+            },
+            "client": false
+        },
+        {
+            "key": "fill",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "detail_label",
+            "type": "text",
+            "default": {
+                "hu": "Részletek",
+                "en": "Details",
+                "de": "Details"
+            },
+            "when": {
+                "key": "detail"
+            }
+        },
+        {
+            "key": "play",
+            "type": "text",
+            "default": {
+                "hu": "Videó lejátszása",
+                "en": "Play video",
+                "de": "Video abspielen"
+            },
+            "when": {
+                "key": "film"
+            }
+        },
+        {
+            "key": "close_label",
+            "type": "text",
+            "default": {
+                "hu": "Videó bezárása",
+                "en": "Close the video",
+                "de": "Video schließen"
+            },
+            "when": {
+                "key": "film"
+            }
+        }
+    ]
+}

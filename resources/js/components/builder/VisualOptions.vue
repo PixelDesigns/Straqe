@@ -105,7 +105,7 @@ function step(event: KeyboardEvent, options: string[], current: string): void {
             </svg>
             <span
                 class="line-clamp-2 text-center text-xs leading-tight font-medium text-balance text-foreground group-aria-checked:text-primary"
-                >{{ optionLabel(option) }}</span
+                >{{ optionLabel(option, setting, element) }}</span
             >
         </button>
     </div>
