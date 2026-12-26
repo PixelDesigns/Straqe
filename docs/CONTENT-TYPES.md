@@ -8,9 +8,7 @@ site/schema/
 └── taxonomies/       egy fájl = egy taxonómia, például iparag.json
 ```
 
-Telepített oldalon ugyanez a `site/definitions/` mappában van (`site/definitions/schema/content-types/…`), mert ott a `site/` a webhely minden saját fájljáé (D-152).
-
-A helyi fejlesztői példány a `site.example/` mappát használja (`CMS_SITE_PATH` a `.env` fájlban).
+Telepített oldalon ugyanez a `site/definitions/` mappában van (`site/definitions/schema/content-types/…`), mert ott a `site/` a webhely minden saját fájljáé.
 
 Ha valami hibás, az **Admin → Rendszer → Tartalomtípusok** oldal megmondja, melyik fájlban és hol. A hibás típus kimarad, a többi működik tovább.
 
@@ -31,7 +29,7 @@ Ha valami hibás, az **Admin → Rendszer → Tartalomtípusok** oldal megmondja
 }
 ```
 
-A `key` egyezzen meg a fájl nevével. Minden más beállításra példa: `site.example/schema/content-types/referencia.json`.
+A `key` egyezzen meg a fájl nevével.
 
 ## A típus beállításai
 
@@ -130,7 +128,7 @@ A `page` (Oldal) és a `post` (Bejegyzés) a magban van. Ha a `site/` mappában 
 
 Két modul, amely alapból ki van kapcsolva (Kezdőlap vagy Rendszer → Modulok): a `project` (`/referenciak`, `industry` iparágakkal) és a `service` (`/szolgaltatasok`, hierarchikus). A `site/` mappából ugyanúgy bővíthetők, mint a `page`. Ha a webhelynek már van saját, bekapcsolt típusa ugyanazon a címen, az marad, a modulé nem jelenik meg.
 
-Az **Események** modul két típusa: `event` (`/esemenyek`, `event_category` kategóriákkal) és `speaker` (előadók); lásd [EVENTS.md](EVENTS.md).
+Az **Események** modul két típusa: `event` (`/esemenyek`, `event_category` kategóriákkal) és `speaker` (előadók).
 
 ## Kikapcsolás
 

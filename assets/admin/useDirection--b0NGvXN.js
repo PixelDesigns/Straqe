@@ -1,0 +1,1 @@
+import{t as e}from"./ConfigProvider-DajWnEcm.js";import{o as t,ut as n}from"./runtime-core.esm-bundler-bVlFB3bV.js";function r(r){let i=e({dir:n(`ltr`)});return t(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};

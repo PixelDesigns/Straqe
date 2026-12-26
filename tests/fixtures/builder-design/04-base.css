@@ -1,4 +1,0 @@
-body{font-family:var(--font-body);color:var(--color-text)}
-h2{font-size:var(--text-xl)}
-a:hover{color:var(--color-primary)}
-@media (max-width:478px){body{font-size:15px}}

@@ -1,7 +1,0 @@
-:root{--space-80-40:clamp(2.5rem, 1.4641rem + 4.4199vw, 5rem);--heading-48-32:clamp(2rem, 1.5856rem + 1.768vw, 3rem)}
-h1{font-size:var(--heading-48-32)}
-.b-button{background-color:#116dff;border-radius:999px}
-.b-button:hover{background-color:#0b4fbf}
-.b-section{padding-top:var(--space-80-40);padding-bottom:var(--space-80-40)}
-.c-ghost{background-color:transparent}
-@media (max-width:478px){.b-section{padding-left:1rem}}

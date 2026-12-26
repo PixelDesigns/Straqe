@@ -1,5 +1,0 @@
-@font-face{font-family:"Inter";src:url("/media/2026/12/inter.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
-:root{--color-primary:#2563eb;--radius:0.5rem;--font-body:"Inter", sans-serif}
-body{font-family:var(--font-body)}
-.c-kerek{border-radius:var(--radius)}
-@media (max-width:478px){.c-kerek{border-radius:0}}

@@ -1,0 +1,1 @@
+function e(e,t,n){if(n<0||n>=e.length)return e;let r=[...e];return r.splice(n,0,...r.splice(t,1)),r}export{e as t};

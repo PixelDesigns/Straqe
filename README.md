@@ -6,11 +6,11 @@ A content management system for ordinary shared hosting (cPanel), with a visual 
 
 > **Early version.** It is tested automatically and has been installed locally on Apache, but it has not run on a live site yet. Try it on an empty domain first, and keep backups.
 
-> **Language.** The admin interface and the installer speak English and Hungarian; every user picks their own. The public pages have Hungarian, English and German texts. Most of the documents in `docs/` are in Hungarian.
+> **Language.** The admin interface and the installer speak English and Hungarian; every user picks their own. The public pages have Hungarian, English and German texts. The guides in `docs/` are in Hungarian.
 
 ## Install
 
-**Do not use the green "Code → Download ZIP" button for a website.** That is the source code, and it does not run without a build.
+Take the package from the **Releases** page. The folders above show the same system, unpacked: `system/` is the program, `site/` is the place of your own files, `assets/` is what the admin interface needs.
 
 1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip`.
 2. Create an empty database and a database user at your host.
@@ -33,7 +33,7 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 
 ### Content
 
-- Pages and blog, and your own content types and categories, defined in JSON files without programming
+- Pages and blog, and your own content types and categories, defined in JSON files without programming ([guide](docs/CONTENT-TYPES.md), Hungarian)
 - Field types: text, rich text, number, date, link, color, choice, media, relation, group, repeating rows and more
 - Draft, scheduled publishing, expiry date, password-protected pages, revisions that can be restored
 - Duplicating, bulk actions, search and replace across the whole site with a preview
@@ -132,32 +132,6 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Importing a whole WordPress site (only products can be imported)
 
 Payments in a form or for a booking make no invoice, only the shop does. The payment, invoicing and parcel services need your own contracts and keys, and not all of them have been tried with a live account. Have an accountant check the VAT settings before you sell.
-
-## Development
-
-Laravel 13, Inertia, Vue 3, TypeScript, Tailwind CSS 4. You need PHP 8.4, Composer, Node.js and MariaDB 11.4.
-
-```bash
-composer install
-npm install
-cp .env.example .env    # set DB_PASSWORD
-php artisan key:generate
-php artisan migrate --seed
-composer dev
-```
-
-The seeder creates local test accounts with the password `password`; never run it on a live site. Two databases are needed, `cms` and `cms_testing`; see [docs/INSTALLATION.md](docs/INSTALLATION.md).
-
-| Command                    | What it does                             |
-| -------------------------- | ---------------------------------------- |
-| `composer test`            | PHP tests                                |
-| `composer lint`            | Pint and Larastan                        |
-| `npm run check`            | format, lint, types and JS tests         |
-| `scripts/build-release.sh` | builds the release zip and the installer |
-
-Comments in the code such as "D-101" or "spec 5.5" point to the maintainer's internal design notes, which are not published.
-
-If you distribute your own builds, sign them with your own key: `php scripts/release-key.php create`, then put the public key in `config/cms.php`.
 
 ## Security
 

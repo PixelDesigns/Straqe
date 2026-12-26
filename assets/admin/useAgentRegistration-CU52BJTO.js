@@ -1,0 +1,1 @@
+var e=Symbol.for(`reka-ui:agent`),t=globalThis[e]||={};function n(e,n,r,i,a){t.root?.(e,n,r,i,a)}function r(e,n,r,i){t.item?.(e,n,r,i)}export{r as n,n as r,t};

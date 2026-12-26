@@ -1,17 +1,88 @@
-# The project itself is not for a web server: its web root is public/. If the
-# source gets into a web root by mistake, nothing of it (.env!) is given out.
-# The rules of an installed site are in public/.htaccess.
+# BEGIN CMS
+# Updates replace this block. Put your own rules outside of it.
 Options -Indexes
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
 
 <FilesMatch "^\.env">
     Require all denied
 </FilesMatch>
 
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^(?!public/) - [F]
+# Text travels compressed. LiteSpeed does it on its own.
+<IfModule mod_filter.c>
+    <IfModule mod_brotli.c>
+        AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript application/javascript application/json application/ld+json application/xml application/rss+xml application/manifest+json image/svg+xml
+    </IfModule>
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/ld+json application/xml application/rss+xml application/manifest+json image/svg+xml
+    </IfModule>
 </IfModule>
 
-<IfModule !mod_rewrite.c>
-    Require all denied
+<IfModule mod_mime.c>
+    AddType image/avif .avif
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
 </IfModule>
+
+# The files of a build have a hash in their name: they never change.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable" env=CMS_BUILD
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_CMS_BUILD
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # In layout "B" the program and the site's own files are in this folder:
+    # closed here, and again by the .htaccess inside them. No hidden file is
+    # given out either (certificates are renewed through .well-known), and
+    # nothing runs where only files are.
+    RewriteRule ^(?:system|site)(?:/|$) - [F,NC]
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F]
+    RewriteRule ^(?:assets|cache|media)/.*\.(?:php\d*|phtml|phar|pht|phps|cgi|pl|py|sh)(?:[./]|$) - [F,NC]
+
+    RewriteRule ^assets/admin/.+\.(?:js|css|woff2|svg|png)$ - [E=CMS_BUILD:1]
+    # The system's fonts have their version in their name.
+    RewriteRule ^assets/fonts/.+\.woff2$ - [E=CMS_BUILD:1]
+
+    # A picture goes out as AVIF or WebP when the browser says it can show it
+    # and the file is there next to the original (ImageProcessor makes them).
+    # The address stays the same; media/.htaccess tells caches about it.
+    RewriteCond %{HTTP_ACCEPT} image/avif
+    RewriteCond %{REQUEST_FILENAME} ^(.+)\.(?:jpe?g|png)$
+    RewriteCond %1.avif -f
+    RewriteRule ^(media/.+)\.(?:jpe?g|png)$ $1.avif [L]
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{REQUEST_FILENAME} ^(.+)\.(?:jpe?g|png)$
+    RewriteCond %1.webp -f
+    RewriteRule ^(media/.+)\.(?:jpe?g|png)$ $1.webp [L]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect trailing slashes if not a folder. The second character must not
+    # be a slash, or the target could be another host.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{THE_REQUEST} \s(/[^/\\\s?][^\s?]*)/[\s?]
+    RewriteRule ^ %1 [L,R=308,NE]
+
+    # Finished pages (FRONTEND.md 4.): a plain address asked for without a
+    # query gets its stored file, PHP does not even start.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{QUERY_STRING} ^$
+    RewriteCond %{DOCUMENT_ROOT}/cache/pages/$1/index.html -f
+    RewriteRule ^([a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)?$ cache/pages/$1/index.html [L]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+# END CMS

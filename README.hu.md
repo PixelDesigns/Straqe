@@ -10,12 +10,12 @@ Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépí
 
 ## Telepítés
 
-**Weboldalhoz ne a zöld „Code → Download ZIP” gombot használd.** Az a forráskód, önmagában nem működik.
+A csomagot a **Releases** oldalról töltsd le. A fenti mappák ugyanezt a rendszert mutatják kicsomagolva: a `system/` a program, a `site/` a saját fájljaid helye, az `assets/` az admin felület fájljai.
 
 1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `straqe-x.y.z.zip` fájlt.
 2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
 3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
-4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd az alkalmazást a nyilvános mappán kívülre költözteti.
+4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd a programot és a beállításaidat a nyilvános mappán kívülre költözteti.
 5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot: a varázsló kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`; a tárhely fájlkezelőjével nyisd meg).
 6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
 
@@ -129,8 +129,8 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 
 Számla csak a webshop rendeléseiről készül, az űrlapon és a foglalásnál fizetett összegről nem. A fizetéshez, a számlázáshoz és a csomagpontokhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal. Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
 
-## Fejlesztés, biztonság, licenc
+## Biztonság, licenc
 
-A fejlesztői leírás az [angol README](README.md#development)-ben van. Biztonsági hibát ne nyilvánosan jelents, hanem a repó **Security** fülén.
+Biztonsági hibát ne nyilvánosan jelents, hanem a repó **Security** fülén.
 
 Licenc: GPL v3 vagy újabb, garancia nélkül. Copyright (C) 2026 PixelDesigns. A teljes szöveg: [LICENSE](LICENSE).

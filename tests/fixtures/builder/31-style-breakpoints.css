@@ -1,5 +1,0 @@
-.b-block{display:flex;flex-direction:column;width:100%}
-.e-aaaa33{flex-direction:row}
-@media (max-width:991px){.e-aaaa33{flex-direction:column}.e-aaaa34{font-size:clamp(1.5rem, 4vw, 2rem)}}
-@media (max-width:767px){.e-aaaa33:hover{opacity:0.8}}
-@media (max-width:478px){.e-aaaa33{gap:0.5rem;padding-top:1rem}}
