@@ -74,8 +74,8 @@ final readonly class QueryRunner
                 $results[(string) $node['id']] = $this->one($settings['query'], $current, $entry);
             }
 
-            // Slides made of entries: all of them at once, there is nowhere to put page numbers.
-            if ($definition !== null && $definition->slides && ($settings['source'] ?? null) === 'query' && is_array($settings['query'] ?? null)) {
+            // Slides and charts made of entries: all of them at once, there is nowhere to put page numbers.
+            if ($definition !== null && ($definition->slides || $definition->feeds) && ($settings['source'] ?? null) === 'query' && is_array($settings['query'] ?? null)) {
                 $results[(string) $node['id']] = $this->one([...$settings['query'], 'paginate' => false], $current, $entry);
             }
         }

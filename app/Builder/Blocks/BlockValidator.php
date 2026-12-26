@@ -10,6 +10,7 @@ use App\Builder\Elements\Icons;
 use App\Builder\Models\StyleClass;
 use App\Builder\Rendering\Accessibility;
 use App\Builder\Rendering\Animation;
+use App\Builder\Rendering\ChartData;
 use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\Html;
 use App\Builder\Rendering\Logos;
@@ -243,6 +244,8 @@ final class BlockValidator
                 'link' => $this->link($value),
                 // The logos of certain pages (Logos), their files remembered like any other.
                 'logos' => $this->logos($value),
+                // The rows of a chart, with the pictures before them.
+                'points' => $this->points($value),
                 'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
                 // What fills in a part of a slide: a key of the data, or nothing.
                 'slot' => is_string($value) && ($value === SlideData::NONE || $value === 'image' || preg_match(DynamicData::KEY, $value) === 1) ? $value : null,
@@ -350,6 +353,14 @@ final class BlockValidator
         array_map($this->rememberMedia(...), Logos::mediaIds($value));
 
         return ($rules = Logos::clean($value)) === [] ? null : $rules;
+    }
+
+    /** @return list<array<string, string>>|null */
+    private function points(mixed $value): ?array
+    {
+        array_map($this->rememberMedia(...), ChartData::mediaIds($value));
+
+        return ChartData::store($value);
     }
 
     /** @return array{url: string, target: string}|null */
@@ -511,6 +522,10 @@ final class BlockValidator
                         fn (array $rule): array => in_array($rule['scrolled'], $existing, true) ? $rule : [...$rule, 'scrolled' => ''],
                         array_filter(Logos::clean($value), fn (array $rule): bool => in_array($rule['image'], $existing, true)),
                     ));
+                }
+
+                if ($setting['type'] === 'points' && is_array($value)) {
+                    $settings[$setting['key']] = array_map(fn (mixed $point): mixed => is_array($point) && isset($point['image']) && ! in_array($point['image'], $existing, true) ? array_diff_key($point, ['image' => true]) : $point, $value);
                 }
 
                 // A gallery bound to a field ({"dynamic": …}) holds no files of its own.

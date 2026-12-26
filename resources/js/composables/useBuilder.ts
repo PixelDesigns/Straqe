@@ -802,7 +802,8 @@ export function createBuilder(
                 // A gallery of a folder asks the server too, like a list.
                 if (
                     elementsByType[node.type]?.loop ||
-                    (elementsByType[node.type]?.slides &&
+                    ((elementsByType[node.type]?.slides ||
+                        elementsByType[node.type]?.feeds) &&
                         ['query', 'folder'].includes(
                             String(node.settings.source),
                         )) ||
@@ -821,8 +822,9 @@ export function createBuilder(
             found.map((node) => {
                 const { source, query, folder, order, limit } = node.settings;
 
-                // Of the slides only what is asked, not how they look.
-                return elementsByType[node.type]?.slides
+                // Of slides and charts only what is asked, not how they look.
+                return elementsByType[node.type]?.slides ||
+                    elementsByType[node.type]?.feeds
                     ? [node.id, source, query, folder, order, limit]
                     : [node.id, node.settings];
             }),

@@ -390,6 +390,18 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 - Mindkettő beágyazásként jut a builderbe (`Embeds`): a HTML-t a modul rajzolja, a sablon csak a keretet és az elrendezés jelölőit. Kikapcsolt modulnál az elemek nem kínálkoznak fel.
 - **Paritás:** a `88-events` és a `89-booking` minta.
 
+## 12s. Diagram (D-151)
+
+- **Elem:** `chart`, tíz fajtával (`kind`): `bars` (sáv, oszlop, tól–ig érték), `compare` (két adatsor), `mirror` (tükrözött, például korfa), `ring`, `radial`, `meter` (cellás mérő), `timeline` (ütemterv, mérföldkővel), `bullet` (cél és tény, zónákkal), `stacked` (részek egy egészből), `rating` (értékelések megoszlása). Külső könyvtár nincs: HTML és SVG, szkript nélkül is teljes.
+- **Adat:** `source`: `picked` (a `points` beállítás sorai), `query` (bejegyzések) vagy `rows` (ismétlődő mező). Az elem `feeds: true` kulcsa miatt fut a lekérdezése. A mezők közül a `ChartData::points()` / `chartData.ts` választ, a `label_from`, `value_from`, `to_from`, `color_from` felülírja.
+- **Számok:** a tárolt alak tizedespontos szöveg, legfeljebb három tizedessel. Az emberi alakot („1 250 Ft”, „12,5%”) a `ChartData::read()` / `readNumber()` olvassa a tartalom nyelve szerint. Az „1.250” magyarul és németül ezerkétszázötven, angolul 1,25: emiatt egy szám mező pontosan három tizedesre írt értéke (1.125) nem angol oldalon ezresnek számít.
+- **`points` beállítástípus:** `label`, `value`, `to`, `text`, `color`, `color2`, `ink`, `image`, legfeljebb 100 sor. A `BlockValidator` tisztítja, a képeit a `BlockTree` gyűjti, a szövegeit a keresés és csere is eléri, az ügyfél szerkesztheti. A panelje a `ChartPoints.vue`: táblázatból beillesztés és CSV a `chartTable.ts`-ben.
+- **Minták:** a `resources/builder/chart-samples.json` fajtánként ad mintát; fajtaváltáskor csak az érintetlen minta cserélődik (`swapSample`). Az `element.json` mintája a `bars` mintája (teszt figyeli).
+- **Megjelenés:** a szövegek és a vonalak a szöveg színéből (`currentColor`) számolódnak, ezért sötét háttéren nem kell külön beállítás. A sávok színei `--ch-1` … `--ch-8`; a készlet világos és sötét háttéren, színtévesztőknek is ellenőrzött. A mintázat (`patterns`) szín nélkül is elkülöníti a sorozatokat.
+- **Akadálymentesség:** a számok mindig ott vannak egy táblázatban (láthatóvá tehető: `table`), a rajz a felolvasónak listaként szól, a tengely rejtett. A buborék billentyűzettel is megnyílik, Esc bezárja.
+- **Szkript:** `resources/builder/scripts/chart.js`, csak ha az oldalon van diagram: belépő mozgás (`prefers-reduced-motion` mellett nincs), számláló, buborék igazítása, mentés PNG-be és SVG-be. Az SVG HTML-t tartalmaz (`foreignObject`): böngészőben nyílik meg, vektoros szerkesztőben nem.
+- **Új fajta:** egy érték a `kind` listában, egy ág a `ChartMarkup`-ban és a `chart.ts`-ben, rajz a `mockups.ts`-ben, minta a `chart-samples.json`-ban, feliratok a `builder.own.chart`-ban, és egy példa a `tests/fixtures/builder/90`–`92` mintákban.
+
 ## 13. Elfogadási feltételek (M4)
 
 - [ ] Egy több szekciós oldal (fejléc, hero, kártyarács, ajánlatkérő sáv, lábléc) kód nélkül felépíthető, töréspontonként eltérő elrendezéssel.

@@ -1,0 +1,709 @@
+{
+    "bars": {
+        "hu": {
+            "settings": {
+                "unit": "munkanap"
+            },
+            "points": [
+                {
+                    "label": "Landing oldal",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Céges weboldal",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Webshop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "unit": "working days"
+            },
+            "points": [
+                {
+                    "label": "Landing page",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Business website",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Web shop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "unit": "Arbeitstage"
+            },
+            "points": [
+                {
+                    "label": "Landingpage",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Firmenwebsite",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Onlineshop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ]
+        }
+    },
+    "compare": {
+        "hu": {
+            "settings": {
+                "series_a": "Tavaly",
+                "series_b": "Idén"
+            },
+            "points": [
+                {
+                    "label": "1. negyedév",
+                    "value": "120",
+                    "to": "160"
+                },
+                {
+                    "label": "2. negyedév",
+                    "value": "150",
+                    "to": "210"
+                },
+                {
+                    "label": "3. negyedév",
+                    "value": "140",
+                    "to": "240"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "series_a": "Last year",
+                "series_b": "This year"
+            },
+            "points": [
+                {
+                    "label": "Q1",
+                    "value": "120",
+                    "to": "160"
+                },
+                {
+                    "label": "Q2",
+                    "value": "150",
+                    "to": "210"
+                },
+                {
+                    "label": "Q3",
+                    "value": "140",
+                    "to": "240"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "series_a": "Letztes Jahr",
+                "series_b": "Dieses Jahr"
+            },
+            "points": [
+                {
+                    "label": "Q1",
+                    "value": "120",
+                    "to": "160"
+                },
+                {
+                    "label": "Q2",
+                    "value": "150",
+                    "to": "210"
+                },
+                {
+                    "label": "Q3",
+                    "value": "140",
+                    "to": "240"
+                }
+            ]
+        }
+    },
+    "mirror": {
+        "hu": {
+            "settings": {
+                "series_a": "Férfi",
+                "series_b": "Nő"
+            },
+            "points": [
+                {
+                    "label": "60+",
+                    "value": "18",
+                    "to": "24"
+                },
+                {
+                    "label": "40–59",
+                    "value": "31",
+                    "to": "33"
+                },
+                {
+                    "label": "20–39",
+                    "value": "36",
+                    "to": "34"
+                },
+                {
+                    "label": "0–19",
+                    "value": "22",
+                    "to": "20"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "series_a": "Men",
+                "series_b": "Women"
+            },
+            "points": [
+                {
+                    "label": "60+",
+                    "value": "18",
+                    "to": "24"
+                },
+                {
+                    "label": "40–59",
+                    "value": "31",
+                    "to": "33"
+                },
+                {
+                    "label": "20–39",
+                    "value": "36",
+                    "to": "34"
+                },
+                {
+                    "label": "0–19",
+                    "value": "22",
+                    "to": "20"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "series_a": "Männer",
+                "series_b": "Frauen"
+            },
+            "points": [
+                {
+                    "label": "60+",
+                    "value": "18",
+                    "to": "24"
+                },
+                {
+                    "label": "40–59",
+                    "value": "31",
+                    "to": "33"
+                },
+                {
+                    "label": "20–39",
+                    "value": "36",
+                    "to": "34"
+                },
+                {
+                    "label": "0–19",
+                    "value": "22",
+                    "to": "20"
+                }
+            ]
+        }
+    },
+    "ring": {
+        "hu": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Elégedett ügyfél",
+                    "value": "96"
+                },
+                {
+                    "label": "Határidőre kész",
+                    "value": "88"
+                },
+                {
+                    "label": "Visszatérő ügyfél",
+                    "value": "72"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Happy clients",
+                    "value": "96"
+                },
+                {
+                    "label": "On time",
+                    "value": "88"
+                },
+                {
+                    "label": "Returning clients",
+                    "value": "72"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Zufriedene Kunden",
+                    "value": "96"
+                },
+                {
+                    "label": "Pünktlich fertig",
+                    "value": "88"
+                },
+                {
+                    "label": "Stammkunden",
+                    "value": "72"
+                }
+            ]
+        }
+    },
+    "radial": {
+        "hu": {
+            "settings": {},
+            "points": [
+                {
+                    "label": "Előadás",
+                    "value": "335",
+                    "to": "400"
+                },
+                {
+                    "label": "Workshop",
+                    "value": "210",
+                    "to": "300"
+                },
+                {
+                    "label": "Konzultáció",
+                    "value": "90",
+                    "to": "200"
+                }
+            ]
+        },
+        "en": {
+            "settings": {},
+            "points": [
+                {
+                    "label": "Talks",
+                    "value": "335",
+                    "to": "400"
+                },
+                {
+                    "label": "Workshop",
+                    "value": "210",
+                    "to": "300"
+                },
+                {
+                    "label": "Consulting",
+                    "value": "90",
+                    "to": "200"
+                }
+            ]
+        },
+        "de": {
+            "settings": {},
+            "points": [
+                {
+                    "label": "Vorträge",
+                    "value": "335",
+                    "to": "400"
+                },
+                {
+                    "label": "Workshop",
+                    "value": "210",
+                    "to": "300"
+                },
+                {
+                    "label": "Beratung",
+                    "value": "90",
+                    "to": "200"
+                }
+            ]
+        }
+    },
+    "meter": {
+        "hu": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Tervezés",
+                    "value": "90"
+                },
+                {
+                    "label": "Fejlesztés",
+                    "value": "75"
+                },
+                {
+                    "label": "Marketing",
+                    "value": "60"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Design",
+                    "value": "90"
+                },
+                {
+                    "label": "Development",
+                    "value": "75"
+                },
+                {
+                    "label": "Marketing",
+                    "value": "60"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Design",
+                    "value": "90"
+                },
+                {
+                    "label": "Entwicklung",
+                    "value": "75"
+                },
+                {
+                    "label": "Marketing",
+                    "value": "60"
+                }
+            ]
+        }
+    },
+    "timeline": {
+        "hu": {
+            "settings": {
+                "unit": "hét"
+            },
+            "points": [
+                {
+                    "label": "Tervezés",
+                    "value": "0",
+                    "to": "3"
+                },
+                {
+                    "label": "Fejlesztés",
+                    "value": "3",
+                    "to": "8"
+                },
+                {
+                    "label": "Tesztelés",
+                    "value": "7",
+                    "to": "10"
+                },
+                {
+                    "label": "Indulás",
+                    "value": "10"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "unit": "weeks"
+            },
+            "points": [
+                {
+                    "label": "Planning",
+                    "value": "0",
+                    "to": "3"
+                },
+                {
+                    "label": "Development",
+                    "value": "3",
+                    "to": "8"
+                },
+                {
+                    "label": "Testing",
+                    "value": "7",
+                    "to": "10"
+                },
+                {
+                    "label": "Launch",
+                    "value": "10"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "unit": "Wochen"
+            },
+            "points": [
+                {
+                    "label": "Planung",
+                    "value": "0",
+                    "to": "3"
+                },
+                {
+                    "label": "Entwicklung",
+                    "value": "3",
+                    "to": "8"
+                },
+                {
+                    "label": "Tests",
+                    "value": "7",
+                    "to": "10"
+                },
+                {
+                    "label": "Start",
+                    "value": "10"
+                }
+            ]
+        }
+    },
+    "bullet": {
+        "hu": {
+            "settings": {
+                "bands": "50 75 100"
+            },
+            "points": [
+                {
+                    "label": "Bevétel",
+                    "value": "82",
+                    "to": "90"
+                },
+                {
+                    "label": "Új ügyfél",
+                    "value": "64",
+                    "to": "60"
+                },
+                {
+                    "label": "Elégedettség",
+                    "value": "91",
+                    "to": "85"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "bands": "50 75 100"
+            },
+            "points": [
+                {
+                    "label": "Revenue",
+                    "value": "82",
+                    "to": "90"
+                },
+                {
+                    "label": "New clients",
+                    "value": "64",
+                    "to": "60"
+                },
+                {
+                    "label": "Satisfaction",
+                    "value": "91",
+                    "to": "85"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "bands": "50 75 100"
+            },
+            "points": [
+                {
+                    "label": "Umsatz",
+                    "value": "82",
+                    "to": "90"
+                },
+                {
+                    "label": "Neukunden",
+                    "value": "64",
+                    "to": "60"
+                },
+                {
+                    "label": "Zufriedenheit",
+                    "value": "91",
+                    "to": "85"
+                }
+            ]
+        }
+    },
+    "stacked": {
+        "hu": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Organikus keresés",
+                    "value": "46"
+                },
+                {
+                    "label": "Hirdetés",
+                    "value": "27"
+                },
+                {
+                    "label": "Közösségi média",
+                    "value": "17"
+                },
+                {
+                    "label": "Közvetlen",
+                    "value": "10"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Organic search",
+                    "value": "46"
+                },
+                {
+                    "label": "Ads",
+                    "value": "27"
+                },
+                {
+                    "label": "Social media",
+                    "value": "17"
+                },
+                {
+                    "label": "Direct",
+                    "value": "10"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "suffix": "%"
+            },
+            "points": [
+                {
+                    "label": "Organische Suche",
+                    "value": "46"
+                },
+                {
+                    "label": "Anzeigen",
+                    "value": "27"
+                },
+                {
+                    "label": "Social Media",
+                    "value": "17"
+                },
+                {
+                    "label": "Direkt",
+                    "value": "10"
+                }
+            ]
+        }
+    },
+    "rating": {
+        "hu": {
+            "settings": {
+                "unit": "értékelés"
+            },
+            "points": [
+                {
+                    "label": "5",
+                    "value": "128"
+                },
+                {
+                    "label": "4",
+                    "value": "41"
+                },
+                {
+                    "label": "3",
+                    "value": "9"
+                },
+                {
+                    "label": "2",
+                    "value": "3"
+                },
+                {
+                    "label": "1",
+                    "value": "2"
+                }
+            ]
+        },
+        "en": {
+            "settings": {
+                "unit": "reviews"
+            },
+            "points": [
+                {
+                    "label": "5",
+                    "value": "128"
+                },
+                {
+                    "label": "4",
+                    "value": "41"
+                },
+                {
+                    "label": "3",
+                    "value": "9"
+                },
+                {
+                    "label": "2",
+                    "value": "3"
+                },
+                {
+                    "label": "1",
+                    "value": "2"
+                }
+            ]
+        },
+        "de": {
+            "settings": {
+                "unit": "Bewertungen"
+            },
+            "points": [
+                {
+                    "label": "5",
+                    "value": "128"
+                },
+                {
+                    "label": "4",
+                    "value": "41"
+                },
+                {
+                    "label": "3",
+                    "value": "9"
+                },
+                {
+                    "label": "2",
+                    "value": "3"
+                },
+                {
+                    "label": "1",
+                    "value": "2"
+                }
+            ]
+        }
+    }
+}

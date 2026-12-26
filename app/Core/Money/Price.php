@@ -25,6 +25,16 @@ final class Price
     /** Between thousands and before the decimals, where it is not a space and a comma. */
     private const array SEPARATORS = ['en' => [',', '.'], 'de' => ['.', ','], 'it' => ['.', ','], 'es' => ['.', ','], 'ro' => ['.', ','], 'hr' => ['.', ','], 'sr' => ['.', ','], 'sl' => ['.', ',']];
 
+    /**
+     * What stands between the thousands and before the decimals in a language.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function separators(string $locale): array
+    {
+        return self::SEPARATORS[$locale] ?? ["\u{a0}", ','];
+    }
+
     /** "7866.1417", with a point; null when it is not a price. */
     public static function parse(string $decimal): ?int
     {
@@ -68,7 +78,7 @@ final class Price
         $locale ??= app()->getLocale();
         $digits = self::CURRENCIES[$currency];
         $rounded = self::divide($amount, 10 ** (4 - $digits));
-        [$thousands, $point] = self::SEPARATORS[$locale] ?? ["\u{a0}", ','];
+        [$thousands, $point] = self::separators($locale);
         $text = number_format(intdiv($rounded, 10 ** $digits), 0, '', $thousands);
 
         if ($digits > 0) {

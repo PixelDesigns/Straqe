@@ -60,6 +60,7 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Logo element that can show another logo on certain pages, reading time and reading progress; background colour, picture, video or gradient in one place, with an overlay
 - Motion without a library: text arriving by line, word or letter, pictures opening from a shape, sections that grow, light up or recolour the page while scrolling, cards that follow the pointer, page transitions; all of it stands still for visitors who prefer less motion
 - Content slides in sixteen layouts (cards to page through, bento, mosaic, expanding panels, steps with a large picture, content tabs, logo wall …), from items typed by hand, entries, a repeater field or a folder of pictures
+- Charts in ten kinds (bars and columns, two series, population pyramid, rings, meters, timeline, target and actual, parts of a whole, ratings), from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers, and saved as a picture by the visitor if you allow it
 - Panels that follow the element: the style panel shows only the groups an element has, the most important first; layouts are picked from small drawings; the items of a list, an accordion, tabs and slides are edited in their parent's panel
 - Fonts of its own (Straqe Sans, Straqe Text): no upload and no outside service, cut into parts by script so a page loads only what it needs
 

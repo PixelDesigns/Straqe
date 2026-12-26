@@ -176,7 +176,9 @@ export type SettingDefinition = {
         | 'folder'
         | 'slot'
         /** The logos of certain pages (LogoRules). */
-        | 'logos';
+        | 'logos'
+        /** The rows of a chart (ChartPoints). */
+        | 'points';
     options?: string[];
     /** For "select": the panel shows the choices as small drawings (builder/mockups.ts), not as a list. */
     visual?: boolean;
@@ -247,6 +249,8 @@ export type ElementDefinition = {
     rows?: string;
     /** Its children are slides, typed by hand or made from data (the content slides element). */
     slides?: boolean;
+    /** What it shows may come from the entries of its query, without children (a chart). */
+    feeds?: boolean;
     label?: string | null;
     template: string;
     css: string;

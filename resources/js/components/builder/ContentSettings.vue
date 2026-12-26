@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import A11ySettings from './A11ySettings.vue';
+import ChartPoints from './ChartPoints.vue';
 import IconPicker from './IconPicker.vue';
 import ItemList from './ItemList.vue';
 import LogoRules from './LogoRules.vue';
@@ -7,6 +8,8 @@ import VisualOptions from './VisualOptions.vue';
 import QueryExtras from './QueryExtras.vue';
 import { Database, ImageOff, X } from '@lucide/vue';
 import { defineAsyncComponent, computed, ref, useId } from 'vue';
+import { CHART_SLOTS } from '@/builder/chartData';
+import { swapSample } from '@/builder/chartTable';
 import { elementsByType } from '@/builder/definitions';
 import { elementLabel, optionLabel, settingLabel } from '@/builder/labels';
 import { NONE, SLOTS } from '@/builder/slideData';
@@ -68,6 +71,7 @@ const CONTENT_TYPES = [
     'gallery',
     'link',
     'number',
+    'points',
 ];
 const locked = computed(
     () => !builder.asDeveloper && builder.isLocked(props.node.id),
@@ -146,18 +150,20 @@ const fromData = computed(
 function slotOptions(
     setting: SettingDefinition,
 ): { value: string; label: string }[] {
-    const kinds: string[] = SLOTS[(setting.fills ?? 'heading') as Slot];
+    const part = setting.fills ?? 'heading';
+    const chart = props.node.type === 'chart';
+    const kinds: string[] = chart ? CHART_SLOTS[part] : SLOTS[part as Slot];
+    // Filled in only when it is asked for: nothing fits these by itself.
+    const optional = (chart ? ['to', 'image'] : ['kicker']).includes(part);
 
     return [
         {
             value: '',
             label: t(
-                setting.fills === 'kicker'
-                    ? 'builder.slides.nothing'
-                    : 'builder.slides.auto',
+                optional ? 'builder.slides.nothing' : 'builder.slides.auto',
             ),
         },
-        ...(setting.fills === 'kicker'
+        ...(optional
             ? []
             : [{ value: NONE, label: t('builder.slides.nothing') }]),
         ...builder
@@ -180,6 +186,15 @@ function set(key: string, next: unknown): void {
     } else {
         props.node.settings[key] = next;
     }
+}
+
+/** A chart that still shows its sample gets the one of its new kind. */
+function choose(key: string, next: string): void {
+    if (props.node.type === 'chart' && key === 'kind') {
+        swapSample(props.node.settings, next, builder.locale);
+    }
+
+    set(key, next);
 }
 
 /** The files of a gallery, in their order. */
@@ -680,6 +695,12 @@ function visible(setting: SettingDefinition): boolean {
                         :model-value="value(setting.key)"
                         @update:model-value="set(setting.key, $event)"
                     />
+                    <ChartPoints
+                        v-else-if="setting.type === 'points'"
+                        :kind="text('kind') || 'bars'"
+                        :model-value="value(setting.key)"
+                        @update:model-value="set(setting.key, $event)"
+                    />
                     <VisualOptions
                         v-else-if="setting.type === 'select' && setting.visual"
                         :element="node.type"
@@ -692,7 +713,7 @@ function visible(setting: SettingDefinition): boolean {
                                 setting.default ?? setting.options?.[0] ?? '',
                             )
                         "
-                        @update:model-value="set(setting.key, $event)"
+                        @update:model-value="choose(setting.key, $event)"
                     />
                     <NativeSelect
                         v-else-if="setting.type === 'select'"
@@ -1133,7 +1154,10 @@ function visible(setting: SettingDefinition): boolean {
                             :query="query(setting.key)"
                             :fields="queryFields(setting.key)"
                             :base-id="`${baseId}-${setting.key}`"
-                            :pages="!elementsByType[node.type]?.slides"
+                            :pages="
+                                !elementsByType[node.type]?.slides &&
+                                !elementsByType[node.type]?.feeds
+                            "
                             @change="setQuery(setting.key, $event)"
                         />
                         <p class="text-xs text-muted-foreground">

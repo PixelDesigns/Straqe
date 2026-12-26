@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Blocks;
 
+use App\Builder\Rendering\ChartData;
 use App\Builder\Rendering\Logos;
 use App\Builder\Styles\StyleCompiler;
 
@@ -23,6 +24,12 @@ final class BlockTree
             foreach (is_array($node['settings'] ?? null) ? $node['settings'] : [] as $key => $value) {
                 if ($key === 'logos') {
                     array_push($ids, ...Logos::mediaIds($value));
+
+                    continue;
+                }
+
+                if ($key === 'points') {
+                    array_push($ids, ...ChartData::mediaIds($value));
 
                     continue;
                 }

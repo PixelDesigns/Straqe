@@ -41,6 +41,8 @@ final readonly class ElementDefinition
         public array $a11y = [],
         /** Its children are slides, typed by hand or made from data (SlideData). */
         public bool $slides = false,
+        /** What it shows may come from the entries of its query, without children (a chart). */
+        public bool $feeds = false,
     ) {}
 
     /**
@@ -92,6 +94,7 @@ final readonly class ElementDefinition
             is_string($json['rows'] ?? null) ? $json['rows'] : null,
             array_values(array_intersect(Accessibility::OPTIONS, is_array($json['a11y'] ?? null) ? $json['a11y'] : [])),
             ($json['slides'] ?? false) === true,
+            ($json['feeds'] ?? false) === true,
         );
     }
 

@@ -118,6 +118,10 @@
 {{-- Events (M16.1): resources/builder/scripts/events.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('events') !!}</script>
 @endif
+@if (str_contains($html, 'data-cms-chart'))
+{{-- Charts (D-151): resources/builder/scripts/chart.js. --}}
+<script>{!! \App\Builder\Elements\ElementScripts::inline('chart') !!}</script>
+@endif
 @if (str_contains($html, 'data-cms-slides'))
 {{-- Content slides (D-143): resources/builder/scripts/content-slides.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('content-slides') !!}</script>

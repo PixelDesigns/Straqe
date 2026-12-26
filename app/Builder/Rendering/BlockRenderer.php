@@ -77,7 +77,7 @@ final readonly class BlockRenderer
             'share_title' => $context->share['title'],
             'tag' => $tag,
             'attrs' => $this->attributes($node, $definition, $context),
-            's' => $this->settings($definition, $settings, $context),
+            's' => $this->settings($definition, $settings, $context, (string) $node['id']),
             // Of the content slides element a slide is in: what draws all of them alike.
             'slide' => $context->slide,
             'children' => match (true) {
@@ -243,7 +243,7 @@ final readonly class BlockRenderer
      * @param  array<string, mixed>  $settings
      * @return array<string, mixed>
      */
-    private function settings(ElementDefinition $definition, array $settings, RenderContext $context): array
+    private function settings(ElementDefinition $definition, array $settings, RenderContext $context, string $id): array
     {
         $prepared = [];
 
@@ -309,6 +309,21 @@ final readonly class BlockRenderer
 
         if ($definition->type === 'logo') {
             $prepared = [...$prepared, ...$this->logo($settings, $prepared, $context)];
+        }
+
+        // Its numbers and its words, drawn here (ChartMarkup): a template could not count.
+        if ($definition->type === 'chart') {
+            $texts = [];
+
+            foreach ($definition->settings as $setting) {
+                if ($setting['type'] === 'text') {
+                    $text = $settings[$setting['key']] ?? null;
+                    $text = is_string($text) ? self::tokens($text, $context) : self::dynamic($text, 'text', $context);
+                    $texts[$setting['key']] = is_string($text) ? $text : '';
+                }
+            }
+
+            $prepared['chart'] = ChartMarkup::draw($prepared, $texts, ChartData::points($id, $settings, $context), $context->locale, $context->media);
         }
 
         if ($definition->type === 'reading-time') {

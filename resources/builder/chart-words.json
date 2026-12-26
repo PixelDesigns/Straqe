@@ -1,0 +1,82 @@
+{
+    "item": {
+        "hu": "Tétel",
+        "en": "Item",
+        "de": "Position"
+    },
+    "value": {
+        "hu": "Érték",
+        "en": "Value",
+        "de": "Wert"
+    },
+    "start": {
+        "hu": "Kezdet",
+        "en": "Start",
+        "de": "Beginn"
+    },
+    "finish": {
+        "hu": "Vége",
+        "en": "Finish",
+        "de": "Ende"
+    },
+    "target": {
+        "hu": "Cél",
+        "en": "Target",
+        "de": "Ziel"
+    },
+    "goal": {
+        "hu": "Teljes",
+        "en": "Out of",
+        "de": "Von"
+    },
+    "progress": {
+        "hu": "Arány",
+        "en": "Progress",
+        "de": "Fortschritt"
+    },
+    "share": {
+        "hu": "Arány",
+        "en": "Share",
+        "de": "Anteil"
+    },
+    "rating": {
+        "hu": "Értékelés",
+        "en": "Rating",
+        "de": "Bewertung"
+    },
+    "count": {
+        "hu": "Darab",
+        "en": "Count",
+        "de": "Anzahl"
+    },
+    "series": {
+        "hu": "{n}. adatsor",
+        "en": "Series {n}",
+        "de": "Reihe {n}"
+    },
+    "average": {
+        "hu": "Átlag: {a} / {b}",
+        "en": "Average: {a} / {b}",
+        "de": "Durchschnitt: {a} / {b}"
+    },
+    "data": {
+        "hu": "A diagram adatai",
+        "en": "Chart data",
+        "de": "Daten des Diagramms"
+    },
+    "show": {
+        "hu": "Adatok táblázatban",
+        "en": "Data as a table",
+        "de": "Daten als Tabelle"
+    },
+    "png": {
+        "hu": "A diagram letöltése PNG-ben",
+        "en": "Download the chart as PNG",
+        "de": "Diagramm als PNG herunterladen"
+    },
+    "svg": {
+        "hu": "A diagram letöltése SVG-ben",
+        "en": "Download the chart as SVG",
+        "de": "Diagramm als SVG herunterladen"
+    }
+}

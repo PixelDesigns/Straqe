@@ -6,6 +6,8 @@ import { iconSvg } from './iconSet';
 import { elementsByType } from './definitions';
 import { gallerySetKey, rowsOf } from './sets';
 import { slideId, slideRows, slideSettings } from './slideData';
+import { drawChart } from './chart';
+import { chartPoints } from './chartData';
 import { renderTemplate } from './template';
 import {
     escapeHtml,
@@ -170,7 +172,7 @@ export function renderNode(
         share_title: context.share?.title ?? '',
         tag,
         attrs: attributes(node, definition, context),
-        s: prepareSettings(definition, settings, context),
+        s: prepareSettings(definition, settings, context, node.id),
         // Of the content slides element a slide is in: what draws all of them alike.
         slide: context.slide ?? { level: 'h3', layout: '' },
         children: definition.slides
@@ -366,6 +368,7 @@ function prepareSettings(
     definition: ElementDefinition,
     settings: Record<string, unknown>,
     context: RenderContext,
+    id: string,
 ): Record<string, unknown> {
     const prepared: Record<string, unknown> = {};
 
@@ -516,6 +519,30 @@ function prepareSettings(
 
     if (definition.type === 'logo') {
         Object.assign(prepared, logo(settings, prepared, context));
+    }
+
+    // Like BlockRenderer: its numbers and its words.
+    if (definition.type === 'chart') {
+        const texts: Record<string, string> = {};
+
+        for (const setting of definition.settings) {
+            if (setting.type === 'text') {
+                const raw = settings[setting.key];
+                const found =
+                    typeof raw === 'string'
+                        ? tokens(raw, context, false)
+                        : dynamic(raw, 'text', context);
+                texts[setting.key] = typeof found === 'string' ? found : '';
+            }
+        }
+
+        prepared.chart = drawChart(
+            prepared,
+            texts,
+            chartPoints(id, settings, context),
+            context.locale ?? '',
+            context.media,
+        );
     }
 
     if (definition.type === 'reading-time') {

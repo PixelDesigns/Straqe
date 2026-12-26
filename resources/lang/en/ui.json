@@ -780,7 +780,8 @@
             "booking-form": "Booking form",
             "booking-calendar": "Free days",
             "booking-hours": "Opening hours",
-            "booking-next": "Coming up"
+            "booking-next": "Coming up",
+            "chart": "Chart"
         },
         "defaults": {
             "heading": "Heading",
@@ -1824,6 +1825,172 @@
                 "source": {
                     "name": "What to show"
                 }
+            },
+            "chart": {
+                "kind": {
+                    "name": "Kind of chart",
+                    "bars": "Bars or columns",
+                    "compare": "Two series",
+                    "mirror": "Mirrored",
+                    "ring": "Rings",
+                    "radial": "Nested rings",
+                    "meter": "Meter in cells",
+                    "timeline": "Schedule",
+                    "bullet": "Target and actual",
+                    "stacked": "Parts of a whole",
+                    "rating": "Ratings"
+                },
+                "source": {
+                    "name": "Where the data comes from",
+                    "picked": "Rows typed here",
+                    "query": "Fields of entries",
+                    "rows": "Rows of a repeater field"
+                },
+                "query": {
+                    "name": "Which entries"
+                },
+                "rows": {
+                    "name": "Repeater field"
+                },
+                "label_from": {
+                    "name": "Name"
+                },
+                "value_from": {
+                    "name": "Value"
+                },
+                "to_from": {
+                    "name": "Second value (end, target)"
+                },
+                "image_from": {
+                    "name": "Picture (in the meter)"
+                },
+                "points": {
+                    "name": "Data"
+                },
+                "title": {
+                    "name": "Title of the chart"
+                },
+                "note": {
+                    "name": "Description under the title"
+                },
+                "caption": {
+                    "name": "Show the title and description (otherwise only for screen readers)"
+                },
+                "series_a": {
+                    "name": "Name of the first series"
+                },
+                "series_b": {
+                    "name": "Name of the second series"
+                },
+                "unit": {
+                    "name": "Unit"
+                },
+                "prefix": {
+                    "name": "Before the value"
+                },
+                "suffix": {
+                    "name": "After the value (e.g. %)"
+                },
+                "way": {
+                    "name": "Direction",
+                    "horizontal": "Horizontal bars",
+                    "vertical": "Vertical columns",
+                    "auto": "Columns, bars on phones"
+                },
+                "labels": {
+                    "name": "Place of the names",
+                    "auto": "Automatic",
+                    "inline": "Beside the bar",
+                    "stacked": "Above the bar",
+                    "inside": "Inside the bar"
+                },
+                "cells": {
+                    "name": "Number of cells"
+                },
+                "bands": {
+                    "name": "Ends of the bands, with spaces (e.g. 50 75 100)"
+                },
+                "scale_min": {
+                    "name": "Start of the scale"
+                },
+                "scale_max": {
+                    "name": "End of the scale, or the whole (100%)"
+                },
+                "step": {
+                    "name": "Step (automatic when empty)"
+                },
+                "axis": {
+                    "name": "Show the scale"
+                },
+                "unit_at": {
+                    "name": "Unit on the scale",
+                    "last": "At the last number",
+                    "all": "At every number",
+                    "none": "Nowhere"
+                },
+                "values": {
+                    "name": "Show the values"
+                },
+                "color_a": {
+                    "name": "Main colour"
+                },
+                "color_b": {
+                    "name": "Second colour (range, second series)"
+                },
+                "color_track": {
+                    "name": "Behind the bar"
+                },
+                "thickness": {
+                    "name": "Thickness in pixels (0 = automatic)"
+                },
+                "height": {
+                    "name": "Height or ring size in pixels (0 = automatic)"
+                },
+                "radius": {
+                    "name": "Rounding in pixels"
+                },
+                "patterns": {
+                    "name": "Patterns beside the colours (for colour blindness and print)"
+                },
+                "tips": {
+                    "name": "Tips under the mouse and from the keyboard"
+                },
+                "dim": {
+                    "name": "Bring out the row under the mouse"
+                },
+                "table": {
+                    "name": "Data table to open under the chart"
+                },
+                "save": {
+                    "name": "Download buttons (PNG, SVG)"
+                },
+                "animate": {
+                    "name": "Motion when it appears"
+                },
+                "effect": {
+                    "name": "Kind of motion",
+                    "grow": "Draws itself",
+                    "fade": "Fades in",
+                    "rise": "Rises"
+                },
+                "easing": {
+                    "name": "Easing",
+                    "smooth": "Smooth",
+                    "linear": "Even",
+                    "spring": "Springy"
+                },
+                "duration": {
+                    "name": "Length in milliseconds"
+                },
+                "stagger": {
+                    "name": "Delay between rows in milliseconds"
+                },
+                "count_up": {
+                    "name": "Numbers count up"
+                },
+                "replay": {
+                    "name": "Again every time it appears"
+                }
             }
         },
         "slides": {
@@ -1921,6 +2088,50 @@
             "down": "Move logo {number} down",
             "remove": "Remove logo {number}",
             "add": "Logo for other pages"
+        },
+        "chart": {
+            "value": {
+                "bars": "Value",
+                "ring": "Value",
+                "radial": "Value",
+                "meter": "Value",
+                "stacked": "Value",
+                "bullet": "Value",
+                "compare": "Series 1",
+                "mirror": "Series 1",
+                "timeline": "Start",
+                "rating": "Count"
+            },
+            "to": {
+                "bars": "Up to",
+                "compare": "Series 2",
+                "mirror": "Series 2",
+                "ring": "Out of",
+                "radial": "Out of",
+                "meter": "Out of",
+                "timeline": "Finish",
+                "bullet": "Target"
+            },
+            "label": "Name",
+            "cell": "Row {number}: {name}",
+            "more": "More settings of row {number}",
+            "more_title": "Text, colour, order",
+            "text": "Words instead of the number",
+            "text_placeholder": "E.g. 3–5 days",
+            "color": "Colour",
+            "color2": "Second colour",
+            "ink": "Colour of the text",
+            "color_off": "Default",
+            "image": "Picture before the row",
+            "up": "Move row {number} up",
+            "down": "Move row {number} down",
+            "copy": "Copy row {number}",
+            "remove": "Delete row {number}",
+            "add": "New row",
+            "file": "Read a CSV file",
+            "help": "You can paste from Excel or Google Sheets: copy the cells (name, value, second value) and paste them into one of the fields. A CSV file replaces every row.",
+            "pasted": "{count} rows are now in the chart.",
+            "no_rows": "No numbers were found in this file. The first column is the name, the second is the value."
         }
     },
     "modules": {

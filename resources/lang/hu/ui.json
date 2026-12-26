@@ -780,7 +780,8 @@
             "booking-form": "Foglalási űrlap",
             "booking-calendar": "Szabad napok",
             "booking-hours": "Nyitvatartás",
-            "booking-next": "Közelgő foglalások"
+            "booking-next": "Közelgő foglalások",
+            "chart": "Diagram"
         },
         "defaults": {
             "heading": "Címsor",
@@ -1824,6 +1825,172 @@
                 "source": {
                     "name": "Mit mutasson"
                 }
+            },
+            "chart": {
+                "kind": {
+                    "name": "Diagram fajtája",
+                    "bars": "Sávok vagy oszlopok",
+                    "compare": "Két adatsor",
+                    "mirror": "Tükrözött (korfa)",
+                    "ring": "Gyűrűk",
+                    "radial": "Egymásba zárt gyűrűk",
+                    "meter": "Cellás mérő",
+                    "timeline": "Ütemterv",
+                    "bullet": "Cél és tény",
+                    "stacked": "Részek egy egészből",
+                    "rating": "Értékelések"
+                },
+                "source": {
+                    "name": "Honnan jönnek az adatok",
+                    "picked": "Itt megadott sorok",
+                    "query": "Bejegyzések mezői",
+                    "rows": "Ismétlődő mező sorai"
+                },
+                "query": {
+                    "name": "Mely bejegyzések"
+                },
+                "rows": {
+                    "name": "Ismétlődő mező"
+                },
+                "label_from": {
+                    "name": "Név"
+                },
+                "value_from": {
+                    "name": "Érték"
+                },
+                "to_from": {
+                    "name": "Második érték (vége, cél)"
+                },
+                "image_from": {
+                    "name": "Kép (cellás mérőnél)"
+                },
+                "points": {
+                    "name": "Adatok"
+                },
+                "title": {
+                    "name": "Diagram címe"
+                },
+                "note": {
+                    "name": "Leírás a cím alatt"
+                },
+                "caption": {
+                    "name": "A cím és a leírás látszik (különben csak a felolvasóknak szól)"
+                },
+                "series_a": {
+                    "name": "Első adatsor neve"
+                },
+                "series_b": {
+                    "name": "Második adatsor neve"
+                },
+                "unit": {
+                    "name": "Mértékegység"
+                },
+                "prefix": {
+                    "name": "Az érték elé"
+                },
+                "suffix": {
+                    "name": "Az érték után (pl. %)"
+                },
+                "way": {
+                    "name": "Irány",
+                    "horizontal": "Vízszintes sávok",
+                    "vertical": "Függőleges oszlopok",
+                    "auto": "Oszlop, telefonon sáv"
+                },
+                "labels": {
+                    "name": "Nevek helye",
+                    "auto": "Automatikus",
+                    "inline": "A sáv mellett",
+                    "stacked": "A sáv fölött",
+                    "inside": "A sávban"
+                },
+                "cells": {
+                    "name": "Cellák száma"
+                },
+                "bands": {
+                    "name": "Sávhatárok, szóközzel (pl. 50 75 100)"
+                },
+                "scale_min": {
+                    "name": "Skála kezdete"
+                },
+                "scale_max": {
+                    "name": "Skála vége, illetve a teljes (100%)"
+                },
+                "step": {
+                    "name": "Lépésköz (üresen automatikus)"
+                },
+                "axis": {
+                    "name": "Skála látszik"
+                },
+                "unit_at": {
+                    "name": "Mértékegység a skálán",
+                    "last": "Az utolsó számnál",
+                    "all": "Minden számnál",
+                    "none": "Sehol"
+                },
+                "values": {
+                    "name": "Értékek látszanak"
+                },
+                "color_a": {
+                    "name": "Fő szín"
+                },
+                "color_b": {
+                    "name": "Második szín (tartomány, második adatsor)"
+                },
+                "color_track": {
+                    "name": "A sáv háttere"
+                },
+                "thickness": {
+                    "name": "Vastagság képpontban (0 = automatikus)"
+                },
+                "height": {
+                    "name": "Magasság vagy gyűrűméret képpontban (0 = automatikus)"
+                },
+                "radius": {
+                    "name": "Lekerekítés képpontban"
+                },
+                "patterns": {
+                    "name": "Minták a színek mellett (színtévesztőknek, nyomtatáshoz)"
+                },
+                "tips": {
+                    "name": "Buborék az egér alatt és billentyűzettel"
+                },
+                "dim": {
+                    "name": "Az egér alatti sor kiemelése"
+                },
+                "table": {
+                    "name": "Lenyitható adattábla a diagram alatt"
+                },
+                "save": {
+                    "name": "Letöltés gombok (PNG, SVG)"
+                },
+                "animate": {
+                    "name": "Mozgás megjelenéskor"
+                },
+                "effect": {
+                    "name": "Mozgás fajtája",
+                    "grow": "Kirajzolódik",
+                    "fade": "Előtűnik",
+                    "rise": "Alulról érkezik"
+                },
+                "easing": {
+                    "name": "Lendület",
+                    "smooth": "Lágy",
+                    "linear": "Egyenletes",
+                    "spring": "Rugózó"
+                },
+                "duration": {
+                    "name": "Hossza ezredmásodpercben"
+                },
+                "stagger": {
+                    "name": "Sorok közti késés ezredmásodpercben"
+                },
+                "count_up": {
+                    "name": "Felpörgő számok"
+                },
+                "replay": {
+                    "name": "Minden megjelenéskor újra"
+                }
             }
         },
         "slides": {
@@ -1921,6 +2088,50 @@
             "down": "{number}. logó lejjebb",
             "remove": "{number}. logó törlése",
             "add": "Logó más oldalakra"
+        },
+        "chart": {
+            "value": {
+                "bars": "Érték",
+                "ring": "Érték",
+                "radial": "Érték",
+                "meter": "Érték",
+                "stacked": "Érték",
+                "bullet": "Érték",
+                "compare": "1. sor",
+                "mirror": "1. sor",
+                "timeline": "Kezdet",
+                "rating": "Darab"
+            },
+            "to": {
+                "bars": "Eddig",
+                "compare": "2. sor",
+                "mirror": "2. sor",
+                "ring": "Teljes",
+                "radial": "Teljes",
+                "meter": "Teljes",
+                "timeline": "Vége",
+                "bullet": "Cél"
+            },
+            "label": "Név",
+            "cell": "{number}. sor: {name}",
+            "more": "{number}. sor további beállításai",
+            "more_title": "Szöveg, szín, sorrend",
+            "text": "Felirat a szám helyett",
+            "text_placeholder": "Pl. 3–5 nap",
+            "color": "Szín",
+            "color2": "Második szín",
+            "ink": "Szöveg színe",
+            "color_off": "Alapszín",
+            "image": "Kép a sor elé",
+            "up": "{number}. sor feljebb",
+            "down": "{number}. sor lejjebb",
+            "copy": "{number}. sor másolása",
+            "remove": "{number}. sor törlése",
+            "add": "Új sor",
+            "file": "CSV-fájl beolvasása",
+            "help": "Excelből vagy Google Táblázatból is beilleszthetsz: másold ki a cellákat (név, érték, második érték), és illeszd be az egyik mezőbe. A CSV-fájl az összes sort lecseréli.",
+            "pasted": "{count} sor került a diagramba.",
+            "no_rows": "Ebben a fájlban nem találtam számokat. Az első oszlop a név, a második az érték."
         }
     },
     "modules": {

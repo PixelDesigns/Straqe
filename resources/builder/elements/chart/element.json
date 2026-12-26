@@ -1,0 +1,623 @@
+{
+    "type": "chart",
+    "group": "other",
+    "icon": "chart",
+    "styles": "widget",
+    "feeds": true,
+    "nestable": false,
+    "tags": [
+        "figure",
+        "div"
+    ],
+    "defaultTag": "figure",
+    "initial": {
+        "points": {
+            "hu": [
+                {
+                    "label": "Landing oldal",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Céges weboldal",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Webshop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ],
+            "en": [
+                {
+                    "label": "Landing page",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Business website",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Web shop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ],
+            "de": [
+                {
+                    "label": "Landingpage",
+                    "value": "3",
+                    "to": "5"
+                },
+                {
+                    "label": "Firmenwebsite",
+                    "value": "10",
+                    "to": "15"
+                },
+                {
+                    "label": "Onlineshop",
+                    "value": "20",
+                    "to": "30"
+                }
+            ]
+        },
+        "unit": {
+            "hu": "munkanap",
+            "en": "working days",
+            "de": "Arbeitstage"
+        }
+    },
+    "settings": [
+        {
+            "key": "kind",
+            "type": "select",
+            "options": [
+                "bars",
+                "compare",
+                "mirror",
+                "ring",
+                "radial",
+                "meter",
+                "timeline",
+                "bullet",
+                "stacked",
+                "rating"
+            ],
+            "default": "bars",
+            "visual": true
+        },
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "query",
+                "rows"
+            ],
+            "default": "picked"
+        },
+        {
+            "key": "query",
+            "type": "query",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            }
+        },
+        {
+            "key": "rows",
+            "type": "rows",
+            "when": {
+                "key": "source",
+                "is": [
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "label_from",
+            "type": "slot",
+            "fills": "label",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "value_from",
+            "type": "slot",
+            "fills": "value",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "to_from",
+            "type": "slot",
+            "fills": "to",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "image_from",
+            "type": "slot",
+            "fills": "image",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "points",
+            "type": "points",
+            "when": {
+                "key": "source",
+                "is": [
+                    "picked"
+                ]
+            }
+        },
+        {
+            "key": "title",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "note",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "caption",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": "title"
+        },
+        {
+            "key": "series_a",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "compare",
+                    "mirror"
+                ]
+            }
+        },
+        {
+            "key": "series_b",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "compare",
+                    "mirror"
+                ]
+            }
+        },
+        {
+            "key": "unit",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "prefix",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror",
+                    "ring",
+                    "radial",
+                    "meter",
+                    "timeline",
+                    "bullet",
+                    "stacked"
+                ]
+            }
+        },
+        {
+            "key": "suffix",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror",
+                    "ring",
+                    "radial",
+                    "meter",
+                    "timeline",
+                    "bullet",
+                    "stacked"
+                ]
+            }
+        },
+        {
+            "key": "way",
+            "type": "select",
+            "options": [
+                "horizontal",
+                "vertical",
+                "auto"
+            ],
+            "default": "horizontal",
+            "visual": true,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars"
+                ]
+            }
+        },
+        {
+            "key": "labels",
+            "type": "select",
+            "options": [
+                "auto",
+                "inline",
+                "stacked",
+                "inside"
+            ],
+            "default": "auto",
+            "visual": true,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "cells",
+            "type": "number",
+            "min": 4,
+            "max": 60,
+            "default": 20,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "meter"
+                ]
+            }
+        },
+        {
+            "key": "bands",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "scale_min",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "scale_max",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet",
+                    "mirror",
+                    "ring",
+                    "radial",
+                    "meter"
+                ]
+            }
+        },
+        {
+            "key": "step",
+            "type": "text",
+            "default": "",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "axis",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "unit_at",
+            "type": "select",
+            "options": [
+                "last",
+                "all",
+                "none"
+            ],
+            "default": "last",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "timeline",
+                    "bullet"
+                ]
+            }
+        },
+        {
+            "key": "values",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "color_a",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror",
+                    "ring",
+                    "meter",
+                    "timeline",
+                    "bullet",
+                    "rating"
+                ]
+            }
+        },
+        {
+            "key": "color_b",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror"
+                ]
+            }
+        },
+        {
+            "key": "color_track",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "ring",
+                    "radial",
+                    "meter",
+                    "timeline",
+                    "rating"
+                ]
+            }
+        },
+        {
+            "key": "thickness",
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror",
+                    "meter",
+                    "timeline",
+                    "bullet",
+                    "stacked",
+                    "rating"
+                ]
+            }
+        },
+        {
+            "key": "height",
+            "type": "number",
+            "min": 0,
+            "max": 1200,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "ring",
+                    "radial"
+                ]
+            }
+        },
+        {
+            "key": "radius",
+            "type": "number",
+            "min": 0,
+            "max": 60,
+            "default": 4,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "bars",
+                    "compare",
+                    "mirror",
+                    "meter",
+                    "timeline",
+                    "bullet",
+                    "stacked",
+                    "rating"
+                ]
+            }
+        },
+        {
+            "key": "patterns",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "kind",
+                "is": [
+                    "stacked",
+                    "compare",
+                    "mirror"
+                ]
+            }
+        },
+        {
+            "key": "tips",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "dim",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "table",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "save",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "animate",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "effect",
+            "type": "select",
+            "options": [
+                "grow",
+                "fade",
+                "rise"
+            ],
+            "default": "grow",
+            "when": "animate"
+        },
+        {
+            "key": "easing",
+            "type": "select",
+            "options": [
+                "smooth",
+                "linear",
+                "spring"
+            ],
+            "default": "smooth",
+            "when": "animate"
+        },
+        {
+            "key": "duration",
+            "type": "number",
+            "min": 200,
+            "max": 3500,
+            "default": 1100,
+            "client": false,
+            "when": "animate"
+        },
+        {
+            "key": "stagger",
+            "type": "number",
+            "min": 0,
+            "max": 2000,
+            "default": 140,
+            "client": false,
+            "when": "animate"
+        },
+        {
+            "key": "count_up",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": "animate"
+        },
+        {
+            "key": "replay",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": "animate"
+        }
+    ]
+}

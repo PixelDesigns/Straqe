@@ -10,12 +10,13 @@ use Closure;
 
 /**
  * The words of the builder content for search and replace (M13.2): the
- * text, long text, rich text, list and link settings of every element. A
+ * text, long text, rich text, list and link settings of every element, and
+ * the names in a chart. A
  * value bound to the entry's data is not a text and stays as it is.
  */
 final readonly class BlockText
 {
-    private const array TYPES = ['text', 'textarea', 'richtext', 'list', 'link'];
+    private const array TYPES = ['text', 'textarea', 'richtext', 'list', 'link', 'points'];
 
     public function __construct(private ElementRegistry $elements) {}
 
@@ -52,12 +53,14 @@ final readonly class BlockText
 
                 $where = ['part' => 'blocks', 'element' => (string) $node['type'], 'setting' => $key];
 
-                if (is_string($value) && $type !== 'link' && $type !== 'list') {
+                if (is_string($value) && ! in_array($type, ['link', 'list', 'points'], true)) {
                     $node['settings'][$key] = $visit($where, $value, $type === 'richtext');
                 } elseif ($type === 'list' && is_array($value)) {
                     $node['settings'][$key] = array_map(fn (mixed $item): mixed => is_string($item) ? $visit($where, $item, false) : $item, $value);
                 } elseif ($type === 'link' && is_array($value) && is_string($value['url'] ?? null)) {
                     $node['settings'][$key]['url'] = $visit($where, $value['url'], false);
+                } elseif ($type === 'points' && is_array($value)) {
+                    $node['settings'][$key] = array_map(fn (mixed $point): mixed => is_array($point) ? $this->point($point, $where, $visit) : $point, $value);
                 }
             }
 
@@ -69,5 +72,24 @@ final readonly class BlockText
         }
 
         return array_values($nodes);
+    }
+
+    /**
+     * The words of one row of a chart; its numbers are not words.
+     *
+     * @param  array<mixed>  $point
+     * @param  array<string, string>  $where
+     * @param  Closure(array<string, string>, string, bool): string  $visit
+     * @return array<mixed>
+     */
+    private function point(array $point, array $where, Closure $visit): array
+    {
+        foreach (['label', 'text'] as $part) {
+            if (is_string($point[$part] ?? null)) {
+                $point[$part] = $visit($where, $point[$part], false);
+            }
+        }
+
+        return $point;
     }
 }

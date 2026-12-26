@@ -56,6 +56,7 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Logó elem, amely bizonyos oldalakon más logót mutat, olvasási idő és olvasási folyamatjelző; a háttér színe, képe, videója vagy színátmenete egy helyen, átfedéssel
 - Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, formából kinyíló kép, görgetésre táguló, kivilágosodó vagy az oldalt átszínező szekció, az egeret követő kártya, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
 - Tartalomdiák tizenhat elrendezésben (lapozható kártyák, bento, mozaik, kinyíló panelek, lépések nagy képpel, tartalomfülek, logófal …), kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
+- Diagramok tíz fajtában (sáv és oszlop, két adatsor, korfa, gyűrűk, mérők, ütemterv, cél és tény, részek egy egészből, értékelések), kézzel felvett vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal, és ha engeded, a látogató képként is elmentheti
 - A panelek az elemhez igazodnak: a Stílus panel csak az elemhez tartozó csoportokat mutatja, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók; a lista, a harmonika, a fülek és a diák tételei a szülő paneljén szerkeszthetők
 - Saját betűtípusok a rendszerben (Straqe Sans, Straqe Text): feltöltés és külső szolgáltató nélkül, nyelvi részekre bontva, hogy egy oldal csak azt töltse le, amire szüksége van
 
