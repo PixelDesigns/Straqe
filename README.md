@@ -1,37 +1,100 @@
+<div align="center">
+
+<img src="docs/images/banner-en.webp" alt="Straqe: website, shop and booking in one system. The visual builder with a page of a sample ceramics shop." width="100%">
+
+<br><br>
+
+[![Latest release](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=5025FF)](../../releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-131218?style=flat-square)](LICENSE)
+![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-131218?style=flat-square)
+![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-131218?style=flat-square)
+
+**[Download](../../releases/latest)** · [Install](#install) · [Features](#features) · [Magyar](README.hu.md)
+
+</div>
+
 # Straqe
 
-**English** · [Magyar](README.hu.md)
+A content management system with a visual page builder, a web shop and booking, made for ordinary shared hosting. You upload one zip, open your domain and follow the wizard. The server needs no SSH, Composer or Node.js.
 
-A content management system for ordinary shared hosting (cPanel), with a visual page builder and a built-in web shop. It installs from the browser like WordPress: no SSH, Composer or Node.js on the server.
-
+> [!NOTE]
 > **Early version.** It is tested automatically and has been installed locally on Apache, but it has not run on a live site yet. Try it on an empty domain first, and keep backups.
 
-> **Language.** The admin interface and the installer speak English and Hungarian; every user picks their own. The public pages have Hungarian, English and German texts. The guides in `docs/` are in Hungarian.
+## Why Straqe
 
-## Install
+<table>
+<tr>
+<td width="33%" valign="top"><b>Everything in one system</b><br><br>Builder, forms, shop, booking, events, popups, SEO and backups come built in. There are no plugins to collect and keep up to date.</td>
+<td width="33%" valign="top"><b>Runs on ordinary hosting</b><br><br>PHP, MariaDB and a cron job are enough. Installing, updating and restoring all happen in the browser.</td>
+<td width="33%" valign="top"><b>Fast pages</b><br><br>Finished pages are served from files, with pictures in the right size and format.</td>
+</tr>
+<tr>
+<td valign="top"><b>Private by default</b><br><br>Tracking codes wait for consent, and video players load only on a click. Fonts come from your own server.</td>
+<td valign="top"><b>Safe updates</b><br><br>Packages are signed and every file is checked. When a step fails, the previous version comes back.</td>
+<td valign="top"><b>Only what you need</b><br><br>Features are modules. Switch on the shop or the booking when the site needs it, and leave the rest off.</td>
+</tr>
+</table>
 
-Take the package from the **Releases** page. The folders above show the same system, unpacked: `system/` is the program, `site/` is the place of your own files, `assets/` is what the admin interface needs.
+<img src="docs/images/site.webp" alt="A page made with the builder, on a desktop and on a phone" width="100%">
 
-1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip`.
-2. Create an empty database and a database user at your host.
-3. Upload the zip to the empty web root (`public_html`) and unpack it with the file manager of your host.
-4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the program and your settings out of the web root.
-5. Follow the wizard: database, site, your own account. It asks for a code: the wizard shows which file it is in (`site/install-code.txt` in the new `straqe` folder beside your web root; use the file manager of your host).
-6. Set the cron job that the System status page shows.
+## A look inside
 
-The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION.md) (Hungarian).
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="The builder with a chart selected and its kinds as small drawings"><br><b>Visual builder.</b> Pick a layout from drawings, style it on the right, see it at once.</td>
+<td width="50%" valign="top"><img src="docs/images/shop.webp" alt="A product page with sizes and colour swatches"><br><b>Web shop.</b> Variants, stock, coupons, online payment, pickup points and invoicing.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/booking.webp" alt="The booking page with a calendar"><br><b>Booking.</b> Appointments, classes and rentals, with free times counted from your opening hours.</td>
+<td valign="top"><img src="docs/images/design-dark.webp" alt="The design page of the admin in the dark theme"><br><b>Design system.</b> Colors, fonts and fluid sizes in one place. The admin has a light and a dark theme.</td>
+</tr>
+</table>
 
-### Requirements
-
-- PHP 8.4 or newer, MariaDB 10.11 or newer
-- Apache or LiteSpeed with `.htaccess`
-- a cron job (every minute, or every 5 minutes)
+The pictures show an invented shop.
 
 ## Features
 
-Blog, builder, forms, languages, comments, popups, projects, services, shop and API are modules: what a site does not need can be switched off, and the dashboard offers what is off.
+Open a topic to see the details.
 
-### Content
+<details>
+<summary><b>Visual builder</b> · over 60 elements, design system, motion, templates</summary>
+<br>
+
+**On the canvas**
+
+- Drag and drop, separate settings per screen size, hover, focus and after-scrolling styles
+- Several elements at once: move, copy, style or wrap them; copy a style from one element to another
+- Panels that follow the element: only the groups it has, the most important first; layouts picked from small drawings
+- Client mode: the client edits texts and pictures, and cannot break the layout
+
+**Elements**
+
+- Section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, form, query loop and more
+- Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
+- Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
+- Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards, timeline, counters, countdown, logo wall, a map that loads only on a click
+- Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
+
+**Design system**
+
+- Colors, fluid spacing and type scales, element styles, global classes, all offered by the pickers of the builder
+- Fonts uploaded to your own server, or the two that come with it (Straqe Sans, Straqe Text)
+- Frosted glass, filters, blend modes, clip shapes, picture, video and gradient backgrounds without writing CSS
+- Motion without a library: text by line, word or letter, scroll-linked sections, cards that follow the pointer, page transitions; it stands still for visitors who prefer less motion
+
+**Templates and data**
+
+- Reusable components and sections; templates for headers, footers, content types and shop pages
+- Data of an entry inside any text ("From {fields.price}"), lists filtered and ordered by fields, conditions by language, date or field
+- Mega menu, slide-in mobile menu, a header that changes on scrolling
+- Popups with rules of their own: where, when, how often, on which device and between which dates
+- Accessibility settings where they have an effect: names, descriptions, roles, decoration
+
+</details>
+
+<details>
+<summary><b>Content</b> · pages, blog, own content types, media library</summary>
+<br>
 
 - Pages and blog, and your own content types and categories, defined in JSON files without programming ([guide](docs/CONTENT-TYPES.md), Hungarian)
 - Field types: text, rich text, number, date, link, color, choice, media, relation, group, repeating rows and more
@@ -39,41 +102,11 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Duplicating, bulk actions, search and replace across the whole site with a preview
 - Media library with folders, image sizes, WebP and AVIF, protected folders, and "where is it used"
 
-### Visual builder
+</details>
 
-- Over 30 elements: section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, popup, form, query loop, share buttons and more
-- Drag and drop on the canvas, separate settings per screen size, hover styles, scroll animations
-- Select several elements at once: move, copy, style or wrap them together; copy a style from one element to another
-- Frosted glass, filters, blend modes and clip shapes without writing CSS
-- Design system: colors, fonts uploaded to your own server, fluid spacing and type scales, element styles, global classes
-- Reusable components and sections, templates for headers, footers, content types and shop pages
-- Gallery with a lightbox, icons on buttons, captions, overlays and video backgrounds; data of an entry inside any text ("From {fields.price}")
-- More elements: testimonials in seven layouts (moving rows and columns, bento, portraits …), ratings, pricing cards, timeline, counter, progress bar, countdown, marquee / logo wall, a map that loads only on a click, table of contents, previous / next entry, author box
-- Galleries from picked pictures or a folder of the media library (grid, masonry, rows of equal height, bento, showcase, a row to turn); videos from YouTube, Vimeo and TikTok, in place or in a popup; before-and-after pictures; lists with icons and links; icons from the set or your own SVG
-- Accessibility settings on the elements where they have an effect: a name for screen readers, the element that names or describes it, a role, decoration
-- Lists of entries anywhere: related or hand-picked ones, filtered and ordered by fields, with page numbers or a "Load more" button; breadcrumbs; the rows of a repeater field in a template
-- Privacy by default: consent for every measuring code, a list of cookies and processors for the notice, retention limits, encrypted backups
-- Popups with rules of their own: where, when (delay, scroll, exit intent, any link), how often, on which device and between which dates
-- Mega menu, slide-in mobile menu, a header that changes on scrolling; slider with fade, endless turning, thumbnails and video; staggered, line-by-line and scroll-linked animations
-- Conditions: show an element by language, date or the value of a field
-- Client mode: the client edits texts and pictures, and cannot break the layout
-- Logo element that can show another logo on certain pages, reading time and reading progress; background colour, picture, video or gradient in one place, with an overlay
-- Motion without a library: text arriving by line, word or letter, pictures opening from a shape, sections that grow, light up or recolour the page while scrolling, cards that follow the pointer, page transitions; all of it stands still for visitors who prefer less motion
-- Content slides in sixteen layouts (cards to page through, bento, mosaic, expanding panels, steps with a large picture, content tabs, logo wall …), from items typed by hand, entries, a repeater field or a folder of pictures
-- Charts in ten kinds (bars and columns, two series, population pyramid, rings, meters, timeline, target and actual, parts of a whole, ratings), from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers, and saved as a picture by the visitor if you allow it
-- Panels that follow the element: the style panel shows only the groups an element has, the most important first; layouts are picked from small drawings; the items of a list, an accordion, tabs and slides are edited in their parent's panel
-- Fonts of its own (Straqe Sans, Straqe Text): no upload and no outside service, cut into parts by script so a page loads only what it needs
-
-### Menus, forms, e-mail
-
-- Menus by drag and drop, with a mobile menu that works without JavaScript
-- Forms with conditional fields, several steps, calculated fields and file upload
-- Submissions in the admin, CSV export, notification and confirmation e-mails
-- Payment inside a form: a fixed amount or a calculated one, with Barion, SimplePay or Stripe
-- Spam protection built in; Turnstile, hCaptcha or reCAPTCHA can be added
-- Newsletter sign-up: Mailchimp, MailerLite, Brevo, Sender
-
-### Shop
+<details>
+<summary><b>Web shop</b> · products, VAT, payment, shipping, invoicing</summary>
+<br>
 
 - Products with variants (as a list, buttons or colour swatches), stock, downloadable products, services, and texts or files given by the customer
 - Sale prices with a schedule and the lowest price of the previous 30 days, coupons (not for items on sale, if you wish), abandoned cart e-mail
@@ -83,22 +116,40 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Shipping: own methods, Foxpost, GLS and Packeta pickup points, weight limits, parcel data export, links to follow the parcel
 - Guest checkout or customer accounts, online withdrawal form, product import from CSV (WooCommerce too)
 
-### Events
+</details>
 
-- Events with speakers, categories and a program with parallel tracks; processes described in steps
-- Recurring events, with single dates that can be cancelled
-- Lists, a month calendar, what is on now; calendar files to download or subscribe to
-- The program read from and written to a CSV file
-
-### Booking
+<details>
+<summary><b>Booking and events</b> · appointments, classes, rentals, programs, calendars</summary>
+<br>
 
 - Appointments, rentals by the day, group classes, queue numbers and requests for a quote
 - Opening hours, days off, staff and locations; free times are counted from all of them
 - Customers move or cancel their booking on a page of their own; waiting list for full days
 - Full payment, a deposit, or none; confirmations and reminders by e-mail
 - A secret calendar address for Google Calendar or a phone
+- Events with speakers, categories and a program with parallel tracks; processes described in steps
+- Recurring events, with single dates that can be cancelled
+- Lists, a month calendar, what is on now; calendar files to download or subscribe to
+- The program read from and written to a CSV file
 
-### Languages, search engines, marketing
+</details>
+
+<details>
+<summary><b>Menus, forms and e-mail</b> · conditional and multi-step forms, payment, newsletters</summary>
+<br>
+
+- Menus by drag and drop, with a mobile menu that works without JavaScript
+- Forms with conditional fields, several steps, calculated fields and file upload
+- Submissions in the admin, CSV export, notification and confirmation e-mails
+- Payment inside a form: a fixed amount or a calculated one, with Barion, SimplePay or Stripe
+- Spam protection built in; Turnstile, hCaptcha or reCAPTCHA can be added
+- Newsletter sign-up: Mailchimp, MailerLite, Brevo, Sender
+
+</details>
+
+<details>
+<summary><b>Languages, SEO and marketing</b> · translations, structured data, redirects, lead sources</summary>
+<br>
 
 - Admin interface in English and Hungarian, chosen per user
 - Several languages with their own addresses, linked translations and hreflang
@@ -107,18 +158,24 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - Google Analytics 4, Tag Manager and Meta Pixel, with purchases and sent forms after consent; visitor statistics on the dashboard
 - Lead sources: which campaign or site a form submission or an order came from
 
-### Privacy
+</details>
+
+<details>
+<summary><b>Privacy and speed</b> · consent, personal data, retention, page cache</summary>
+<br>
 
 - Cookie banner with Google Consent Mode v2: tracking codes wait for consent
 - YouTube and Vimeo players load only after a click
 - Finding, exporting and deleting the data of a person
-
-### Speed
-
+- A list of cookies and processors for the privacy notice, retention limits, encrypted backups
 - Finished pages are served from files, compressed, with the cache emptied when something changes
 - Pictures in the right size and format, lazy loading, preloaded fonts, prefetched links
 
-### Security and operation
+</details>
+
+<details>
+<summary><b>Security and operation</b> · two-factor login, roles, backups, signed updates, API</summary>
+<br>
 
 - Two-factor login, login limits, alerts about new devices and administrator accounts, activity log
 - Roles with detailed permissions, and a check that explains why somebody cannot see something
@@ -127,11 +184,54 @@ Blog, builder, forms, languages, comments, popups, projects, services, shop and 
 - System status, background jobs, and a speed test per page
 - Read-only JSON API with keys
 
-### Not there yet
+</details>
 
-- Importing a whole WordPress site (only products can be imported)
+### Works with
 
-Payments in a form or for a booking make no invoice, only the shop does. The payment, invoicing and parcel services need your own contracts and keys, and not all of them have been tried with a live account. Have an accountant check the VAT settings before you sell.
+| Area              | Services                                                   |
+| ----------------- | ---------------------------------------------------------- |
+| **Payment**       | Barion, SimplePay, Stripe, bank transfer, cash on delivery |
+| **Invoicing**     | Számlázz.hu, Billingo                                      |
+| **Pickup points** | Foxpost, GLS, Packeta                                      |
+| **Newsletter**    | Mailchimp, MailerLite, Brevo, Sender                       |
+| **Measuring**     | Google Analytics 4, Tag Manager, Meta Pixel                |
+| **Backups**       | S3-compatible storage, FTP, SFTP, Google Drive, Dropbox    |
+
+These services need your own contracts and keys, and not all of them have been tried with a live account.
+
+### Languages
+
+The admin and the installer speak English and Hungarian; every user picks their own. The built-in texts of the public pages exist in English, Hungarian and German. The guides in `docs/` are in Hungarian.
+
+## Install
+
+**You need:** PHP 8.4 or newer, MariaDB 10.11 or newer, Apache or LiteSpeed with `.htaccess`, and a cron job (every minute, or every 5 minutes).
+
+1. Download `straqe-x.y.z.zip` from **[Releases](../../releases/latest)**.
+2. Create an empty database and a database user at your host.
+3. Upload the zip to the empty web root (`public_html`) and unpack it with the file manager of your host.
+4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the program and your settings out of the web root.
+5. Follow the wizard: database, site, your own account. It asks for a code and shows which file it is in (`site/install-code.txt` in the new `straqe` folder beside your web root).
+6. Set the cron job that the System status page shows.
+
+The full guide, updates included: [docs/INSTALLATION.md](docs/INSTALLATION.md) (Hungarian).
+
+### What is in this repository
+
+The same system as in the zip, unpacked.
+
+| Folder    | What it holds                                                                 |
+| --------- | ----------------------------------------------------------------------------- |
+| `system/` | the program, replaced as a whole by an update                                 |
+| `site/`   | your own files: settings, backups, content types                              |
+| `assets/` | what the admin interface needs                                                |
+| `docs/`   | installation, and [your own content types](docs/CONTENT-TYPES.md) (Hungarian) |
+
+## Good to know
+
+- A whole WordPress site cannot be imported yet, only products.
+- Only the shop makes invoices. Payments in a form or for a booking do not.
+- Have an accountant check the VAT settings before you sell.
 
 ## Security
 

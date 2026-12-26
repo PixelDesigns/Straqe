@@ -1,33 +1,100 @@
+<div align="center">
+
+<img src="docs/images/banner-hu.webp" alt="Straqe: weboldal, webshop és foglalás egy rendszerben. A vizuális oldalépítő egy kitalált kerámiabolt oldalával." width="100%">
+
+<br><br>
+
+[![Legújabb kiadás](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=5025FF)](../../releases/latest)
+[![Licenc: GPL v3](https://img.shields.io/badge/licenc-GPL%20v3-131218?style=flat-square)](LICENSE)
+![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-131218?style=flat-square)
+![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-131218?style=flat-square)
+
+**[Letöltés](../../releases/latest)** · [Telepítés](#telepítés) · [Funkciók](#funkciók) · [English](README.md)
+
+</div>
+
 # Straqe
 
-[English](README.md) · **Magyar**
+Tartalomkezelő rendszer vizuális oldalépítővel, webshoppal és foglalással, hagyományos tárhelyre. Feltöltesz egy zipet, megnyitod a domained, és végigmész a varázslón. A szerveren nem kell SSH, Composer vagy Node.js.
 
-Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépítővel és beépített webshoppal. Böngészőből telepíthető, mint a WordPress: a szerveren nem kell SSH, Composer vagy Node.js.
-
+> [!NOTE]
 > **Korai változat.** Automatikus tesztek ellenőrzik, és helyi Apache-szerveren már telepítettük, de éles weboldalon még nem futott. Először üres domainen próbáld ki, és készíts mentéseket.
 
-> **Nyelv.** Az admin felület és a telepítő magyarul és angolul is tud; mindenki a sajátját választja. A nyilvános oldal szövegei magyarul, angolul és németül vannak meg.
+## Miért a Straqe
 
-## Telepítés
+<table>
+<tr>
+<td width="33%" valign="top"><b>Minden egy rendszerben</b><br><br>Az oldalépítő, az űrlapok, a webshop, a foglalás, az események, a felugró ablakok, a SEO és a mentés is beépített. Nem kell hozzá bővítményeket gyűjteni és frissítgetni.</td>
+<td width="33%" valign="top"><b>Hagyományos tárhelyen fut</b><br><br>PHP, MariaDB és egy cron-feladat elég hozzá. A telepítés, a frissítés és a visszaállítás is böngészőből megy.</td>
+<td width="33%" valign="top"><b>Gyors oldalak</b><br><br>A kész oldalak fájlból jönnek, a képek a megfelelő méretben és formátumban.</td>
+</tr>
+<tr>
+<td valign="top"><b>Alapból adatkímélő</b><br><br>A mérőkódok megvárják a hozzájárulást, a videólejátszó csak kattintásra töltődik be. A betűtípusok a saját szerveredről jönnek.</td>
+<td valign="top"><b>Biztonságos frissítés</b><br><br>A csomagok aláírtak, és a rendszer minden fájlt ellenőriz. Ha egy lépés elakad, visszaáll az előző verzió.</td>
+<td valign="top"><b>Csak az, ami kell</b><br><br>A funkciók modulok. A webshopot vagy a foglalást akkor kapcsolod be, amikor az oldalnak szüksége van rá.</td>
+</tr>
+</table>
 
-A csomagot a **Releases** oldalról töltsd le. A fenti mappák ugyanezt a rendszert mutatják kicsomagolva: a `system/` a program, a `site/` a saját fájljaid helye, az `assets/` az admin felület fájljai.
+<img src="docs/images/site.webp" alt="Az oldalépítővel készült oldal asztali gépen és telefonon" width="100%">
 
-1. Nyisd meg a **[Releases](../../releases)** oldalt, és töltsd le a `straqe-x.y.z.zip` fájlt.
-2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
-3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
-4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd a programot és a beállításaidat a nyilvános mappán kívülre költözteti.
-5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot: a varázsló kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`; a tárhely fájlkezelőjével nyisd meg).
-6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
+## Így néz ki
 
-A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="Az oldalépítő egy kijelölt diagrammal, a diagramfajták kis rajzaival"><br><b>Vizuális oldalépítő.</b> Rajzból választasz elrendezést, jobb oldalt formázod, és azonnal látod.</td>
+<td width="50%" valign="top"><img src="docs/images/shop.webp" alt="Termékoldal méretekkel és színmintákkal"><br><b>Webshop.</b> Változatok, készlet, kuponok, online fizetés, csomagpontok és számlázás.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/booking.webp" alt="A foglalási oldal naptárral"><br><b>Foglalás.</b> Időpontok, csoportos órák és kölcsönzés; a szabad időket a nyitvatartásból számolja.</td>
+<td valign="top"><img src="docs/images/design-dark.webp" alt="Az admin Design oldala sötét témában"><br><b>Design rendszer.</b> Színek, betűtípusok és folyékony méretek egy helyen. Az admin világos és sötét témát is tud.</td>
+</tr>
+</table>
 
-**Ami kell hozzá:** PHP 8.4 vagy újabb, MariaDB 10.11 vagy újabb, Apache vagy LiteSpeed `.htaccess`-szel, és cron (percenként vagy 5 percenként).
+A képeken egy kitalált bolt látható.
 
 ## Funkciók
 
-A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró ablakok, a referenciák, a szolgáltatások, a webshop és az API külön modul: amire egy oldalnak nincs szüksége, az kikapcsolható, és a kezdőlap felkínálja, ami ki van kapcsolva.
+Kattints egy témára a részletekért.
 
-### Tartalom
+<details>
+<summary><b>Vizuális oldalépítő</b> · több mint 60 elem, design rendszer, mozgások, sablonok</summary>
+<br>
+
+**A vásznon**
+
+- Húzás, külön beállítás képernyőméretenként, stílus egér alatt, fókuszban és görgetés után
+- Több elem egyszerre: együtt mozgathatók, másolhatók, formázhatók, becsomagolhatók; egy elem stílusa átmásolható a többire
+- Az elemhez igazodó panelek: csak a hozzá tartozó csoportok, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók
+- Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
+
+**Elemek**
+
+- Szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, űrlap, bejegyzéslista és mások
+- Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
+- Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
+- Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya, idővonal, számlálók, visszaszámláló, logófal, kattintásra betöltődő térkép
+- Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
+
+**Design rendszer**
+
+- Színek, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok; a builder mindenhol felkínálja őket
+- Saját szerverre feltöltött betűtípusok, vagy a két beépített (Straqe Sans, Straqe Text)
+- Üveghatás, szűrők, keverési módok, kivágás, valamint kép, videó és színátmenet a háttérben, CSS írása nélkül
+- Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, görgetéshez kötött szekciók, az egeret követő kártyák, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
+
+**Sablonok és adatok**
+
+- Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
+- A bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”), mező szerint szűrt és rendezett listák, feltételek nyelv, dátum vagy mező szerint
+- Megamenü, beúszó mobilmenü, görgetésre változó fejléc
+- Felugró ablakok saját szabályokkal: hol, mikor, milyen gyakran, melyik eszközön és mettől meddig
+- Akadálymentességi beállítások, ahol van hatásuk: felirat, leírás, szerep, díszítés
+
+</details>
+
+<details>
+<summary><b>Tartalom</b> · oldalak, blog, saját tartalomtípusok, médiatár</summary>
+<br>
 
 - Oldalak és blog, valamint saját tartalomtípusok és kategóriák, JSON-fájlban megadva, programozás nélkül
 - Mezőtípusok: szöveg, formázott szöveg, szám, dátum, hivatkozás, szín, választó, média, kapcsolat, csoport, ismétlődő sorok és mások
@@ -35,41 +102,11 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
 - Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal és „hol használják” nézettel
 
-### Vizuális oldalépítő
+</details>
 
-- Több mint 30 elem: szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, felugró ablak, űrlap, lekérdezés-ciklus, megosztás és mások
-- Húzás a vásznon, külön beállítás képernyőméretenként, hover-stílusok, görgetésre induló animációk
-- Több elem kijelölése egyszerre: együtt mozgathatók, másolhatók, formázhatók, becsomagolhatók; egy elem stílusa átmásolható a többire
-- Üveghatás, szűrők, keverési módok és kivágás CSS írása nélkül
-- Design rendszer: színek, saját szerverre feltöltött betűtípusok, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok
-- Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
-- Galéria képnagyítóval, ikon a gombon, képaláírás, átfedés és videó a háttérben; a bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”)
-- További elemek: vélemények hét elrendezésben (futó sorok és oszlopok, bento, arcképek …), értékelés, árazó kártya, idővonal, számláló, folyamatjelző, visszaszámláló, futószalag / logófal, kattintásra betöltődő térkép, tartalomjegyzék, előző / következő bejegyzés, szerző doboza
-- Galéria kiválasztott képekből vagy a médiatár egy mappájából (rács, mozaik, egyenlő magas sorok, bento, kirakat, lapozható sor); videó YouTube-ról, Vimeóról és TikTokról, helyben vagy felugró ablakban; előtte–utána kép; lista ikonokkal és hivatkozásokkal; ikon a készletből vagy saját SVG-ből
-- Akadálymentességi beállítások az elemeken, ahol van hatásuk: felirat felolvasóknak, névadó és leíró elem, szerep, díszítés
-- Bejegyzéslista bárhol: kapcsolódó vagy kézzel válogatott bejegyzések, szűrés és rendezés mező szerint, oldalszámokkal vagy „Több betöltése” gombbal; morzsamenü; ismétlődő mező sorai a sablonban
-- Adatvédelem alapból: minden mérőkód hozzájáruláshoz kötött, sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
-- Felugró ablakok saját szabályokkal: hol, mikor (késleltetve, görgetésre, kilépési szándékra, bármely hivatkozásról), milyen gyakran, melyik eszközön és mettől meddig
-- Megamenü, beúszó mobilmenü, görgetésre változó fejléc; diavetítő áttűnéssel, végtelenített lapozással, bélyegképekkel és videóval; egymás utáni, soronkénti és görgetéshez kötött animációk
-- Feltételek: egy elem nyelv, dátum vagy egy mező értéke szerint jelenik meg
-- Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
-- Logó elem, amely bizonyos oldalakon más logót mutat, olvasási idő és olvasási folyamatjelző; a háttér színe, képe, videója vagy színátmenete egy helyen, átfedéssel
-- Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, formából kinyíló kép, görgetésre táguló, kivilágosodó vagy az oldalt átszínező szekció, az egeret követő kártya, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
-- Tartalomdiák tizenhat elrendezésben (lapozható kártyák, bento, mozaik, kinyíló panelek, lépések nagy képpel, tartalomfülek, logófal …), kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
-- Diagramok tíz fajtában (sáv és oszlop, két adatsor, korfa, gyűrűk, mérők, ütemterv, cél és tény, részek egy egészből, értékelések), kézzel felvett vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal, és ha engeded, a látogató képként is elmentheti
-- A panelek az elemhez igazodnak: a Stílus panel csak az elemhez tartozó csoportokat mutatja, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók; a lista, a harmonika, a fülek és a diák tételei a szülő paneljén szerkeszthetők
-- Saját betűtípusok a rendszerben (Straqe Sans, Straqe Text): feltöltés és külső szolgáltató nélkül, nyelvi részekre bontva, hogy egy oldal csak azt töltse le, amire szüksége van
-
-### Menük, űrlapok, e-mail
-
-- Menük húzással, JavaScript nélkül is működő mobilmenüvel
-- Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
-- Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
-- Fizetés az űrlapban: fix vagy számított összeg, Barionnal, SimplePayjel vagy Stripe-pal
-- Beépített spamvédelem; mellé Turnstile, hCaptcha vagy reCAPTCHA is választható
-- Hírlevél-feliratkozás: Mailchimp, MailerLite, Brevo, Sender
-
-### Webshop
+<details>
+<summary><b>Webshop</b> · termékek, ÁFA, fizetés, szállítás, számlázás</summary>
+<br>
 
 - Termékek változatokkal (lista, gombok vagy színminta) és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
 - Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok (akár az akciós termékek kizárásával), elhagyott kosár levél
@@ -79,22 +116,40 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Szállítás: saját módok, Foxpost-, GLS- és Packeta-csomagpont, súlyhatár, csomagadatok exportja, csomagkövető link
 - Vásárlás vendégként vagy vevői fiókkal, online elállás, termékimport CSV-ből (WooCommerce-ből is)
 
-### Események
+</details>
 
-- Események előadókkal, kategóriákkal és párhuzamos szekciós programmal; folyamatok lépésekben
-- Ismétlődő események, egyenként lemondható alkalmakkal
-- Lista, havi naptár, „most zajlik”; letölthető és követhető naptárfájl
-- A program CSV-fájlból beolvasható és abba menthető
-
-### Foglalás
+<details>
+<summary><b>Foglalás és események</b> · időpontok, csoportos órák, kölcsönzés, programok, naptárak</summary>
+<br>
 
 - Időpont, napokra szóló kölcsönzés, csoportos óra, sorszám és ajánlatkérés
 - Nyitvatartás, szabadnapok, munkatársak és helyszínek; a szabad időpontokat a rendszer ezekből számolja
 - A vevő a saját oldalán áthelyezheti vagy lemondhatja a foglalását; betelt napnál várólista
 - Teljes ár, előleg vagy fizetés nélkül; visszaigazoló és emlékeztető levelek
 - Titkos naptárcím a Google Naptárhoz vagy a telefonhoz
+- Események előadókkal, kategóriákkal és párhuzamos szekciós programmal; folyamatok lépésekben
+- Ismétlődő események, egyenként lemondható alkalmakkal
+- Lista, havi naptár, „most zajlik”; letölthető és követhető naptárfájl
+- A program CSV-fájlból beolvasható és abba menthető
 
-### Nyelvek, kereső, marketing
+</details>
+
+<details>
+<summary><b>Menük, űrlapok, e-mail</b> · feltételes és többlépéses űrlapok, fizetés, hírlevél</summary>
+<br>
+
+- Menük húzással, JavaScript nélkül is működő mobilmenüvel
+- Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
+- Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
+- Fizetés az űrlapban: fix vagy számított összeg, Barionnal, SimplePayjel vagy Stripe-pal
+- Beépített spamvédelem; mellé Turnstile, hCaptcha vagy reCAPTCHA is választható
+- Hírlevél-feliratkozás: Mailchimp, MailerLite, Brevo, Sender
+
+</details>
+
+<details>
+<summary><b>Nyelvek, SEO, marketing</b> · fordítások, strukturált adatok, átirányítások, lead-források</summary>
+<br>
 
 - Magyar és angol admin felület, felhasználónként választható
 - Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
@@ -103,18 +158,24 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Google Analytics 4, Tag Manager és Meta Pixel, hozzájárulás után a vásárlásokkal és a beküldött űrlapokkal; látogatottság az admin kezdőlapján
 - Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés
 
-### Adatvédelem
+</details>
+
+<details>
+<summary><b>Adatvédelem és sebesség</b> · hozzájárulás, személyes adatok, megőrzési idők, gyorsítótár</summary>
+<br>
 
 - Sütisáv Google Consent Mode v2-vel: a mérőkódok megvárják a hozzájárulást
 - A YouTube- és Vimeo-lejátszó csak kattintásra töltődik be
 - Egy személy adatainak keresése, kiadása és törlése
-
-### Sebesség
-
+- Sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
 - A kész oldalak fájlból, tömörítve jönnek; változáskor a gyorsítótár magától ürül
 - Megfelelő méretű és formátumú képek, késleltetett betöltés, előre betöltött betűk és linkek
 
-### Biztonság és üzemeltetés
+</details>
+
+<details>
+<summary><b>Biztonság és üzemeltetés</b> · kétlépcsős belépés, szerepkörök, mentés, aláírt frissítés, API</summary>
+<br>
 
 - Kétlépcsős belépés, belépési korlát, értesítés új eszközről és adminisztrátori fiókról, tevékenységnapló
 - Szerepkörök részletes jogokkal, és egy ellenőrző, amely megmondja, valaki miért nem lát valamit
@@ -123,11 +184,54 @@ A blog, az oldalépítő, az űrlapok, a nyelvek, a hozzászólások, a felugró
 - Rendszerállapot, háttérfeladatok és oldalankénti sebességmérés
 - Csak olvasható JSON API kulcsokkal
 
-### Ami még nincs
+</details>
 
-- Teljes WordPress-oldal importja (csak termékeket lehet áthozni)
+### Ezekkel működik együtt
 
-Számla csak a webshop rendeléseiről készül, az űrlapon és a foglalásnál fizetett összegről nem. A fizetéshez, a számlázáshoz és a csomagpontokhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal. Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
+| Terület          | Szolgáltatók                                             |
+| ---------------- | -------------------------------------------------------- |
+| **Fizetés**      | Barion, SimplePay, Stripe, átutalás, utánvét             |
+| **Számlázás**    | Számlázz.hu, Billingo                                    |
+| **Csomagpontok** | Foxpost, GLS, Packeta                                    |
+| **Hírlevél**     | Mailchimp, MailerLite, Brevo, Sender                     |
+| **Mérés**        | Google Analytics 4, Tag Manager, Meta Pixel              |
+| **Mentés**       | S3-kompatibilis tároló, FTP, SFTP, Google Drive, Dropbox |
+
+A szolgáltatókhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal.
+
+### Nyelvek
+
+Az admin felület és a telepítő magyarul és angolul is tud, mindenki a sajátját választja. A nyilvános oldal beépített szövegei magyarul, angolul és németül vannak meg.
+
+## Telepítés
+
+**Ami kell hozzá:** PHP 8.4 vagy újabb, MariaDB 10.11 vagy újabb, Apache vagy LiteSpeed `.htaccess`-szel, és cron (percenként vagy 5 percenként).
+
+1. Töltsd le a `straqe-x.y.z.zip` fájlt a **[Releases](../../releases/latest)** oldalról.
+2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
+3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
+4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd a programot és a beállításaidat a nyilvános mappán kívülre költözteti.
+5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, és kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`).
+6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
+
+A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+### Mi van ebben a tárolóban
+
+Ugyanaz a rendszer, mint a zipben, kicsomagolva.
+
+| Mappa     | Mi van benne                                                |
+| --------- | ----------------------------------------------------------- |
+| `system/` | a program, frissítéskor egyben cserélődik                   |
+| `site/`   | a saját fájljaid: beállítások, mentések, tartalomtípusok    |
+| `assets/` | az admin felület fájljai                                    |
+| `docs/`   | telepítés és [saját tartalomtípusok](docs/CONTENT-TYPES.md) |
+
+## Jó tudni
+
+- Teljes WordPress-oldal még nem importálható, csak termékek.
+- Számla csak a webshop rendeléseiről készül, az űrlapon és a foglalásnál fizetett összegről nem.
+- Az ÁFA-beállításokat az értékesítés előtt nézesd meg a könyvelőddel.
 
 ## Biztonság, licenc
 
