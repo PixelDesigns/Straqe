@@ -102,7 +102,7 @@ final readonly class EntryPaths
     private function isTaken(Entry $entry, string $path): bool
     {
         // The language codes too: "/en" is the start of the English pages (D-090).
-        $reserved = [config()->string('cms.admin_path'), 'api', 'build', 'cms-update-runner', 'index', 'install', 'media', 'public', 'storage', 'up', ...array_keys(Locales::NATIVE), ...$this->modules->paths()];
+        $reserved = [config()->string('cms.admin_path'), 'api', 'assets', 'cache', 'cms-update-runner', 'index', 'install', 'media', 'public', 'site', 'storage', 'system', 'up', ...array_keys(Locales::NATIVE), ...$this->modules->paths()];
 
         return in_array(ltrim($path, '/'), $reserved, true)
             || Entry::query()

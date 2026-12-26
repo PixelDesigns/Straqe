@@ -5,9 +5,12 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
+    build: { assetsDir: '' },
     plugins: lazyPlugins(() => [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
+            // Everything the web gets from the program is in public/assets.
+            buildDirectory: 'assets/admin',
             refresh: true,
         }),
         // No Node.js on the server, so nothing is rendered there (spec 3.3).

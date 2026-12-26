@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Install;
 
+use App\Core\System\Layout;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -46,10 +47,10 @@ final readonly class InstallCode
         File::delete($this->file);
     }
 
-    /** Relative to the application folder, as seen in the file manager. */
+    /** As seen in the file manager. */
     public function displayPath(): string
     {
-        return ltrim(str_replace(base_path(), '', $this->file), '/');
+        return Layout::shown($this->file);
     }
 
     private function normalize(string $code): string

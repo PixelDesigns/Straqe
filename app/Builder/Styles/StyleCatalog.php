@@ -16,7 +16,7 @@ final class StyleCatalog
     public function __construct(private readonly string $file) {}
 
     /**
-     * The fonts that come with the system (public/fonts, resources/builder/fonts.json):
+     * The fonts that come with the system (public/assets/fonts, resources/builder/fonts.json):
      * a design uses one by its key, without uploading anything.
      *
      * @return array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}>

@@ -11,6 +11,7 @@ use App\Core\Http\Middleware\HandleInertiaRequests;
 use App\Core\Http\Middleware\PrepareInstallation;
 use App\Core\Http\Middleware\RedirectToInstaller;
 use App\Core\Http\Middleware\SetAdminLanguage;
+use App\Core\System\Layout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
@@ -73,3 +74,15 @@ return Application::configure(basePath: dirname(__DIR__))
             ? Limit::none()
             : Limit::perMinute(10)->by($error::class.'|'.$error->getFile().'|'.$error->getLine()));
     })->create();
+
+// An installed site has its settings and its files outside the program (D-152).
+$site = Layout::siteOf(dirname(__DIR__));
+
+if ($site !== null) {
+    $app->useEnvironmentPath($site);
+    $app->useStoragePath($site.'/storage');
+    // For cron jobs in layout "B"; public/index.php and CMS_PUBLIC_PATH say better.
+    $app->usePublicPath(Layout::webRoot(dirname(__DIR__)));
+}
+
+return $app;

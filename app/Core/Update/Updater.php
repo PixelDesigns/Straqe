@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Install\Installation;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
+use App\Core\System\Layout;
 use App\Core\Update\Standalone\DatabaseDump;
 use App\Core\Update\Standalone\FileSwap;
 use App\Core\Update\Standalone\UpdateRunner;
@@ -36,10 +37,10 @@ final readonly class Updater
         return is_file(self::hook());
     }
 
-    /** A development copy would lose its Git history and uncommitted work. */
+    /** Only an installed site: a development copy would lose its uncommitted work. */
     public function isAvailable(): bool
     {
-        return ! is_dir(base_path('.git')) && ! config()->boolean('app.debug');
+        return Layout::siteOf(base_path()) !== null && ! config()->boolean('app.debug');
     }
 
     /** @return int size of the package so far */
@@ -202,7 +203,7 @@ final readonly class Updater
     private function ensureReplaceable(): void
     {
         $staging = $this->path('staging');
-        $targets = [base_path(), public_path()];
+        $targets = [Layout::root(), public_path()];
 
         foreach ($targets as $folder) {
             $probe = $folder.'/.cms-update-probe';
@@ -218,10 +219,8 @@ final readonly class Updater
             rmdir($probe);
         }
 
-        foreach (File::directories($staging) as $new) {
-            $live = base_path(basename($new));
-
-            if (! in_array(basename($new), ['public', 'storage'], true) && is_dir($live) && ! is_writable($live)) {
+        foreach ([base_path(), public_path('assets')] as $live) {
+            if (is_dir($live) && ! is_writable($live)) {
                 throw UpdateException::because('not_replaceable', ['folder' => $live]);
             }
         }

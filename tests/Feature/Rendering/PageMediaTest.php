@@ -60,8 +60,8 @@ test('the fonts of the text and of the main heading are known from the head', fu
         ->toBe(['/media/inter-400.woff2', '/media/sans-800.woff2']);
 
     // A font cut by script: only its Latin part, whatever the weight is.
-    $system = $face('Straqe Sans', '/fonts/sans-cyrillic.woff2', '100 900', ';unicode-range:U+0301,U+0400-052F')."\n".$face('Straqe Sans', '/fonts/sans-latin.woff2', '100 900', ';unicode-range:U+0000-00FF,U+0131');
+    $system = $face('Straqe Sans', '/assets/fonts/sans-cyrillic.woff2', '100 900', ';unicode-range:U+0301,U+0400-052F')."\n".$face('Straqe Sans', '/assets/fonts/sans-latin.woff2', '100 900', ';unicode-range:U+0000-00FF,U+0131');
 
-    expect($files($face('Inter', '/media/inter-400.woff2', '400')."\n".$system."\n".$rules))->toBe(['/media/inter-400.woff2', '/fonts/sans-latin.woff2'])
+    expect($files($face('Inter', '/media/inter-400.woff2', '400')."\n".$system."\n".$rules))->toBe(['/media/inter-400.woff2', '/assets/fonts/sans-latin.woff2'])
         ->and($files($rules))->toBe([]);
 });

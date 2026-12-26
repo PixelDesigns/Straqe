@@ -102,10 +102,10 @@ final class ServerRequirements
 
     private function writable(): Check
     {
-        $blocked = array_values(array_filter(
-            ['storage', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'],
-            fn (string $path): bool => ! is_writable(base_path($path)),
-        ));
+        $blocked = array_values(array_map(Layout::shown(...), array_filter(
+            [storage_path(), storage_path('framework/views'), storage_path('logs'), app()->bootstrapPath('cache')],
+            fn (string $path): bool => ! is_writable($path),
+        )));
 
         return new Check(
             'writable',

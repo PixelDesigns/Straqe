@@ -187,18 +187,18 @@ test('a design can use the fonts that come with the system, without any file', f
     // Its family is its own, and it has no files; an unknown one is an ordinary font without files.
     expect($design['fonts'][0])->toMatchArray(['family' => 'Straqe Sans', 'builtin' => 'straqe-sans', 'files' => []])
         ->and($design['fonts'][1])->not->toHaveKey('builtin')
-        ->and($css)->toContain('@font-face{font-family:"Straqe Sans";src:url("/fonts/straqe-sans-0301-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF')
+        ->and($css)->toContain('@font-face{font-family:"Straqe Sans";src:url("/assets/fonts/straqe-sans-0301-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF')
         ->toContain('--font-sans:"Straqe Sans", sans-serif')
         ->not->toContain('inter.woff2');
 
     // Every file the catalogue names is there, with the licence beside them.
     foreach (app(StyleCatalog::class)->fonts() as $font) {
         foreach ($font['faces'] as $face) {
-            expect(public_path('fonts/'.$face['file']))->toBeFile();
+            expect(public_path('assets/fonts/'.$face['file']))->toBeFile();
         }
     }
 
-    expect((string) file_get_contents(public_path('fonts/LICENSE.txt')))->toContain('SIL OPEN FONT LICENSE')->toContain('Poppins Project Authors')->toContain('Inter Project Authors');
+    expect((string) file_get_contents(public_path('assets/fonts/LICENSE.txt')))->toContain('SIL OPEN FONT LICENSE')->toContain('Poppins Project Authors')->toContain('Inter Project Authors');
 });
 
 test('a new site without a design of its own starts with the two fonts of the system; one that has a design keeps it', function (): void {

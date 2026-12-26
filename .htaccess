@@ -1,7 +1,6 @@
-# BEGIN CMS
-# Updates replace this block. Put your own rules outside of it.
-# Layout "B": the whole application sits inside the web root. Every request is
-# sent to public/, so nothing else in this folder can be reached from the web.
+# The project itself is not for a web server: its web root is public/. If the
+# source gets into a web root by mistake, nothing of it (.env!) is given out.
+# The rules of an installed site are in public/.htaccess.
 Options -Indexes
 
 <FilesMatch "^\.env">
@@ -10,10 +9,9 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(.*)$ public/$1 [L]
+    RewriteRule ^(?!public/) - [F]
 </IfModule>
 
 <IfModule !mod_rewrite.c>
     Require all denied
 </IfModule>
-# END CMS

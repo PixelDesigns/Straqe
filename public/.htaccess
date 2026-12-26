@@ -35,9 +35,17 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^build/assets/ - [E=CMS_BUILD:1]
+    # In layout "B" the program and the site's own files are in this folder:
+    # closed here, and again by the .htaccess inside them. No hidden file is
+    # given out either (certificates are renewed through .well-known), and
+    # nothing runs where only files are.
+    RewriteRule ^(?:system|site)(?:/|$) - [F,NC]
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F]
+    RewriteRule ^(?:assets|cache|media)/.*\.(?:php\d*|phtml|phar|pht|phps|cgi|pl|py|sh)(?:[./]|$) - [F,NC]
+
+    RewriteRule ^assets/admin/.+\.(?:js|css|woff2|svg|png)$ - [E=CMS_BUILD:1]
     # The system's fonts have their version in their name.
-    RewriteRule ^fonts/.+\.woff2$ - [E=CMS_BUILD:1]
+    RewriteRule ^assets/fonts/.+\.woff2$ - [E=CMS_BUILD:1]
 
     # A picture goes out as AVIF or WebP when the browser says it can show it
     # and the file is there next to the original (ImageProcessor makes them).
@@ -59,21 +67,17 @@ Options -Indexes
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect trailing slashes if not a folder. THE_REQUEST holds the URL the
-    # visitor asked for, so "/public" never leaks into it in layout "B". The
-    # second character must not be a slash, or the target could be another host.
+    # Redirect trailing slashes if not a folder. The second character must not
+    # be a slash, or the target could be another host.
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{THE_REQUEST} \s(/[^/\\\s?][^\s?]*)/[\s?]
     RewriteRule ^ %1 [L,R=308,NE]
 
     # Finished pages (FRONTEND.md 4.): a plain address asked for without a
-    # query gets its stored file, PHP does not even start. $1 is the address
-    # inside this folder, so the same rule works in layout "A" (this folder is
-    # the web root) and "B" (the web root is one level up).
+    # query gets its stored file, PHP does not even start.
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
     RewriteCond %{QUERY_STRING} ^$
-    RewriteCond %{DOCUMENT_ROOT}/cache/pages/$1/index.html -f [OR]
-    RewriteCond %{DOCUMENT_ROOT}/public/cache/pages/$1/index.html -f
+    RewriteCond %{DOCUMENT_ROOT}/cache/pages/$1/index.html -f
     RewriteRule ^([a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)?$ cache/pages/$1/index.html [L]
 
     # Send Requests To Front Controller...

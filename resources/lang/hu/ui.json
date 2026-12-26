@@ -2891,7 +2891,7 @@
     },
     "backups": {
         "title": "Mentések",
-        "description": "Az adatbázis, a feltöltött fájlok és a site mappa egy ZIP-fájlban. A háttérben, darabolva készül; a jelszavakat tartalmazó .env nem kerül bele.",
+        "description": "Az adatbázis, a feltöltött fájlok és a webhely saját definíciói egy ZIP-fájlban. A háttérben, darabolva készül; a jelszavakat tartalmazó .env nem kerül bele.",
         "now": "Mentés most",
         "schedule": "Automatikus mentés",
         "schedules": {

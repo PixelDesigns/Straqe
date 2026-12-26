@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Backup;
 
+use App\Core\System\Layout;
+
 /** Where the backups are: outside the public folder, each with a work folder while it is made. */
 final readonly class BackupStorage
 {
@@ -21,7 +23,7 @@ final readonly class BackupStorage
             return storage_path('app/private/backups');
         }
 
-        return str_starts_with($configured, '/') ? rtrim($configured, '/') : base_path(rtrim($configured, '/'));
+        return Layout::path($configured);
     }
 
     public function path(Backup $backup): string

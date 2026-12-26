@@ -137,7 +137,7 @@ test('the admin path cannot clash with something else', function (string $path) 
     $this->withSession(['install.unlocked' => true, 'install.database' => true])
         ->post('/install/site', [...$site, 'admin_path' => $path])
         ->assertSessionHasErrors('admin_path');
-})->with(['install', 'build', 'Admin', 'a/b', '../x', '']);
+})->with(['install', 'assets', 'system', 'site', 'Admin', 'a/b', '../x', '']);
 
 test('special characters survive the .env file', function (string $value): void {
     $file = new EnvironmentFile($this->envFile);

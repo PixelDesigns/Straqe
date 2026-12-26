@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Core\System\Layout;
+
 return [
 
     /*
@@ -52,7 +54,7 @@ return [
     'backup_path' => env('CMS_BACKUP_PATH'),
 
     // Who asked to be forgotten, outside the database and the backups (Core\Privacy\ErasureLedger).
-    'erasure_ledger' => is_string(env('CMS_ERASURE_LEDGER')) && env('CMS_ERASURE_LEDGER') !== '' ? base_path((string) env('CMS_ERASURE_LEDGER')) : storage_path('app/private/erasures.json'),
+    'erasure_ledger' => is_string(env('CMS_ERASURE_LEDGER')) && env('CMS_ERASURE_LEDGER') !== '' ? Layout::path((string) env('CMS_ERASURE_LEDGER')) : storage_path('app/private/erasures.json'),
 
     /*
     |--------------------------------------------------------------------------
@@ -60,11 +62,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | Folder with the definitions of this site (spec 5.3), absolute or inside
-    | the application. Development and the tests use "site.example".
+    | the project; on an installed site it is site/definitions, beside the
+    | program. Development and the tests use "site.example".
     |
     */
 
-    'site_path' => env('CMS_SITE_PATH', 'site'),
+    'site_path' => env('CMS_SITE_PATH') ?: Layout::definitions(),
 
     /*
     |--------------------------------------------------------------------------
@@ -82,13 +85,13 @@ return [
     | outside the application). The tests use a folder of their own, relative
     | to the project.
     */
-    'page_cache' => is_string(env('CMS_PAGE_CACHE')) && env('CMS_PAGE_CACHE') !== '' ? base_path((string) env('CMS_PAGE_CACHE')) : null,
+    'page_cache' => is_string(env('CMS_PAGE_CACHE')) && env('CMS_PAGE_CACHE') !== '' ? Layout::path((string) env('CMS_PAGE_CACHE')) : null,
 
     /* robots.txt, written from Settings → SEO; empty: in the web root. The tests use a file of their own. */
-    'robots_file' => is_string(env('CMS_ROBOTS_FILE')) && env('CMS_ROBOTS_FILE') !== '' ? base_path((string) env('CMS_ROBOTS_FILE')) : null,
+    'robots_file' => is_string(env('CMS_ROBOTS_FILE')) && env('CMS_ROBOTS_FILE') !== '' ? Layout::path((string) env('CMS_ROBOTS_FILE')) : null,
 
     'modules_file' => is_string(env('CMS_MODULES_FILE')) && env('CMS_MODULES_FILE') !== ''
-        ? base_path((string) env('CMS_MODULES_FILE'))
+        ? Layout::path((string) env('CMS_MODULES_FILE'))
         : storage_path('app/private/modules.json'),
 
     /*
@@ -101,7 +104,9 @@ return [
     */
 
     'installed_file' => env('CMS_INSTALLED_FILE', storage_path('app/private/installed.json')),
-    'install_code_file' => storage_path('app/private/install-code.txt'),
+    'install_code_file' => Layout::siteOf(base_path()) === null
+        ? storage_path('app/private/install-code.txt')
+        : Layout::path('site/install-code.txt'),
 
     /*
     |--------------------------------------------------------------------------

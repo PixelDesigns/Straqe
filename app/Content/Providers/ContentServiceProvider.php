@@ -35,6 +35,7 @@ use App\Core\Navigation\Navigation;
 use App\Core\Settings\Settings;
 use App\Core\System\Check;
 use App\Core\System\CheckStatus;
+use App\Core\System\Layout;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\SystemHealth;
 use Closure;
@@ -67,7 +68,7 @@ class ContentServiceProvider extends ServiceProvider
             return new SchemaRepository(
                 Cache::store(config()->string('cms.settings_cache_store')),
                 $this->app->make(SchemaValidator::class),
-                str_starts_with($path, '/') ? $path : base_path($path),
+                Layout::path($path),
                 $this->app->make(SchemaFolders::class),
                 $this->app->make(ModuleState::class),
             );

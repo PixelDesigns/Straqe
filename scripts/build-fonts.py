@@ -5,7 +5,7 @@ text needs (a Hungarian page one file of a family, not the whole font).
 Needs fonttools and brotli (pip install fonttools brotli), only on the machine
 of the one who updates the fonts: nothing of it runs on a site.
 
-    python scripts/build-fonts.py <folder of the font sources> public/fonts resources/builder/fonts.json public/fonts/straqe.css
+    python scripts/build-fonts.py <folder of the font sources> public/assets/fonts resources/builder/fonts.json public/assets/fonts/straqe.css
 
 Writes the woff2 parts, the catalogue the design compilers read (PHP and
 TypeScript), and the stylesheet of the admin (linked from app.blade.php). A new version of a font

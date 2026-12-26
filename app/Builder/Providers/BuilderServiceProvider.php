@@ -22,6 +22,7 @@ use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
 use App\Core\Privacy\Disclosures;
 use App\Core\Settings\Settings;
+use App\Core\System\Layout;
 use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -40,7 +41,7 @@ class BuilderServiceProvider extends ServiceProvider
 
             return new ElementRegistry(
                 resource_path('builder/elements'),
-                (str_starts_with($site, '/') ? $site : base_path($site)).'/components',
+                Layout::path($site).'/components',
                 $this->app->make(TemplateRenderer::class),
             );
         });

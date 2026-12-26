@@ -2891,7 +2891,7 @@
     },
     "backups": {
         "title": "Backups",
-        "description": "The database, the uploaded files and the site folder in one ZIP file. It is made in the background, in pieces; the .env file with the passwords is not in it.",
+        "description": "The database, the uploaded files and the definitions of the site in one ZIP file. It is made in the background, in pieces; the .env file with the passwords is not in it.",
         "now": "Back up now",
         "schedule": "Automatic backup",
         "schedules": {

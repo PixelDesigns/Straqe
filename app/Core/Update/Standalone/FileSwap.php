@@ -7,17 +7,23 @@ namespace App\Core\Update\Standalone;
 use RuntimeException;
 
 /**
- * Puts the new files in place and can undo it from any point. Every operation
- * is written to a journal before it happens. Folders are renamed, not copied,
- * so the whole swap takes a moment.
+ * Puts the new files in place and can undo it from any point: the program as
+ * a whole (system/), and in the web root what the release has there (assets/,
+ * index.php, our part of the .htaccess). Every operation is written to a
+ * journal before it happens. Folders are renamed, not copied, so the whole
+ * swap takes a moment.
  *
  * Plain PHP on purpose, see UpdateRunner.
  */
 final class FileSwap
 {
-    /** These belong to the site, an update never touches them. */
-    private const KEPT = ['public', 'storage', 'site', '.env', '.htaccess'];
+    /** Handled on their own, or belonging to the site: never replaced by the release. */
+    private const APART = ['system', 'site', 'media', 'cache', '.env', '.htaccess', 'installer.php'];
 
+    /**
+     * @param  string  $base  the program (system/); the files of the site are beside it, in site/
+     * @param  string  $public  the web root
+     */
     public function __construct(
         private readonly string $base,
         private readonly string $public,
@@ -28,22 +34,17 @@ final class FileSwap
 
     public function apply(): void
     {
+        $this->replace('system', $this->base, $this->staging.'/system');
+        $this->closeSite();
+        $this->mergeHtaccess();
+
         foreach ($this->entries($this->staging) as $entry) {
-            if (! in_array($entry, self::KEPT, true)) {
-                $this->replace("base/{$entry}", "{$this->base}/{$entry}", "{$this->staging}/{$entry}");
-            }
-        }
-
-        $this->mergeHtaccess('base', $this->base, $this->staging);
-        $this->mergeHtaccess('public', $this->public, $this->staging.'/public');
-
-        foreach ($this->entries($this->staging.'/public') as $entry) {
-            $live = "{$this->public}/{$entry}";
-            $new = "{$this->staging}/public/{$entry}";
-
-            if ($entry === '.htaccess') {
+            if (in_array($entry, self::APART, true)) {
                 continue;
             }
+
+            $live = "{$this->public}/{$entry}";
+            $new = "{$this->staging}/{$entry}";
 
             if (is_dir($new)) {
                 $this->replace("public/{$entry}", $live, $new);
@@ -146,10 +147,21 @@ final class FileSwap
         $this->write($live, $content);
     }
 
-    private function mergeHtaccess(string $key, string $liveFolder, string $newFolder): void
+    /** The file that keeps the web out of site/ has to be there, whatever happened to it. */
+    private function closeSite(): void
     {
-        $live = $liveFolder.'/.htaccess';
-        $new = $newFolder.'/.htaccess';
+        $live = dirname($this->base).'/site/.htaccess';
+        $new = (string) file_get_contents($this->staging.'/site/.htaccess');
+
+        if (! is_file($live) || file_get_contents($live) !== $new) {
+            $this->overwrite('site/.htaccess', $live, $new);
+        }
+    }
+
+    private function mergeHtaccess(): void
+    {
+        $live = $this->public.'/.htaccess';
+        $new = $this->staging.'/.htaccess';
 
         if (! is_file($live) || ! is_file($new)) {
             return;
@@ -160,15 +172,15 @@ final class FileSwap
 
         // Without our markers somebody has rewritten the file: leave it alone.
         if ($merged !== null && $merged !== $current) {
-            $this->overwrite("{$key}/.htaccess", $live, $merged);
+            $this->overwrite('public/.htaccess', $live, $merged);
         }
     }
 
-    /** Whether a public file (favicon, robots.txt) is still the one we shipped. */
+    /** Whether a file of the web root is still the one we shipped. */
     private function isUntouched(string $entry, string $live): bool
     {
-        $manifest = json_decode((string) @file_get_contents("{$this->backup}/base/manifest.json"), true);
-        $shipped = is_array($manifest) ? ($manifest['files']["public/{$entry}"] ?? null) : null;
+        $manifest = json_decode((string) @file_get_contents("{$this->backup}/system/manifest.json"), true);
+        $shipped = is_array($manifest) ? ($manifest['files'][$entry] ?? null) : null;
 
         return is_file($live) ? $shipped === hash_file('sha256', $live) : $shipped === null;
     }

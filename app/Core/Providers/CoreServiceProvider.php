@@ -37,6 +37,7 @@ use App\Core\Settings\RuntimeConfiguration;
 use App\Core\Settings\Settings;
 use App\Core\System\Check;
 use App\Core\System\CheckStatus;
+use App\Core\System\Layout;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\MinutePassed;
 use App\Core\System\SystemHealth;
@@ -48,6 +49,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -58,7 +60,7 @@ class CoreServiceProvider extends ServiceProvider
         // What a backup takes (M14): each layer adds its own folders; the site's definitions are the core's.
         $this->app->singleton(BackupFolders::class, function (): BackupFolders {
             $folders = new BackupFolders;
-            $folders->add('site', base_path(config()->string('cms.site_path')));
+            $folders->add('site', Layout::path(config()->string('cms.site_path')));
 
             return $folders;
         });
@@ -98,6 +100,9 @@ class CoreServiceProvider extends ServiceProvider
 
     public function boot(Settings $settings, CapabilityRegistry $capabilities, Navigation $navigation): void
     {
+        // What the web gets from the program is in public/assets (vite.config.ts says the same).
+        Vite::useBuildDirectory('assets/admin');
+
         // How a restore goes (M14.2): outside every middleware group, it must answer while the database changes.
         if (! $this->app->routesAreCached()) {
             Route::get(config()->string('cms.admin_path').'/system/restore/{token}', [BackupController::class, 'status'])

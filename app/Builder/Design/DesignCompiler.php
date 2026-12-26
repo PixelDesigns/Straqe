@@ -99,7 +99,7 @@ final readonly class DesignCompiler
 
             if ($builtin !== null) {
                 foreach ($builtin['faces'] as $face) {
-                    $faces[] = "@font-face{font-family:\"{$family}\";src:url(\"/fonts/{$face['file']}\") format(\"woff2\");font-weight:{$builtin['weight']};font-style:{$face['style']};font-display:swap;unicode-range:{$face['range']}}";
+                    $faces[] = "@font-face{font-family:\"{$family}\";src:url(\"/assets/fonts/{$face['file']}\") format(\"woff2\");font-weight:{$builtin['weight']};font-style:{$face['style']};font-display:swap;unicode-range:{$face['range']}}";
                 }
 
                 continue;

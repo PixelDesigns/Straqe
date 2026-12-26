@@ -15,8 +15,8 @@ A content management system for ordinary shared hosting (cPanel), with a visual 
 1. Open **[Releases](../../releases)** and download `straqe-x.y.z.zip`.
 2. Create an empty database and a database user at your host.
 3. Upload the zip to the empty web root (`public_html`) and unpack it with the file manager of your host.
-4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the application out of the web root.
-5. Follow the wizard: database, site, your own account. It asks for a code, which is in `storage/app/private/install-code.txt` in the folder of the application (`cms`; use the file manager of your host).
+4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the program and your settings out of the web root.
+5. Follow the wizard: database, site, your own account. It asks for a code: the wizard shows which file it is in (`site/install-code.txt` in the new `straqe` folder beside your web root; use the file manager of your host).
 6. Set the cron job that the System status page shows.
 
 The full guide, updates included, is in [docs/INSTALLATION.md](docs/INSTALLATION.md) (Hungarian).

@@ -38,15 +38,19 @@
             <link rel="icon" href="{{ $adminIcon }}">
         @else
             {{-- With a mark of the file's content: a browser keeps a tab icon for long, a new one must show at once. --}}
-            @php($iconVersion = substr((string) @md5_file(public_path('favicon.svg')), 0, 8))
-            <link rel="icon" href="/favicon.svg?v={{ $iconVersion }}" type="image/svg+xml">
-            <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ $iconVersion }}">
+            @php($iconVersion = substr((string) @md5_file(public_path('assets/favicon.svg')), 0, 8))
+            <link rel="icon" href="/assets/favicon.svg?v={{ $iconVersion }}" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v={{ $iconVersion }}">
         @endif
 
         {{-- The system's own fonts: Straqe Text for the text, Straqe Sans for the headings. --}}
-        <link rel="stylesheet" href="/fonts/straqe.css?v={{ substr((string) @md5_file(public_path('fonts/straqe.css')), 0, 8) }}">
+        <link rel="stylesheet" href="/assets/fonts/straqe.css?v={{ substr((string) @md5_file(public_path('assets/fonts/straqe.css')), 0, 8) }}">
 
-        @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
+        @vite(['resources/css/app.css', 'resources/js/app.ts'])
+        {{-- Only fetched here, not run: a page reads its texts as it starts, and app.ts loads those first. --}}
+        @unless (Vite::isRunningHot())
+            <link rel="modulepreload" href="{{ Vite::asset("resources/js/pages/{$page['component']}.vue") }}" nonce="{{ Vite::cspNonce() }}">
+        @endunless
         <x-inertia::head>
             <title>{{ config('app.name') }}</title>
         </x-inertia::head>

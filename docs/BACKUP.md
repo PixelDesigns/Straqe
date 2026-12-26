@@ -7,7 +7,7 @@ Döntések (2026-12-18, D-106): helyben + letöltés, S3-kompatibilis tároló, 
 - Nincs `mysqldump`, nincs `exec`: az adatbázist PHP írja ki SQL-be, táblánként, 500 soros darabokban.
 - Egy lépés legfeljebb ~20 s: a munka a sorban fut (`RunBackup`), és ahol abbahagyta, onnan folytatja (állapot a `backups` táblában). A cron percenkénti `queue:work`-je viszi tovább.
 - A ZIP-et a `ZipArchive` írja; a már tömörített fájlok (kép, videó, PDF) tömörítés nélkül kerülnek bele, így gyors.
-- A mentések a nyilvános mappán kívül vannak: `storage/app/private/backups`.
+- A mentések a nyilvános mappán kívül vannak: `storage/app/private/backups` (telepített oldalon `site/storage/…`).
 
 ## 2. Mi van egy mentésben
 

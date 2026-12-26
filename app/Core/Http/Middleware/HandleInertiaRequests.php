@@ -30,7 +30,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request).'-'.app()->getLocale();
+        return @md5_file(public_path('assets/admin/manifest.json')).'-'.app()->getLocale();
     }
 
     /** @return array<string, mixed> */

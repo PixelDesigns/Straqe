@@ -5,10 +5,10 @@ declare(strict_types=1);
 return [
     'wrong_code' => 'A kód nem egyezik. Másold ki pontosan a fájlból.',
     'requirements_missing' => 'Előbb javítsd a pirossal jelölt pontokat.',
-    'failed' => 'A telepítés nem sikerült. A hiba részletei a storage/logs mappában vannak. Javítás után innen folytathatod.',
+    'failed' => 'A telepítés nem sikerült. A hiba részletei a site/storage/logs mappában vannak. Javítás után innen folytathatod.',
     'finished' => 'A telepítés kész. Lépj be az imént megadott fiókoddal.',
     'not_writable_title' => 'A telepítő nem tud fájlt írni',
-    'not_writable_text' => 'Az alkalmazás mappája vagy a storage mappa nem írható. Állítsd 755-re a jogosultságukat a cPanel fájlkezelőjében, majd töltsd újra az oldalt.',
+    'not_writable_text' => 'A site mappa vagy a benne lévő storage mappa nem írható. Állítsd 755-re a jogosultságukat a cPanel fájlkezelőjében, majd töltsd újra az oldalt.',
     'database_errors' => [
         'access_denied' => 'Az adatbázis elutasította a belépést. Ellenőrizd a felhasználónevet és a jelszót, és hogy a felhasználó hozzá van-e rendelve az adatbázishoz.',
         'unknown_database' => 'Nincs ilyen nevű adatbázis. A cPanelben a név elején általában ott a fiók neve is, például fiok_cms.',

@@ -16,7 +16,7 @@ Tartalomkezelő rendszer hagyományos, cPaneles tárhelyre, vizuális oldalépí
 2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
 3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
 4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd az alkalmazást a nyilvános mappán kívülre költözteti.
-5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, ezt az alkalmazás mappájában (`cms`), a `storage/app/private/install-code.txt` fájlban találod.
+5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot: a varázsló kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`; a tárhely fájlkezelőjével nyisd meg).
 6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
 
 A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).

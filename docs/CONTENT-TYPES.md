@@ -8,6 +8,8 @@ site/schema/
 └── taxonomies/       egy fájl = egy taxonómia, például iparag.json
 ```
 
+Telepített oldalon ugyanez a `site/definitions/` mappában van (`site/definitions/schema/content-types/…`), mert ott a `site/` a webhely minden saját fájljáé (D-152).
+
 A helyi fejlesztői példány a `site.example/` mappát használja (`CMS_SITE_PATH` a `.env` fájlban).
 
 Ha valami hibás, az **Admin → Rendszer → Tartalomtípusok** oldal megmondja, melyik fájlban és hol. A hibás típus kimarad, a többi működik tovább.

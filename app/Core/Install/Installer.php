@@ -9,6 +9,7 @@ use App\Core\Models\Role;
 use App\Core\Models\UserStatus;
 use App\Core\Modules\Modules;
 use App\Core\Settings\Settings;
+use App\Core\System\Layout;
 use App\Core\Users\UserService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,6 @@ final readonly class Installer
     private function publicPath(): array
     {
         // Layout "A": cron jobs cannot detect the web root on their own.
-        return public_path() === base_path('public') ? [] : ['CMS_PUBLIC_PATH' => public_path()];
+        return public_path() === Layout::webRoot(base_path()) ? [] : ['CMS_PUBLIC_PATH' => public_path()];
     }
 }

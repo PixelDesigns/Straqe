@@ -13,6 +13,7 @@ use App\Core\Navigation\Navigation;
 use App\Core\Settings\Settings;
 use App\Core\System\Check;
 use App\Core\System\CheckStatus;
+use App\Core\System\Layout;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\SystemHealth;
 use App\Media\Http\Controllers\ProtectedMediaController;
@@ -43,7 +44,7 @@ class MediaServiceProvider extends ServiceProvider
         $this->app->singleton(MediaConfig::class, function (): MediaConfig {
             $path = config()->string('cms.site_path');
 
-            return new MediaConfig((str_starts_with($path, '/') ? $path : base_path($path)).'/config/media.json');
+            return new MediaConfig(Layout::path($path).'/config/media.json');
         });
     }
 

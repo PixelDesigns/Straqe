@@ -17,7 +17,7 @@ beforeEach(function (): void {
     $this->publicKey = base64_encode(sodium_crypto_sign_publickey($pair));
 
     $this->build = function (array $changes = [], ?Closure $tamper = null, ?string $secretKey = null): string {
-        $files = ['vendor/autoload.php' => '<?php', 'public/index.php' => '<?php', 'app/A.php' => 'új', ...($changes['contents'] ?? [])];
+        $files = ['system/vendor/autoload.php' => '<?php', 'index.php' => '<?php', 'system/app/A.php' => 'új', ...($changes['contents'] ?? [])];
         $manifest = json_encode([
             'version' => $changes['version'] ?? '99.0.0',
             'requires' => ['php' => '8.4.0', 'mariadb' => '10.11.0', ...($changes['requires'] ?? [])],
@@ -27,8 +27,8 @@ beforeEach(function (): void {
         File::delete($path);
         $zip = new ZipArchive;
         $zip->open($path, ZipArchive::CREATE);
-        $zip->addFromString('manifest.json', $manifest);
-        $zip->addFromString('manifest.sig', base64_encode(sodium_crypto_sign_detached($manifest, $secretKey ?? $this->secretKey)));
+        $zip->addFromString('system/manifest.json', $manifest);
+        $zip->addFromString('system/manifest.sig', base64_encode(sodium_crypto_sign_detached($manifest, $secretKey ?? $this->secretKey)));
 
         foreach ($files as $name => $content) {
             $zip->addFromString($name, $content);
@@ -54,8 +54,8 @@ afterEach(fn () => File::deleteDirectory($this->directory));
 test('a signed package is unpacked', function (): void {
     ($this->open)(($this->build)());
 
-    expect(File::get($this->directory.'/out/app/A.php'))->toBe('új')
-        ->and(is_file($this->directory.'/out/manifest.json'))->toBeTrue();
+    expect(File::get($this->directory.'/out/system/app/A.php'))->toBe('új')
+        ->and(is_file($this->directory.'/out/system/manifest.json'))->toBeTrue();
 });
 
 test('unpacking goes on where it stopped', function (): void {
@@ -71,11 +71,11 @@ test('a manipulated package is refused', function (Closure $build, string $error
     expect(fn () => ($this->open)($build->call($this)))->toThrow(UpdateException::class, $error);
 })->with([
     'other key' => [fn () => ($this->build)([], null, sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair())), 'aláírása nem érvényes'],
-    'no signature' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->deleteName('manifest.sig')), 'nincs aláírva'],
-    'changed manifest' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('manifest.json', '{}')), 'aláírása nem érvényes'],
-    'changed file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('app/A.php', 'rossz')), 'app/A.php'],
-    'extra file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('app/Shell.php', 'rossz')), 'app/Shell.php'],
-    'missing file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->deleteName('app/A.php')), 'app/A.php'],
+    'no signature' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->deleteName('system/manifest.sig')), 'nincs aláírva'],
+    'changed manifest' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('system/manifest.json', '{}')), 'aláírása nem érvényes'],
+    'changed file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('system/app/A.php', 'rossz')), 'app/A.php'],
+    'extra file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->addFromString('system/app/Shell.php', 'rossz')), 'system/app/Shell.php'],
+    'missing file' => [fn () => ($this->build)([], fn (ZipArchive $zip) => $zip->deleteName('system/app/A.php')), 'app/A.php'],
     'old version' => [fn () => ($this->build)(['version' => '1.0.0']), 'nem újabb'],
     'newer PHP' => [fn () => ($this->build)(['requires' => ['php' => '99.0.0']]), 'PHP 99.0.0'],
     'newer MariaDB' => [fn () => ($this->build)(['requires' => ['mariadb' => '99.0.0']]), 'MariaDB 99.0.0'],
@@ -85,9 +85,13 @@ test('a manipulated package is refused', function (Closure $build, string $error
 test('paths', function (string $path, bool $safe): void {
     expect(UpdatePackage::isSafe($path))->toBe($safe);
 })->with([
-    ['app/A.php', true], ['public/.htaccess', true], ['vendor/a/..b/c', true],
+    ['system/app/A.php', true], ['.htaccess', true], ['assets/a.js', true], ['system/vendor/a/..b/c', true],
+    // Of the site only its empty folders and the file that closes it.
+    ['site/.htaccess', true], ['site/storage/framework/views/.gitignore', true],
+    ['site/.env', false], ['site/storage/logs/a.log', false], ['site/storage/framework/maintenance.php', false], ['site/definitions/a.json', false], ['site', false],
+    ['media/a.jpg', false], ['cache/pages/index.html', false], ['robots.txt', false], ['SITE/.env', false], ["site/.htaccess\n", false],
     ['../a', false], ['a/../b', false], ['a/..', false], ['/etc/a', false], ['a//b', false], ['a\\b', false],
-    ["a\nb", false], ['C:a', false], ['site/a.json', false], ['.env', false],
+    ["a\nb", false], ['C:a', false], ['.env', false],
 ]);
 
 test('something that is not a zip', function (): void {
@@ -109,10 +113,6 @@ test('the page needs the developer and the password', function (): void {
 });
 
 test('a development copy never updates itself', function (): void {
-    if (! is_dir(base_path('.git'))) {
-        $this->markTestSkipped('Not a Git checkout.');
-    }
-
     expect(app(Updater::class)->isAvailable())->toBeFalse();
     $this->actingAs(User::factory()->developer()->create())->withSession(['auth.password_confirmed_at' => time()]);
 

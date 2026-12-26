@@ -30,25 +30,29 @@ composer install --no-dev --optimize-autoloader --no-interaction --no-progress -
 npm ci --no-audit --no-fund --loglevel=error
 npm run build
 
-# Only what is listed here gets into the release (tests/Unit/ReleaseTest.php
-# watches it). site/ is never part of it.
+php "$root/scripts/trim-vendor.php" vendor
+
+# The program goes into system/. Only what is listed here gets into the release
+# (tests/Unit/ReleaseTest.php watches it).
 runtime=(
-    .htaccess LICENSE VERSION artisan composer.json
-    app bootstrap config database/migrations public
+    LICENSE VERSION artisan composer.json
+    app bootstrap config database/migrations
     resources/builder resources/forms resources/lang resources/payments resources/shop resources/views
-    routes storage vendor
+    routes vendor
 )
-tar -cf - "${runtime[@]}" | tar -xf - -C "$target"
-rm -f "$target/public/hot"
+mkdir -p "$target/system" "$target/site"
+tar -cf - "${runtime[@]}" | tar -xf - -C "$target/system"
 
-# An update replaces the folders of public/ that the release has: a media
-# folder in it would wipe out the uploads of every site.
-if [ -e "$target/public/media" ]; then
-    echo "public/media must not be part of a release." >&2
-    exit 1
-fi
+# Beside it site/: the empty folders the program works in. The settings, the
+# uploads and the definitions of a site are never part of a release.
+git -C "$root" archive HEAD storage | tar -x -C "$target/site"
+cp "$root/scripts/installer/closed.htaccess" "$target/system/.htaccess"
+cp "$root/scripts/installer/closed.htaccess" "$target/site/.htaccess"
 
-# The installer is part of the package (public/index.php starts it after
+# And the web root: these three, nothing else.
+cp -R public/index.php public/.htaccess public/assets "$target/"
+
+# The installer is part of the package (index.php starts it after
 # unpacking), with the key that checks the releases.
 key=$(sed -n "s/.*'release_public_key' => '\([^']*\)'.*/\1/p" "$root/config/cms.php")
 
@@ -60,8 +64,19 @@ fi
 sed "s#__PUBLIC_KEY__#$key#" "$root/scripts/installer/installer.php" > "$target/installer.php"
 php -l "$target/installer.php" > /dev/null
 
+# A copy of it has to start: every command and every template of the program
+# is loaded, so a file left out by mistake stops the release here.
+cp -R "$target" "$work/trial"
+for command in list route:list view:cache; do
+    if ! APP_KEY=base64:$(head -c 32 /dev/zero | base64) php "$work/trial/system/artisan" "$command" > "$work/trial.log" 2>&1; then
+        tail -20 "$work/trial.log" >&2
+        echo "The package does not start: $command" >&2
+        exit 1
+    fi
+done
+
 php "$root/scripts/build-manifest.php" "$target"
-php "$root/scripts/release-key.php" sign "$target"
+php "$root/scripts/release-key.php" sign "$target/system"
 
 mkdir -p "$root/release"
 zip_file=$root/release/straqe-$version.zip

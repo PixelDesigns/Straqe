@@ -350,9 +350,9 @@ Minden rész végén teszt, dokumentáció és rövid összefoglaló, mint eddig
 
 ## 12n. A rendszer betűtípusai (D-140)
 
-- Jegyzék: `resources/builder/fonts.json` (család, tartalék, súlytartomány, részek fájlnévvel és `unicode-range`-dzsel); a fájlok a `public/fonts` mappában vannak, a nevükben a verzióval.
+- Jegyzék: `resources/builder/fonts.json` (család, tartalék, súlytartomány, részek fájlnévvel és `unicode-range`-dzsel); a fájlok a `public/assets/fonts` mappában vannak, a nevükben a verzióval.
 - A designban: `{"key": "sans", "family": "Straqe Sans", "builtin": "straqe-sans", "files": []}`. A család neve a jegyzékből jön, fájlja nincs.
-- Új verzió: `scripts/build-fonts.py <források> public/fonts resources/builder/fonts.json public/fonts/straqe.css`, a `FAMILIES` verziószámát emelve; utána `UPDATE_BUILDER_FIXTURES=1 php artisan test tests/Unit/Builder`.
+- Új verzió: `scripts/build-fonts.py <források> public/assets/fonts resources/builder/fonts.json public/assets/fonts/straqe.css`, a `FAMILIES` verziószámát emelve; utána `UPDATE_BUILDER_FIXTURES=1 php artisan test tests/Unit/Builder`.
 
 ## 12o. Tartalomdiák (D-143)
 

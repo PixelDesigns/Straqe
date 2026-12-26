@@ -9,6 +9,7 @@ use App\Builder\Models\StyleClass;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleValue;
 use App\Core\Settings\Settings;
+use App\Core\System\Layout;
 use App\Media\Library\MediaStorage;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
@@ -43,7 +44,7 @@ final readonly class DesignSystem
 
         if (! is_array($stored)) {
             $path = config()->string('cms.site_path');
-            $file = (str_starts_with($path, '/') ? $path : base_path($path)).'/design/design.json';
+            $file = Layout::path($path).'/design/design.json';
             $stored = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
         }
 

@@ -13,7 +13,7 @@ use Illuminate\Validation\Rules\NotIn;
 class SiteRequest extends FormRequest
 {
     /** Paths that are used by something else. */
-    private const array RESERVED_PATHS = ['api', 'build', 'cgi-bin', 'index', 'install', 'media', 'public', 'storage', 'up'];
+    private const array RESERVED_PATHS = ['api', 'assets', 'cache', 'cgi-bin', 'index', 'install', 'media', 'public', 'site', 'storage', 'system', 'up'];
 
     /** @return array<string, list<string|In|NotIn>> */
     public function rules(): array

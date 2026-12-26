@@ -24,7 +24,7 @@ export type BuiltinFont = {
     weight: string;
     faces: { style: string; file: string; range: string }[];
 };
-/** The fonts that come with the system, by key (public/fonts). */
+/** The fonts that come with the system, by key (public/assets/fonts). */
 export const systemFonts: Record<string, BuiltinFont> = builtinFonts;
 /** Spacing, font sizes and the rest: the builder offers each where it fits. */
 export type VariableGroup = 'spacing' | 'size' | 'other';
@@ -183,7 +183,7 @@ function fontFaces(
         if (builtin) {
             for (const face of builtin.faces) {
                 faces.push(
-                    `@font-face{font-family:"${font.family}";src:url("/fonts/${face.file}") format("woff2");font-weight:${builtin.weight};font-style:${face.style};font-display:swap;unicode-range:${face.range}}`,
+                    `@font-face{font-family:"${font.family}";src:url("/assets/fonts/${face.file}") format("woff2");font-weight:${builtin.weight};font-style:${face.style};font-display:swap;unicode-range:${face.range}}`,
                 );
             }
 

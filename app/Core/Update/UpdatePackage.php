@@ -16,6 +16,10 @@ use ZipArchive;
  */
 final class UpdatePackage
 {
+    private const string MANIFEST = 'system/manifest.json';
+
+    private const string SIGNATURE = 'system/manifest.sig';
+
     private readonly ZipArchive $zip;
 
     /** @var array{version: string, requires: array{php: string, mariadb: string}, files: array<string, string>} */
@@ -73,8 +77,8 @@ final class UpdatePackage
         $done = $from;
 
         // The manifest does not list itself, but the next update needs it.
-        File::ensureDirectoryExists($target);
-        File::put("{$target}/manifest.json", (string) $this->zip->getFromName('manifest.json'));
+        File::ensureDirectoryExists("{$target}/system");
+        File::put("{$target}/".self::MANIFEST, (string) $this->zip->getFromName(self::MANIFEST));
 
         foreach (array_slice($paths, $from) as $path) {
             $content = $this->zip->getFromName($path);
@@ -102,8 +106,8 @@ final class UpdatePackage
     /** @return array{version: string, requires: array{php: string, mariadb: string}, files: array<string, string>} */
     private function readManifest(string $publicKey): array
     {
-        $json = $this->zip->getFromName('manifest.json');
-        $signature = $this->zip->getFromName('manifest.sig');
+        $json = $this->zip->getFromName(self::MANIFEST);
+        $signature = $this->zip->getFromName(self::SIGNATURE);
 
         if ($json === false || $signature === false) {
             throw UpdateException::because($json === false ? 'not_a_release' : 'unsigned');
@@ -120,7 +124,7 @@ final class UpdatePackage
             || ! is_string($manifest['requires']['php'] ?? null)
             || ! is_string($manifest['requires']['mariadb'] ?? null)
             || ! is_array($manifest['files'] ?? null)
-            || ! isset($manifest['files']['vendor/autoload.php'], $manifest['files']['public/index.php'])
+            || ! isset($manifest['files']['system/vendor/autoload.php'], $manifest['files']['index.php'])
         ) {
             throw UpdateException::because('not_a_release');
         }
@@ -135,11 +139,12 @@ final class UpdatePackage
         return $manifest;
     }
 
-    /** Inside the folder, and nothing that belongs to the site. */
+    /** Inside the folder, and nothing that belongs to the site: only the empty folders of its storage and the file that closes it. */
     public static function isSafe(string $path): bool
     {
         return preg_match('#(^|/)\.\.?(/|$)|^/|//|\\\\|[\x00-\x1f:]#', $path) !== 1
-            && preg_match('#^(site|\.env)(/|$)#', $path) !== 1;
+            && (preg_match('#^(site|media|cache|robots\.txt|\.env)(/|$)#i', $path) !== 1
+                || preg_match('#^site/(\.htaccess|storage/([\w-]+/)*\.gitignore)$#D', $path) === 1);
     }
 
     private function isSigned(string $json, string $signature, string $publicKey): bool
@@ -160,7 +165,7 @@ final class UpdatePackage
         for ($i = 0; $i < $this->zip->numFiles; $i++) {
             $name = (string) $this->zip->getNameIndex($i);
 
-            if (! str_ends_with($name, '/') && ! in_array($name, ['manifest.json', 'manifest.sig'], true) && ! isset($this->manifest['files'][$name])) {
+            if (! str_ends_with($name, '/') && ! in_array($name, [self::MANIFEST, self::SIGNATURE], true) && ! isset($this->manifest['files'][$name])) {
                 throw UpdateException::because('damaged', ['file' => $name]);
             }
         }
