@@ -61,6 +61,7 @@ return [
         'booking_services' => 'Szolgáltatások',
         'booking_settings' => 'Beállítások',
         'shop_invoicing' => 'Számlázás',
+        'shop_couriers' => 'Futárszolgálatok',
         'customers' => 'Vevők',
         'coupons' => 'Kuponok',
         'shop_import' => 'Import és export',
@@ -70,6 +71,7 @@ return [
         'performance' => 'Teljesítmény',
     ],
 
+    'avatar_unreadable' => 'A képet nem sikerült feldolgozni. Próbálj másikat, JPG vagy PNG formátumban.',
     'profile_updated' => 'A profilodat elmentettük.',
     'password_updated' => 'Az új jelszavadat elmentettük.',
     'list_prefix' => 'címrész',
@@ -186,6 +188,10 @@ return [
         'works' => 'A kapcsolat működik.',
     ],
     'mail' => [
+        'update_subject' => 'Új Straqe-verzió: :version (:site)',
+        'update_text' => 'A(z) „:site” weboldalhoz elérhető a Straqe :version verziója.',
+        'update_how' => 'Az adminban egy gombbal telepíthető. Előtte mentés készül, és ha bármi hibára fut, a mostani verzió magától visszaáll.',
+        'update_action' => 'Frissítés megnyitása',
         'preview_button' => 'Minta gomb',
         'preview_text' => 'Így jelenik meg minden levél: meghívó, jelszó-visszaállítás, űrlap-értesítés, visszaigazolás.',
         'invitation_subject' => 'Meghívó: :site',

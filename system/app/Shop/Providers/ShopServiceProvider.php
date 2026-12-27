@@ -45,6 +45,9 @@ use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrdersCard;
 use App\Shop\Products\ProductForm;
 use App\Shop\Products\ProductService;
+use App\Shop\Shipping\Couriers\Couriers;
+use App\Shop\Shipping\CourierSettings;
+use App\Shop\Shipping\Parcels;
 use App\Shop\Shipping\PickupPoints;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\AccountPages;
@@ -90,6 +93,7 @@ class ShopServiceProvider extends ServiceProvider
         $navigation->register('content', 'coupons', 'shop.coupons.index', 'badge-percent', self::PRODUCTS, 960, section: 'shop');
         $navigation->register('content', 'shop_import', 'shop.import.index', 'file-up', self::PRODUCTS, 970, section: 'shop');
         $navigation->register('content', 'shop_invoicing', 'shop.invoicing', 'settings', self::SETTINGS, 985, section: 'shop');
+        $navigation->register('content', 'shop_couriers', 'shop.couriers', 'package', self::SETTINGS, 982, section: 'shop');
         $navigation->register('content', 'shop_pages', 'shop.pages', 'file-text', self::SETTINGS, 975, section: 'shop');
         $navigation->register('content', 'shop_checkout', 'shop.checkout', 'settings', self::SETTINGS, 980, section: 'shop');
         $navigation->register('content', 'shop_settings', 'shop.settings', 'settings', self::SETTINGS, 990, section: 'shop');
@@ -98,7 +102,7 @@ class ShopServiceProvider extends ServiceProvider
         $pages = fn (): ShopPages => $this->app->make(ShopPages::class);
         $module = $this->app->make(ModulePages::class);
         $module->add(ShopPages::CART, fn (Request $request, string $rest): ModulePage|RedirectResponse|null => $pages()->cart($request, $rest));
-        $module->add(ShopPages::CHECKOUT, fn (Request $request, string $rest): ModulePage|RedirectResponse|null => $pages()->checkout($request, $rest));
+        $module->add(ShopPages::CHECKOUT, fn (Request $request, string $rest): ModulePage|Response|null => $pages()->checkout($request, $rest));
         $module->add(ShopPages::ORDER, fn (Request $request, string $rest): ModulePage|Response|null => $pages()->order($request, $rest));
         $module->add(AccountPages::PATH, fn (Request $request, string $rest): ModulePage|Response|null => $this->app->make(AccountPages::class)->show($request, $rest));
         $module->add(ShopPages::DOWNLOAD, fn (Request $request, string $rest): ModulePage|Response|null => $pages()->download($request, $rest));
@@ -113,13 +117,15 @@ class ShopServiceProvider extends ServiceProvider
             $payments = $shop->payments();
             $invoicer = (string) ($this->app->make(Settings::class)->get('shop.invoicing')['provider'] ?? '');
             $carriers = array_values(array_unique(array_filter(array_map(fn (array $method): string => $method['enabled'] && in_array($method['kind'], PickupPoints::CARRIERS, true) ? $method['kind'] : '', $shop->shipping()))));
+            // Those the shop's own parcels go with.
+            $carriers = array_values(array_unique([...$carriers, ...$this->app->make(Couriers::class)->ready()]));
 
             return [
                 Disclosures::item('storage', 'cart', 'cms_cart, cms_cart_count', 'action'),
                 Disclosures::item('storage', 'customer', 'cms_customer', 'action'),
                 ...array_map(fn (string $key): array => Disclosures::item('service', 'payment', ucfirst($key), 'contract'), array_values(array_filter(array_keys(Gateways::ALL), fn (string $key): bool => ($payments[$key]['enabled'] ?? false) === true))),
                 ...(isset(Invoicers::ALL[$invoicer]) ? [Disclosures::item('service', 'invoice', $invoicer === 'szamlazz' ? 'Számlázz.hu' : 'Billingo', 'contract')] : []),
-                ...array_map(fn (string $carrier): array => Disclosures::item('service', 'pickup', $carrier === 'gls' ? 'GLS' : ucfirst($carrier), 'action'), $carriers),
+                ...array_map(fn (string $carrier): array => Disclosures::item('service', 'pickup', PickupPoints::NAMES[$carrier], in_array($carrier, PickupPoints::SEARCHED, true) ? 'contract' : 'action'), $carriers),
             ];
         }));
         $this->callAfterResolving(Payments::class, fn (Payments $payments) => $payments->register(OrderPayments::TYPE, fn (): OrderPayments => $this->app->make(OrderPayments::class)));
@@ -131,11 +137,13 @@ class ShopServiceProvider extends ServiceProvider
             $this->app->make(CustomerService::class)->purge();
             $this->app->make(OrderData::class)->expire();
             $this->app->make(CustomData::class)->purge();
+            $this->app->make(Parcels::class)->purge();
             ProductImport::purge();
         });
         $this->callAfterResolving(DashboardCards::class, fn (DashboardCards $cards) => $cards->register('orders', self::ORDERS, 10, fn (): DashboardCard => $this->app->make(OrdersCard::class)->card()));
         InvoicingSettings::define($settings);
         PickupPoints::define($settings);
+        CourierSettings::define($settings);
         Event::listen(function (OrderChanged $event): void {
             $this->app->make(Downloads::class)->changed($event);
             $this->app->make(Invoices::class)->changed($event);

@@ -90,6 +90,8 @@ return [
             'refund' => 'Visszatérítés',
             'invoice' => 'Számla kiállítása',
             'storno' => 'Számla sztornózása',
+            'parcel' => 'Csomag feladása',
+            'posting_list' => 'MPL feladójegyzék zárása',
             'withdrawal' => 'Elállás kezelése',
         ],
         'form' => [

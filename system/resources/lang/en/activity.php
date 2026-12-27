@@ -90,6 +90,8 @@ return [
             'refund' => 'Refund',
             'invoice' => 'Invoice issued',
             'storno' => 'Invoice cancelled',
+            'parcel' => 'Parcel sent',
+            'posting_list' => 'MPL posting list closed',
             'withdrawal' => 'Withdrawal handled',
         ],
         'form' => [

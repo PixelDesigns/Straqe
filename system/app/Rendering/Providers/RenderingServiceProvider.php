@@ -226,7 +226,7 @@ final class RenderingServiceProvider extends ServiceProvider
 
         // The author's name stands on the posts.
         User::saved(function (User $user) use ($clear): void {
-            if ($user->wasChanged(['name', 'bio'])) {
+            if ($user->wasChanged(['name', 'bio', 'avatar', 'avatar_public'])) {
                 $clear();
             }
         });

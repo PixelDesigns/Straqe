@@ -9,6 +9,7 @@ use App\Core\Language\AdminLanguage;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Models\UserStatus;
+use App\Core\Users\Avatars;
 use App\Core\Users\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,7 @@ use Inertia\Response;
 
 class UserController
 {
-    public function __construct(private readonly UserService $users) {}
+    public function __construct(private readonly UserService $users, private readonly Avatars $avatars) {}
 
     public function index(Request $request): Response
     {
@@ -39,6 +40,7 @@ class UserController
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatar' => $this->avatars->shown($user),
                 'role' => ['id' => $user->role->id, 'name' => $user->role->name],
                 'language' => $user->locale,
                 'status' => $user->status->value,

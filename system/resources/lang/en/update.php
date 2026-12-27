@@ -6,6 +6,9 @@ return [
     'maintenance_title' => 'Maintenance',
     'maintenance_text' => 'The site is being updated. It will be back in a few minutes.',
     'errors' => [
+        'check' => 'GitHub does not answer now. Try again later.',
+        'download' => 'The download was interrupted. Try again, or upload the package from a file.',
+        'no_release' => 'There is no newer version.',
         'development' => 'A development copy cannot be updated.',
         'upload' => 'The upload was interrupted. Choose the file again.',
         'disk' => 'A file could not be written. The server is probably out of space.',

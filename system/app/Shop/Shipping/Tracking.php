@@ -23,6 +23,7 @@ final readonly class Tracking
         'sameday' => 'https://sameday.hu/#awb={code}',
         'dhl' => 'https://www.dhl.com/hu-hu/home/tracking.html?tracking-id={code}',
         'ups' => 'https://www.ups.com/track?tracknum={code}',
+        'expressone' => 'https://tracking.expressone.hu/?plc_number={code}',
         'fedex' => 'https://www.fedex.com/fedextrack/?trknbr={code}',
     ];
 
@@ -46,8 +47,14 @@ final readonly class Tracking
         }
 
         $page = $this->page((string) $order->shipping_key);
+        // One made at its carrier from the admin: whatever the method says.
+        $made = Parcel::query()->where('order_id', $order->id)->pluck('carrier', 'number');
 
-        return array_map(fn (array $parcel): array => [...$parcel, 'url' => $parcel['url'] ?? ($page === null ? null : str_replace('{code}', rawurlencode($parcel['code']), $page))], $parcels);
+        return array_map(function (array $parcel) use ($page, $made): array {
+            $page = self::CARRIERS[$made->get($parcel['code'])] ?? $page;
+
+            return [...$parcel, 'url' => $parcel['url'] ?? ($page === null ? null : str_replace('{code}', rawurlencode($parcel['code']), $page))];
+        }, $parcels);
     }
 
     private function page(string $key): ?string

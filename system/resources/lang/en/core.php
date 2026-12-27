@@ -61,6 +61,7 @@ return [
         'booking_services' => 'Services',
         'booking_settings' => 'Settings',
         'shop_invoicing' => 'Invoicing',
+        'shop_couriers' => 'Couriers',
         'customers' => 'Customers',
         'coupons' => 'Coupons',
         'shop_import' => 'Import and export',
@@ -70,6 +71,7 @@ return [
         'performance' => 'Performance',
     ],
 
+    'avatar_unreadable' => 'The picture could not be processed. Try another one, a JPG or a PNG.',
     'profile_updated' => 'Your profile was saved.',
     'password_updated' => 'Your new password was saved.',
     'list_prefix' => 'address part',
@@ -186,6 +188,10 @@ return [
         'works' => 'The connection works.',
     ],
     'mail' => [
+        'update_subject' => 'New version of Straqe: :version (:site)',
+        'update_text' => 'Straqe :version is available for :site.',
+        'update_how' => 'It can be installed in the admin with one button. A backup is made first, and if anything goes wrong, the present version comes back by itself.',
+        'update_action' => 'Open the update page',
         'preview_button' => 'Sample button',
         'preview_text' => 'Every letter looks like this: invitation, password reset, form notification, confirmation.',
         'invitation_subject' => 'Invitation: :site',

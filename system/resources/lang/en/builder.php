@@ -17,6 +17,7 @@ return [
         'bad_css' => '“:element”: the custom CSS loads an outside file or contains something not allowed. Images can only come from the media library (/media/…).',
     ],
     'open' => 'Builder',
+    'edit' => 'Builder',
     'open_help' => 'The layout of the page from elements, with styles.',
     'design' => [
         'saved' => 'The design system was saved.',

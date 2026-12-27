@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 use App\Shop\Http\Controllers\CheckoutSettingsController;
 use App\Shop\Http\Controllers\CouponController;
+use App\Shop\Http\Controllers\CourierSettingsController;
 use App\Shop\Http\Controllers\CustomerController;
 use App\Shop\Http\Controllers\ImportController;
 use App\Shop\Http\Controllers\InvoiceController;
 use App\Shop\Http\Controllers\InvoicingSettingsController;
 use App\Shop\Http\Controllers\OrderController;
+use App\Shop\Http\Controllers\ParcelController;
 use App\Shop\Http\Controllers\ProductController;
 use App\Shop\Http\Controllers\ShopPagesController;
 use App\Shop\Http\Controllers\ShopSettingsController;
 use App\Shop\Http\Controllers\WithdrawalController;
+use App\Shop\Shipping\DpdLists;
+use App\Shop\Shipping\PickupPoints;
 use Illuminate\Support\Facades\Route;
 
 // Prefixed with config('cms.admin_path') by the Shop module's provider.
@@ -21,7 +25,7 @@ Route::middleware('auth')->prefix('shop')->name('shop.')->group(function (): voi
 
     Route::middleware('can:shop.orders')->controller(OrderController::class)->prefix('orders')->name('orders.')->group(function (): void {
         Route::get('/', 'index')->name('index');
-        Route::get('export/{carrier}', 'export')->whereIn('carrier', ['foxpost', 'gls', 'packeta'])->name('export');
+        Route::get('export/{carrier}', 'export')->whereIn('carrier', PickupPoints::CARRIERS)->name('export');
         Route::get('{order}', 'show')->name('show');
         Route::put('{order}', 'update')->name('update');
         Route::post('{order}/downloads', 'renewDownloads')->name('downloads');
@@ -32,6 +36,20 @@ Route::middleware('auth')->prefix('shop')->name('shop.')->group(function (): voi
         Route::post('invoices/{invoice}/cancel', 'cancel')->name('invoices.cancel');
         Route::post('invoices/{invoice}/pay', 'pay')->name('invoices.pay');
         Route::get('invoices/{invoice}/pdf', 'pdf')->name('invoices.pdf');
+    });
+
+    Route::middleware('can:shop.orders')->controller(ParcelController::class)->group(function (): void {
+        Route::post('orders/{order}/parcels', 'store')->middleware('throttle:60,1')->name('parcels.store');
+        Route::get('parcels/{parcel}/label', 'label')->name('parcels.label');
+        Route::post('posting-lists', 'close')->middleware('throttle:10,1')->name('parcels.close');
+        Route::get('posting-lists/{name}', 'list')->where('name', '[a-z]+-[0-9-]+\.pdf')->name('parcels.list');
+    });
+
+    Route::middleware('can:shop.settings')->controller(CourierSettingsController::class)->group(function (): void {
+        Route::get('couriers', 'show')->name('couriers');
+        Route::put('couriers', 'update')->name('couriers.update');
+        Route::post('couriers/points/{country}', 'addPoints')->whereIn('country', DpdLists::LARGE)->middleware('throttle:20,1')->name('couriers.points.add');
+        Route::delete('couriers/points/{country}', 'removePoints')->whereIn('country', DpdLists::LARGE)->name('couriers.points.remove');
     });
 
     Route::middleware('can:shop.settings')->controller(InvoicingSettingsController::class)->group(function (): void {

@@ -13,10 +13,10 @@ final readonly class Modules
 {
     public function __construct(private ModuleState $state, private ActivityLogger $log) {}
 
-    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, stays_on_dashboard?: bool, address?: string}> */
+    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
     public function all(): array
     {
-        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, starts_off?: bool, stays_on_dashboard?: bool, address?: string}> */
+        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
         return config('modules', []);
     }
 
@@ -63,13 +63,18 @@ final readonly class Modules
         event(new ModulesChanged);
     }
 
-    /** A new site begins with the basics (D-128): the installer calls it once, before anybody could have chosen. */
-    public function startNewSite(): void
+    /**
+     * A new site begins with what was chosen in the installer (D-157), the rest is off.
+     *
+     * @param  list<string>  $chosen  brings along what it needs
+     */
+    public function startNewSite(array $chosen): void
     {
-        foreach ($this->all() as $key => $module) {
-            if ($module['starts_off'] ?? false) {
-                $this->state->setModule($key, false);
-            }
+        $modules = $this->all();
+        $on = array_merge($chosen, ...array_map(fn (string $key): array => $modules[$key]['requires'] ?? [], $chosen));
+
+        foreach (array_keys($modules) as $key) {
+            $this->state->setModule($key, in_array($key, $on, true));
         }
 
         event(new ModulesChanged);

@@ -73,6 +73,9 @@ class BuilderServiceProvider extends ServiceProvider
         $extensions->addEditorAction(fn (ContentType $type, Entry $entry, User $user): ?array => $type->supports('builder') && $user->hasCapability(self::CONTENT)
             ? ['label' => __('builder.open'), 'help' => __('builder.open_help'), 'url' => route('builder.edit', [$type->key, $entry->id], false), 'icon' => 'layout-template']
             : null);
+        $extensions->addListAction(fn (ContentType $type, Entry $entry, User $user): ?array => $type->supports('builder') && $user->hasCapability(self::CONTENT)
+            ? ['label' => __('builder.edit'), 'url' => route('builder.edit', [$type->key, $entry->id], false), 'icon' => 'layout-template']
+            : null);
         $extensions->addEditorPanel('template', fn (ContentType $type, Entry $entry, User $user): ?array => $user->hasCapability(self::CONTENT)
             ? $this->app->make(TemplateChoice::class)->data($type, $entry)
             : null);

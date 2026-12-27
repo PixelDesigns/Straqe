@@ -27,8 +27,8 @@ use App\Showcase\Providers\ServicesServiceProvider;
 | "requires": modules that have to be on for this one.
 | "optional": off until somebody switches it on, so an update does not put
 | it on the sites that never asked for it.
-| "starts_off": the installer switches it off on a new site; a site that is
-| already running keeps what it has. The dashboard offers what is off.
+| A new site begins with the modules picked in the installer, whatever stands
+| here (App\Core\Install\SiteKinds). The dashboard offers what is off.
 | "stays_on_dashboard": its box stays there when it is on, to switch it off too.
 | "address": where its content type lives. A site with a type of its own
 | there keeps that one, and is not offered the module.
@@ -59,7 +59,6 @@ return [
         'provider' => CommentsServiceProvider::class,
         'icon' => 'message',
         'requires' => ['blog'],
-        'starts_off' => true,
     ],
 
     'booking' => [
@@ -87,7 +86,6 @@ return [
         'provider' => LanguagesServiceProvider::class,
         'icon' => 'languages',
         'requires' => [],
-        'starts_off' => true,
     ],
 
     // The popups of the site: their content is made in the builder.
@@ -95,7 +93,6 @@ return [
         'provider' => PopupsServiceProvider::class,
         'icon' => 'app-window',
         'requires' => ['builder'],
-        'starts_off' => true,
         'stays_on_dashboard' => true,
     ],
 

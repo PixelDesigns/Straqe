@@ -6,6 +6,7 @@ namespace App\Core\Modules;
 
 use App\Core\Settings\Settings;
 use Closure;
+use Illuminate\Support\Str;
 
 /**
  * What the dashboard offers (D-128): the modules that are off, so a feature is
@@ -16,9 +17,6 @@ final class ModuleOffers
 {
     /** Setting: the modules nobody wants to be offered. */
     public const string HIDDEN = 'modules.hidden_offers';
-
-    /** What most sites ask for first; a module not listed yet is new, so it goes to the front. */
-    private const array ORDER = ['shop', 'languages', 'comments', 'projects', 'services', 'popups', 'forms', 'blog', 'builder', 'api'];
 
     /** @var list<Closure(string): bool> */
     private array $taken = [];
@@ -55,7 +53,8 @@ final class ModuleOffers
             ];
         }
 
-        usort($offers, fn (array $a, array $b): int => (int) array_search($a['key'], self::ORDER, true) <=> (int) array_search($b['key'], self::ORDER, true));
+        // By name, in the language of the reader. Without its accents "Űrlapok" stands at U, not after Z.
+        usort($offers, fn (array $a, array $b): int => Str::ascii(mb_strtolower($a['name'])) <=> Str::ascii(mb_strtolower($b['name'])));
 
         return $offers;
     }

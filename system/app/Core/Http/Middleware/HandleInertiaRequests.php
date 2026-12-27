@@ -8,6 +8,7 @@ use App\Core\Mail\MailBrand;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
 use App\Core\Settings\Settings;
+use App\Core\Users\Avatars;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role->name,
+                    'avatar' => app(Avatars::class)->shown($user),
                 ] : null,
             ],
             // Only worked out when a page is drawn: not for autosaves, locks and polls.

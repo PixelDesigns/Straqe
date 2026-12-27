@@ -38,7 +38,9 @@
         "select_all": "Select all",
         "select_item": "Select: {name}",
         "fix_errors": "Not saved. Please fix the fields marked in red.",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "first_name": "First name",
+        "last_name": "Last name"
     },
     "nav": {
         "breadcrumb": "Breadcrumb",
@@ -62,6 +64,9 @@
         "offers_all": "All modules",
         "offers_hide": "Do not show this here again",
         "offers_with": "Switched on with it: {names}.",
+        "art": "Change the background",
+        "update": "A new version is available: Straqe {version}.",
+        "update_link": "Update",
         "pins": "Pinned pages",
         "pins_empty": "No pinned pages yet. Pin one with the pin icon in the editor."
     },
@@ -117,11 +122,24 @@
         "appearance_light": "Light",
         "appearance_dark": "Dark",
         "appearance_system": "Same as the system",
+        "art": "Background of the dashboard",
+        "art_description": "Shown behind the greeting. It counts in this browser only and changes for nobody else.",
+        "art_mark": "Straqe mark",
+        "art_dots": "Dots",
+        "art_glow": "Soft light",
+        "art_none": "None",
         "email_password": "Current password (only needed for a new e-mail address)",
         "language": "Language of the admin",
         "language_help": "Only for you: the language of the menu, the messages and the letters sent to you. It does not change the language of the site's content.",
         "bio": "About you (public)",
-        "bio_help": "A few sentences about yourself. On the website the “Author box” element shows it under your entries, if the template has one. Left empty, only your name is shown."
+        "bio_help": "A few sentences about yourself. On the website the “Author box” element shows it under your entries, if the template has one. Left empty, only your name is shown.",
+        "shown_name": "Display name",
+        "shown_name_help": "Shown in the admin and as the author of your posts.",
+        "avatar_title": "Profile picture",
+        "avatar_description": "It stands beside your name in the admin.",
+        "avatar_public": "Visitors can see it too",
+        "avatar_public_help": "In the “Author box” element, under your posts. Initials do not appear there.",
+        "avatar_save": "Save the picture"
     },
     "two_factor": {
         "title": "Two-factor authentication",
@@ -265,10 +283,9 @@
         "log_empty": "No such record."
     },
     "install": {
-        "title": "Installation",
         "step": "Step {current} of {last}",
-        "start_title": "Let's start the installation",
-        "start_description": "We checked the hosting and made a code, so that only you can install.",
+        "start_title": "Welcome to Straqe",
+        "start_description": "A few questions and your website is ready. Type in the installation code, so we know it is really you.",
         "code": "Installation code",
         "code_help": "Open this file in the application's folder with the cPanel file manager and copy its contents here: {file}",
         "database_title": "Database",
@@ -278,20 +295,63 @@
         "database_name": "Database name",
         "database_username": "Username",
         "database_password": "Password",
-        "site_title": "Details of the site",
+        "site_title": "Your website",
         "site_description": "You can change any of these later, except the address of the admin.",
         "admin_path": "Address of the admin",
         "admin_path_help": "You will log in here: {url}",
-        "account_title": "Your account",
-        "account_description": "A developer account with full access. You set up 2FA for it at the first login.",
+        "kind_title": "What kind of website will it be?",
+        "kind_description": "It decides which modules are switched on. You can switch any of them on or off later on the Modules page.",
+        "kind_modules": "These will be on",
+        "kind_modules_help": "Tick or untick what you like. What is left out does not weigh on the site.",
+        "kind_always": "Part of every site",
+        "kind_needs": "Needs: {names}",
+        "account_title": "Let’s start with you",
+        "account_description": "This will be the main account, with full access.",
         "account_button": "Install",
-        "installing": "Installing…",
-        "language": "Language"
+        "language": "Language",
+        "begin": "Let’s begin",
+        "host_ok": "The hosting has everything we need",
+        "email_help": "You sign in with it, and the letters of the system come here.",
+        "passwords_differ": "The two passwords are not the same.",
+        "strength_1": "Weak",
+        "strength_2": "Fair",
+        "strength_3": "Good",
+        "strength_4": "Strong",
+        "profile_title": "How should others see you?",
+        "profile_description": "Pick a picture and a name. You can change them any time.",
+        "skip": "Skip",
+        "appearance_title": "Light or dark?",
+        "appearance_description": "Tap one and see it right away.",
+        "run_title": "Making your website",
+        "run_description": "It takes a minute or two at most. Do not close the page.",
+        "run_tables": "Creating the database…",
+        "run_site": "Setting up the website…",
+        "run_stopped": "The installation stopped",
+        "run_failed": "The server did not answer. Try again, we go on from where it stopped.",
+        "run_again": "Try again",
+        "done_title": "Welcome, {name}!",
+        "done_description": "Your website is ready, and you are already signed in.",
+        "protect_title": "Protect your account",
+        "protect_text": "This account can reach everything, so beside the password it needs a second step: a code from your phone. It takes two minutes and an authenticator app, such as Google Authenticator.",
+        "protect_button": "Set it up now",
+        "protect_note": "The admin opens after this.",
+        "done_login": "You will sign in here, make a note of it:"
     },
     "update": {
         "title": "Update",
         "description": "Current version: {version}",
         "development": "This is a development copy, updates are turned off here. The code is managed with Git.",
+        "newer": "New version: {version}",
+        "newest": "This is the newest version",
+        "never_checked": "Nobody has looked for a new version yet",
+        "newer_text": "It is downloaded from GitHub, its signature is checked, a backup is made, and the site is updated. Meanwhile the site is in maintenance mode for a few minutes; if anything goes wrong, the present version comes back by itself.",
+        "weekly": "The system looks at GitHub by itself once a week, and writes a letter when there is a new one.",
+        "checked_at": "Last checked: {time}.",
+        "notes": "What has changed?",
+        "install": "Download and update",
+        "check_now": "Check now",
+        "by_hand": "Update from a file",
+        "phase_download": "Downloading from GitHub",
         "choose": "Choose the zip file of the new version (straqe-x.y.z.zip). Only a package signed with the release key can be installed.",
         "file": "Release package",
         "check": "Upload and check",
@@ -3228,7 +3288,26 @@
                 "waiver": "The customer asked for immediate delivery and accepted that they lose the right of withdrawal ({date})."
             },
             "coupon": "Coupon",
-            "follow": "Track {code}"
+            "follow": "Track {code}",
+            "parcels": {
+                "title": "Parcel",
+                "send": "Send parcel",
+                "confirm": "The parcel is registered at the carrier ({carrier}) and its label is made. It can only be cancelled at the carrier. The status of the order does not change.",
+                "another_confirm": "A parcel was already made for this order. Send one more ({carrier})?",
+                "carrier": "Courier",
+                "weight": "Weight (g)",
+                "cod": "Cash on delivery: {amount}",
+                "label": "Print label",
+                "no_label": "The label is not available here any more: print it on the site of the carrier.",
+                "test": "test",
+                "off": "No courier is set up for this delivery (Web shop → Couriers)."
+            },
+            "posting": {
+                "title": "Posting lists",
+                "help": "The parcels of MPL and Express One have to be closed at the end of the day: that hands them over to the courier. After that a new parcel goes on the next list.",
+                "close": "Close the day",
+                "confirm": "The list of {carrier} is closed with the parcels made so far. The details of closed parcels cannot be changed at the carrier any more."
+            }
         },
         "checkout": {
             "title": "Shipping and payment",
@@ -3242,7 +3321,12 @@
                 "pickup": "Pickup in person",
                 "foxpost": "Foxpost parcel point",
                 "gls": "GLS parcel point",
-                "packeta": "Packeta parcel point"
+                "packeta": "Packeta parcel point",
+                "mpl": "MPL parcel locker, PostaPont, post office",
+                "dpd": "DPD parcel point",
+                "dhl": "DHL parcel point (Express ServicePoint)",
+                "ups": "UPS Access Point",
+                "expressone": "Express One pickup point (AlzaBox, Packeta, OMV, locker)"
             },
             "free_from": "Free from (gross)",
             "note": "Note for the customer",
@@ -3254,7 +3338,10 @@
                 "transfer": "Bank transfer",
                 "barion": "Barion",
                 "simplepay": "SimplePay (OTP)",
-                "stripe": "Stripe"
+                "stripe": "Stripe",
+                "revolut": "Revolut",
+                "paypal": "PayPal",
+                "mollie": "Mollie"
             },
             "fee_net": "Net fee ({currency})",
             "fee_gross": "Gross fee ({currency})",
@@ -3295,6 +3382,7 @@
                 "dhl": "DHL",
                 "ups": "UPS",
                 "fedex": "FedEx",
+                "expressone": "Express One",
                 "other": "Another, with its address"
             },
             "tracking_url": "Tracking address",
@@ -3305,7 +3393,10 @@
                 "not_ready": "Enter its details on the Online payment page first.",
                 "settings": "Settings of online payment",
                 "is_test": "It is in test mode: no real money moves."
-            }
+            },
+            "point_search_help": "Customers search by postcode or town and choose from the nearest parcel points. Their browser loads nothing from the carrier for this.",
+            "point_no_cod": "These parcel points take no cash on delivery: the checkout tells it to the customer too.",
+            "point_not_ready": "This needs the key of the carrier: Web shop → Couriers. Until then it cannot be chosen at the checkout."
         },
         "no_withdrawal": "No right of withdrawal (custom-made or hygiene product)",
         "withdrawals": {
@@ -3469,7 +3560,82 @@
             "buttons": "Buttons",
             "swatches": "Swatches"
         },
-        "color": "Colour"
+        "color": "Colour",
+        "couriers": {
+            "title": "Couriers",
+            "description": "Send parcels and print labels from the page of an order. Fill in the carriers you have a contract with; they give you these details. The parcel points of DHL, UPS and Express One need their details here too.",
+            "sender_title": "Sender",
+            "sender_help": "This goes on the labels. Sending needs the name, phone, email and full address; the country is that of your shop.",
+            "box_title": "Usual parcel",
+            "ready": "Ready to send",
+            "not_ready": "Not set up",
+            "test": "Test system (nothing is really sent)",
+            "sender": {
+                "name": "Name or company",
+                "contact": "Contact person",
+                "phone": "Phone",
+                "email": "Email",
+                "zip": "Postcode",
+                "city": "Town",
+                "address": "Street and number",
+                "length": "Length (cm)",
+                "width": "Width (cm)",
+                "height": "Height (cm)",
+                "weight": "Weight (g)"
+            },
+            "help": {
+                "foxpost": "The details of the web API are in the settings of your Foxpost account.",
+                "gls": "Your MyGLS login and your GLS client number. Ask GLS to allow the use of the API.",
+                "packeta": "The API password is in your Packeta account. It sends to parcel points only; the sender indication is on the Shipping and payment page.",
+                "mpl": "The API key and its secret come from the developer site of the Post, the customer code and the agreement number from your contract. At the end of the day the posting list has to be closed on the Orders page.",
+                "dpd": "The access token, the id of the sender address and the service codes come from DPD with your contract.",
+                "dhl": "DHL Express. The search of parcel points and the sending of parcels have separate keys; either is enough. Within the EU only, without cash on delivery.",
+                "ups": "The details of the application you create on the developer site of UPS, and your account number. Within the EU only; cash on delivery only to parcel points.",
+                "expressone": "Express One gives the company ID, the username and the password with the contract. The search for pickup points works with them too. It only sends parcels within Hungary; the posting list has to be closed on the Orders page at the end of the day."
+            },
+            "fields": {
+                "foxpost_username": "API user name",
+                "gls_username": "MyGLS email address",
+                "gls_client": "GLS client number",
+                "mpl_key": "API key",
+                "mpl_account": "Customer code",
+                "mpl_agreement": "Agreement number",
+                "dpd_customer": "Customer id (customerId)",
+                "dpd_address_id": "Sender address id (senderAddressId)",
+                "dpd_unit": "Unit code (buCode)",
+                "dpd_service_home": "Service code of home delivery",
+                "dpd_service_point": "Service code of parcel points",
+                "dhl_username": "MyDHL API user name",
+                "dhl_account": "DHL Express account number",
+                "ups_client": "Client ID",
+                "ups_account": "UPS account number",
+                "expressone_company": "Company ID (company_id)",
+                "expressone_username": "Username"
+            },
+            "secrets": {
+                "foxpost_password": "API password",
+                "foxpost_key": "API key",
+                "gls_password": "MyGLS password",
+                "packeta_password": "API password",
+                "mpl_secret": "API secret",
+                "dpd_token": "Access token",
+                "dhl_key": "API key of the location finder",
+                "dhl_password": "MyDHL API password",
+                "ups_secret": "Client Secret",
+                "expressone_password": "Password"
+            },
+            "points": {
+                "title": "Pickup points in larger countries",
+                "help": "The points of the other countries are there without this. These six lists are large, so they are only downloaded on request, from the GitHub repository of Straqe, in the background, and refreshed every night after that. Customers can choose from them if your shop ships to that country.",
+                "download": "Download",
+                "remove": "Remove",
+                "retry": "Try again",
+                "ready": "Downloaded: {date}",
+                "waiting": "Downloading in the background, ready in a few minutes…",
+                "failed": "It did not succeed: {problem}",
+                "stale": "The last refresh did not succeed ({problem}), the earlier list is in use."
+            }
+        }
     },
     "leads": {
         "title": "Lead sources",
@@ -3612,7 +3778,10 @@
         "gateways": {
             "barion": "Barion",
             "simplepay": "SimplePay (OTP)",
-            "stripe": "Stripe"
+            "stripe": "Stripe",
+            "revolut": "Revolut",
+            "paypal": "PayPal",
+            "mollie": "Mollie"
         },
         "test": "Test mode (no real money moves)",
         "test_help": "Go through it with an order first, and only then untick it, together with entering the live key.",
@@ -3663,7 +3832,19 @@
             "pending": "Waiting for payment",
             "paid": "Paid",
             "refunded": "Refunded"
-        }
+        },
+        "client": "Client ID",
+        "client_help": "In the PayPal Developer Dashboard: Apps & Credentials → your app. The sandbox and the live app have separate ones.",
+        "paypal_key": "Secret",
+        "paypal_key_help": "At the same place, under the Client ID.",
+        "paypal_notify": "The notification address is registered at PayPal when you save, there is nothing else to set.",
+        "revolut_key": "Secret API key",
+        "revolut_key_help": "In Revolut Business: Merchant → API. The sandbox and the live account have separate keys.",
+        "revolut_notify": "The notification address is registered at Revolut when you save, there is nothing else to set. The colors and the logo of its payment page can be set in Revolut Business.",
+        "mollie_key": "API key",
+        "mollie_key_help": "In the Mollie dashboard: Developers → API keys. Try it with the key that begins with test_, the one with live_ is the real one.",
+        "mollie_test": "The key itself tells whether it is a test: with one that begins with test_ no real money moves.",
+        "mollie_notify": "The notification address is sent with every payment, there is nothing to set. Which payment methods customers can choose from is set in the Mollie dashboard."
     },
     "events": {
         "panel": {
@@ -3914,6 +4095,26 @@
             "feed_new": "New address",
             "feed_remove": "Switch off",
             "feed_sure": "The present address stops at once: calendars using it will no longer be updated."
+        }
+    },
+    "avatar": {
+        "photo": "Upload a photo",
+        "other_photo": "Another photo",
+        "zoom": "Zoom",
+        "move": "Position of the photo: drag it or use the arrow keys",
+        "art": "Avatar",
+        "initials": "Initials",
+        "nth": "Avatar {number}",
+        "unreadable": "The browser cannot open this picture. Try a JPG or a PNG.",
+        "colours": {
+            "ink": "Initials, black",
+            "blue": "Initials, blue",
+            "green": "Initials, green",
+            "coral": "Initials, coral",
+            "amber": "Initials, yellow",
+            "pink": "Initials, pink",
+            "teal": "Initials, teal",
+            "plum": "Initials, plum"
         }
     }
 }

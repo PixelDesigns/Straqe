@@ -34,6 +34,8 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             ...$this->profileRules($this->user()->id),
+            'last_name' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'first_name' => ['sometimes', 'nullable', 'string', 'max:100'],
             'language' => ['sometimes', 'required', Rule::in(array_keys(AdminLanguage::ALL))],
             // Public: the author box shows it under the entries.
             'bio' => ['sometimes', 'nullable', 'string', 'max:500'],

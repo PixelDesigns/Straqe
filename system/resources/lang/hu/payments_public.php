@@ -8,6 +8,9 @@ return [
         'barion' => 'Barion',
         'simplepay' => 'SimplePay (bankkártya)',
         'stripe' => 'Stripe (bankkártya)',
+        'revolut' => 'Revolut (bankkártya, Apple Pay, Google Pay)',
+        'paypal' => 'PayPal',
+        'mollie' => 'Mollie (bankkártya, iDEAL, Bancontact és más)',
     ],
     'refunded' => 'Az összeget visszatérítettük.',
     'next' => 'Tovább',
@@ -31,11 +34,17 @@ return [
         'barion' => 'a fizetés megnevezését és összegét',
         'simplepay' => 'név, e-mail-cím, a fizetés azonosítója és összege',
         'stripe' => 'a fizetés megnevezését és összegét',
+        'revolut' => 'a fizetés nevét és összegét',
+        'paypal' => 'a fizetés nevét és összegét',
+        'mollie' => 'a fizetés nevét és összegét',
     ],
     // Barion's and SimplePay's own required texts.
     'statements' => [
         'barion' => 'A fizetés a Barion oldalán történik, a bankkártyád adatai hozzánk nem jutnak el. Neki a nevedet, az e-mail-címedet és :data adjuk át. A szolgáltatást nyújtó Barion Payment Zrt. a Magyar Nemzeti Bank felügyelete alatt álló intézmény, engedélyének száma: H-EN-I-1064/2013.',
         'simplepay' => "A fizetés indításával elfogadom az adattovábbítási nyilatkozatot:\nTudomásul veszem, hogy a(z) :company (:seat) adatkezelő által a(z) :site felhasználói adatbázisában tárolt alábbi személyes adataim átadásra kerülnek a SimplePay Zrt., mint adatfeldolgozó részére. Az adatkezelő által továbbított adatok köre az alábbi: :data.\nAz adatfeldolgozó által végzett adatfeldolgozási tevékenység jellege és célja a SimplePay Adatkezelési tájékoztatóban, az alábbi linken tekinthető meg: https://simplepay.hu/adatkezelesi-tajekoztatok/",
         'stripe' => 'A fizetés a Stripe oldalán történik, a bankkártyád adatai hozzánk nem jutnak el. Neki az e-mail-címedet és :data adjuk át.',
+        'revolut' => 'A Revolut oldalán fizetsz, a kártyaadataid nem jutnak el hozzánk. Az e-mail-címedet és :data továbbítjuk.',
+        'paypal' => 'A PayPal oldalán fizetsz, a kártya- és számlaadataid nem jutnak el hozzánk. Továbbítjuk :data.',
+        'mollie' => 'A Mollie oldalán fizetsz, a kártya- és számlaadataid nem jutnak el hozzánk. Továbbítjuk :data.',
     ],
 ];

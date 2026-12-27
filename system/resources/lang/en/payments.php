@@ -13,6 +13,7 @@ return [
     'checked' => 'We asked the provider.',
     'refund_sent' => 'The refund has been started.',
     'saved' => 'The settings of online payment have been saved.',
+    'not_subscribed' => 'Saved, but the provider could not be told where to send its notifications: :problems. Check the key and the test mode, then enter the key again.',
     'errors' => [
         'busy' => 'The system is working on this payment right now. Try again in a minute.',
         'refund_amount' => 'At most this much can be refunded: :amount.',
@@ -24,6 +25,7 @@ return [
         'merchant' => 'merchant ID',
         'company' => 'company name',
         'seat' => 'registered office',
+        'client' => 'Client ID',
         'secret' => 'secret key',
     ],
     'statuses' => [

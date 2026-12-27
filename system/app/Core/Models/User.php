@@ -22,12 +22,16 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
- * @property string $name
+ * @property string $name the one that is shown, to visitors too
+ * @property string|null $first_name
+ * @property string|null $last_name
  * @property string $email
  * @property string $password
  * @property int $role_id
  * @property string $locale of the admin and of the letters to them (AdminLanguage)
  * @property string|null $bio a few public words about themself, shown under their entries
+ * @property string|null $avatar see Avatars
+ * @property bool $avatar_public whether visitors see it in the author box
  * @property UserStatus $status
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -40,7 +44,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[UseFactory(UserFactory::class)]
 #[UsePolicy(UserPolicy::class)]
-#[Fillable(['name', 'email', 'password', 'bio'])]
+#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'bio', 'avatar_public'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -85,6 +89,7 @@ class User extends Authenticatable implements HasLocalePreference
         return [
             'password' => 'hashed',
             'status' => UserStatus::class,
+            'avatar_public' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];

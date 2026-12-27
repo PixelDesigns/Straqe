@@ -15,6 +15,7 @@ use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\TypeViews;
 use App\Core\Settings\SiteTime;
+use App\Core\Users\Avatars;
 
 /**
  * What the elements of a content type's template can show of an entry:
@@ -151,7 +152,11 @@ final readonly class DynamicData
 
         $bio = trim((string) $author->bio);
 
-        return '<p class="b-author-name">'.Html::escape($author->name).'</p>'
+        // Only if they allowed it (their account page); beside the name it tells nothing more, so it has no text of its own.
+        $image = app(Avatars::class)->publicImage($author);
+
+        return ($image === null ? '' : '<img class="b-author-photo" src="'.Html::escape($image).'" alt="" width="64" height="64">')
+            .'<p class="b-author-name">'.Html::escape($author->name).'</p>'
             .($bio === '' ? '' : '<p class="b-author-bio">'.str_replace("\n", '<br>', Html::escape(str_replace("\r\n", "\n", $bio))).'</p>');
     }
 

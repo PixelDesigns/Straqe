@@ -24,7 +24,7 @@ final readonly class Methods
     public const array PAYMENTS = ['cod', 'transfer', ...self::ONLINE];
 
     /** On the page of a provider (Payments\Gateways). */
-    public const array ONLINE = ['barion', 'simplepay', 'stripe'];
+    public const array ONLINE = ['barion', 'simplepay', 'stripe', 'revolut', 'paypal', 'mollie'];
 
     public function __construct(private ShopSettings $shop, private Locales $locales, private Gateways $gateways, private PickupPoints $points) {}
 
@@ -47,7 +47,7 @@ final readonly class Methods
 
             // To a pickup point: only where the carrier has points, and with its key.
             if (in_array($method['kind'], PickupPoints::CARRIERS, true)) {
-                $countries = array_values(array_intersect($countries ?: $this->shop->countries(), PickupPoints::COUNTRIES[$method['kind']]));
+                $countries = array_values(array_intersect($countries ?: $this->shop->countries(), $this->points->countries($method['kind'])));
 
                 if ($countries === [] || ! $this->points->isReady($method['kind'])) {
                     continue;

@@ -96,6 +96,7 @@
     .shop input[type='tel'],
     .shop input[type='password'],
     .shop input[type='number'],
+    .shop input[type='search'],
     .shop textarea
 ) {
     width: 100%;
@@ -341,6 +342,77 @@
     background: none;
     color: #fff;
     font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.shop-point-search {
+    box-sizing: border-box;
+    width: min(34rem, calc(100% - 1.5rem));
+    max-height: calc(100% - 3rem);
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #1f2937;
+}
+.shop-point-search[open] {
+    display: grid;
+    gap: 0.75rem;
+}
+.shop-point-search::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+.shop-point-search h2 {
+    margin: 0;
+    padding-right: 2.5rem;
+    font-size: 1.25rem;
+}
+.shop-point-search form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+}
+.shop-point-search form label {
+    grid-column: 1 / -1;
+}
+.shop-point-search input {
+    min-width: 0;
+}
+.shop-point-search ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.shop-point-search li button {
+    display: grid;
+    gap: 0.125rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.shop-point-search li button:hover,
+.shop-point-search li button:focus-visible {
+    border-color: currentColor;
+}
+.shop-point-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.75rem;
     line-height: 1;
     cursor: pointer;
 }

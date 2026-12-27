@@ -6,6 +6,9 @@ return [
     'maintenance_title' => 'Karbantartás',
     'maintenance_text' => 'Az oldalt éppen frissítjük. Néhány perc múlva újra elérhető.',
     'errors' => [
+        'check' => 'A GitHub most nem válaszol. Próbáld újra később.',
+        'download' => 'A letöltés megszakadt. Próbáld újra, vagy töltsd fel a csomagot fájlból.',
+        'no_release' => 'Nincs újabb verzió.',
         'development' => 'Fejlesztői példányon nem futtatható frissítés.',
         'upload' => 'A feltöltés megszakadt. Válaszd ki újra a fájlt.',
         'disk' => 'Nem sikerült fájlt írni. Valószínűleg elfogyott a tárhely.',

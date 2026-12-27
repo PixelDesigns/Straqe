@@ -17,4 +17,12 @@ return [
         'in_use' => 'There is already an installation or another system in this database. Create an empty database.',
         'other' => 'Could not connect to the database. Check the details.',
     ],
+    'kind_required' => 'Pick what kind of website it will be.',
+    'kinds' => [
+        'blog' => ['name' => 'Blog', 'description' => 'Posts with categories and comments.'],
+        'landing' => ['name' => 'Landing page', 'description' => 'The page of a campaign or a product with a single goal: a form and a popup.'],
+        'business' => ['name' => 'Business website', 'description' => 'A company introduces itself: services, projects and a contact form.'],
+        'portfolio' => ['name' => 'Portfolio', 'description' => 'Finished work with galleries and a contact form.'],
+        'shop' => ['name' => 'Web shop', 'description' => 'Products, cart, payment and shipping, with a blog beside them.'],
+    ],
 ];

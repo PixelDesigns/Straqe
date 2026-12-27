@@ -1,0 +1,56 @@
+# Every night: the lists of DPD's pickup points for the shops, on the branch
+# "pickup-points" (D-162). That branch always has a single commit, so the
+# repository does not grow.
+name: Pickup points
+
+on:
+    schedule:
+        - cron: '17 1 * * *'
+    workflow_dispatch:
+    push:
+        branches: [main]
+        paths: ['.github/**']
+
+permissions:
+    contents: write
+    actions: write
+
+concurrency: pickup-points
+
+jobs:
+    lists:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        env:
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  sparse-checkout: .github
+                  persist-credentials: false
+
+            - name: Yesterday's lists
+              run: |
+                  mkdir lists
+                  for country in cz de es fr it pl; do
+                    curl -sf -o "lists/dpd-$country.json" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/pickup-points/dpd-$country.json" || rm -f "lists/dpd-$country.json"
+                  done
+
+            - name: Today's lists
+              run: php -d memory_limit=3G .github/pickup-points.php lists
+
+            - name: Publish
+              if: always()
+              run: |
+                  cd lists
+                  ls dpd-*.json
+                  echo 'Pickup points of DPD, made every night for the shops. Do not edit.' > README.md
+                  git init -q -b pickup-points
+                  git add .
+                  git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Pickup points $(date -u +%F)"
+                  git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" pickup-points
+
+            # GitHub stops a schedule after 60 quiet days; this begins them again.
+            - name: Stay switched on
+              if: always()
+              run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/pickup-points.yml/enable"

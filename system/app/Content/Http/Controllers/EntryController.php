@@ -91,7 +91,7 @@ class EntryController
                 ? User::query()->whereIn('id', Entry::query()->where('type', $contentType->key)->distinct()->select('author_id'))->orderBy('name')->get(['id', 'name'])
                 : [],
             'entries' => $asTree ? null : $this->page($list, $contentType, $filters, $user),
-            'tree' => $asTree ? array_map(fn (array $row): array => [...$this->row($row['entry'], $user), 'parent_id' => $row['entry']->parent_id, 'depth' => $row['depth']], $tree->of($contentType->key, locale: $filters['locale'])) : null,
+            'tree' => $asTree ? array_map(fn (array $row): array => [...$this->row($contentType, $row['entry'], $user), 'parent_id' => $row['entry']->parent_id, 'depth' => $row['depth']], $tree->of($contentType->key, locale: $filters['locale'])) : null,
             'can' => [
                 'create' => $user->hasCapability($contentType->capability('create')),
                 'publish' => $user->hasCapability($contentType->capability('publish')),
@@ -393,7 +393,7 @@ class EntryController
         return [
             ...$page->toArray(),
             'data' => array_map(fn (Entry $entry): array => [
-                ...$this->row($entry, $user),
+                ...$this->row($type, $entry, $user),
                 'author' => $entry->author?->name,
                 'editor' => $entry->editor?->name,
                 'noindex' => $entry->noindex,
@@ -436,14 +436,18 @@ class EntryController
     }
 
     /** @return array<string, mixed> */
-    private function row(Entry $entry, User $user): array
+    private function row(ContentType $type, Entry $entry, User $user): array
     {
+        $canEdit = $user->can('update', $entry);
+
         return [
             'id' => $entry->id,
             'title' => $entry->title,
             'path' => $entry->path,
             'status' => $entry->status->value,
-            'can_edit' => $user->can('update', $entry),
+            'can_edit' => $canEdit,
+            // Of modules, e.g. "Edit with Builder" (EntryExtensions).
+            'actions' => $canEdit && $entry->status !== EntryStatus::Trash ? $this->extensions->listActions($type, $entry, $user) : [],
         ];
     }
 

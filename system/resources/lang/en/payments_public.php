@@ -8,6 +8,9 @@ return [
         'barion' => 'Barion',
         'simplepay' => 'SimplePay (bank card)',
         'stripe' => 'Stripe (bank card)',
+        'revolut' => 'Revolut (card, Apple Pay, Google Pay)',
+        'paypal' => 'PayPal',
+        'mollie' => 'Mollie (card, iDEAL, Bancontact and more)',
     ],
     'refunded' => 'The amount has been refunded.',
     'next' => 'Continue',
@@ -31,11 +34,17 @@ return [
         'barion' => 'the name and the amount of the payment',
         'simplepay' => 'name, e-mail address, ID and amount of the payment',
         'stripe' => 'the name and the amount of the payment',
+        'revolut' => 'the name and the amount of the payment',
+        'paypal' => 'the name and the amount of the payment',
+        'mollie' => 'the name and the amount of the payment',
     ],
     // Barion's and SimplePay's own required texts.
     'statements' => [
         'barion' => 'You pay on the page of Barion; your card details never reach us. We pass on your name, your e-mail address and :data. The service is provided by Barion Payment Zrt., an institution supervised by the National Bank of Hungary, licence number: H-EN-I-1064/2013.',
         'simplepay' => "By starting the payment I accept the data transfer statement:\nI acknowledge the following personal data stored in the user account of the data controller :company (:seat) in the user database of :site will be handed over to SimplePay Plc. and is trusted as data processor. The data transferred by the data controller are the following: :data.\nThe nature and purpose of the data processing activity performed by the data processor in the SimplePay Privacy Policy can be found at the following link: https://simplepay.hu/adatkezelesi-tajekoztatok/",
         'stripe' => 'You pay on the page of Stripe; your card details never reach us. We pass on your e-mail address and :data.',
+        'revolut' => 'You pay on the page of Revolut; your card details never reach us. We pass on your e-mail address and :data.',
+        'paypal' => 'You pay on the page of PayPal; your card and account details never reach us. We pass on :data.',
+        'mollie' => 'You pay on the page of Mollie; your card and account details never reach us. We pass on :data.',
     ],
 ];

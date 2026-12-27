@@ -4,10 +4,10 @@
 
 <br><br>
 
-[![Legújabb kiadás](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=5025FF)](../../releases/latest)
-[![Licenc: GPL v3](https://img.shields.io/badge/licenc-GPL%20v3-131218?style=flat-square)](LICENSE)
-![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-131218?style=flat-square)
-![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-131218?style=flat-square)
+[![Legújabb kiadás](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=12463A)](../../releases/latest)
+[![Licenc: GPL v3](https://img.shields.io/badge/licenc-GPL%20v3-101815?style=flat-square)](LICENSE)
+![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-101815?style=flat-square)
+![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-101815?style=flat-square)
 
 **[Letöltés](../../releases/latest)** · [Telepítés](#telepítés) · [Funkciók](#funkciók) · [English](README.md)
 
@@ -111,9 +111,10 @@ Kattints egy témára a részletekért.
 - Termékek változatokkal (lista, gombok vagy színminta) és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
 - Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok (akár az akciós termékek kizárásával), elhagyott kosár levél
 - Magyar, EU-s (OSS, VIES-ellenőrzés) és nemzetközi ÁFA; tíz pénznem, boltonként egy
-- Fizetés: Barion, SimplePay, Stripe, átutalás, utánvét; visszatérítés az adminból
+- Fizetés: Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, átutalás, utánvét; visszatérítés az adminból
 - Számlázás: Számlázz.hu, Billingo
-- Szállítás: saját módok, Foxpost-, GLS- és Packeta-csomagpont, súlyhatár, csomagadatok exportja, csomagkövető link
+- Szállítás: saját módok, Foxpost-, GLS-, Packeta-, MPL-, DPD-, DHL-, UPS- és Express One-csomagpont, súlyhatár, csomagkövető link
+- Csomagfeladás és címkenyomtatás a rendelésből, ugyanezzel a nyolc szolgáltatóval
 - Vásárlás vendégként vagy vevői fiókkal, online elállás, termékimport CSV-ből (WooCommerce-ből is)
 
 </details>
@@ -141,7 +142,7 @@ Kattints egy témára a részletekért.
 - Menük húzással, JavaScript nélkül is működő mobilmenüvel
 - Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
 - Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
-- Fizetés az űrlapban: fix vagy számított összeg, Barionnal, SimplePayjel vagy Stripe-pal
+- Fizetés az űrlapban: fix vagy számított összeg, bármelyik online fizetési szolgáltatóval
 - Beépített spamvédelem; mellé Turnstile, hCaptcha vagy reCAPTCHA is választható
 - Hírlevél-feliratkozás: Mailchimp, MailerLite, Brevo, Sender
 
@@ -180,7 +181,7 @@ Kattints egy témára a részletekért.
 - Kétlépcsős belépés, belépési korlát, értesítés új eszközről és adminisztrátori fiókról, tevékenységnapló
 - Szerepkörök részletes jogokkal, és egy ellenőrző, amely megmondja, valaki miért nem lát valamit
 - Ütemezett mentés: a szerverre, S3-kompatibilis tárolóra, FTP-re, SFTP-re, Google Drive-ra vagy Dropboxra; visszaállítás böngészőből
-- Aláírt frissítés böngészőből, hiba esetén visszaállással
+- Hetente megnézi, van-e új verzió; egy gomb letölti, ellenőrzi az aláírását, mentést készít és frissít, hiba esetén visszaáll
 - Rendszerállapot, háttérfeladatok és oldalankénti sebességmérés
 - Csak olvasható JSON API kulcsokkal
 
@@ -188,14 +189,14 @@ Kattints egy témára a részletekért.
 
 ### Ezekkel működik együtt
 
-| Terület          | Szolgáltatók                                             |
-| ---------------- | -------------------------------------------------------- |
-| **Fizetés**      | Barion, SimplePay, Stripe, átutalás, utánvét             |
-| **Számlázás**    | Számlázz.hu, Billingo                                    |
-| **Csomagpontok** | Foxpost, GLS, Packeta                                    |
-| **Hírlevél**     | Mailchimp, MailerLite, Brevo, Sender                     |
-| **Mérés**        | Google Analytics 4, Tag Manager, Meta Pixel              |
-| **Mentés**       | S3-kompatibilis tároló, FTP, SFTP, Google Drive, Dropbox |
+| Terület                       | Szolgáltatók                                                          |
+| ----------------------------- | --------------------------------------------------------------------- |
+| **Fizetés**                   | Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, átutalás, utánvét |
+| **Számlázás**                 | Számlázz.hu, Billingo                                                 |
+| **Csomagpont, csomagfeladás** | Foxpost, GLS, Packeta, MPL (Magyar Posta), DPD, DHL, UPS, Express One |
+| **Hírlevél**                  | Mailchimp, MailerLite, Brevo, Sender                                  |
+| **Mérés**                     | Google Analytics 4, Tag Manager, Meta Pixel                           |
+| **Mentés**                    | S3-kompatibilis tároló, FTP, SFTP, Google Drive, Dropbox              |
 
 A szolgáltatókhoz saját szerződés és kulcs kell, és nem mindegyiket próbáltuk még éles fiókkal.
 
@@ -211,7 +212,7 @@ Az admin felület és a telepítő magyarul és angolul is tud, mindenki a sajá
 2. A tárhelyeden hozz létre egy üres adatbázist és egy adatbázis-felhasználót.
 3. Töltsd fel a zipet az üres `public_html` mappába, és csomagold ki a tárhely fájlkezelőjével.
 4. Nyisd meg a domained. A telepítő ellenőrzi a tárhelyet, a csomag aláírását és minden fájlját, majd a programot és a beállításaidat a nyilvános mappán kívülre költözteti.
-5. Menj végig a varázslón: adatbázis, webhely, saját fiók. Kérni fog egy kódot, és kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`).
+5. Menj végig a varázslón: adatbázis, saját fiók és profilkép, világos vagy sötét megjelenés, webhely, végül a weboldal fajtája (blog, landing page, üzleti weboldal, portfólió vagy webshop; ez dönti el, mely modulok kapcsolódnak be). A végén azonnal beléptet. Kérni fog egy kódot, és kiírja, melyik fájlban van (a nyilvános mappa melletti új `straqe` mappában a `site/install-code.txt`).
 6. Állítsd be a cron-feladatot, amelyet a Rendszerállapot oldal mutat.
 
 A teljes leírás, a frissítéssel együtt: [docs/INSTALLATION.md](docs/INSTALLATION.md).

@@ -52,7 +52,7 @@
                     @endforeach
                     @isset($errors['shipping_method'])<p class="shop-error">{{ $errors['shipping_method'] }}</p>@endisset
                     @php($point = is_array($typed['point'] ?? null) ? $typed['point'] : null)
-                    <div class="shop-point" data-cms-point>
+                    <div class="shop-point" data-cms-point data-searched="{{ implode(' ', \App\Shop\Shipping\PickupPoints::SEARCHED) }}" data-search="{{ $link('penztar/csomagpontok') }}" data-texts="{{ json_encode(\Illuminate\Support\Arr::only((array) trans('shop_public.point'), ['pick', 'search_label', 'search', 'searching', 'found', 'none', 'error', 'close'])) }}">
                         <input type="hidden" name="point" value="{{ $point ? $point['carrier'].':'.$point['id'] : '' }}">
                         <p data-cms-point-label role="status">@if ($point){{ $point['name'] }}, {{ $point['zip'] }} {{ $point['city'] }}, {{ $point['address'] }}@endif</p>
                         <button type="button" class="shop-quiet" data-cms-point-pick>{{ __('shop_public.point.pick') }}</button>

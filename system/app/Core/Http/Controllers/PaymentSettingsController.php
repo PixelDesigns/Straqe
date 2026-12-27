@@ -7,7 +7,9 @@ namespace App\Core\Http\Controllers;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Payments\Gateways;
 use App\Core\Payments\GatewaySettings;
+use App\Core\Payments\PaymentException;
 use App\Core\Payments\Payments;
+use App\Core\Payments\Subscribes;
 use App\Core\Settings\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,7 @@ use Inertia\Response;
 /** Integrációk → Online fizetés: the accounts at the payment providers, for everything that is paid on the site (D-147). */
 final readonly class PaymentSettingsController
 {
-    private const array SECRETS = ['barion' => ['barion_key'], 'simplepay' => ['simplepay_key'], 'stripe' => ['stripe_key', 'stripe_webhook']];
+    private const array SECRETS = ['barion' => ['barion_key'], 'simplepay' => ['simplepay_key'], 'stripe' => ['stripe_key', 'stripe_webhook'], 'revolut' => ['revolut_key'], 'paypal' => ['paypal_key'], 'mollie' => ['mollie_key']];
 
     public function __construct(private Gateways $gateways, private GatewaySettings $online) {}
 
@@ -54,7 +56,7 @@ final readonly class PaymentSettingsController
             }
 
             foreach ($secrets as $secret) {
-                $rules["secrets.{$secret}"] = [$isOn && $this->online->secret($secret) === '' ? 'required' : 'nullable', 'string', 'max:500', ...($secret === 'stripe_key' ? ['regex:/^\s*[sr]k_(test|live)_\w+\s*$/'] : []), ...($secret === 'stripe_webhook' ? ['starts_with:whsec_'] : [])];
+                $rules["secrets.{$secret}"] = [$isOn && $this->online->secret($secret) === '' ? 'required' : 'nullable', 'string', 'max:500', ...($secret === 'stripe_key' ? ['regex:/^\s*[sr]k_(test|live)_\w+\s*$/'] : []), ...($secret === 'mollie_key' ? ['regex:/^\s*(test|live)_\w+\s*$/'] : []), ...($secret === 'stripe_webhook' ? ['starts_with:whsec_'] : [])];
             }
         }
 
@@ -65,7 +67,7 @@ final readonly class PaymentSettingsController
             'secrets' => ['array:'.implode(',', Gateways::SECRETS)],
             ...$rules,
         ], [], [
-            ...array_map(fn (string $field): string => (string) __("payments.fields.{$field}"), ['gateways.barion.payee' => 'payee', 'gateways.simplepay.merchant' => 'merchant', 'gateways.simplepay.company' => 'company', 'gateways.simplepay.seat' => 'seat']),
+            ...array_map(fn (string $field): string => (string) __("payments.fields.{$field}"), ['gateways.barion.payee' => 'payee', 'gateways.simplepay.merchant' => 'merchant', 'gateways.simplepay.company' => 'company', 'gateways.simplepay.seat' => 'seat', 'gateways.paypal.client' => 'client']),
             ...array_fill_keys(array_map(fn (string $key): string => "secrets.{$key}", Gateways::SECRETS), (string) __('payments.fields.secret')),
         ]);
         $on = array_filter($input['gateways'], fn (mixed $gateway): bool => is_array($gateway) && $gateway['enabled']);
@@ -86,9 +88,36 @@ final readonly class PaymentSettingsController
 
         $settings->set($values);
         $log->log('settings.updated', meta: ['section' => 'payments']);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('payments.saved')]);
+        $problems = $this->subscribe(array_keys(array_filter($on, fn (array $gateway, string $key): bool => array_any(self::SECRETS[$key], fn (string $secret): bool => trim((string) ($input['secrets'][$secret] ?? '')) !== ''), ARRAY_FILTER_USE_BOTH)));
+        Inertia::flash('toast', $problems === [] ? ['type' => 'success', 'message' => __('payments.saved')] : ['type' => 'error', 'message' => __('payments.not_subscribed', ['problems' => implode(', ', $problems)])]);
 
         return back();
+    }
+
+    /**
+     * With a new key: the provider is told where its notifications go, and the
+     * key is tried out by that.
+     *
+     * @param  list<string>  $keys
+     * @return list<string> what went wrong
+     */
+    private function subscribe(array $keys): array
+    {
+        $problems = [];
+
+        foreach ($keys as $key) {
+            $gateway = $this->gateways->get($key);
+
+            try {
+                if ($gateway instanceof Subscribes) {
+                    $gateway->subscribe(route(Payments::NOTIFY_ROUTE, $key));
+                }
+            } catch (PaymentException $problem) {
+                $problems[] = $problem->getMessage();
+            }
+        }
+
+        return $problems;
     }
 
     private function isUsed(string $key): bool

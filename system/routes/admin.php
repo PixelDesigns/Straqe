@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Http\Controllers\AccessController;
 use App\Core\Http\Controllers\AnalyticsController;
+use App\Core\Http\Controllers\AvatarController;
 use App\Core\Http\Controllers\BackupCloudController;
 use App\Core\Http\Controllers\BackupController;
 use App\Core\Http\Controllers\BackupDestinationController;
@@ -23,6 +24,7 @@ use App\Core\Http\Controllers\SystemController;
 use App\Core\Http\Controllers\TwoFactorSetupController;
 use App\Core\Http\Controllers\UpdateController;
 use App\Core\Http\Controllers\UserController;
+use App\Core\Http\Controllers\WelcomeController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,9 @@ Route::middleware(['guest', 'signed'])->controller(InvitationController::class)-
     Route::get('invitation/{user}', 'show')->name('invitation.show');
     Route::post('invitation/{user}', 'store')->name('invitation.store');
 });
+
+// The end of the installation: the cookie of FirstLogin signs in once, anybody else goes to the login page.
+Route::get('welcome', WelcomeController::class)->middleware('throttle:20,1')->name('welcome');
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
@@ -75,6 +80,8 @@ Route::middleware('auth')->group(function (): void {
     // The user's own account
     Route::get('account/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('account/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('account/avatar', [AvatarController::class, 'update'])->middleware('throttle:20,1')->name('avatar.update');
+    Route::get('account/avatar/{user}', [AvatarController::class, 'show'])->name('avatar.show');
     Route::get('account/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)
         ->name('security.edit');
@@ -158,6 +165,8 @@ Route::middleware('auth')->group(function (): void {
         ->middleware(['can:system.update', RequirePassword::class])
         ->group(function (): void {
             Route::get('/', 'show');
+            Route::post('check', 'check')->middleware('throttle:10,1')->name('.check');
+            Route::post('download', 'download')->name('.download');
             Route::post('upload', 'upload')->name('.upload');
             Route::post('verify', 'verify')->name('.verify');
             Route::post('extract', 'extract')->name('.extract');

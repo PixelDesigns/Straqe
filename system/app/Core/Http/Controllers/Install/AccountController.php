@@ -5,56 +5,34 @@ declare(strict_types=1);
 namespace App\Core\Http\Controllers\Install;
 
 use App\Core\Http\Requests\Install\AccountRequest;
-use App\Core\Install\Installer;
+use App\Core\Install\InstallSteps;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\Response as HttpResponse;
-use Throwable;
 
+/** The first user, the developer. */
 class AccountController
 {
     public function show(Request $request): Response|RedirectResponse
     {
-        if (! $request->session()->has('install.site')) {
-            return redirect()->route('install.site');
-        }
-
-        return Inertia::render('install/Account', [
+        return InstallSteps::missingBefore($request, 'account') ?? Inertia::render('install/Account', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]);
     }
 
-    public function store(AccountRequest $request, Installer $installer): HttpResponse
+    public function store(AccountRequest $request): RedirectResponse
     {
-        /** @var array{name: string, locale: string, timezone: string, admin_path: string}|null $site */
-        $site = $request->session()->get('install.site');
+        // Until there is a users table it waits in the session, which is a file: only its hash.
+        $request->session()->put('install.account', [
+            'first_name' => $request->string('first_name')->toString(),
+            'last_name' => $request->string('last_name')->toString(),
+            'email' => $request->string('email')->toString(),
+            'password' => Hash::make($request->string('password')->toString()),
+        ]);
 
-        if ($site === null) {
-            return redirect()->route('install.site');
-        }
-
-        try {
-            $installer->install(
-                $site,
-                $request->root(),
-                $request->string('name')->toString(),
-                $request->string('email')->toString(),
-                $request->string('password')->toString(),
-            );
-        } catch (Throwable $exception) {
-            report($exception);
-
-            throw ValidationException::withMessages(['install' => __('install.failed')]);
-        }
-
-        $request->session()->invalidate();
-
-        // A full page load: the admin path may have changed, and sessions move
-        // to the database from here on.
-        return Inertia::location("/{$site['admin_path']}/login?installed=1");
+        return redirect()->route('install.profile');
     }
 }

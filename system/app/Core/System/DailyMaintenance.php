@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Privacy\PersonalData;
 use App\Core\Security\AdminWatch;
 use App\Core\Settings\Settings;
+use App\Core\Update\Releases;
 use FilesystemIterator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -47,6 +48,7 @@ final readonly class DailyMaintenance
         $this->log->prune($this->settings->integer('log.retention_days'));
         app(PersonalData::class)->purge();
         app(AdminWatch::class)->check();
+        app(Releases::class)->checkWeekly();
         DB::table('password_reset_tokens')->where('created_at', '<', now()->subDay())->delete();
         $this->forgetStale();
         $exposed = app(WebExposure::class)->check(config()->string('app.url'));

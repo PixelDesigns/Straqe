@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Http\Controllers\Install;
 
 use App\Core\Http\Requests\Install\SiteRequest;
+use App\Core\Install\InstallSteps;
 use App\Core\Settings\SiteOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,8 @@ class SiteController
 {
     public function show(Request $request): Response|RedirectResponse
     {
-        if (! $request->session()->has('install.database')) {
-            return redirect()->route('install.database');
+        if ($back = InstallSteps::missingBefore($request, 'site')) {
+            return $back;
         }
 
         return Inertia::render('install/Site', [
@@ -36,6 +37,6 @@ class SiteController
     {
         $request->session()->put('install.site', $request->validated());
 
-        return redirect()->route('install.account');
+        return redirect()->route('install.kind');
     }
 }

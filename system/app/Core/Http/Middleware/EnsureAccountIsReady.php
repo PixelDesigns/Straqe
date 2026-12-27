@@ -37,7 +37,7 @@ class EnsureAccountIsReady
             abort(Response::HTTP_FORBIDDEN);
         }
 
-        if ($user->mustSetUpTwoFactor() && ! $request->routeIs('two-factor.*', 'password.confirm*', 'password.confirmation', 'logout')) {
+        if ($user->mustSetUpTwoFactor() && ! $request->routeIs('welcome', 'two-factor.*', 'password.confirm*', 'password.confirmation', 'logout')) {
             return $request->expectsJson()
                 ? abort(Response::HTTP_FORBIDDEN)
                 : redirect()->route('two-factor.setup');

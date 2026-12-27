@@ -17,6 +17,7 @@ return [
         'bad_css' => '„:element”: az egyéni CSS külső fájlt tölt be vagy tiltott részt tartalmaz. Képet csak a médiatárból (/media/…) lehet használni.',
     ],
     'open' => 'Builder',
+    'edit' => 'Builderrel',
     'open_help' => 'Az oldal elrendezése elemekből, stílusokkal.',
     'design' => [
         'saved' => 'A design rendszert elmentettük.',

@@ -69,6 +69,8 @@ final readonly class CheckoutSettingsController
             'languages' => $locales->options(),
             'rates' => $rates,
             'carriers' => array_keys(Tracking::CARRIERS),
+            // Those with pickup points, and whether they can be chosen now.
+            'points' => array_map(fn (string $carrier): array => ['ready' => $carrier === 'packeta' || $points->isReady($carrier), 'searched' => in_array($carrier, PickupPoints::SEARCHED, true), 'cod' => ! in_array($carrier, PickupPoints::WITHOUT_COD, true)], array_combine(PickupPoints::CARRIERS, PickupPoints::CARRIERS)),
             'currency' => $shop->currency(),
             'exempt' => $shop->isExempt(),
         ]);

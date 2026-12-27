@@ -15,6 +15,7 @@ use App\Core\Dashboard\DashboardCards;
 use App\Core\Http\Controllers\BackupController;
 use App\Core\Http\Controllers\PaymentController;
 use App\Core\Install\EnvironmentFile;
+use App\Core\Install\FirstLogin;
 use App\Core\Install\Installation;
 use App\Core\Install\InstallCode;
 use App\Core\Language\AdminLanguage;
@@ -41,7 +42,11 @@ use App\Core\System\Layout;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\MinutePassed;
 use App\Core\System\SystemHealth;
+use App\Core\Update\Releases;
+use App\Core\Users\Avatars;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
@@ -60,6 +65,7 @@ class CoreServiceProvider extends ServiceProvider
         // What a backup takes (M14): each layer adds its own folders; the site's definitions are the core's.
         $this->app->singleton(BackupFolders::class, function (): BackupFolders {
             $folders = new BackupFolders;
+            $folders->add(Avatars::FOLDER, Avatars::folder(), ['webp', 'jpg']);
             $folders->add('site', Layout::path(config()->string('cms.site_path')));
 
             return $folders;
@@ -92,6 +98,8 @@ class CoreServiceProvider extends ServiceProvider
         ));
 
         $this->app->bind(Installation::class, fn (): Installation => new Installation(config()->string('cms.installed_file')));
+        $this->app->bind(FirstLogin::class, fn (): FirstLogin => new FirstLogin(dirname(config()->string('cms.installed_file')).'/first-login.json'));
+        $this->app->bind(Migrator::class, fn (Application $app): Migrator => $app->make('migrator'));
         $this->app->bind(InstallCode::class, fn (): InstallCode => new InstallCode(config()->string('cms.install_code_file')));
         $this->app->bind(EnvironmentFile::class, fn (): EnvironmentFile => new EnvironmentFile($this->app->environmentFilePath()));
 
@@ -203,6 +211,7 @@ class CoreServiceProvider extends ServiceProvider
         // The accounts at the online payment providers (D-147).
         Gateways::define($settings);
 
+        Releases::define($settings);
         $settings->define('security.session_lifetime', 120);
         $settings->define(AdminWatch::SETTING, encrypted: true, autoload: false);
         // Two years; the IP address goes after 90 days (M10.4).

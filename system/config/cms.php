@@ -50,6 +50,12 @@ return [
     // The tests want the optional modules too (config/modules.php).
     'optional_modules' => (bool) env('CMS_OPTIONAL_MODULES', false),
 
+    // The large lists of pickup points, laid out every night (D-162); %s: the country.
+    'pickup_lists_url' => 'https://raw.githubusercontent.com/PixelDesigns/Straqe/pickup-points/dpd-%s.json',
+
+    // The newest release, looked at once a week (D-163). It only installs what is signed with the key below.
+    'releases_url' => 'https://api.github.com/repos/PixelDesigns/Straqe/releases/latest',
+
     // Where the backups are (M14); empty: storage/app/private/backups.
     'backup_path' => env('CMS_BACKUP_PATH'),
 

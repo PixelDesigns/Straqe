@@ -9,6 +9,7 @@ use App\Core\Payments\Payments;
 use App\Core\Privacy\PersonalDataSource;
 use App\Shop\Cart\Cart;
 use App\Shop\Custom\CustomData;
+use App\Shop\Shipping\Parcels;
 use App\Shop\Withdrawals\Withdrawal;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -124,6 +125,8 @@ final readonly class OrderData implements PersonalDataSource
             // Cancelled and never paid: no invoice was made of it.
             // What the customer uploaded for it is no part of an invoice.
             $this->custom->forgetOrder($order->id);
+            // The parcels, and their labels with the address.
+            app(Parcels::class)->forget($order->id);
             $order->lines()->whereNotNull('custom')->update(['custom' => null]);
             // Where the customer came from (the click id of an ad) goes too.
             app(LeadSources::class)->forget('order', [$order->id]);

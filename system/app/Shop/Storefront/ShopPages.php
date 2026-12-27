@@ -42,6 +42,7 @@ use App\Shop\Orders\OrderLine;
 use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrderService;
 use App\Shop\Orders\PurchaseEvent;
+use App\Shop\Shipping\PickupPoint;
 use App\Shop\Shipping\PickupPointException;
 use App\Shop\Shipping\PickupPoints;
 use App\Shop\Shipping\Tracking;
@@ -52,6 +53,7 @@ use App\Shop\Tax\Taxation;
 use App\Shop\Tax\Taxes;
 use App\Shop\Tax\Vies;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -73,6 +75,9 @@ final readonly class ShopPages
 
     public const string SUMMARY = 'osszegzes';
 
+    /** Under the checkout: the search of the pickup points. */
+    public const string POINTS = 'csomagpontok';
+
     public const string ORDER = 'rendeles';
 
     /** "/rendeles/{token}/fizetes": a POST goes to the provider's page, and the customer comes back here. */
@@ -91,6 +96,9 @@ final readonly class ShopPages
 
     /** Of an order, in an hour. */
     private const int PAYMENTS_PER_HOUR = 20;
+
+    /** Searches of a visitor in ten minutes. */
+    private const int SEARCHES = 60;
 
     /** Orders from one address, and to one e-mail address, in an hour. */
     private const int PER_HOUR = 15;
@@ -136,8 +144,12 @@ final readonly class ShopPages
         return $request->isMethod('POST') ? $this->changeCart($request, $cart) : $this->cartPage($cart);
     }
 
-    public function checkout(Request $request, string $rest): ModulePage|RedirectResponse|null
+    public function checkout(Request $request, string $rest): ModulePage|RedirectResponse|JsonResponse|null
     {
+        if ($rest === self::POINTS && $request->isMethod('POST')) {
+            return $this->searchPoints($request);
+        }
+
         if (! in_array($rest, ['', self::SUMMARY], true)) {
             return null;
         }
@@ -475,7 +487,11 @@ final readonly class ShopPages
                 'note' => ['max:1000'],
             ], ['phone.regex' => __('shop_public.checkout.bad_phone'), 'shipping_method.in' => __('shop_public.checkout.not_there')], array_map(strval(...), (array) trans('shop_public.fields')));
 
-            if ($validator->passes() && in_array($kind, PickupPoints::CARRIERS, true)) {
+            if ($typed['payment_method'] === 'cod' && in_array($kind, PickupPoints::WITHOUT_COD, true)) {
+                $validator->errors()->add('payment_method', (string) __('shop_public.point.no_cod'));
+            }
+
+            if ($validator->errors()->isEmpty() && in_array($kind, PickupPoints::CARRIERS, true)) {
                 $typed['point'] = $this->point($request, (string) $kind, $this->taxes->destination($typed), $validator);
             }
 
@@ -655,6 +671,34 @@ final readonly class ShopPages
         RateLimiter::hit($address, 3600);
 
         return $this->withCookies(Methods::isOnline($order->payment_key) && $order->total_gross > 0 ? $this->toPayment($order) : $this->toOrder($order, isNew: true), [$this->carts->count(0)]);
+    }
+
+    /** For those with a cart only, who can choose the carrier: it is not a public directory of its points. */
+    private function searchPoints(Request $request): JsonResponse
+    {
+        $carrier = $request->string('carrier')->toString();
+        $visitor = 'shop-points|'.ClientIp::key($request);
+
+        if (! SameOrigin::passes($request) || $this->carts->find($request) === null
+            || ! array_any($this->shop->shipping(), fn (array $method): bool => $method['enabled'] && $method['kind'] === $carrier)) {
+            return new JsonResponse(['message' => (string) __('shop_public.point.unavailable')], 403);
+        }
+
+        if (RateLimiter::tooManyAttempts($visitor, self::SEARCHES)) {
+            return new JsonResponse(['message' => (string) __('shop_public.point.slow')], 429);
+        }
+
+        RateLimiter::hit($visitor, 600);
+
+        try {
+            $points = $this->points->search($carrier, strtoupper($request->string('country')->limit(2, '')->toString()), $request->string('q')->limit(60, '')->toString());
+        } catch (PickupPointException $error) {
+            report($error);
+
+            return new JsonResponse(['message' => (string) __('shop_public.point.unavailable')], 502);
+        }
+
+        return new JsonResponse(['points' => array_map(fn (PickupPoint $point): array => ['id' => $point->id, 'name' => $point->name, 'zip' => $point->zip, 'city' => $point->city, 'address' => $point->address], $points)]);
     }
 
     /**

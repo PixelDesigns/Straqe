@@ -166,6 +166,14 @@ final readonly class OrderService
         $order->forceFill(['tracking' => $tracking, 'staff_note' => $note])->save();
     }
 
+    /** The number of a parcel made at its carrier, beside those that are there. */
+    public function addTracking(Order $order, string $number, ?User $user): void
+    {
+        $order->refresh();
+        $order->forceFill(['tracking' => mb_substr(trim("{$order->tracking}, {$number}", ', '), 0, 200)])->save();
+        $this->note($order, 'tracking', $number, $user);
+    }
+
     /** @param string $amount of a refund */
     public function tell(Order $order, string $what, ?User $user, string $amount = ''): void
     {

@@ -18,6 +18,12 @@ class UserPolicy
         return $user->hasCapability('users.view');
     }
 
+    /** The photo of somebody: their own, or of those one sees in the list of users. */
+    public function seePhoto(User $user, User $target): bool
+    {
+        return $user->is($target) || $this->viewAny($user);
+    }
+
     public function invite(User $user): bool
     {
         return $user->hasCapability('users.invite');

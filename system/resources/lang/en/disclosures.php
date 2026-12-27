@@ -64,7 +64,7 @@ return [
         'kept' => '8 years (accounting law)',
     ],
     'pickup' => [
-        'purpose' => 'Choosing a pickup point on the carrier\'s map; loads only on a click.',
+        'purpose' => 'Choosing a parcel point and delivering the parcel: name, address, phone number, email address. The map of the carrier loads only on click.',
         'kept' => 'as the service says',
     ],
     'video' => [

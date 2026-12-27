@@ -22,6 +22,9 @@ final class EntryExtensions
     /** @var list<array{string, Closure(ContentType, Entry, User): (array<string, mixed>|null)}> */
     private array $editorPanels = [];
 
+    /** @var list<Closure(ContentType, Entry, User): (array{label: string, url: string, icon: string}|null)> */
+    private array $listActions = [];
+
     /** @var list<array{string, array<string, string>, Closure(list<Entry>): array<string, array<string, string>>}> */
     private array $listColumns = [];
 
@@ -65,6 +68,22 @@ final class EntryExtensions
         }
 
         return $panels;
+    }
+
+    /**
+     * A button in the rows of the list. Only called for entries the user may edit.
+     *
+     * @param  Closure(ContentType, Entry, User): (array{label: string, url: string, icon: string}|null)  $action
+     */
+    public function addListAction(Closure $action): void
+    {
+        $this->listActions[] = $action;
+    }
+
+    /** @return list<array{label: string, url: string, icon: string}> */
+    public function listActions(ContentType $type, Entry $entry, User $user): array
+    {
+        return array_values(array_filter(array_map(fn (Closure $action): ?array => $action($type, $entry, $user), $this->listActions)));
     }
 
     /**

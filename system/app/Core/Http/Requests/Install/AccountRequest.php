@@ -23,7 +23,8 @@ class AccountRequest extends FormRequest
     {
         // No "unique" rule: the users table does not exist yet.
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
         ];

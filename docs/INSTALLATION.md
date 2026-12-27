@@ -83,8 +83,14 @@ Előtte a cPanelben hozz létre egy üres adatbázist és egy felhasználót (My
 
 1. Nyisd meg a domaint. A telepítő ellenőrzi a tárhelyet, és kéri a **telepítőkódot**.
 2. A kódot a fájlkezelőben a `site/install-code.txt` fájlban találod; a pontos helyét a telepítő kiírja.
-3. Add meg az adatbázis, a webhely és a saját fiókod adatait. A fiók jelszava legalább 12 karakter legyen.
-4. Lépj be, és állítsd be a 2FA-t. A helyreállító kódokat tedd el a jelszókezelődbe.
+3. Menj végig a képernyőkön, mindegyiken egy téma van:
+   - **Adatbázis:** a cPanelben létrehozott adatbázis neve, felhasználója és jelszava.
+   - **Fiók:** vezetéknév, keresztnév, e-mail-cím és egy legalább 12 karakteres jelszó.
+   - **Profil** (kihagyható): saját fotó, avatar vagy monogram, és a megjelenítendő név.
+   - **Megjelenés** (kihagyható): világos, sötét vagy a gép beállítása szerint.
+   - **Weboldal:** név, nyelv, időzóna és az admin címe. Az admin címe később nem módosítható a felületen.
+   - **Weboldaltípus:** blog, landing page, üzleti weboldal, portfólió vagy webshop. Ez dönti el, mely modulok kapcsolódnak be; a listában modulonként módosíthatod, és később a Modulok oldalon is.
+4. A telepítés végén a rendszer azonnal beléptet. Jegyezd fel az admin címét, és állítsd be a kétlépcsős azonosítást: az admin csak utána nyílik meg. A helyreállító kódokat tedd el a jelszókezelődbe.
 5. A Rendszerállapot oldal megmutatja a cron-parancsot. Másold be a cPanel → Cron Jobs menübe, „Once Per Minute” beállítással.
 6. Az E-mail menüben add meg az SMTP-adatokat, és küldj egy próbalevelet.
 7. Tölts fel egy képet a Médiatárba. A Rendszerállapot oldalon a „Médiamappa” sor legyen rendben, a „Képformátumok” sorban pedig szerepeljen a WEBP (és ha a szerver tudja, az AVIF).
@@ -108,8 +114,12 @@ A telepítő a végén véglegesen zárolja magát. Ha egy lépés hibára fut, 
 ### Egy oldal frissítése
 
 1. Admin → Eszközök → Frissítés (csak fejlesztőnek, ismételt jelszókéréssel).
-2. Válaszd ki az új `straqe-….zip`-et. Aláírás nélküli vagy módosított csomagot a rendszer nem fogad el. A rendszer feltölti, ellenőrzi és kicsomagolja, közben az oldal működik.
-3. Indítsd el a frissítést, és a végéig hagyd nyitva a lapot. Az oldal addig karbantartási módban van.
+2. Ha van új verzió, a **Letöltés és frissítés** gomb mindent elintéz: letölti a GitHubról, ellenőrzi, mentést készít és frissít. A végéig hagyd nyitva a lapot. A rendszer hetente magától megnézi, van-e új, és a kezdőlapon meg levélben is szól; az **Ellenőrzés most** gomb azonnal megnézi.
+
+Ha a tárhely nem éri el a GitHubot, fájlból is megy:
+
+1. Válaszd ki az új `straqe-….zip`-et. Aláírás nélküli vagy módosított csomagot a rendszer nem fogad el. A rendszer feltölti, ellenőrzi és kicsomagolja, közben az oldal működik.
+2. Indítsd el a frissítést, és a végéig hagyd nyitva a lapot. Az oldal addig karbantartási módban van.
 
 Ha bármelyik lépés hibára fut, vagy bezárod a böngészőt, magától visszaáll a régi verzió és a régi adatbázis. Bezárt böngésző esetén ez 3 perc után, az első látogatáskor történik meg.
 

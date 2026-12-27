@@ -4,10 +4,10 @@
 
 <br><br>
 
-[![Latest release](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=5025FF)](../../releases/latest)
-[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-131218?style=flat-square)](LICENSE)
-![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-131218?style=flat-square)
-![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-131218?style=flat-square)
+[![Latest release](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=12463A)](../../releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-101815?style=flat-square)](LICENSE)
+![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-101815?style=flat-square)
+![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-101815?style=flat-square)
 
 **[Download](../../releases/latest)** · [Install](#install) · [Features](#features) · [Magyar](README.hu.md)
 
@@ -111,9 +111,10 @@ Open a topic to see the details.
 - Products with variants (as a list, buttons or colour swatches), stock, downloadable products, services, and texts or files given by the customer
 - Sale prices with a schedule and the lowest price of the previous 30 days, coupons (not for items on sale, if you wish), abandoned cart e-mail
 - Hungarian, EU (OSS, VIES check) and international VAT; ten currencies, one per shop
-- Payment: Barion, SimplePay, Stripe, bank transfer, cash on delivery; refunds from the admin
+- Payment: Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, bank transfer, cash on delivery; refunds from the admin
 - Invoicing: Számlázz.hu, Billingo
-- Shipping: own methods, Foxpost, GLS and Packeta pickup points, weight limits, parcel data export, links to follow the parcel
+- Shipping: own methods, pickup points of Foxpost, GLS, Packeta, the Hungarian Post, DPD, DHL, UPS and Express One, weight limits, links to follow the parcel
+- Parcels sent and labels printed from the order, with the same eight carriers
 - Guest checkout or customer accounts, online withdrawal form, product import from CSV (WooCommerce too)
 
 </details>
@@ -141,7 +142,7 @@ Open a topic to see the details.
 - Menus by drag and drop, with a mobile menu that works without JavaScript
 - Forms with conditional fields, several steps, calculated fields and file upload
 - Submissions in the admin, CSV export, notification and confirmation e-mails
-- Payment inside a form: a fixed amount or a calculated one, with Barion, SimplePay or Stripe
+- Payment inside a form: a fixed amount or a calculated one, with any of the online payment providers
 - Spam protection built in; Turnstile, hCaptcha or reCAPTCHA can be added
 - Newsletter sign-up: Mailchimp, MailerLite, Brevo, Sender
 
@@ -180,7 +181,7 @@ Open a topic to see the details.
 - Two-factor login, login limits, alerts about new devices and administrator accounts, activity log
 - Roles with detailed permissions, and a check that explains why somebody cannot see something
 - Backups on a schedule: on the server, S3-compatible storage, FTP, SFTP, Google Drive, Dropbox; restore from the browser
-- Signed updates from the browser, rolled back when a step fails
+- Looks for a new version every week; one button downloads it, checks its signature, makes a backup and updates, and rolls back when a step fails
 - System status, background jobs, and a speed test per page
 - Read-only JSON API with keys
 
@@ -188,14 +189,14 @@ Open a topic to see the details.
 
 ### Works with
 
-| Area              | Services                                                   |
-| ----------------- | ---------------------------------------------------------- |
-| **Payment**       | Barion, SimplePay, Stripe, bank transfer, cash on delivery |
-| **Invoicing**     | Számlázz.hu, Billingo                                      |
-| **Pickup points** | Foxpost, GLS, Packeta                                      |
-| **Newsletter**    | Mailchimp, MailerLite, Brevo, Sender                       |
-| **Measuring**     | Google Analytics 4, Tag Manager, Meta Pixel                |
-| **Backups**       | S3-compatible storage, FTP, SFTP, Google Drive, Dropbox    |
+| Area                       | Services                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| **Payment**                | Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, bank transfer, cash on delivery |
+| **Invoicing**              | Számlázz.hu, Billingo                                                               |
+| **Pickup points, parcels** | Foxpost, GLS, Packeta, MPL (Hungarian Post), DPD, DHL, UPS, Express One             |
+| **Newsletter**             | Mailchimp, MailerLite, Brevo, Sender                                                |
+| **Measuring**              | Google Analytics 4, Tag Manager, Meta Pixel                                         |
+| **Backups**                | S3-compatible storage, FTP, SFTP, Google Drive, Dropbox                             |
 
 These services need your own contracts and keys, and not all of them have been tried with a live account.
 
@@ -211,7 +212,7 @@ The admin and the installer speak English and Hungarian; every user picks their 
 2. Create an empty database and a database user at your host.
 3. Upload the zip to the empty web root (`public_html`) and unpack it with the file manager of your host.
 4. Open your domain. The installer checks the server, the signature of the package and every file of it, then moves the program and your settings out of the web root.
-5. Follow the wizard: database, site, your own account. It asks for a code and shows which file it is in (`site/install-code.txt` in the new `straqe` folder beside your web root).
+5. Follow the wizard: database, your own account and picture, light or dark, site, and what kind of site it is (blog, landing page, business site, portfolio or web shop; this decides which modules are on). It signs you in at the end. It asks for a code and shows which file it is in (`site/install-code.txt` in the new `straqe` folder beside your web root).
 6. Set the cron job that the System status page shows.
 
 The full guide, updates included: [docs/INSTALLATION.md](docs/INSTALLATION.md) (Hungarian).

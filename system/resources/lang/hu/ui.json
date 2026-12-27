@@ -38,7 +38,9 @@
         "select_all": "Összes kijelölése",
         "select_item": "Kijelölés: {name}",
         "fix_errors": "Nem mentettük el. Javítsd a pirossal jelölt mezőket.",
-        "notifications": "Értesítések"
+        "notifications": "Értesítések",
+        "first_name": "Keresztnév",
+        "last_name": "Vezetéknév"
     },
     "nav": {
         "breadcrumb": "Morzsamenü",
@@ -62,6 +64,9 @@
         "offers_all": "Összes modul",
         "offers_hide": "Ne mutasd itt többet",
         "offers_with": "Vele együtt bekapcsol: {names}.",
+        "art": "Háttér módosítása",
+        "update": "Új verzió érhető el: Straqe {version}.",
+        "update_link": "Frissítés",
         "pins": "Kitűzött oldalak",
         "pins_empty": "Még nincs kitűzött oldal. A szerkesztőben a gombostű ikonnal tűzhetsz ki egyet."
     },
@@ -117,11 +122,24 @@
         "appearance_light": "Világos",
         "appearance_dark": "Sötét",
         "appearance_system": "Rendszer szerint",
+        "art": "A kezdőlap háttere",
+        "art_description": "Az üdvözlés mögött látszik. Csak ebben a böngészőben érvényes, másnál nem változik.",
+        "art_mark": "Straqe-jel",
+        "art_dots": "Pontháló",
+        "art_glow": "Lágy fény",
+        "art_none": "Nincs",
         "email_password": "Jelenlegi jelszó (csak új e-mail-címhez kell)",
         "language": "Az admin nyelve",
         "language_help": "Csak neked: a menü, az üzenetek és a neked szóló levelek nyelve. A webhely tartalmának nyelvét nem változtatja meg.",
         "bio": "Bemutatkozás (nyilvános)",
-        "bio_help": "Néhány mondat magadról. A weboldalon a „Szerző doboza” elem mutatja a bejegyzéseid alatt, ha a sablonban szerepel. Üresen csak a neved látszik."
+        "bio_help": "Néhány mondat magadról. A weboldalon a „Szerző doboza” elem mutatja a bejegyzéseid alatt, ha a sablonban szerepel. Üresen csak a neved látszik.",
+        "shown_name": "Megjelenítendő név",
+        "shown_name_help": "Az adminban és a bejegyzéseid szerzőjeként ez látszik.",
+        "avatar_title": "Profilkép",
+        "avatar_description": "Az adminban a neved mellett látszik.",
+        "avatar_public": "A látogatók is láthatják",
+        "avatar_public_help": "A „Szerző doboza” elemben, a bejegyzéseid alatt. A monogram ott nem jelenik meg.",
+        "avatar_save": "Profilkép mentése"
     },
     "two_factor": {
         "title": "Kétlépcsős azonosítás",
@@ -265,10 +283,9 @@
         "log_empty": "Nincs ilyen bejegyzés."
     },
     "install": {
-        "title": "Telepítés",
         "step": "{current}. lépés, összesen {last}",
-        "start_title": "Kezdjük a telepítést",
-        "start_description": "Ellenőriztük a tárhelyet, és készítettünk egy kódot, hogy csak te tudj telepíteni.",
+        "start_title": "Üdv a Straqe-ben",
+        "start_description": "Néhány kérdés, és kész a weboldalad. Írd be a telepítőkódot, hogy tudjuk, tényleg te telepítesz.",
         "code": "Telepítőkód",
         "code_help": "Nyisd meg a cPanel fájlkezelőjében az alkalmazás mappájában ezt a fájlt, és másold ide a tartalmát: {file}",
         "database_title": "Adatbázis",
@@ -278,21 +295,64 @@
         "database_name": "Adatbázis neve",
         "database_username": "Felhasználónév",
         "database_password": "Jelszó",
-        "site_title": "A webhely adatai",
+        "site_title": "A weboldalad",
         "site_description": "Az admin címén kívül később bármelyiket módosíthatod.",
         "admin_path": "Az admin címe",
         "admin_path_help": "Itt fogsz belépni: {url}",
-        "account_title": "A te fiókod",
-        "account_description": "Fejlesztői fiók, teljes hozzáféréssel. Az első belépéskor beállítod hozzá a 2FA-t.",
+        "kind_title": "Milyen weboldal lesz?",
+        "kind_description": "Ehhez kapcsoljuk be a modulokat. Bármelyiket később is be- vagy kikapcsolhatod a Modulok oldalon.",
+        "kind_modules": "Ezek lesznek bekapcsolva",
+        "kind_modules_help": "Pipáld ki vagy vedd ki, amit szeretnél. Ami kimarad, nem terheli az oldalt.",
+        "kind_always": "Minden oldalhoz tartozik",
+        "kind_needs": "Ehhez kell: {names}",
+        "account_title": "Kezdjük veled",
+        "account_description": "Ez lesz a fő fiók, teljes hozzáféréssel.",
         "account_button": "Telepítés",
-        "installing": "Telepítés folyamatban…",
-        "language": "Nyelv"
+        "language": "Nyelv",
+        "begin": "Kezdjük",
+        "host_ok": "A tárhely mindent tud, ami kell",
+        "email_help": "Ezzel lépsz be, és ide jönnek a rendszer levelei.",
+        "passwords_differ": "A két jelszó nem egyezik.",
+        "strength_1": "Gyenge",
+        "strength_2": "Elfogadható",
+        "strength_3": "Jó",
+        "strength_4": "Erős",
+        "profile_title": "Hogyan lássanak?",
+        "profile_description": "Válassz képet és nevet. Később bármikor lecserélheted.",
+        "skip": "Kihagyom",
+        "appearance_title": "Világos vagy sötét?",
+        "appearance_description": "Koppints rá, és azonnal látod.",
+        "run_title": "Készül a weboldalad",
+        "run_description": "Ez legfeljebb egy-két perc. Ne zárd be az oldalt.",
+        "run_tables": "Létrehozzuk az adatbázist…",
+        "run_site": "Beállítjuk a weboldalt…",
+        "run_stopped": "A telepítés megállt",
+        "run_failed": "A szerver nem válaszolt. Próbáld újra, onnan folytatjuk, ahol abbamaradt.",
+        "run_again": "Próbáljuk újra",
+        "done_title": "Üdv, {name}!",
+        "done_description": "A weboldalad elkészült, és már be is léptél.",
+        "protect_title": "Védd meg a fiókod",
+        "protect_text": "Ez a fiók mindenhez hozzáfér, ezért a jelszó mellé egy második lépés is kell: egy kód a telefonodról. Két perc, és egy hitelesítő alkalmazás kell hozzá, például a Google Authenticator.",
+        "protect_button": "Beállítom most",
+        "protect_note": "Az admin ez után nyílik meg.",
+        "done_login": "Itt tudsz majd belépni, jegyezd fel:"
     },
     "update": {
         "title": "Frissítés",
         "description": "Jelenlegi verzió: {version}",
         "development": "Ez egy fejlesztői példány, itt a frissítés ki van kapcsolva. A kódot a Git kezeli.",
-        "choose": "Válaszd ki az új verzió zip fájlját (straqe-x.y.z.zip). Csak a saját kulcsoddal aláírt csomag telepíthető.",
+        "newer": "Új verzió: {version}",
+        "newest": "Ez a legújabb verzió",
+        "never_checked": "Még nem néztük meg, van-e új verzió",
+        "newer_text": "A GitHubról letölti, ellenőrzi az aláírását, mentést készít, és frissít. Az oldal közben néhány percre karbantartási módba kerül; ha bármi hibára fut, magától visszaáll a mostani verzió.",
+        "weekly": "A rendszer hetente magától megnézi a GitHubon, és levélben is szól, ha van új.",
+        "checked_at": "Utoljára megnézve: {time}.",
+        "notes": "Mi változott?",
+        "install": "Letöltés és frissítés",
+        "check_now": "Ellenőrzés most",
+        "by_hand": "Frissítés fájlból",
+        "phase_download": "Letöltés a GitHubról",
+        "choose": "Válaszd ki az új verzió zip fájlját (straqe-x.y.z.zip). Csak a Straqe kulcsával aláírt csomag telepíthető.",
         "file": "Kiadási csomag",
         "check": "Feltöltés és ellenőrzés",
         "ready_title": "Frissítés: {from} → {to}",
@@ -3228,7 +3288,26 @@
                 "waiver": "A vevő kérte az azonnali teljesítést, és tudomásul vette, hogy elveszíti az elállási jogot ({date})."
             },
             "coupon": "Kupon",
-            "follow": "{code} követése"
+            "follow": "{code} követése",
+            "parcels": {
+                "title": "Csomag",
+                "send": "Csomag feladása",
+                "confirm": "A csomag bekerül a szolgáltató rendszerébe ({carrier}), és elkészül a címkéje. Visszavonni csak a szolgáltatónál lehet. A rendelés állapota nem változik.",
+                "another_confirm": "Ehhez a rendeléshez már készült csomag. Még egyet adsz fel ({carrier})?",
+                "carrier": "Futárszolgálat",
+                "weight": "Súly (g)",
+                "cod": "Utánvét: {amount}",
+                "label": "Címke nyomtatása",
+                "no_label": "A címke itt már nem érhető el: a szolgáltató oldalán nyomtatható.",
+                "test": "teszt",
+                "off": "Ehhez a szállításhoz nincs beállított futárszolgálat (Webshop → Futárszolgálatok)."
+            },
+            "posting": {
+                "title": "Feladójegyzék",
+                "help": "Az MPL és az Express One csomagjait a nap végén le kell zárni: ezzel adod át őket a futárnak. Utána új csomag a következő jegyzékre kerül.",
+                "close": "Napi zárás",
+                "confirm": "A(z) {carrier} jegyzéke lezárul az eddig feladott csomagokkal. A lezárt csomagok adatai a szolgáltatónál már nem módosíthatók."
+            }
         },
         "checkout": {
             "title": "Szállítás és fizetés",
@@ -3242,7 +3321,12 @@
                 "pickup": "Személyes átvétel",
                 "foxpost": "Foxpost csomagpont",
                 "gls": "GLS csomagpont",
-                "packeta": "Packeta csomagpont"
+                "packeta": "Packeta csomagpont",
+                "mpl": "MPL csomagautomata, PostaPont, posta",
+                "dpd": "DPD csomagpont",
+                "dhl": "DHL csomagpont (Express ServicePoint)",
+                "ups": "UPS Access Point",
+                "expressone": "Express One csomagpont (AlzaBox, Packeta, OMV, automata)"
             },
             "free_from": "Ingyenes ettől (bruttó)",
             "note": "Megjegyzés a vevőnek",
@@ -3254,7 +3338,10 @@
                 "transfer": "Banki átutalás",
                 "barion": "Barion",
                 "simplepay": "SimplePay (OTP)",
-                "stripe": "Stripe"
+                "stripe": "Stripe",
+                "revolut": "Revolut",
+                "paypal": "PayPal",
+                "mollie": "Mollie"
             },
             "fee_net": "Nettó díj ({currency})",
             "fee_gross": "Bruttó díj ({currency})",
@@ -3295,6 +3382,7 @@
                 "dhl": "DHL",
                 "ups": "UPS",
                 "fedex": "FedEx",
+                "expressone": "Express One",
                 "other": "Másik, saját címmel"
             },
             "tracking_url": "A csomagkövetés címe",
@@ -3305,7 +3393,10 @@
                 "not_ready": "Előbb add meg az adatait az Online fizetés oldalon.",
                 "settings": "Online fizetés beállításai",
                 "is_test": "Teszt üzemmódban van: valódi pénz nem mozog."
-            }
+            },
+            "point_search_help": "A vevő irányítószámra vagy településre keres, és a legközelebbi csomagpontokból választ. A böngészője ehhez nem tölt be semmit a szolgáltatótól.",
+            "point_no_cod": "Ezeken a csomagpontokon utánvéttel nem lehet fizetni: a pénztár ezt a vevőnek is jelzi.",
+            "point_not_ready": "Ehhez a szolgáltató kulcsa kell: Webshop → Futárszolgálatok. Addig a pénztárnál nem választható."
         },
         "no_withdrawal": "Nem lehet elállni a vásárlásától (egyedi vagy higiéniai termék)",
         "withdrawals": {
@@ -3469,7 +3560,82 @@
             "buttons": "Gombok",
             "swatches": "Színminták"
         },
-        "color": "Szín"
+        "color": "Szín",
+        "couriers": {
+            "title": "Futárszolgálatok",
+            "description": "Csomagfeladás és címkenyomtatás a rendelés oldaláról. Annál a cégnél töltsd ki, amellyel szerződésed van; az adatokat ők adják. A DHL, az UPS és az Express One csomagpontjaihoz is itt kell a kulcs.",
+            "sender_title": "Feladó",
+            "sender_help": "Ez kerül a címkékre. A név, a telefon, az e-mail és a teljes cím kell a feladáshoz; az ország a boltodé.",
+            "box_title": "Szokásos csomag",
+            "ready": "Kész a feladásra",
+            "not_ready": "Nincs beállítva",
+            "test": "Tesztrendszer (nem valódi feladás)",
+            "sender": {
+                "name": "Név vagy cégnév",
+                "contact": "Kapcsolattartó",
+                "phone": "Telefon",
+                "email": "E-mail",
+                "zip": "Irányítószám",
+                "city": "Település",
+                "address": "Utca, házszám",
+                "length": "Hossz (cm)",
+                "width": "Szélesség (cm)",
+                "height": "Magasság (cm)",
+                "weight": "Súly (g)"
+            },
+            "help": {
+                "foxpost": "A webes API adatai a Foxpost ügyfélfiókod beállításainál vannak.",
+                "gls": "A MyGLS belépésed és a GLS ügyfélszámod. Az API használatát a GLS-nél kell kérni.",
+                "packeta": "Az API-jelszó a Packeta ügyfélfiókod adatainál van. Csak csomagpontra ad fel; a feladó jelölését a Szállítás és fizetés oldalon állíthatod be.",
+                "mpl": "Az API-kulcsot és a hozzá tartozó titkot a posta fejlesztői oldalán kapod, az ügyfélkódot és a megállapodás számát a szerződésben. A nap végén a Rendelések oldalon kell lezárni a feladójegyzéket.",
+                "dpd": "A hozzáférési jelet (token), a feladócím azonosítóját és a szolgáltatások kódjait a DPD adja a szerződéshez.",
+                "dhl": "DHL Express. A csomagpontok keresője és a feladás külön kulcsot kér; elég az egyik is. Csak az EU-n belül ad fel, utánvét nélkül.",
+                "ups": "Az UPS fejlesztői oldalán létrehozott alkalmazás adatai és az ügyfélszámod. Csak az EU-n belül ad fel; utánvétet csak csomagpontra vesz fel.",
+                "expressone": "A cégazonosítót, a felhasználónevet és a jelszót az Express One adja a szerződéshez. Ezzel működik a csomagpontkereső is. Csak Magyarországon belül ad fel; a nap végén a Rendelések oldalon kell lezárni a feladójegyzéket."
+            },
+            "fields": {
+                "foxpost_username": "API felhasználónév",
+                "gls_username": "MyGLS e-mail-cím",
+                "gls_client": "GLS ügyfélszám",
+                "mpl_key": "API-kulcs",
+                "mpl_account": "Ügyfélkód",
+                "mpl_agreement": "Megállapodás száma",
+                "dpd_customer": "Ügyfélazonosító (customerId)",
+                "dpd_address_id": "Feladócím azonosítója (senderAddressId)",
+                "dpd_unit": "Egység kódja (buCode)",
+                "dpd_service_home": "Házhozszállítás szolgáltatáskódja",
+                "dpd_service_point": "Csomagpont szolgáltatáskódja",
+                "dhl_username": "MyDHL API felhasználónév",
+                "dhl_account": "DHL Express ügyfélszám",
+                "ups_client": "Client ID",
+                "ups_account": "UPS ügyfélszám",
+                "expressone_company": "Cégazonosító (company_id)",
+                "expressone_username": "Felhasználónév"
+            },
+            "secrets": {
+                "foxpost_password": "API jelszó",
+                "foxpost_key": "API-kulcs",
+                "gls_password": "MyGLS jelszó",
+                "packeta_password": "API-jelszó",
+                "mpl_secret": "API-titok (secret)",
+                "dpd_token": "Hozzáférési jel (token)",
+                "dhl_key": "Csomagpontkereső API-kulcsa",
+                "dhl_password": "MyDHL API jelszó",
+                "ups_secret": "Client Secret",
+                "expressone_password": "Jelszó"
+            },
+            "points": {
+                "title": "Csomagpontok nagyobb országokban",
+                "help": "A többi ország csomagpontjai maguktól elérhetők. Ez a hat lista nagy, ezért csak kérésre töltődik le a Straqe GitHub-tárolójából, a háttérben, utána minden éjjel frissül. A vevő akkor választhat belőlük, ha a boltod szállít az adott országba.",
+                "download": "Letöltés",
+                "remove": "Eltávolítás",
+                "retry": "Újra",
+                "ready": "Letöltve: {date}",
+                "waiting": "Letöltés a háttérben, pár percen belül kész…",
+                "failed": "Nem sikerült: {problem}",
+                "stale": "A legutóbbi frissítés nem sikerült ({problem}), a korábbi lista él."
+            }
+        }
     },
     "leads": {
         "title": "Lead-források",
@@ -3612,7 +3778,10 @@
         "gateways": {
             "barion": "Barion",
             "simplepay": "SimplePay (OTP)",
-            "stripe": "Stripe"
+            "stripe": "Stripe",
+            "revolut": "Revolut",
+            "paypal": "PayPal",
+            "mollie": "Mollie"
         },
         "test": "Teszt üzemmód (valódi pénz nem mozog)",
         "test_help": "Próbáld végig egy rendeléssel, és csak utána vedd ki a pipát, az éles kulccsal együtt.",
@@ -3663,7 +3832,19 @@
             "pending": "Fizetésre vár",
             "paid": "Kifizetve",
             "refunded": "Visszatérítve"
-        }
+        },
+        "client": "Client ID",
+        "client_help": "A PayPal Developer Dashboardban: Apps & Credentials → az alkalmazásod. A teszt (sandbox) és az éles alkalmazásnak külön azonosítója van.",
+        "paypal_key": "Titkos kulcs (Secret)",
+        "paypal_key_help": "Ugyanott, a Client ID alatt.",
+        "paypal_notify": "Az értesítési címet a rendszer mentéskor bejegyzi a PayPalnál, nincs vele teendő.",
+        "revolut_key": "Titkos API-kulcs (Secret API key)",
+        "revolut_key_help": "A Revolut Businessben: Merchant → API. A teszt (sandbox) és az éles fióknak külön kulcsa van.",
+        "revolut_notify": "Az értesítési címet a rendszer mentéskor bejegyzi a Revolutnál, nincs vele teendő. A fizetőoldal színe és logója a Revolut Businessben állítható be.",
+        "mollie_key": "API-kulcs",
+        "mollie_key_help": "A Mollie felületén: Developers → API keys. A test_ kezdetű kulccsal próbálhatod, a live_ kezdetű az éles.",
+        "mollie_test": "A kulcs maga mondja meg, hogy teszt vagy éles: a test_ kezdetűvel nem mozog valódi pénz.",
+        "mollie_notify": "Az értesítési címet minden fizetésnél magunk adjuk meg, nincs vele teendő. A vevőnek felkínált fizetési módokat a Mollie felületén kapcsolhatod be."
     },
     "events": {
         "panel": {
@@ -3914,6 +4095,26 @@
             "feed_new": "Új cím",
             "feed_remove": "Kikapcsolás",
             "feed_sure": "A mostani cím azonnal megszűnik: minden naptárban, amely ezt használja, leáll a frissítés."
+        }
+    },
+    "avatar": {
+        "photo": "Fotó feltöltése",
+        "other_photo": "Másik fotó",
+        "zoom": "Nagyítás",
+        "move": "A fotó helyzete: húzd, vagy mozgasd a nyilakkal",
+        "art": "Avatar",
+        "initials": "Monogram",
+        "nth": "{number}. avatar",
+        "unreadable": "Ezt a képet a böngésző nem tudja megnyitni. Próbáld JPG vagy PNG formátumban.",
+        "colours": {
+            "ink": "Monogram, fekete",
+            "blue": "Monogram, kék",
+            "green": "Monogram, zöld",
+            "coral": "Monogram, korall",
+            "amber": "Monogram, sárga",
+            "pink": "Monogram, rózsaszín",
+            "teal": "Monogram, kékeszöld",
+            "plum": "Monogram, szilva"
         }
     }
 }

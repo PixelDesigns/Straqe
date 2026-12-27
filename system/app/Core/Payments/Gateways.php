@@ -11,10 +11,10 @@ use Illuminate\Contracts\Container\Container;
 final readonly class Gateways
 {
     /** @var array<string, class-string<Gateway>> */
-    public const array ALL = ['barion' => Barion::class, 'simplepay' => SimplePay::class, 'stripe' => Stripe::class];
+    public const array ALL = ['barion' => Barion::class, 'simplepay' => SimplePay::class, 'stripe' => Stripe::class, 'revolut' => Revolut::class, 'paypal' => PayPal::class, 'mollie' => Mollie::class];
 
     /** The secrets in the settings: "payments.barion_key". */
-    public const array SECRETS = ['barion_key', 'simplepay_key', 'stripe_key', 'stripe_webhook'];
+    public const array SECRETS = ['barion_key', 'simplepay_key', 'stripe_key', 'stripe_webhook', 'revolut_key', 'paypal_key', 'mollie_key'];
 
     public function __construct(private Container $container) {}
 

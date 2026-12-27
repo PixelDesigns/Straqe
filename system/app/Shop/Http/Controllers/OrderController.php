@@ -19,7 +19,12 @@ use App\Shop\Orders\OrderException;
 use App\Shop\Orders\OrderLine;
 use App\Shop\Orders\OrderPayments;
 use App\Shop\Orders\OrderService;
+use App\Shop\Shipping\Couriers\Consignment;
+use App\Shop\Shipping\Couriers\Couriers;
+use App\Shop\Shipping\CourierSettings;
 use App\Shop\Shipping\PackageExport;
+use App\Shop\Shipping\Parcel;
+use App\Shop\Shipping\Parcels;
 use App\Shop\Shipping\PickupPoints;
 use App\Shop\Shipping\Tracking;
 use App\Shop\ShopSettings;
@@ -43,7 +48,7 @@ final readonly class OrderController
 {
     public function __construct(private OrderService $orders) {}
 
-    public function index(Request $request, ShopSettings $shop): Response
+    public function index(Request $request, ShopSettings $shop, Couriers $couriers, Parcels $parcels): Response
     {
         $status = in_array($request->query('status'), Order::STATUSES, true) ? (string) $request->query('status') : '';
         $search = $request->string('q')->trim()->limit(100, '')->toString();
@@ -59,6 +64,11 @@ final readonly class OrderController
         return Inertia::render('shop/Orders', [
             // The carriers of the shipping methods, for their export.
             'carriers' => array_values(array_unique(array_intersect(array_column($shop->shipping(), 'kind'), PickupPoints::CARRIERS))),
+            // The posting lists that are closed at the end of the day.
+            'posting' => ($closing = $couriers->closing()) === [] ? null : [
+                'carriers' => array_map(fn (string $carrier): array => ['key' => $carrier, 'name' => PickupPoints::NAMES[$carrier]], $closing),
+                'lists' => array_slice($parcels->lists(), 0, 5),
+            ],
             'filters' => ['status' => $status, 'q' => $search],
             'statuses' => Order::STATUSES,
             'counts' => (object) Order::query()->toBase()->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status')->all(),
@@ -89,7 +99,7 @@ final readonly class OrderController
         return response()->streamDownload(fn () => print ($csv), "{$carrier}-".now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function show(Order $order, PublicUrls $urls, Invoices $invoices, Downloads $downloads, Tracking $tracking): Response
+    public function show(Order $order, PublicUrls $urls, Invoices $invoices, Downloads $downloads, Tracking $tracking, Parcels $parcels, CourierSettings $couriers): Response
     {
         return Inertia::render('shop/Order', [
             'order' => [
@@ -154,6 +164,21 @@ final readonly class OrderController
                 'created_at' => $invoice->created_at->toIso8601String(),
             ]),
             'invoicing' => $invoices->isOn(),
+            'sent' => Parcel::query()->where('order_id', $order->id)->orderBy('id')->get()->map(fn (Parcel $parcel): array => [
+                'id' => $parcel->id,
+                'carrier' => PickupPoints::NAMES[$parcel->carrier] ?? $parcel->carrier,
+                'number' => $parcel->number,
+                'cod' => $parcel->cod > 0 ? $order->price($parcel->cod, app()->getLocale()) : null,
+                'test' => $parcel->is_test,
+                'label' => $parcels->hasLabel($parcel),
+                'created_at' => $parcel->created_at->toIso8601String(),
+            ]),
+            // To make one: with which carriers, how heavy, and what is due when it arrives.
+            'sending' => $order->anonymized_at !== null || $order->status === 'cancelled' ? null : [
+                'carriers' => array_map(fn (string $carrier): array => ['value' => $carrier, 'label' => PickupPoints::NAMES[$carrier].($couriers->isTest($carrier) ? ' ('.__('shop.parcel_test').')' : '')], $parcels->carriers($order)),
+                'weight' => $parcels->grams($order),
+                'due' => Consignment::due($order) > 0 ? $order->price(Consignment::due($order), app()->getLocale()) : null,
+            ],
             'statuses' => Order::STATUSES,
             'paymentStatuses' => Order::PAYMENT_STATUSES,
         ]);

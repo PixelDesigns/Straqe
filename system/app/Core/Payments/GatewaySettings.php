@@ -9,7 +9,7 @@ use App\Core\Settings\Settings;
 /** What was typed about a provider on Integrációk → Online fizetés. */
 final readonly class GatewaySettings
 {
-    public const array FIELDS = ['barion' => ['payee'], 'simplepay' => ['merchant', 'company', 'seat'], 'stripe' => []];
+    public const array FIELDS = ['barion' => ['payee'], 'simplepay' => ['merchant', 'company', 'seat'], 'stripe' => [], 'revolut' => [], 'paypal' => ['client'], 'mollie' => []];
 
     public function __construct(private Settings $settings) {}
 

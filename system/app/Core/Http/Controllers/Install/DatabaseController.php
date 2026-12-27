@@ -37,6 +37,6 @@ class DatabaseController
         ]);
         $request->session()->put('install.database', true);
 
-        return redirect()->route('install.site');
+        return redirect()->route('install.account');
     }
 }

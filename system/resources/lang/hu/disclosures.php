@@ -64,7 +64,7 @@ return [
         'kept' => '8 év (számviteli kötelezettség)',
     ],
     'pickup' => [
-        'purpose' => 'Csomagpont választása a szolgáltató térképén; csak kattintásra töltődik be.',
+        'purpose' => 'Csomagpont választása és a csomag kézbesítése: név, cím, telefonszám, e-mail-cím. A szolgáltató térképe csak kattintásra töltődik be.',
         'kept' => 'a szolgáltató szerint',
     ],
     'video' => [

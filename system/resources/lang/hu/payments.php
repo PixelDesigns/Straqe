@@ -13,6 +13,7 @@ return [
     'checked' => 'Megkérdeztük a szolgáltatót.',
     'refund_sent' => 'A visszatérítést elindítottuk.',
     'saved' => 'Az online fizetés beállításait elmentettük.',
+    'not_subscribed' => 'Elmentve, de a szolgáltatónál nem sikerült bejegyezni az értesítési címet: :problems. Ellenőrizd a kulcsot és a teszt módot, majd írd be újra a kulcsot.',
     'errors' => [
         'busy' => 'Ezen a fizetésen éppen dolgozik a rendszer. Próbáld újra egy perc múlva.',
         'refund_amount' => 'Legfeljebb ennyit lehet visszatéríteni: :amount.',
@@ -24,6 +25,7 @@ return [
         'merchant' => 'kereskedői azonosító',
         'company' => 'cégnév',
         'seat' => 'székhely',
+        'client' => 'Client ID',
         'secret' => 'titkos kulcs',
     ],
     'statuses' => [

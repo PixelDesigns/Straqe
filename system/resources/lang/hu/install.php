@@ -17,4 +17,12 @@ return [
         'in_use' => 'Ebben az adatbázisban már van egy telepítés vagy egy másik rendszer. Hozz létre egy üres adatbázist.',
         'other' => 'Nem sikerült kapcsolódni az adatbázishoz. Ellenőrizd az adatokat.',
     ],
+    'kind_required' => 'Válaszd ki, milyen weboldal lesz.',
+    'kinds' => [
+        'blog' => ['name' => 'Blog', 'description' => 'Bejegyzések kategóriákkal és hozzászólásokkal.'],
+        'landing' => ['name' => 'Landing page', 'description' => 'Egy kampány vagy termék oldala, egyetlen céllal: űrlappal és felugró ablakkal.'],
+        'business' => ['name' => 'Üzleti weboldal', 'description' => 'Egy cég bemutatkozó oldala szolgáltatásokkal, referenciákkal és kapcsolati űrlappal.'],
+        'portfolio' => ['name' => 'Portfólió', 'description' => 'Elkészült munkák galériával és kapcsolati űrlappal.'],
+        'shop' => ['name' => 'Webshop', 'description' => 'Termékek, kosár, fizetés és szállítás, mellette blog.'],
+    ],
 ];

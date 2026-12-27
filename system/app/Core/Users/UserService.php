@@ -24,6 +24,7 @@ final readonly class UserService
     public function __construct(
         private ActivityLogger $log,
         private RuntimeConfiguration $configuration,
+        private Avatars $avatars,
     ) {}
 
     public function create(string $name, string $email, string $password, Role $role, UserStatus $status, ?string $language = null): User
@@ -136,6 +137,7 @@ final readonly class UserService
             $this->log->log('user.deleted', $user, ['name' => $user->name]);
             $this->endSessions($user);
             $user->delete();
+            $this->avatars->forget($user->avatar);
         });
     }
 
