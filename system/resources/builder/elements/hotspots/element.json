@@ -1,0 +1,119 @@
+{
+    "type": "hotspots",
+    "group": "media",
+    "icon": "hotspots",
+    "styles": "media",
+    "nestable": true,
+    "item": "hotspot",
+    "tags": [
+        "div",
+        "figure"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "hotspot",
+            "settings": {
+                "x": 300,
+                "y": 400,
+                "title": {
+                    "hu": "Első pont",
+                    "en": "First point",
+                    "de": "Erster Punkt"
+                },
+                "text": {
+                    "hu": "Rövid leírás az első ponthoz.",
+                    "en": "A short description of the first point.",
+                    "de": "Kurze Beschreibung des ersten Punkts."
+                }
+            }
+        },
+        {
+            "type": "hotspot",
+            "settings": {
+                "x": 680,
+                "y": 580,
+                "title": {
+                    "hu": "Második pont",
+                    "en": "Second point",
+                    "de": "Zweiter Punkt"
+                },
+                "text": {
+                    "hu": "Rövid leírás a második ponthoz.",
+                    "en": "A short description of the second point.",
+                    "de": "Kurze Beschreibung des zweiten Punkts."
+                }
+            }
+        }
+    ],
+    "settings": [
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "alt",
+            "type": "text"
+        },
+        {
+            "key": "trigger",
+            "type": "select",
+            "options": [
+                "click",
+                "hover"
+            ],
+            "default": "click",
+            "client": false
+        },
+        {
+            "key": "size",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "ink",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "pulse",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "box_bg",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "box_ink",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "loading",
+            "type": "select",
+            "options": [
+                "lazy",
+                "eager"
+            ],
+            "default": "lazy",
+            "client": false
+        }
+    ]
+}

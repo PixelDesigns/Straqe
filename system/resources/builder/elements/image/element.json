@@ -13,11 +13,74 @@
     ],
     "settings": [
         {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "query"
+            ],
+            "default": "picked",
+            "client": false
+        },
+        {
+            "key": "query",
+            "type": "query",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "image_from",
+            "type": "slot",
+            "fills": "image",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "entry_link",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            }
+        },
+        {
+            "key": "entry_caption",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            }
+        },
+        {
             "key": "image",
             "type": "media",
             "accept": [
                 "image"
-            ]
+            ],
+            "when": {
+                "key": "source",
+                "is": [
+                    "picked"
+                ]
+            }
         },
         {
             "key": "alt",
@@ -118,5 +181,6 @@
             },
             "when": "compare"
         }
-    ]
+    ],
+    "feeds": true
 }

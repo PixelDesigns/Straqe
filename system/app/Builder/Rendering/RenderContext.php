@@ -25,6 +25,7 @@ final readonly class RenderContext
      * @param  array<string, list<string>>  $sets  the pictures of the galleries that show a folder, by BuilderMedia::setKey()
      * @param  array{level: string, layout: string}  $slide  while the slides of a content slides element are drawn: what they share
      * @param  ShownPage  $page  the page itself: which entry, how long, on which site
+     * @param  array<string, string>  $drawings  the lines of the uploaded icons that draw themselves, by file id (SvgLines)
      */
     public function __construct(
         public array $media = [],
@@ -45,12 +46,13 @@ final readonly class RenderContext
         public array $sets = [],
         public array $slide = ['level' => 'h3', 'layout' => ''],
         public ShownPage $page = new ShownPage,
+        public array $drawings = [],
     ) {}
 
     /** Inside a global section nothing is selectable on its own. */
     public function embedded(): self
     {
-        return new self($this->media, false, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, $this->slide, $this->page);
+        return $this->with(['editor' => false]);
     }
 
     /**
@@ -60,17 +62,23 @@ final readonly class RenderContext
      */
     public function withData(array $data): self
     {
-        return new self($this->media, $this->editor, $this->classes, $this->sections, $data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, $this->slide, $this->page);
+        return $this->with(['data' => $data]);
     }
 
     /** For the slides of one content slides element. */
     public function withSlide(string $level, string $layout): self
     {
-        return new self($this->media, $this->editor, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, ['level' => $level, 'layout' => $layout], $this->page);
+        return $this->with(['slide' => ['level' => $level, 'layout' => $layout]]);
     }
 
     public function withPage(ShownPage $page): self
     {
-        return new self($this->media, $this->editor, $this->classes, $this->sections, $this->data, $this->queries, $this->menus, $this->embeds, $this->prefix, $this->languages, $this->social, $this->share, $this->locale, $this->now, $this->breadcrumbs, $this->sets, $this->slide, $page);
+        return $this->with(['page' => $page]);
+    }
+
+    /** @param array<string, mixed> $changes */
+    private function with(array $changes): self
+    {
+        return new self(...[...get_object_vars($this), ...$changes]);
     }
 }

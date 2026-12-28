@@ -14,6 +14,7 @@ use App\Content\Views\ModulePage;
 use App\Content\Views\ModulePages;
 use App\Content\Views\TypeViews;
 use App\Core\Access\CapabilityRegistry;
+use App\Core\Access\SignedIn;
 use App\Core\Backup\BackupFolders;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
@@ -128,6 +129,8 @@ class ShopServiceProvider extends ServiceProvider
                 ...array_map(fn (string $carrier): array => Disclosures::item('service', 'pickup', PickupPoints::NAMES[$carrier], in_array($carrier, PickupPoints::SEARCHED, true) ? 'contract' : 'action'), $carriers),
             ];
         }));
+        // A customer signed in at the shop, for the display conditions (D-166).
+        $this->callAfterResolving(SignedIn::class, fn (SignedIn $signedIn) => $signedIn->register('customer', fn (Request $request): bool => $this->app->make(CustomerService::class)->current($request) !== null));
         $this->callAfterResolving(Payments::class, fn (Payments $payments) => $payments->register(OrderPayments::TYPE, fn (): OrderPayments => $this->app->make(OrderPayments::class)));
         $this->app->make(PersonalData::class)->register('orders', fn (): OrderData => $this->app->make(OrderData::class));
         $this->app->make(PersonalData::class)->register('customers', fn (): CustomerData => $this->app->make(CustomerData::class));

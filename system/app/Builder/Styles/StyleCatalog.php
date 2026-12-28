@@ -13,6 +13,9 @@ final class StyleCatalog
     /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}>|null */
     private ?array $fonts = null;
 
+    /** @var array<string, array{name: string, group: string, kind: string, values?: list<string>}>|null kept: asked for every style of every element */
+    private ?array $properties = null;
+
     public function __construct(private readonly string $file) {}
 
     /**
@@ -61,13 +64,7 @@ final class StyleCatalog
     /** @return array<string, array{name: string, group: string, kind: string, values?: list<string>}> in the order of the file */
     public function properties(): array
     {
-        $properties = [];
-
-        foreach ($this->config()['properties'] as $property) {
-            $properties[$property['name']] = $property;
-        }
-
-        return $properties;
+        return $this->properties ??= array_column($this->config()['properties'], null, 'name');
     }
 
     /**

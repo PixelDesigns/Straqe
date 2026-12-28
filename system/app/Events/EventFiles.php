@@ -37,7 +37,7 @@ final readonly class EventFiles
             return null;
         }
 
-        $entry = Entry::query()->where('type', Occurrences::TYPE)->where('status', EntryStatus::Published)->whereNull('password')->find($match[1]);
+        $entry = Entry::query()->where('type', Occurrences::TYPE)->where('status', EntryStatus::Published)->open()->find($match[1]);
 
         if ($entry === null) {
             return null;

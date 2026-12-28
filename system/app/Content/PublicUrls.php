@@ -126,7 +126,7 @@ final class PublicUrls
             ->where('translation_group', $entry->translation_group)
             ->where('status', EntryStatus::Published)
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password')
+            ->open()
             ->get(['id', 'locale', 'path', 'translation_group', 'noindex'])
             ->keyBy('locale');
 

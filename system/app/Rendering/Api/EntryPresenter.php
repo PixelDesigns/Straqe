@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Rendering\Api;
 
+use App\Content\Conditions\Visitor;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Models\Entry;
 use App\Content\Models\Term;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Views\TypeViews;
+use App\Rendering\Pages\BaseCss;
 use App\Rendering\Pages\PageRenderer;
 
 /** An entry as the API gives it: in a list, and whole with its fields and its drawn content. */
@@ -45,9 +47,9 @@ final readonly class EntryPresenter
         $seo = $entry->seo ?? [];
         $image = is_string($seo['image'] ?? null) ? $this->media([$seo['image']])[0] ?? null : null;
         // The drawn content, the same as on the public page; without what modules put under it (comments).
-        $page = $this->pages->content($entry, $type);
+        $page = $this->pages->content($entry, $type, Visitor::nobody());
         $translations = Entry::query()->where('translation_group', $entry->translation_group)->whereKeyNot($entry->id)
-            ->where('status', $entry->status)->whereNull('password')->get(['id', 'type', 'locale', 'path', 'translation_group']);
+            ->where('status', $entry->status)->open()->get(['id', 'type', 'locale', 'path', 'translation_group']);
 
         return [
             ...$this->summary($entry),
@@ -63,7 +65,7 @@ final readonly class EntryPresenter
             ...($this->views->of($type->key)?->api($entry) ?? []),
             'content' => [
                 'html' => $page->main,
-                'css' => trim(PageRenderer::baseCss()."\n".$page->defaultsCss."\n".$page->designCss."\n".$page->pageCss),
+                'css' => trim(BaseCss::for($page->main)."\n".$page->defaultsCss."\n".$page->designCss."\n".$page->pageCss),
             ],
         ];
     }

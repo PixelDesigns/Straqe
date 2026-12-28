@@ -26,9 +26,33 @@
             "default": "5"
         },
         {
+            "key": "score",
+            "type": "text",
+            "default": ""
+        },
+        {
             "key": "label",
             "type": "text",
             "default": ""
+        },
+        {
+            "key": "show_value",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "count_up",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": "show_value"
+        },
+        {
+            "key": "color_stars",
+            "type": "color",
+            "client": false,
+            "when": "show_value"
         }
     ]
 }

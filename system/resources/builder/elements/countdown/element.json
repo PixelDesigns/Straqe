@@ -9,6 +9,20 @@
     "defaultTag": "div",
     "settings": [
         {
+            "key": "look",
+            "type": "select",
+            "options": [
+                "plain",
+                "flip",
+                "segment",
+                "ring",
+                "stopwatch",
+                "calendar"
+            ],
+            "default": "plain",
+            "visual": true
+        },
+        {
             "key": "until",
             "type": "text",
             "default": ""
@@ -50,6 +64,12 @@
             }
         },
         {
+            "key": "show_seconds",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
             "key": "done",
             "type": "text",
             "default": {
@@ -65,6 +85,44 @@
                 "hu": "Visszaszámlálás",
                 "en": "Countdown",
                 "de": "Countdown"
+            }
+        },
+        {
+            "key": "color_accent",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "segment",
+                    "ring",
+                    "stopwatch",
+                    "calendar"
+                ]
+            }
+        },
+        {
+            "key": "color_card",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "flip",
+                    "calendar"
+                ]
+            }
+        },
+        {
+            "key": "color_digit",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "flip",
+                    "calendar"
+                ]
             }
         }
     ]

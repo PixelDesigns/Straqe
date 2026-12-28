@@ -25,11 +25,42 @@
     ],
     "settings": [
         {
+            "key": "link",
+            "type": "link"
+        },
+        {
             "key": "video",
             "type": "media",
             "accept": [
                 "video"
             ],
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_url",
+            "type": "text",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_once",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_sound",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_controls",
+            "type": "toggle",
+            "default": false,
             "client": false,
             "panel": "background"
         }

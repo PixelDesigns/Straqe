@@ -440,9 +440,9 @@
             'dev_requirement' => false,
         ),
         'league/commonmark' => array(
-            'pretty_version' => '2.11.1',
-            'version' => '2.11.1.0',
-            'reference' => '8e4f42619bc20a38add5d6b901420d5fea19b98d',
+            'pretty_version' => '2.12.0',
+            'version' => '2.12.0.0',
+            'reference' => '10aa7e58cf977bd51c3207d9b2535681b1d3d0c6',
             'type' => 'library',
             'install_path' => __DIR__ . '/../league/commonmark',
             'aliases' => array(),

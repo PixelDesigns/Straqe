@@ -73,7 +73,7 @@ final readonly class Program
      */
     private function speakers(array $ids, string $locale): array
     {
-        $entries = $ids === [] ? [] : Entry::query()->where('type', self::SPEAKER)->where('status', EntryStatus::Published)->whereNull('password')->whereKey(array_unique($ids))->get()->all();
+        $entries = $ids === [] ? [] : Entry::query()->where('type', self::SPEAKER)->where('status', EntryStatus::Published)->open()->whereKey(array_unique($ids))->get()->all();
         $photos = $this->media->pictures(array_merge([], ...array_map(fn (Entry $entry): array => ReferenceField::ids($entry->fields['photo'] ?? null), $entries)), $locale);
         $speakers = [];
 

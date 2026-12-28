@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Content\Http\Requests;
 
+use App\Content\Conditions\Conditions;
 use App\Content\Entries\EntryInput;
+use App\Content\Entries\SeoData;
 use App\Content\Fields\FieldSet;
 use App\Content\Fields\ReferenceField;
 use App\Content\Models\Entry;
@@ -53,12 +55,10 @@ class EntryRequest extends FormRequest
             'terms.*' => ['array'],
             'terms.*.*' => ['ulid'],
             'fields' => ['array'],
-            'seo' => ['nullable', 'array'],
-            'seo.title' => ['nullable', 'string', 'max:120'],
-            'seo.description' => ['nullable', 'string', 'max:320'],
-            'seo.image' => ['nullable', 'ulid'],
-            'seo.noindex' => ['boolean'],
-            'seo.canonical' => ['nullable', 'url:https,http', 'max:500'],
+            ...SeoData::rules(),
+            'access' => ['nullable', 'array'],
+            'access.conditions' => ['array', 'max:'.Conditions::MAX],
+            'access.otherwise' => ['nullable', 'string', 'max:1000', 'regex:#^(/[^\s]*|https?://\S+)$#'],
             ...$fieldSet->rules($this->type()->fields, $this->isDeveloper(), $this->isStrict())['rules'],
         ];
     }
@@ -68,7 +68,7 @@ class EntryRequest extends FormRequest
     {
         $labels = app(FieldSet::class)->rules($this->type()->fields, $this->isDeveloper(), false)['labels'];
 
-        return ['title' => __('content.title'), 'slug' => __('content.slug'), 'published_at' => __('content.published_at'), 'expires_at' => __('content.expires_at'), 'expiry_redirect' => __('content.expiry_redirect'), ...$labels];
+        return ['title' => __('content.title'), 'slug' => __('content.slug'), 'published_at' => __('content.published_at'), 'expires_at' => __('content.expires_at'), 'expiry_redirect' => __('content.expiry_redirect'), 'access.otherwise' => __('content.access_otherwise'), ...$labels];
     }
 
     public function entryInput(FieldSet $fieldSet, SiteTime $time): EntryInput
@@ -93,8 +93,13 @@ class EntryRequest extends FormRequest
                 $this->filled('password') => $this->string('password')->toString(),
                 default => null,
             },
-            seo: $type->public && $this->has('seo') ? $this->seo($entry) : null,
+            seo: $type->public && $this->has('seo') ? SeoData::clean($this->array('seo'), $entry->seo, $this->isDeveloper()) : null,
             expiry: $this->has('expires_at') ? $this->expiry($type, $time) : null,
+            // Who sees a page is the developer's; others keep what is stored.
+            access: $type->public && $this->has('access') && $this->isDeveloper() ? [
+                'conditions' => Conditions::clean($this->input('access.conditions')),
+                'otherwise' => $this->string('access.otherwise')->trim()->toString(),
+            ] : null,
         );
     }
 
@@ -113,25 +118,6 @@ class EntryRequest extends FormRequest
             'at' => $at === '' ? null : $time->fromInput($at),
             'redirect' => $type->public && $redirect !== '' ? $redirect : null,
         ];
-    }
-
-    /**
-     * The SEO panel (D-071): empty values are left out; the canonical address
-     * is the developer's, a client keeps the one stored.
-     *
-     * @return array{title?: string, description?: string, image?: string, noindex?: bool, canonical?: string}
-     */
-    private function seo(Entry $entry): array
-    {
-        $canonical = $this->isDeveloper() ? $this->string('seo.canonical')->trim()->toString() : (string) ($entry->seo['canonical'] ?? '');
-
-        return array_filter([
-            'title' => $this->string('seo.title')->squish()->toString(),
-            'description' => $this->string('seo.description')->squish()->toString(),
-            'image' => $this->string('seo.image')->lower()->toString(),
-            'noindex' => $this->boolean('seo.noindex'),
-            'canonical' => $canonical,
-        ], fn (string|bool $value): bool => $value !== '' && $value !== false);
     }
 
     public function entry(): Entry

@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * @property string $entry_id
  * @property int|null $user_id
  * @property RevisionKind $kind
- * @property array{title: string, slug: string, status: string, parent_id: string|null, template: string|null, fields: array<string, mixed>, blocks: list<mixed>|null, terms: array<string, list<string>>, seo?: array<string, mixed>|null, builder?: bool} $snapshot
+ * @property array{title: string, slug: string, status: string, parent_id: string|null, template: string|null, fields: array<string, mixed>, blocks: list<mixed>|null, terms: array<string, list<string>>, seo?: array<string, mixed>|null, page?: array<string, mixed>|null, builder?: bool} $snapshot
  * @property Carbon $created_at
  * @property-read User|null $user
  */

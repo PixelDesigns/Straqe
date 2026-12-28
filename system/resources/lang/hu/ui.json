@@ -487,8 +487,12 @@
         "link_kind": "Hivatkozás típusa",
         "new_tab": "Új lapon nyíljon meg",
         "link_placeholder": "https://… vagy /oldal",
-        "pick_entry": "Bejegyzés kiválasztása",
-        "pick_help": "Keress a cím alapján.",
+        "pick_entry": "Oldal vagy bejegyzés választása",
+        "pick_help": "Válassz a listából.",
+        "pick_types": "Tartalomtípusok",
+        "pick_narrow": "Szűkítés cím alapján",
+        "pick_empty": "Itt még nincs mit választani.",
+        "pick_failed": "A lista nem töltődött be. Zárd be az ablakot, és próbáld újra.",
         "missing_entry": "(törölt bejegyzés)",
         "add_row": "Új sor",
         "row": "{number}. sor",
@@ -841,13 +845,17 @@
             "booking-calendar": "Szabad napok",
             "booking-hours": "Nyitvatartás",
             "booking-next": "Közelgő foglalások",
-            "chart": "Diagram"
+            "chart": "Diagram",
+            "audio": "Hang",
+            "hotspots": "Kép pontokkal",
+            "hotspot": "Pont a képen",
+            "map-place": "Helyszín",
+            "podcast": "Podcast"
         },
         "defaults": {
             "heading": "Címsor",
             "text": "Ide jön a szöveg.",
-            "button": "Gomb",
-            "list_item": "Tétel"
+            "button": "Gomb"
         },
         "settings": {
             "text": "Szöveg",
@@ -1127,7 +1135,7 @@
             "right": "Jobbra / jobb oldalon",
             "h2": "Csak a főbb címsorok (H2)",
             "h2-h3": "Címsorok és alcímek (H2, H3)",
-            "bullet": "Pont vagy szám (a lista fajtája szerint)",
+            "bullet": "Pont vagy szám",
             "small": "Kicsi",
             "medium": "Közepes",
             "large": "Nagy",
@@ -1138,14 +1146,14 @@
             "columns": "Futó oszlopok",
             "carousel": "Lapozható sor",
             "bento": "Bento (vegyes méretek)",
-            "avatars": "Arcképek, egy véleménnyel",
+            "avatars": "Arcképek, 1 véleménnyel",
             "photo": "Nagy fényképes kártyák",
             "picked": "Kiválasztott képek",
             "folder": "A médiatár egy mappája",
             "newest": "Legújabb elöl",
             "oldest": "Legrégebbi elöl",
             "justified": "Egyenlő magas sorok",
-            "showcase": "Kirakat (nagy és kis képek váltakozva)",
+            "showcase": "Kirakat (nagy és kis képek)",
             "below": "A kép alatt",
             "overlay": "A képen, alul",
             "az": "Név szerint (A–Z)",
@@ -1188,7 +1196,7 @@
             "background": "Háttér",
             "border": "Keret",
             "effects": "Hatások",
-            "child": "Elhelyezés a szülőben",
+            "child": "Az elem helye a dobozában",
             "other": "Egyéb"
         },
         "properties": {
@@ -1397,23 +1405,6 @@
         "unitless": "szám",
         "icon_search": "Ikon keresése (angolul, pl. heart, phone, arrow)",
         "icon_more": "További találatok: szűkítsd a keresést.",
-        "conditions": {
-            "title": "Megjelenési feltételek",
-            "help": "Ha egy feltétel nem teljesül, az elem (és ami benne van) nem kerül ki az oldalra. A vásznon mindig látszik, narancs szaggatott kerettel.",
-            "kinds": {
-                "language": "Nyelv",
-                "date": "Időszak",
-                "field": "Mező értéke"
-            },
-            "from": "Ettől (üresen: azonnal)",
-            "to": "Eddig (üresen: mindig)",
-            "field": "Melyik adat",
-            "op": "Feltétel",
-            "filled": "ki van töltve",
-            "empty": "üres",
-            "remove": "Feltétel törlése",
-            "incomplete": "Egy feltétel még nincs kitöltve: mentéskor elmarad."
-        },
         "animation": {
             "title": "Mozgás",
             "help": "Válaszd ki, hogyan mozogjon az elem. Akinek a gépén „kevesebb mozgás” van beállítva, annál minden a helyén áll. Hover-effekthez a Stílus panel „Egér fölötte” állapotát használd.",
@@ -1479,8 +1470,8 @@
                 "hold": {
                     "name": "Megállítás görgetés közben",
                     "none": "Nincs, halad az oldallal",
-                    "short": "Egy képernyőnyi görgetésig áll",
-                    "long": "Két képernyőnyi görgetésig áll"
+                    "short": "1 képernyőnyi görgetésig áll",
+                    "long": "2 képernyőnyi görgetésig áll"
                 },
                 "by": {
                     "name": "Mi világosodjon ki egyszerre?",
@@ -1625,7 +1616,127 @@
         "font_inherited": "— Örökölt: {name} —",
         "font_default": "— Alapértelmezett —",
         "font_custom": "Egyéni érték beírása…",
+        "color": {
+            "pick_for": "Szín választása: {name}",
+            "design": "A design színei",
+            "none": "A Design oldalon még nincs felvett szín.",
+            "custom": "Egyedi szín",
+            "shade": "Telítettség és világosság",
+            "shade_value": "Telítettség {saturation}%, világosság {brightness}%",
+            "hue": "Színárnyalat",
+            "solid": "Fedettség",
+            "code": "Színkód",
+            "dropper": "Szín felvétele a képernyőről"
+        },
+        "grid": {
+            "title": "Rácsszerkesztő",
+            "close": "Rácsszerkesztő bezárása",
+            "columns": "Oszlopok",
+            "rows": "Sorok",
+            "gap": "Térköz",
+            "fewer_columns": "Eggyel kevesebb oszlop",
+            "more_columns": "Eggyel több oszlop",
+            "fewer_rows": "Eggyel kevesebb sor",
+            "more_rows": "Eggyel több sor",
+            "column_size": "{number}. oszlop szélessége",
+            "row_size": "{number}. sor magassága",
+            "remove_column": "{number}. oszlop törlése",
+            "remove_row": "{number}. sor törlése",
+            "border": "A {first}. és a {second}. oszlop aránya",
+            "pull": "Húzd az arány módosításához",
+            "new_row": "Új sor",
+            "size": "Húzd a méretezéshez",
+            "place": "{name}: {column}. oszlop, {row}. sor, {columns} oszlop széles, {rows} sor magas",
+            "layered": "Más elem is van ebben a cellában. Az van felül, amelyik a Szerkezetben később következik.",
+            "flow": "Elemek sorban",
+            "flow_help": "Az elemek újra a sorrendjük szerint töltik ki a rácsot, 1 cellás méretben.",
+            "help": "Húzd az elemeket a helyükre, a jobb alsó sarkuknál méretezd őket. Billentyűzettel: nyilak, méretezéshez Shift + nyilak. A módosítás a fent kiválasztott nézetre és a nála kisebbekre érvényes.",
+            "fluid": "Ez a rács annyi oszlopot rak ki, amennyi elfér, ezért az elemeknek nincs rögzített helye. Ha te osztanád be, válts rögzített oszlopokra.",
+            "fix": "Legyen 3 oszlop",
+            "not_grid": "Ez a doboz ebben a nézetben nem rács.",
+            "make": "Legyen itt is rács"
+        },
+        "folds": {
+            "shapes": "Elválasztó forma a széleken",
+            "reader": "Nevek a felolvasóknak"
+        },
+        "box": {
+            "layout": "Elrendezés",
+            "phone": "Telefonon",
+            "width": "Tartalom szélessége",
+            "height": "Magasság",
+            "several": "A szekcióban több rész van egymás alatt. Az elrendezést a bennük lévő konténeren állíthatod.",
+            "custom": "Egyedi elrendezés, a rácsszerkesztőben vagy a jobb oldali Stílus panelen beállítva. Ha itt választasz, az veszi át a helyét.",
+            "reverse_help": "Csak a látvány fordul meg: a felolvasó és a billentyűzet az eredeti sorrendet követi."
+        },
         "own": {
+            "box": {
+                "layout": {
+                    "one": "1 oszlop",
+                    "two": "2 oszlop",
+                    "third_left": "1/3-2/3",
+                    "third_right": "2/3-1/3",
+                    "three": "3 oszlop",
+                    "four": "4 oszlop",
+                    "cards": "Kártyarács"
+                },
+                "phone": {
+                    "stack": "Egymás alatt",
+                    "reverse": "Fordított sorrend",
+                    "keep": "Oszlopok maradnak"
+                },
+                "width": {
+                    "boxed": "Keretes",
+                    "narrow": "Keskeny",
+                    "wide": "Széles",
+                    "full": "Széltől szélig"
+                },
+                "height": {
+                    "auto": "Tartalomhoz igazodik",
+                    "half": "1/2 képernyő",
+                    "screen": "Teljes képernyő"
+                }
+            },
+            "section": {
+                "shape_top": {
+                    "name": "Felső szél formája",
+                    "none": "Egyenes",
+                    "wave": "Hullám",
+                    "waves": "Rétegzett hullám",
+                    "slant": "Ferde",
+                    "curve": "Kifelé ívelt",
+                    "arch": "Befelé ívelt",
+                    "point": "Csúcs"
+                },
+                "shape_top_color": {
+                    "name": "A felső forma színe"
+                },
+                "shape_top_height": {
+                    "name": "A felső forma magassága (px)"
+                },
+                "shape_top_flip": {
+                    "name": "A felső forma tükrözése"
+                },
+                "shape_bottom": {
+                    "name": "Alsó szél formája",
+                    "none": "Egyenes",
+                    "wave": "Hullám",
+                    "waves": "Rétegzett hullám",
+                    "slant": "Ferde",
+                    "curve": "Kifelé ívelt",
+                    "arch": "Befelé ívelt",
+                    "point": "Csúcs"
+                },
+                "shape_bottom_color": {
+                    "name": "Az alsó forma színe"
+                },
+                "shape_bottom_height": {
+                    "name": "Az alsó forma magassága (px)"
+                },
+                "shape_bottom_flip": {
+                    "name": "Az alsó forma tükrözése"
+                }
+            },
             "content-slides": {
                 "layout": {
                     "slide-overlay": "Szöveg a képen",
@@ -1662,13 +1773,13 @@
                     "name": "Egyszerre látható kártyák"
                 },
                 "mosaic": {
-                    "tall": "Egy magas, két kicsi",
+                    "tall": "1 magas, 2 kicsi",
                     "even": "Egyforma",
-                    "wide": "Egy széles, két kicsi"
+                    "wide": "1 széles, 2 kicsi"
                 },
                 "hero": {
-                    "eight": "Nyolc csempe a szöveg körül",
-                    "four": "Négy csempe a szöveg mellett"
+                    "eight": "8 csempe a szöveg körül",
+                    "four": "4 csempe a szöveg mellett"
                 },
                 "side": {
                     "left": "Balra",
@@ -1793,7 +1904,7 @@
                 },
                 "layout": {
                     "vertical": "Idővonal",
-                    "alternating": "Idővonal két oldalt",
+                    "alternating": "Idővonal 2 oldalt",
                     "carousel": "Lapozható kártyák",
                     "grid": "Rács napokkal és sávokkal",
                     "steps": "Lépések egymás mellett",
@@ -1890,7 +2001,7 @@
                 "kind": {
                     "name": "Diagram fajtája",
                     "bars": "Sávok vagy oszlopok",
-                    "compare": "Két adatsor",
+                    "compare": "2 adatsor",
                     "mirror": "Tükrözött (korfa)",
                     "ring": "Gyűrűk",
                     "radial": "Egymásba zárt gyűrűk",
@@ -2051,6 +2162,455 @@
                 "replay": {
                     "name": "Minden megjelenéskor újra"
                 }
+            },
+            "counter": {
+                "look": {
+                    "name": "Megjelenés",
+                    "count": "Felszámolás",
+                    "odometer": "Kilométeróra",
+                    "flip": "Lapozós kártya",
+                    "slot": "Nyerőgép",
+                    "roll": "Gördülő számjegyek",
+                    "scramble": "Kódfejtés",
+                    "blur": "Elmosódva érkező",
+                    "push": "Feltolódó",
+                    "pop": "Pattanó",
+                    "retype": "Begépelt",
+                    "stagger": "Egymás után érkező",
+                    "dots": "Pontmátrix",
+                    "segment": "Digitális kijelző",
+                    "particles": "Részecskékből",
+                    "bar": "Haladáscsík",
+                    "ring": "Gyűrű",
+                    "gauge": "Mérőóra",
+                    "ruler": "Vonalzó",
+                    "spark": "Vonaldiagram",
+                    "delta": "Változás jelzése"
+                },
+                "change": {
+                    "name": "Változás, előjellel (pl. +12% vagy -3%)"
+                },
+                "points": {
+                    "name": "Korábbi értékek, szóközzel (pl. 12 18 15 22)"
+                },
+                "scale_max": {
+                    "name": "A skála vége"
+                },
+                "start_from": {
+                    "name": "Innen indul"
+                },
+                "duration": {
+                    "name": "Időtartam (ezredmásodperc)"
+                },
+                "color_accent": {
+                    "name": "Kiemelő szín"
+                },
+                "color_card": {
+                    "name": "Kártya színe"
+                },
+                "color_digit": {
+                    "name": "Számjegy színe a kártyán"
+                }
+            },
+            "countdown": {
+                "look": {
+                    "name": "Megjelenés",
+                    "plain": "Egyszerű",
+                    "flip": "Lapozós kártya",
+                    "segment": "Digitális kijelző",
+                    "ring": "Fogyó gyűrűk",
+                    "stopwatch": "Stopper",
+                    "calendar": "Naptárlap"
+                },
+                "show_seconds": {
+                    "name": "A másodperc is látszik"
+                },
+                "color_accent": {
+                    "name": "Kiemelő szín"
+                },
+                "color_card": {
+                    "name": "Kártya színe"
+                },
+                "color_digit": {
+                    "name": "Számjegy színe a kártyán"
+                }
+            },
+            "rating": {
+                "score": {
+                    "name": "Pontos érték 0 és 5 között (pl. 4,8); üresen a csillagok száma"
+                },
+                "show_value": {
+                    "name": "A szám is látszik"
+                },
+                "count_up": {
+                    "name": "A szám és a csillagok felpörögnek"
+                },
+                "color_stars": {
+                    "name": "Csillagok színe"
+                }
+            },
+            "price-table": {
+                "old_price": {
+                    "name": "Eredeti ár (áthúzva)"
+                },
+                "old_label": {
+                    "name": "Az eredeti ár neve (felolvasóknak)"
+                },
+                "price_drop": {
+                    "name": "Az árcsökkenés mozgással jelenik meg"
+                },
+                "color_sale": {
+                    "name": "Új ár színe"
+                }
+            },
+            "audio": {
+                "source": {
+                    "name": "Forrás",
+                    "file": "Fájl a médiatárból",
+                    "url": "Külső cím"
+                },
+                "audio": {
+                    "name": "Hangfájl"
+                },
+                "url": {
+                    "name": "A hangfájl címe (https://…mp3)"
+                },
+                "title": {
+                    "name": "Cím"
+                },
+                "artist": {
+                    "name": "Előadó"
+                },
+                "cover": {
+                    "name": "Borítókép"
+                },
+                "layout": {
+                    "name": "Elrendezés",
+                    "row": "Kép mellett",
+                    "card": "Kártya",
+                    "compact": "Egy sorban"
+                },
+                "theme": {
+                    "name": "Téma",
+                    "light": "Világos",
+                    "dark": "Sötét",
+                    "plain": "Háttér nélkül"
+                },
+                "accent": {
+                    "name": "A lejátszó gomb színe"
+                },
+                "skip": {
+                    "name": "15 másodperc vissza és előre"
+                },
+                "speed": {
+                    "name": "Sebesség állítása"
+                },
+                "download": {
+                    "name": "Letöltés gomb"
+                },
+                "loop": {
+                    "name": "Ismétlés"
+                },
+                "autoplay": {
+                    "name": "Automatikus lejátszás (sok böngésző tiltja)"
+                },
+                "preload": {
+                    "name": "Előtöltés",
+                    "metadata": "Csak a hossza",
+                    "none": "Semmi, amíg el nem indul"
+                },
+                "transcript": {
+                    "name": "Leirat (akik nem hallják, és a keresők is olvassák)"
+                },
+                "transcript_label": {
+                    "name": "A leirat címe"
+                },
+                "play": {
+                    "name": "Lejátszás gomb"
+                },
+                "pause": {
+                    "name": "Szünet gomb"
+                },
+                "back": {
+                    "name": "Vissza gomb"
+                },
+                "forward": {
+                    "name": "Előre gomb"
+                },
+                "seek": {
+                    "name": "Pozíció csúszka"
+                },
+                "speed_label": {
+                    "name": "Sebesség gomb"
+                },
+                "download_label": {
+                    "name": "Letöltés gomb neve"
+                }
+            },
+            "hotspots": {
+                "trigger": {
+                    "name": "Mikor nyíljon meg a doboz",
+                    "click": "Kattintásra",
+                    "hover": "Egér alatt is"
+                },
+                "size": {
+                    "name": "A pontok mérete"
+                },
+                "color": {
+                    "name": "A pontok színe"
+                },
+                "ink": {
+                    "name": "A jelük színe"
+                },
+                "pulse": {
+                    "name": "Lüktetés, amikor megjelennek"
+                },
+                "box_bg": {
+                    "name": "A doboz háttere"
+                },
+                "box_ink": {
+                    "name": "A doboz szövege"
+                }
+            },
+            "hotspot": {
+                "x": {
+                    "name": "Vízszintes hely"
+                },
+                "y": {
+                    "name": "Függőleges hely"
+                },
+                "marker": {
+                    "name": "A pont jele",
+                    "dot": "Pont",
+                    "number": "Sorszám",
+                    "icon": "Ikon",
+                    "text": "Szöveg"
+                },
+                "short": {
+                    "name": "Rövid szöveg a ponton"
+                },
+                "title": {
+                    "name": "Cím"
+                },
+                "text": {
+                    "name": "Leírás"
+                },
+                "link_text": {
+                    "name": "A hivatkozás szövege"
+                },
+                "color": {
+                    "name": "Saját szín (üresen a közös)"
+                },
+                "label": {
+                    "name": "A pont neve (felolvasóknak; üresen a címe)"
+                }
+            },
+            "map": {
+                "source": {
+                    "name": "Térkép",
+                    "google": "Google Térkép",
+                    "osm": "OpenStreetMap",
+                    "mymaps": "Google Saját térképek"
+                },
+                "point": {
+                    "name": "Koordináták (47.4979, 19.0402)"
+                },
+                "mymaps": {
+                    "name": "A saját térkép megosztási linkje"
+                },
+                "zoom": {
+                    "name": "Nagyítás (0 = automatikus, 20 = legközelebb)"
+                },
+                "view": {
+                    "name": "Nézet",
+                    "map": "Térkép",
+                    "satellite": "Műhold"
+                },
+                "places": {
+                    "name": "A helyszínek listája",
+                    "left": "Balra",
+                    "right": "Jobbra",
+                    "below": "Alatta"
+                },
+                "poster": {
+                    "name": "Kép a betöltés előtt"
+                },
+                "osm_notice": {
+                    "name": "Megjegyzés (adatvédelem)"
+                },
+                "directions": {
+                    "name": "Útvonalterv hivatkozás szövege (üresen nincs)"
+                },
+                "link_text": {
+                    "name": "A térképet megnyitó hivatkozás szövege"
+                }
+            },
+            "map-place": {
+                "name": {
+                    "name": "Név"
+                },
+                "address": {
+                    "name": "Cím"
+                },
+                "point": {
+                    "name": "Koordináták (OpenStreetMaphez kell)"
+                },
+                "phone": {
+                    "name": "Telefon"
+                },
+                "email": {
+                    "name": "E-mail"
+                },
+                "hours": {
+                    "name": "Nyitvatartás"
+                },
+                "directions": {
+                    "name": "Útvonalterv hivatkozás szövege (üresen nincs)"
+                }
+            },
+            "video-gallery": {
+                "source": {
+                    "name": "Forrás",
+                    "picked": "Egyenként megadott videók",
+                    "playlist": "YouTube lejátszási lista"
+                },
+                "playlist": {
+                    "name": "A lejátszási lista vagy csatorna linkje"
+                },
+                "limit": {
+                    "name": "Ennyi videó (legfeljebb 15)"
+                }
+            },
+            "video": {
+                "source": {
+                    "youtube": "YouTube (videó vagy Shorts)",
+                    "facebook": "Facebook (videó vagy Reels)",
+                    "instagram": "Instagram (Reels vagy bejegyzés)"
+                },
+                "ratio": {
+                    "auto": "Automatikus"
+                }
+            },
+            "image": {
+                "source": {
+                    "name": "Forrás",
+                    "picked": "Kiválasztott kép",
+                    "query": "Bejegyzésből (dinamikus)"
+                },
+                "entry_link": {
+                    "name": "Kattintásra a bejegyzés nyílik meg"
+                },
+                "entry_caption": {
+                    "name": "Képaláírás: a bejegyzés címe"
+                },
+                "query": {
+                    "name": "Melyik bejegyzésből (a sorrend szerinti első)"
+                }
+            },
+            "gallery": {
+                "source": {
+                    "query": "Bejegyzések képei (dinamikus)"
+                },
+                "entry_link": {
+                    "name": "Kattintásra a bejegyzés nyílik meg"
+                },
+                "query": {
+                    "name": "Mely bejegyzésekből"
+                }
+            },
+            "icon": {
+                "motion": {
+                    "name": "Animáció",
+                    "none": "Nincs",
+                    "draw": "Kirajzolódik",
+                    "pop": "Előpattan",
+                    "bounce": "Ugrál",
+                    "swing": "Leng",
+                    "spin": "Fordul",
+                    "beat": "Dobban",
+                    "slide": "Beúszik"
+                },
+                "start": {
+                    "name": "Mikor induljon",
+                    "view": "Amikor látszik",
+                    "load": "Az oldal betöltésekor",
+                    "hover": "Egér alatt"
+                },
+                "again": {
+                    "name": "Minden görgetéskor újra"
+                },
+                "order": {
+                    "name": "A vonalak sorrendje",
+                    "one": "Egymás után",
+                    "delayed": "Egymást követve, átfedéssel",
+                    "together": "Egyszerre"
+                },
+                "duration": {
+                    "name": "Időtartam (ezredmásodperc)"
+                },
+                "wait": {
+                    "name": "Késleltetés (ezredmásodperc)"
+                },
+                "ease": {
+                    "name": "Lefutás",
+                    "ease": "Finom",
+                    "ease-in": "Gyorsuló",
+                    "ease-out": "Lassuló",
+                    "linear": "Egyenletes",
+                    "bounce": "Pattogó"
+                }
+            },
+            "podcast": {
+                "spotify": {
+                    "name": "Spotify link (műsor vagy epizód)"
+                },
+                "apple": {
+                    "name": "Apple Podcasts link (műsor vagy epizód)"
+                },
+                "youtube": {
+                    "name": "YouTube link (lejátszási lista vagy epizód)"
+                },
+                "player": {
+                    "name": "Melyik lejátszó jelenjen meg",
+                    "spotify": "Spotify",
+                    "apple": "Apple Podcasts",
+                    "youtube": "YouTube"
+                },
+                "title": {
+                    "name": "Cím"
+                },
+                "text": {
+                    "name": "Rövid leírás"
+                },
+                "cover": {
+                    "name": "Borítókép"
+                },
+                "others": {
+                    "name": "Linkek mindhárom helyre"
+                },
+                "others_label": {
+                    "name": "A linkek előtti szöveg"
+                },
+                "button": {
+                    "name": "Gomb felirata"
+                },
+                "notice": {
+                    "name": "Megjegyzés (adatvédelem)"
+                },
+                "player_title": {
+                    "name": "A lejátszó neve (felolvasóknak)"
+                },
+                "layout": {
+                    "name": "Elrendezés",
+                    "row": "Kép mellett",
+                    "card": "Kártya",
+                    "plain": "Háttér nélkül"
+                },
+                "theme": {
+                    "name": "Téma",
+                    "light": "Világos",
+                    "dark": "Sötét"
+                }
             }
         },
         "slides": {
@@ -2095,11 +2655,26 @@
             "image": "Kép",
             "video": "Videófájl",
             "poster": "Kép betöltésig",
-            "video_help": "A videó hang nélkül, magától ismétlődve megy, szünet gombbal. A „Kép betöltésig” látszik, amíg a videó betölt, és annak, aki kevesebb mozgást kért.",
+            "video_help": "A „Kép betöltésig” látszik, amíg a videó betölt, és annak, aki kevesebb mozgást kért.",
             "remove": "Levétel",
             "over_image": "Színátmenet a kép fölött",
             "over_video": "Színátmenet a videó fölött",
-            "ready": "Kész átfedések"
+            "ready": "Kész átfedések",
+            "source": "Honnan jön",
+            "sources": {
+                "file": "Feltöltött fájl",
+                "youtube": "YouTube-link"
+            },
+            "url": "YouTube-link",
+            "url_wrong": "Ez nem egy YouTube-videó címe.",
+            "fetch_poster": "Kép letöltése a videóból",
+            "loop": "Folyamatosan ismétlődik",
+            "loop_help": "Kikapcsolva egyszer megy végig.",
+            "muted": "Némítva",
+            "muted_help": "Kikapcsolva hanggomb jelenik meg. A böngészők többnyire csak a látogató kattintása után engednek hangot.",
+            "controls": "Videóvezérlők",
+            "controls_help": "Lejátszás, hang és keresősáv a doboz sarkában. Kikapcsolva is marad egy kis szünet gomb, mert ezt az akadálymentesség megköveteli.",
+            "youtube_help": "A YouTube csak akkor töltődik be, ha a látogató elfogadta a marketing sütiket, vagy a lejátszás gombra kattint (GDPR). Addig a kép látszik, ezért adj meg egyet. A vásznon nem indul el."
         },
         "gradient": {
             "kind": "Színátmenet fajtája",
@@ -2192,6 +2767,65 @@
             "help": "Excelből vagy Google Táblázatból is beilleszthetsz: másold ki a cellákat (név, érték, második érték), és illeszd be az egyik mezőbe. A CSV-fájl az összes sort lecseréli.",
             "pasted": "{count} sor került a diagramba.",
             "no_rows": "Ebben a fájlban nem találtam számokat. Az első oszlop a név, a második az érték."
+        },
+        "element_actions": "Az elem műveletei",
+        "page_settings": {
+            "title": "Oldalbeállítások",
+            "is_set": "Van beállítva",
+            "parts": {
+                "look": "Megjelenés",
+                "conditions": "Megjelenési feltételek",
+                "search": "SEO",
+                "ai": "AI",
+                "social": "Közösségi megosztás",
+                "code": "Egyéni kód"
+            },
+            "header": "Fejléc megjelenítése",
+            "footer": "Lábléc megjelenítése",
+            "background": "Az oldal háttérszíne",
+            "onepage": "Egyoldalas navigáció",
+            "onepage_help": "Az oldal szélén a szekciókra ugró pontok jelennek meg. A nevük a szekció neve a szerkezetben, vagy az első címsora. Telefonon nem látszik.",
+            "nav_look": "Kinézet",
+            "looks": {
+                "dots": "Pontok",
+                "lines": "Vonalak",
+                "numbers": "Számok",
+                "names": "Nevek"
+            },
+            "nav_side": "Hol legyen",
+            "sides": {
+                "right": "Jobb oldalon",
+                "left": "Bal oldalon"
+            },
+            "nav_color": "A pontok színe",
+            "nav_active": "Az aktív pont színe",
+            "nav_tips": "A szekció neve megjelenik, ha fölé viszed az egeret",
+            "nav_snap": "Görgetéskor igazodjon a szekciók elejéhez",
+            "nav_part": ":number. rész",
+            "code_help": "Ez a kód csak ezen az oldalon fut. A vásznon nem indul el, az élő oldalon próbáld ki.",
+            "code": {
+                "head": "Fejlécszkriptek (head)",
+                "head_help": "A </head> elé kerül: mérőkódok, meta címkék.",
+                "body": "Törzs (fejléc) szkriptjei",
+                "body_help": "Közvetlenül a <body> után.",
+                "end": "Törzs (lábléc) szkriptjei",
+                "end_help": "A </body> elé.",
+                "css": "CSS",
+                "css_help": "Csak erre az oldalra vonatkozik, minden más stílus után. A vásznon azonnal látszik."
+            },
+            "run": "Mikor fusson",
+            "run_help": "Mérő- vagy hirdetési kódhoz hozzájárulás kell (GDPR). A „mindig” csak az oldal működéséhez szükséges kódhoz való.",
+            "runs": {
+                "marketing": "Marketing-hozzájárulás után",
+                "statistics": "Statisztikai hozzájárulás után",
+                "necessary": "Mindig (szükséges kód)"
+            }
+        },
+        "link_box_help": "Az egész doboz egy link lesz, például egy kártya. Ha más hivatkozás vagy gomb is van benne, a doboz maga nem lesz kattintható.",
+        "hotspot": {
+            "place": "A pont helye",
+            "place_now": "{x}% balról, {y}% felülről",
+            "place_help": "Húzd a pontot a képen, itt vagy a vásznon. Billentyűzettel a nyilak mozgatják, a Shift nagyobbat lép."
         }
     },
     "modules": {
@@ -2368,7 +3002,39 @@
         "noindex": "Ne jelenjen meg a keresőkben",
         "noindex_help": "A keresők nem veszik fel a találataik közé, és a webhelytérképből (sitemap) is kimarad.",
         "canonical": "Kanonikus cím",
-        "canonical_help": "Csak ha ugyanez a tartalom máshol is megvan: annak a címe. Üresen az oldal saját címe."
+        "canonical_help": "Csak ha ugyanez a tartalom máshol is megvan: annak a címe. Üresen az oldal saját címe.",
+        "parts": {
+            "search": "Keresők",
+            "social": "Megosztás",
+            "ai": "AI"
+        },
+        "nofollow": "A keresők ne kövessék az oldal linkjeit",
+        "nofollow_help": "Az oldalról induló hivatkozások nem adnak ajánlást a céljuknak.",
+        "schema": "Az oldal fajtája a keresőknek",
+        "schema_help": "A Google adataiban (schema.org) így szerepel.",
+        "schemas": {
+            "auto": "Magától (oldal vagy cikk)",
+            "AboutPage": "Bemutatkozó oldal",
+            "ContactPage": "Kapcsolat oldal",
+            "CollectionPage": "Gyűjtemény, lista",
+            "ProfilePage": "Egy személy oldala",
+            "Article": "Cikk"
+        },
+        "ai_summary": "Összefoglaló az AI-asszisztenseknek",
+        "ai_summary_help": "Egy-két tényszerű mondat arról, miről szól az oldal. Az llms.txt fájlba kerül (Beállítások → SEO), a látogató nem látja. Üresen a leírás szerepel ott.",
+        "nosnippet": "Ne idézzenek belőle",
+        "nosnippet_help": "A keresők nem mutatnak részletet az oldalból, és a Google AI-válaszaiba sem kerül be.",
+        "noai": "AI-modellek ne tanuljanak belőle",
+        "noai_help": "Kérés a robotoknak (noai, noimageai). Nem mindegyik tartja be. Az llms.txt-ből is kimarad.",
+        "nollms": "Maradjon ki az llms.txt-ből",
+        "nollms_help": "Az AI-asszisztenseknek szóló tartalomjegyzék nem sorolja fel.",
+        "social_title": "Cím a megosztáshoz",
+        "social_description": "Szöveg a megosztáshoz",
+        "card": "Kártya az X-en",
+        "cards": {
+            "large": "Nagy kép",
+            "small": "Kis kép a szöveg mellett"
+        }
     },
     "seo_settings": {
         "title": "SEO",
@@ -4115,6 +4781,131 @@
             "pink": "Monogram, rózsaszín",
             "teal": "Monogram, kékeszöld",
             "plum": "Monogram, szilva"
+        }
+    },
+    "conditions": {
+        "title": "Megjelenési feltételek",
+        "help_element": "Ha a feltételek nem teljesülnek, az elem (és ami benne van) nem kerül ki az oldalra. A vásznon mindig látszik, narancs szaggatott kerettel.",
+        "help_page": "Ha a feltételek nem teljesülnek, a látogató nem kapja meg az oldalt.",
+        "otherwise": "Ha nem teljesül, ide kerül a látogató",
+        "otherwise_help": "Egy cím a webhelyen vagy máshol. Üresen „Az oldal nem található” jelenik meg.",
+        "add": "Feltétel hozzáadása",
+        "remove": "Feltétel törlése",
+        "join": "Hogyan kapcsolódik az előzőhöz",
+        "and": "és",
+        "or": "vagy",
+        "not": "fordítva",
+        "not_help": "Akkor teljesül, ha az alábbi nem igaz.",
+        "incomplete": "Egy feltétel még nincs kitöltve: mentéskor elmarad.",
+        "personal": "Ez a feltétel a látogatótól függ, ezért az oldal minden látogatónak külön készül el, nem a gyorsítótárból jön.",
+        "search": "Keresés…",
+        "nothing": "Nincs találat.",
+        "take_off": "Levétel: {name}",
+        "source_title": "Cím",
+        "from": "Ettől (üresen: azonnal)",
+        "to": "Eddig (üresen: mindig)",
+        "time_from": "Ettől",
+        "time_to": "Eddig",
+        "days_help": "Mely napokon (egyik sem: minden nap)",
+        "day_unit": "nap",
+        "date": "Dátum",
+        "version": "Verzió",
+        "consent_category": "Süti-kategória",
+        "op": "Feltétel",
+        "value": "Érték",
+        "field": "Melyik adat",
+        "groups": {
+            "when": "Mikor",
+            "who": "Kinek",
+            "where": "Honnan és mivel",
+            "what": "Milyen tartalomnál"
+        },
+        "kinds": {
+            "date": "Időszak",
+            "time": "Napszak és napok",
+            "language": "Nyelv",
+            "country": "Ország",
+            "browser": "Böngésző",
+            "system": "Operációs rendszer",
+            "signed_in": "Belépett vagy kilépett",
+            "user": "Felhasználó",
+            "role": "Szerepkör",
+            "capability": "Jogosultság",
+            "published": "Az oldal közzétételének dátuma",
+            "status": "Az oldal állapota",
+            "title": "Az oldal címe",
+            "field": "Dinamikus adat (mező értéke)",
+            "consent": "Süti-hozzájárulás"
+        },
+        "browsers": {
+            "chrome": "Chrome",
+            "safari": "Safari",
+            "firefox": "Firefox",
+            "edge": "Edge",
+            "opera": "Opera",
+            "samsung": "Samsung Internet",
+            "other": "Más böngésző"
+        },
+        "versions": {
+            "any": "bármelyik verzió",
+            "min": "legalább ez a verzió",
+            "max": "legfeljebb ez a verzió"
+        },
+        "systems": {
+            "desktop_windows": "Asztali gép: Windows",
+            "desktop_macos": "Asztali gép: macOS",
+            "desktop_linux": "Asztali gép: Linux",
+            "desktop_chromeos": "Asztali gép: ChromeOS",
+            "mobile_ios": "Telefon: iOS (iPhone)",
+            "mobile_android": "Telefon: Android",
+            "mobile_other": "Telefon: más rendszer",
+            "tablet_ipados": "Tablet: iPadOS (iPad)",
+            "tablet_android": "Tablet: Android",
+            "tablet_other": "Tablet: más rendszer"
+        },
+        "statuses": {
+            "published": "Közzétéve",
+            "private": "Privát",
+            "scheduled": "Időzítve",
+            "draft": "Piszkozat",
+            "protected": "Jelszóval védett"
+        },
+        "signed": {
+            "in": "Be van lépve",
+            "out": "Nincs belépve"
+        },
+        "categories": {
+            "statistics": "Statisztikai sütik",
+            "marketing": "Marketing sütik"
+        },
+        "consents": {
+            "given": "elfogadta",
+            "refused": "nem fogadta el",
+            "unset": "még nem választott"
+        },
+        "published": {
+            "newer": "újabb, mint",
+            "older": "régebbi, mint",
+            "after": "ezen a napon vagy utána",
+            "before": "e nap előtt"
+        },
+        "ops": {
+            "filled": "ki van töltve",
+            "empty": "üres",
+            "is": "pontosan ez",
+            "contains": "tartalmazza",
+            "starts": "ezzel kezdődik",
+            "more": "nagyobb, mint",
+            "less": "kisebb, mint"
+        },
+        "days": {
+            "1": "hétfő",
+            "2": "kedd",
+            "3": "szerda",
+            "4": "csütörtök",
+            "5": "péntek",
+            "6": "szombat",
+            "7": "vasárnap"
         }
     }
 }

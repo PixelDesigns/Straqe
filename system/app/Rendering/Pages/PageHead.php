@@ -8,6 +8,7 @@ namespace App\Rendering\Pages;
 final readonly class PageHead
 {
     /**
+     * @param  list<string>  $robots  what it asks of machines: noindex, nofollow, noai … (SeoData)
      * @param  array{url: string, width: int|null, height: int|null, alt: string}|null  $image
      * @param  list<array<string, mixed>>  $schema  the schema.org graph
      * @param  list<array{hreflang: string, url: string}>  $alternates  the translations of the page, x-default first
@@ -16,7 +17,7 @@ final readonly class PageHead
         public string $title,
         public string $description = '',
         public ?string $canonical = null,
-        public bool $noindex = false,
+        public array $robots = [],
         public string $type = 'website',
         public ?array $image = null,
         public array $schema = [],
@@ -24,6 +25,9 @@ final readonly class PageHead
         public string $locale = 'hu_HU',
         public string $siteName = '',
         public array $alternates = [],
+        public string $socialTitle = '',
+        public string $socialDescription = '',
+        public bool $smallCard = false,
     ) {}
 
     /** The schema.org graph for a script tag: no "</" can end it early. */

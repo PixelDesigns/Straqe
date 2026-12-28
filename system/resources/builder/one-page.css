@@ -1,0 +1,24 @@
+.cms-op{--op-color:rgb(128 128 128/.55);--op-active:currentColor;position:fixed;top:50%;right:1.25rem;z-index:90;transform:translateY(-50%);font:500 .8125rem/1.2 var(--font-body,inherit)}
+.cms-op[data-side=left]{right:auto;left:1.25rem}
+.cms-op ol{display:grid;gap:.25rem;margin:0;padding:0;list-style:none}
+.cms-op a{position:relative;display:flex;align-items:center;justify-content:flex-end;min-width:1.5rem;min-height:1.5rem;color:var(--op-color);text-decoration:none}
+.cms-op[data-side=left] a{justify-content:flex-start}
+.cms-op-mark{display:grid;place-items:center;flex:none;width:.625rem;height:.625rem;margin:0 .4375rem;border-radius:50%;background:currentColor;transition:transform .2s,width .2s}
+.cms-op a[aria-current]{color:var(--op-active)}
+.cms-op a[aria-current] .cms-op-mark{transform:scale(1.4)}
+.cms-op-name{position:absolute;right:100%;padding:.375rem .625rem;border-radius:.375rem;background:#1f1f1f;color:#fff;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.cms-op[data-side=left] .cms-op-name{right:auto;left:100%}
+.cms-op[data-tips] a:hover .cms-op-name,.cms-op a:focus-visible .cms-op-name{opacity:1}
+.cms-op[data-look=lines] .cms-op-mark{width:1rem;height:2px;margin:0;border-radius:1px}
+.cms-op[data-look=lines] a[aria-current] .cms-op-mark{width:1.5rem;transform:none}
+.cms-op[data-look=numbers] .cms-op-mark{width:1.5rem;height:1.5rem;margin:0;background:none}
+.cms-op[data-look=numbers] a[aria-current] .cms-op-mark{transform:none;box-shadow:inset 0 -2px 0 currentColor;border-radius:0}
+.cms-op[data-look=names] .cms-op-mark{display:none}
+.cms-op[data-look=names] .cms-op-name{position:static;max-width:12rem;overflow:hidden;padding:.25rem .5rem;background:none;color:inherit;text-overflow:ellipsis;opacity:1}
+.cms-op[data-look=names] a[aria-current] .cms-op-name{font-weight:700}
+html:has(.cms-op){scroll-behavior:smooth}
+html:has(.cms-op[data-snap]){scroll-snap-type:y proximity}
+html:has(.cms-op[data-snap]) main>*{scroll-snap-align:start}
+@media (max-width:767px){.cms-op{display:none}}
+@media (prefers-reduced-motion:reduce){html:has(.cms-op){scroll-behavior:auto;scroll-snap-type:none}.cms-op-mark,.cms-op-name{transition:none}}
+@media print{.cms-op{display:none}}

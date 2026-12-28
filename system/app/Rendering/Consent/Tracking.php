@@ -20,7 +20,14 @@ final readonly class Tracking
 
     public const array CATEGORIES = ['statistics', 'marketing'];
 
-    public function __construct(private Settings $settings, private Locales $locales, private PublicUrls $urls) {}
+    /** @param  list<string>  $waits  what the page drawn waits for beside the site's own codes (PageExtras) */
+    public function __construct(private Settings $settings, private Locales $locales, private PublicUrls $urls, private array $waits = []) {}
+
+    /** @param list<string> $waits */
+    public function with(array $waits): self
+    {
+        return new self($this->settings, $this->locales, $this->urls, $waits);
+    }
 
     public function ga4(): string
     {
@@ -83,8 +90,8 @@ final readonly class Tracking
         $gtm = $this->gtm() === '' ? '' : $this->gtmCategory();
 
         return array_values(array_filter([
-            $this->ga4() !== '' || in_array($gtm, ['statistics', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
-            $this->pixel() !== '' || in_array($gtm, ['marketing', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
+            in_array('statistics', $this->waits, true) || $this->ga4() !== '' || in_array($gtm, ['statistics', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
+            in_array('marketing', $this->waits, true) || $this->pixel() !== '' || in_array($gtm, ['marketing', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
         ]));
     }
 

@@ -3,23 +3,123 @@
     "group": "media",
     "icon": "map",
     "styles": "media",
-    "nestable": false,
+    "nestable": true,
     "tags": [
         "div"
     ],
     "defaultTag": "div",
     "initial": {
         "link_text": {
-            "hu": "Megnyitás a Google Térképen",
-            "en": "Open in Google Maps",
-            "de": "In Google Maps öffnen"
+            "hu": "Megnyitás a térképen",
+            "en": "Open in maps",
+            "de": "In Karten öffnen"
         }
     },
     "settings": [
         {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "google",
+                "osm",
+                "mymaps"
+            ],
+            "default": "google",
+            "client": false
+        },
+        {
             "key": "address",
             "type": "text",
-            "default": ""
+            "default": "",
+            "when": {
+                "key": "source",
+                "is": [
+                    "google"
+                ]
+            }
+        },
+        {
+            "key": "point",
+            "type": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "osm"
+                ]
+            }
+        },
+        {
+            "key": "mymaps",
+            "type": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "mymaps"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "zoom",
+            "type": "number",
+            "min": 0,
+            "max": 20,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "google",
+                    "osm"
+                ]
+            }
+        },
+        {
+            "key": "view",
+            "type": "select",
+            "options": [
+                "map",
+                "satellite"
+            ],
+            "default": "map",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "google"
+                ]
+            }
+        },
+        {
+            "key": "height",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large",
+                "xl"
+            ],
+            "default": "medium",
+            "client": false
+        },
+        {
+            "key": "places",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "left",
+                "right",
+                "below"
+            ],
+            "default": "left",
+            "client": false
+        },
+        {
+            "key": "poster",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
         },
         {
             "key": "map_title",
@@ -46,11 +146,38 @@
                 "hu": "A térkép a Google Térképről töltődik be, amely ekkor adatokat kap rólad (például az IP-címedet).",
                 "en": "The map is loaded from Google Maps, which then receives data about you (your IP address, for example).",
                 "de": "Die Karte wird von Google Maps geladen; dabei erhält Google Daten über dich (zum Beispiel deine IP-Adresse)."
+            },
+            "when": {
+                "key": "source",
+                "is": [
+                    "google",
+                    "mymaps"
+                ]
+            }
+        },
+        {
+            "key": "osm_notice",
+            "type": "text",
+            "default": {
+                "hu": "A térkép az OpenStreetMap szolgáltatásból töltődik be, amely ekkor megkapja az IP-címedet.",
+                "en": "The map is loaded from OpenStreetMap, which then receives your IP address.",
+                "de": "Die Karte wird von OpenStreetMap geladen, das dabei deine IP-Adresse erhält."
+            },
+            "when": {
+                "key": "source",
+                "is": [
+                    "osm"
+                ]
             }
         },
         {
             "key": "link_text",
             "type": "text"
+        },
+        {
+            "key": "directions",
+            "type": "text"
         }
-    ]
+    ],
+    "item": "map-place"
 }

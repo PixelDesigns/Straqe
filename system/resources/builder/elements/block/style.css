@@ -1,1 +1,1 @@
-.b-block{display:flex;flex-direction:column;width:100%}
+.b-block{display:flex;flex-direction:column;width:100%}:where(a).b-block{color:inherit;text-decoration:none}

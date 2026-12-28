@@ -1,5 +1,5 @@
 {{-- Consent Mode v2 and the measuring codes (D-095). Nothing at all when nothing is set. --}}
-@php($tracking = app(\App\Rendering\Consent\Tracking::class))
+@php($tracking = app(\App\Rendering\Consent\Tracking::class)->with($waits ?? []))
 @if ($tracking->active())
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',personalization_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});{!! $tracking->mode() === 'advanced' ? "gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);" : '' !!}(function(){var m=document.cookie.match(/(?:^|; )cms_consent=([^;]*)/);if(!m)return;try{var c=JSON.parse(decodeURIComponent(m[1]));if(c.v!=={{ $tracking->version() }})return;window.cmsConsent=c;gtag('consent','update',{analytics_storage:c.s?'granted':'denied',ad_storage:c.m?'granted':'denied',ad_user_data:c.m?'granted':'denied',ad_personalization:c.m?'granted':'denied',personalization_storage:c.m?'granted':'denied'});dataLayer.push({event:'cms_consent_update',cms_consent_statistics:!!c.s,cms_consent_marketing:!!c.m})}catch(e){}})();</script>
 @if ($tracking->gtm() !== '')

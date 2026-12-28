@@ -16,6 +16,8 @@
                 "media",
                 "youtube",
                 "vimeo",
+                "facebook",
+                "instagram",
                 "tiktok"
             ],
             "default": "media"
@@ -88,12 +90,13 @@
             "type": "select",
             "visual": true,
             "options": [
+                "auto",
                 "16:9",
                 "4:3",
                 "1:1",
                 "9:16"
             ],
-            "default": "16:9",
+            "default": "auto",
             "client": false
         },
         {
@@ -139,6 +142,8 @@
                 "is": [
                     "youtube",
                     "vimeo",
+                    "facebook",
+                    "instagram",
                     "tiktok"
                 ]
             }

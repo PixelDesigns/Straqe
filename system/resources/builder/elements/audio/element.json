@@ -1,0 +1,220 @@
+{
+    "type": "audio",
+    "group": "media",
+    "icon": "audio",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "file",
+                "url"
+            ],
+            "default": "file",
+            "client": false
+        },
+        {
+            "key": "audio",
+            "type": "media",
+            "accept": [
+                "audio"
+            ],
+            "when": {
+                "key": "source",
+                "is": [
+                    "file"
+                ]
+            }
+        },
+        {
+            "key": "url",
+            "type": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "url"
+                ]
+            }
+        },
+        {
+            "key": "title",
+            "type": "text"
+        },
+        {
+            "key": "artist",
+            "type": "text"
+        },
+        {
+            "key": "cover",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "row",
+                "card",
+                "compact"
+            ],
+            "default": "row",
+            "client": false
+        },
+        {
+            "key": "theme",
+            "type": "select",
+            "options": [
+                "light",
+                "dark",
+                "plain"
+            ],
+            "default": "light",
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "skip",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "speed",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "download",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "loop",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "autoplay",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "preload",
+            "type": "select",
+            "options": [
+                "metadata",
+                "none"
+            ],
+            "default": "metadata",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "file"
+                ]
+            }
+        },
+        {
+            "key": "transcript",
+            "type": "richtext"
+        },
+        {
+            "key": "transcript_label",
+            "type": "text",
+            "default": {
+                "hu": "Leirat",
+                "en": "Transcript",
+                "de": "Transkript"
+            },
+            "when": "transcript"
+        },
+        {
+            "key": "play",
+            "type": "text",
+            "default": {
+                "hu": "Lejátszás",
+                "en": "Play",
+                "de": "Abspielen"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Szünet",
+                "en": "Pause",
+                "de": "Pause"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "back",
+            "type": "text",
+            "default": {
+                "hu": "Vissza 15 másodpercet",
+                "en": "Back 15 seconds",
+                "de": "15 Sekunden zurück"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "forward",
+            "type": "text",
+            "default": {
+                "hu": "Előre 15 másodpercet",
+                "en": "Forward 15 seconds",
+                "de": "15 Sekunden vor"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "seek",
+            "type": "text",
+            "default": {
+                "hu": "Lejátszási pozíció",
+                "en": "Position",
+                "de": "Wiedergabeposition"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "speed_label",
+            "type": "text",
+            "default": {
+                "hu": "Lejátszás sebessége",
+                "en": "Playback speed",
+                "de": "Wiedergabegeschwindigkeit"
+            },
+            "fold": "reader"
+        },
+        {
+            "key": "download_label",
+            "type": "text",
+            "default": {
+                "hu": "Hangfájl letöltése",
+                "en": "Download the audio file",
+                "de": "Audiodatei herunterladen"
+            },
+            "fold": "reader"
+        }
+    ]
+}

@@ -34,7 +34,7 @@ final readonly class FeedController
             ->where('locale', $locale)
             ->where('status', EntryStatus::Published)
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password')
+            ->open()
             ->whereNotNull('path')
             ->orderByDesc('published_at')
             ->limit(self::ITEMS)

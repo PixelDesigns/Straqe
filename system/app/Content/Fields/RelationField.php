@@ -51,6 +51,6 @@ class RelationField extends ReferenceField
 
     protected function publicTitles(array $ids): array
     {
-        return Entry::query()->whereKey($ids)->where('status', EntryStatus::Published)->whereNull('password')->pluck('title', 'id')->all();
+        return Entry::query()->whereKey($ids)->where('status', EntryStatus::Published)->open()->pluck('title', 'id')->all();
     }
 }

@@ -14,7 +14,7 @@ final readonly class ElementDefinition
 {
     /**
      * @param  list<string>  $tags
-     * @param  list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, default?: mixed}>  $settings
+     * @param  list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, default?: mixed}>  $settings
      */
     public function __construct(
         public string $type,
@@ -72,7 +72,7 @@ final readonly class ElementDefinition
     {
         /** @var list<string> $tags */
         $tags = $json['tags'];
-        /** @var list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, default?: mixed}> $settings */
+        /** @var list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, default?: mixed}> $settings */
         $settings = $json['settings'];
 
         return new self(
@@ -98,7 +98,7 @@ final readonly class ElementDefinition
         );
     }
 
-    /** @return array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, label?: string, client?: bool, default?: mixed}|null */
+    /** @return array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, label?: string, client?: bool, panel?: string, default?: mixed}|null */
     public function setting(string $key): ?array
     {
         foreach ($this->settings as $setting) {

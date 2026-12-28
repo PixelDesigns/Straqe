@@ -80,6 +80,6 @@ final readonly class EventEmbed implements EmbedSource
     /** @return Builder<Entry> */
     private function visible(): Builder
     {
-        return Entry::query()->where('type', Occurrences::TYPE)->where('locale', $this->locales->current())->where('status', EntryStatus::Published)->whereNull('password');
+        return Entry::query()->where('type', Occurrences::TYPE)->where('locale', $this->locales->current())->where('status', EntryStatus::Published)->open();
     }
 }

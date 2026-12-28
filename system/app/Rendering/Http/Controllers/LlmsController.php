@@ -30,7 +30,12 @@ final readonly class LlmsController
         foreach ($indexable->types() as $type) {
             $lines = [];
             $indexable->each(function (Entry $entry, string $path) use (&$lines, $seo): void {
-                $about = self::line((string) ($entry->seo['description'] ?? '') ?: self::excerpt((string) $entry->search_text));
+                // Its own settings keep it from the assistants.
+                if (($entry->seo['nollms'] ?? false) === true || ($entry->seo['noai'] ?? false) === true) {
+                    return;
+                }
+
+                $about = self::line((string) ($entry->seo['ai_summary'] ?? '') ?: (string) ($entry->seo['description'] ?? '') ?: self::excerpt((string) $entry->search_text));
                 $lines[] = '- ['.self::line($entry->title).']('.$seo->absolute($path).')'.($about === '' ? '' : ": {$about}");
             }, $type->key, self::PER_TYPE, withText: true);
 

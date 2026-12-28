@@ -39,7 +39,7 @@
             });
         }
         // The start is drawn before the change, or nothing would move.
-        void el.offsetWidth;
+        el.getBoundingClientRect();
         el.classList.add('is-in');
         if (!el.hasAttribute('data-cms-repeat')) {
             setTimeout(function () {

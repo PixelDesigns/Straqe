@@ -1,0 +1,117 @@
+{
+    "type": "hotspot",
+    "group": "media",
+    "icon": "hotspot",
+    "styles": "text",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "li"
+    ],
+    "defaultTag": "li",
+    "initial": {
+        "title": {
+            "hu": "Új pont",
+            "en": "New point",
+            "de": "Neuer Punkt"
+        }
+    },
+    "settings": [
+        {
+            "key": "x",
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 500,
+            "client": false,
+            "panel": "place"
+        },
+        {
+            "key": "y",
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 500,
+            "client": false,
+            "panel": "place"
+        },
+        {
+            "key": "marker",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "dot",
+                "number",
+                "icon",
+                "text"
+            ],
+            "default": "dot",
+            "client": false
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "plus",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "short",
+            "type": "text",
+            "when": {
+                "key": "marker",
+                "is": [
+                    "text"
+                ]
+            }
+        },
+        {
+            "key": "title",
+            "type": "text"
+        },
+        {
+            "key": "text",
+            "type": "textarea"
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "link",
+            "type": "link"
+        },
+        {
+            "key": "link_text",
+            "type": "text",
+            "default": {
+                "hu": "Részletek",
+                "en": "Details",
+                "de": "Details"
+            },
+            "when": "link"
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Pont a képen",
+                "en": "Point on the picture",
+                "de": "Punkt im Bild"
+            }
+        }
+    ]
+}

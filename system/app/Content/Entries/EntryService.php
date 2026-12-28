@@ -157,6 +157,7 @@ final readonly class EntryService
             $entry->fields = $source->fields;
             $entry->blocks = $source->blocks;
             $entry->seo = $source->seo;
+            $entry->page = $source->page;
             $this->paths->assign($entry);
             $this->indexer->fillSearchText($entry, $type);
             $entry->save();
@@ -209,6 +210,7 @@ final readonly class EntryService
             $entry->fields = $source->fields;
             $entry->blocks = $source->blocks;
             $entry->seo = $source->seo;
+            $entry->page = $source->page;
             $this->paths->assign($entry);
             $this->indexer->fillSearchText($entry, $type);
             $entry->save();
@@ -251,6 +253,11 @@ final readonly class EntryService
                 $entry->seo = $input->seo === [] ? null : $input->seo;
             }
 
+            if ($input->access !== null) {
+                $page = PageSettings::clean([...($entry->page ?? []), ...$input->access]);
+                $entry->page = $page === [] ? null : $page;
+            }
+
             if ($input->expiry !== null) {
                 $entry->expires_at = $input->expiry['at'];
                 $entry->expiry_redirect = $input->expiry['at'] === null ? null : $input->expiry['redirect'];
@@ -282,15 +289,26 @@ final readonly class EntryService
      * indexed through EntryExtensions.
      *
      * @param  list<mixed>  $blocks
+     * @param  array<string, string|bool>|null  $seo  cleaned by SeoData; null to keep
+     * @param  array<string, mixed>|null  $page  cleaned by PageSettings; null to keep
      */
-    public function saveBlocks(Entry $entry, array $blocks, User $user): void
+    public function saveBlocks(Entry $entry, array $blocks, User $user, ?array $seo = null, ?array $page = null): void
     {
         $type = $this->type($entry);
 
-        DB::transaction(function () use ($entry, $type, $blocks, $user): void {
+        DB::transaction(function () use ($entry, $type, $blocks, $user, $seo, $page): void {
             $entry->updated_by = $user->id;
             $before = $this->revisions->snapshot($entry);
             $entry->blocks = $blocks === [] ? null : $blocks;
+
+            if ($seo !== null) {
+                $entry->seo = $seo === [] ? null : $seo;
+            }
+
+            if ($page !== null) {
+                $entry->page = $page === [] ? null : $page;
+            }
+
             $entry->locked_by = $user->id;
             $entry->locked_at = now();
             $entry->save();
@@ -339,6 +357,14 @@ final readonly class EntryService
             $entry->blocks = $snapshot['blocks'];
             // Revisions from before the SEO panel have none.
             $entry->seo = $snapshot['seo'] ?? null;
+
+            // Its look comes back too; who sees it does not change, like whether it is published.
+            if (array_key_exists('page', $snapshot)) {
+                $access = ['conditions' => true, 'otherwise' => true];
+                $page = [...array_diff_key($snapshot['page'] ?? [], $access), ...array_intersect_key($entry->page ?? [], $access)];
+                $entry->page = $page === [] ? null : $page;
+            }
+
             $this->store($entry, $type, $snapshot['terms']);
             $this->revisions->record($entry, RevisionKind::Restore, $user);
             $this->revisions->dropAutosave($entry);

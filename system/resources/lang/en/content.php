@@ -12,6 +12,11 @@ return [
     'published_at' => 'Time of publishing',
     'expires_at' => 'Expiry',
     'expiry_redirect' => 'Address after expiry',
+    'access_otherwise' => '“If not met” address',
+    // Accounts of modules, in the display conditions.
+    'accounts' => [
+        'customer' => 'Customer of the shop',
+    ],
     'expires_in_past' => 'The expiry has to be in the future.',
     'copy_title' => ':title (copy)',
     'replace_search' => 'text to find',

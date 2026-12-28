@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Providers;
 
 use App\Core\Access\CapabilityRegistry;
+use App\Core\Access\SignedIn;
 use App\Core\Backup\BackupFolders;
 use App\Core\Backup\BackupPassword;
 use App\Core\Backup\Destinations\FtpDestination;
@@ -83,6 +84,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->singleton(CapabilityRegistry::class);
         $this->app->singleton(Navigation::class);
+        $this->app->singleton(SignedIn::class);
         $this->app->singleton(PersonalData::class);
         $this->app->singleton(SystemHealth::class);
         $this->app->singleton(SecurityReview::class);

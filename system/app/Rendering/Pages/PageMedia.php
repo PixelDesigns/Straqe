@@ -48,6 +48,7 @@ final readonly class PageMedia
             pageCss: $pageCss,
             schema: $page->schema,
             preloads: [...$hero, ...self::fontPreloads($page->designCss)],
+            extras: $page->extras,
         );
     }
 

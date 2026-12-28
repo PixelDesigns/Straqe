@@ -105,7 +105,7 @@ final class Occurrences
 
         return Occurrence::query()->with('entry')
             ->whereHas('entry', function (Builder $entry) use ($locale, $termId): void {
-                $entry->where('type', self::TYPE)->where('locale', $locale)->where('status', EntryStatus::Published)->whereNull('password')
+                $entry->where('type', self::TYPE)->where('locale', $locale)->where('status', EntryStatus::Published)->open()
                     ->when($termId, fn (Builder $entry) => $entry->whereHas('terms', fn (Builder $terms) => $terms->whereKey($termId)));
             })
             ->when($which === 'upcoming', fn (Builder $query) => $query->where('ends_at', '>', $now))

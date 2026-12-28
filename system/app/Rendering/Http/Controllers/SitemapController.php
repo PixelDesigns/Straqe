@@ -59,7 +59,7 @@ final readonly class SitemapController
             }
 
             $terms = Term::query()->where('taxonomy', $taxonomy->key)->whereIn('locale', $locales->all())
-                ->whereHas('entries', fn ($query) => $query->whereIn('type', $listing)->where('status', EntryStatus::Published)->whereNull('password'))
+                ->whereHas('entries', fn ($query) => $query->whereIn('type', $listing)->where('status', EntryStatus::Published)->open())
                 ->get(['id', 'locale', 'slug', 'updated_at']);
 
             foreach ($terms as $term) {

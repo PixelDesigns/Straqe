@@ -1,0 +1,113 @@
+{
+    "type": "podcast",
+    "group": "media",
+    "icon": "podcast",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "spotify",
+            "type": "text"
+        },
+        {
+            "key": "apple",
+            "type": "text"
+        },
+        {
+            "key": "youtube",
+            "type": "text"
+        },
+        {
+            "key": "player",
+            "type": "select",
+            "options": [
+                "spotify",
+                "apple",
+                "youtube"
+            ],
+            "default": "spotify"
+        },
+        {
+            "key": "title",
+            "type": "text"
+        },
+        {
+            "key": "text",
+            "type": "textarea"
+        },
+        {
+            "key": "cover",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "row",
+                "card",
+                "plain"
+            ],
+            "default": "row"
+        },
+        {
+            "key": "theme",
+            "type": "select",
+            "options": [
+                "light",
+                "dark"
+            ],
+            "default": "light"
+        },
+        {
+            "key": "others",
+            "type": "toggle",
+            "default": true
+        },
+        {
+            "key": "others_label",
+            "type": "text",
+            "default": {
+                "hu": "Hallgasd itt:",
+                "en": "Listen on:",
+                "de": "Anhören auf:"
+            },
+            "when": "others"
+        },
+        {
+            "key": "button",
+            "type": "text",
+            "default": {
+                "hu": "Lejátszó betöltése",
+                "en": "Load the player",
+                "de": "Player laden"
+            }
+        },
+        {
+            "key": "notice",
+            "type": "text",
+            "default": {
+                "hu": "A lejátszó a szolgáltató oldaláról töltődik be, amely ekkor adatokat kap rólad (például az IP-címedet).",
+                "en": "The player is loaded from the provider's site, which then receives data about you (your IP address, for example).",
+                "de": "Der Player wird von der Website des Anbieters geladen, der dabei Daten über dich erhält (zum Beispiel deine IP-Adresse)."
+            }
+        },
+        {
+            "key": "player_title",
+            "type": "text",
+            "default": {
+                "hu": "Podcast lejátszó",
+                "en": "Podcast player",
+                "de": "Podcast-Player"
+            }
+        }
+    ]
+}

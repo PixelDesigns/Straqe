@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Rendering\Pages;
 
 use App\Content\Breadcrumbs;
+use App\Content\Entries\SeoData;
 use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
 use App\Content\Models\Entry;
@@ -53,10 +54,12 @@ final readonly class SeoHead
         // Posts and the like are articles; pages (in a tree) are not, even with an author.
         $article = $type->supports('author') && ! $type->hierarchical;
         $url = $this->absolute($path);
+        // Only for some of those signed in: nothing for a search engine.
+        $robots = SeoData::robots($seo, ($seo['noindex'] ?? false) === true || $entry->gated || $this->hidden());
         $graph = [
             ...$this->site(),
             [
-                '@type' => $article ? 'Article' : 'WebPage',
+                '@type' => self::text($seo['schema'] ?? null) ?: ($article ? 'Article' : 'WebPage'),
                 '@id' => $url.'#page',
                 'url' => $url,
                 ...($article ? ['headline' => $entry->title] : ['name' => $entry->title]),
@@ -80,7 +83,7 @@ final readonly class SeoHead
                 title: $this->withSiteName("{$entry->title} ({$number}.)", false),
                 description: $description,
                 canonical: $this->absolute(rtrim($path, '/').'/'.ListPages::NUMBER.'/'.$number),
-                noindex: ($seo['noindex'] ?? false) === true || $this->hidden(),
+                robots: $robots,
                 type: 'website',
                 image: $image,
                 schema: $this->site(),
@@ -94,7 +97,7 @@ final readonly class SeoHead
             title: self::text($seo['title'] ?? null) ?: $this->withSiteName($entry->title, $isHome),
             description: $description,
             canonical: self::text($seo['canonical'] ?? null) ?: $url,
-            noindex: ($seo['noindex'] ?? false) === true || $this->hidden(),
+            robots: $robots,
             type: $article ? 'article' : 'website',
             image: $image,
             schema: $graph,
@@ -102,6 +105,9 @@ final readonly class SeoHead
             locale: $this->locale(),
             siteName: $this->settings->string('site.name'),
             alternates: $this->alternates($entry),
+            socialTitle: self::text($seo['social_title'] ?? null),
+            socialDescription: self::text($seo['social_description'] ?? null),
+            smallCard: ($seo['card'] ?? null) === 'summary',
         );
     }
 
@@ -114,7 +120,7 @@ final readonly class SeoHead
      */
     private function alternates(?Entry $entry, array $lists = []): array
     {
-        if (! $this->locales->isMultilingual() || $entry?->noindex === true) {
+        if (! $this->locales->isMultilingual() || $entry?->noindex === true || $entry?->gated === true) {
             return [];
         }
 
@@ -139,7 +145,7 @@ final readonly class SeoHead
             description: $list->description !== '' ? self::cut($list->description) : $this->settings->string('seo.description'),
             canonical: $url,
             // Every filter of a list is the same list to a search engine.
-            noindex: $list->search !== null || $list->template === 'search' || $list->isFiltered() || $this->hidden(),
+            robots: $list->search !== null || $list->template === 'search' || $list->isFiltered() || $this->hidden() ? ['noindex'] : [],
             type: 'website',
             image: $this->image($this->settings->string('seo.image')),
             schema: [...$this->site(), ['@type' => 'CollectionPage', '@id' => $url.'#page', 'url' => $url, 'name' => $list->title, 'isPartOf' => ['@id' => $this->absolute('/').'#website']]],
@@ -158,7 +164,7 @@ final readonly class SeoHead
             title: $this->withSiteName($title, false),
             description: '',
             canonical: null,
-            noindex: true,
+            robots: ['noindex'],
             type: 'website',
             image: null,
             schema: [],

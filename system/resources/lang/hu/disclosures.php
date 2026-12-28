@@ -11,6 +11,10 @@ return [
         'action' => 'A látogató saját lépésére',
         'contract' => 'A szerződés teljesítése, jogi kötelezettség',
     ],
+    'tablet' => [
+        'purpose' => 'Hogy a látogató iPadet használ (a böngészője Macnek mondja magát). Csak ott kerül be, ahol a megjelenítés a rendszertől függ.',
+        'kept' => '1 év',
+    ],
     'consent' => [
         'purpose' => 'A sütikről hozott választás megjegyzése.',
         'kept' => '6 hónap',
@@ -68,11 +72,19 @@ return [
         'kept' => 'a szolgáltató szerint',
     ],
     'video' => [
-        'purpose' => 'YouTube-, Vimeo- vagy TikTok-videó lejátszása; csak a lejátszás gombra töltődik be.',
+        'purpose' => 'YouTube-, Vimeo-, TikTok-, Facebook- vagy Instagram-videó lejátszása; csak a lejátszás gombra töltődik be.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'podcast' => [
+        'purpose' => 'Podcast lejátszása; csak a „Lejátszó betöltése” gombra töltődik be.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'background_video' => [
+        'purpose' => 'YouTube-videó egy oldalrész háttereként; csak a marketing sütik elfogadása után vagy a lejátszás gombra töltődik be.',
         'kept' => 'a szolgáltató szerint',
     ],
     'map' => [
-        'purpose' => 'Google-térkép megjelenítése; csak a „Térkép betöltése” gombra töltődik be.',
+        'purpose' => 'Térkép megjelenítése a Google vagy az OpenStreetMap oldaláról; csak a „Térkép betöltése” gombra töltődik be.',
         'kept' => 'a szolgáltató szerint',
     ],
     'password' => [

@@ -75,10 +75,9 @@ final class SlideData
         $slide = [];
 
         foreach (array_keys(self::SLOTS) as $slot) {
-            $chosen = $settings["{$slot}_from"] ?? null;
-            $key = is_string($chosen) && $chosen !== '' ? $chosen : self::fitting($slot, $data);
+            $key = self::part($slot, $settings, $data);
 
-            if ($key !== null && $key !== self::NONE) {
+            if ($key !== null) {
                 $slide[$slot] = ['dynamic' => $key];
             }
         }
@@ -90,6 +89,35 @@ final class SlideData
         }
 
         return $slide;
+    }
+
+    /**
+     * The key of the data that fills in a part: the one chosen, or what fits by itself.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  array<string, array{kind: string, value: string}>  $data
+     */
+    private static function part(string $slot, array $settings, array $data): ?string
+    {
+        $chosen = $settings["{$slot}_from"] ?? null;
+        $key = is_string($chosen) && $chosen !== '' ? $chosen : self::fitting($slot, $data);
+
+        return $key === self::NONE ? null : $key;
+    }
+
+    /**
+     * The picture of an entry a query found, for the image and the gallery.
+     *
+     * @param  array<string, mixed>  $settings  of the element: "image_from"
+     * @param  array<string, array{kind: string, value: string}>  $data
+     * @return array{id: string, title: string, url: string}|null null when it has none
+     */
+    public static function picture(array $settings, array $data): ?array
+    {
+        $found = $data[self::part('image', $settings, $data) ?? ''] ?? null;
+        $id = $found !== null && in_array($found['kind'], self::SLOTS['image'], true) ? explode(',', $found['value'])[0] : '';
+
+        return $id === '' ? null : ['id' => $id, 'title' => $data['title']['value'] ?? '', 'url' => $data['url']['value'] ?? ''];
     }
 
     /**

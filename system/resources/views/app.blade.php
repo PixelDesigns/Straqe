@@ -48,9 +48,9 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         {{-- Only fetched here, not run: a page reads its texts as it starts, and app.ts loads those first. --}}
-        @unless (Vite::isRunningHot())
-            <link rel="modulepreload" href="{{ Vite::asset("resources/js/pages/{$page['component']}.vue") }}" nonce="{{ Vite::cspNonce() }}">
-        @endunless
+        @foreach (\App\Core\Http\PagePreloads::for($page['component'], app()->getLocale()) as $script)
+            <link rel="modulepreload" href="{{ $script }}" nonce="{{ Vite::cspNonce() }}">
+        @endforeach
         <x-inertia::head>
             <title>{{ config('app.name') }}</title>
         </x-inertia::head>

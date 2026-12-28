@@ -174,7 +174,7 @@ final readonly class DynamicData
             ->where('locale', $entry->locale)
             ->where('status', EntryStatus::Published)
             ->where('published_at', '<=', now())
-            ->whereNull('password')
+            ->open()
             ->whereKeyNot($entry->id)
             ->where(fn ($query) => $query->where('published_at', $sign, $entry->published_at)
                 ->orWhere(fn ($same) => $same->where('published_at', $entry->published_at)->where('id', $sign, $entry->id)))

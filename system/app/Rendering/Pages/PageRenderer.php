@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Rendering\Pages;
 
 use App\Builder\Templates\ListContext;
+use App\Content\Conditions\Conditions;
+use App\Content\Conditions\Visitor;
 use App\Content\Embeds\Embeds;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Locales;
@@ -28,6 +30,9 @@ final readonly class PageRenderer
     /** The design system up to this size goes into the page: one request less before anything can be drawn (D-125). */
     private const int INLINE_CSS = 30_000;
 
+    /** On the request: what was drawn is for this visitor alone, nobody may store it (D-166). */
+    public const string PERSONAL = 'cms.personal';
+
     public function __construct(
         private ModuleState $modules,
         private DefaultLook $default,
@@ -48,25 +53,25 @@ final readonly class PageRenderer
      */
     public function render(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null, int $number = 1): string
     {
-        $page = $this->content($entry, $type, $preview, $list, $number);
+        $page = $this->content($entry, $type, new Visitor(request()), $preview, $list, $number);
         // What the modules put under the entry (the comments of a blog post).
         $after = app(Embeds::class)->appended($type->key, $entry->id);
 
         if ($after !== '') {
-            $page = new RenderedPage($page->header, $page->main.$after, $page->footer, $page->defaultsCss, $page->designCss, $page->pageCss, $page->schema);
+            $page = new RenderedPage($page->header, $page->main.$after, $page->footer, $page->defaultsCss, $page->designCss, $page->pageCss, $page->schema, extras: $page->extras);
         }
 
         return $this->layout($page, $this->seo->forEntry($entry, $type, $number), $preview);
     }
 
     /** An entry's parts without the frame: the builder's, or the default look (also for the API). */
-    public function content(Entry $entry, ContentType $type, bool $preview = false, ?ListPage $list = null, int $number = 1): RenderedPage
+    public function content(Entry $entry, ContentType $type, Visitor $visitor, bool $preview = false, ?ListPage $list = null, int $number = 1): RenderedPage
     {
         $fallback = fn (): string => $this->default->render($entry, $type);
 
         return $this->modules->isModuleEnabled('builder')
-            ? app(BuilderPage::class)->render($entry, $type, $preview, $fallback, $list === null ? self::numbers($entry, $number) : self::context($list))
-            : new RenderedPage(main: $fallback());
+            ? app(BuilderPage::class)->render($entry, $type, $visitor, $preview, $fallback, $list === null ? self::numbers($entry, $number) : self::context($list))
+            : new RenderedPage(main: $fallback(), extras: PageExtras::of([], $entry->page ?? [], kinds: Conditions::kinds($entry->page['conditions'] ?? null)));
     }
 
     /** The lists on an entry's page can have pages too: its address with "/oldal/2". Lists nothing itself. */
@@ -88,7 +93,7 @@ final readonly class PageRenderer
             ...($list->listing === null ? [] : $this->views->ofList($list->types)?->listValues(($list->url)(1), $list->termId, $list->listing) ?? []),
         ];
         $page = $this->modules->isModuleEnabled('builder')
-            ? app(BuilderPage::class)->renderList($list->template, $list->frameType, $data, self::context($list), $preview, $fallback)
+            ? app(BuilderPage::class)->renderList($list->template, $list->frameType, $data, self::context($list), new Visitor(request()), $preview, $fallback)
             : new RenderedPage(main: $fallback());
 
         return $this->layout($page, $this->seo->forList($list), $preview);
@@ -101,8 +106,8 @@ final readonly class PageRenderer
         $fallback = fn (): string => $module->html;
         // Its own template (M15, D-121), or the frame of the pages around it.
         $page = $this->modules->isModuleEnabled('builder')
-            ? app(BuilderPage::class)->renderModule($module, $address, $fallback)
-                ?? app(BuilderPage::class)->renderList($list->template, $list->frameType, [], self::context($list), false, $fallback)
+            ? app(BuilderPage::class)->renderModule($module, $address, new Visitor(request()), $fallback)
+                ?? app(BuilderPage::class)->renderList($list->template, $list->frameType, [], self::context($list), new Visitor(request()), false, $fallback)
             : new RenderedPage(main: $fallback());
 
         return $this->layout($page, $this->seo->forModule($module->title), tracking: ! $module->private);
@@ -117,6 +122,11 @@ final readonly class PageRenderer
     public function layout(RenderedPage $page, PageHead $head, bool $preview = false, bool $tracking = true): string
     {
         $page = $this->media->apply($page);
+
+        if ($page->extras->isPersonal) {
+            request()->attributes->set(self::PERSONAL, true);
+        }
+
         $isInline = strlen($page->designCss) <= self::INLINE_CSS;
 
         return view('rendering.page', [
@@ -127,12 +137,15 @@ final readonly class PageRenderer
             'designCss' => $isInline ? $page->designCss : '',
             'icon' => $this->icon(),
             'prefetch' => $preview ? null : $this->prefetchRules(),
-            'baseCss' => self::baseCss(),
+            'baseCss' => BaseCss::for($page->header.$page->main.$page->footer),
             'preview' => $preview,
+            'extras' => $page->extras,
+            // Beside the site's own codes, what the page's wait for (the cookie banner).
+            'waits' => $page->extras->waitsFor($page->header.$page->main.$page->footer),
             'tracking' => $tracking && ! $preview,
             // A page without the measuring codes may still have something to tell them.
             'measure' => ! $tracking && ! $preview && str_contains($page->main, 'data-cms-measure') && app(Tracking::class)->measures(),
-            'noindex' => $head->noindex || $preview,
+            'robots' => implode(', ', $preview ? ['noindex'] : $head->robots),
         ])->render();
     }
 
@@ -172,11 +185,5 @@ final readonly class PageRenderer
             ]],
             'eagerness' => 'moderate',
         ]]], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
-    }
-
-    /** The reset the builder's canvas uses too (resources/builder/base.css). */
-    public static function baseCss(): string
-    {
-        return trim((string) file_get_contents(resource_path('builder/base.css')));
     }
 }

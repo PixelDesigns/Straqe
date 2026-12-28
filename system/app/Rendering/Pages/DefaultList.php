@@ -59,7 +59,7 @@ final readonly class DefaultList
             ->where('locale', $this->locales->current())
             ->where('status', EntryStatus::Published)
             ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password');
+            ->open();
 
         if ($page->termId !== null) {
             $query->whereHas('terms', fn (Builder $terms) => $terms->whereKey($page->termId));

@@ -37,7 +37,7 @@ final readonly class IndexableEntries
             ->whereIn('locale', $this->locales->all())
             ->where('status', EntryStatus::Published)
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password')
+            ->open()
             ->whereNotNull('path')
             ->where('noindex', false)
             ->select(['id', 'type', 'locale', 'translation_group', 'title', 'path', 'seo', 'updated_at', ...($withText ? ['search_text'] : [])])

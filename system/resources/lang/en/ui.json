@@ -487,8 +487,12 @@
         "link_kind": "Kind of link",
         "new_tab": "Open in a new tab",
         "link_placeholder": "https://… or /page",
-        "pick_entry": "Choose an entry",
-        "pick_help": "Search by title.",
+        "pick_entry": "Choose a page or an entry",
+        "pick_help": "Choose from the list.",
+        "pick_types": "Content types",
+        "pick_narrow": "Narrow by title",
+        "pick_empty": "There is nothing to choose here yet.",
+        "pick_failed": "The list did not load. Close the window and try again.",
         "missing_entry": "(deleted entry)",
         "add_row": "New row",
         "row": "Row {number}",
@@ -841,13 +845,17 @@
             "booking-calendar": "Free days",
             "booking-hours": "Opening hours",
             "booking-next": "Coming up",
-            "chart": "Chart"
+            "chart": "Chart",
+            "audio": "Audio",
+            "hotspots": "Picture with points",
+            "hotspot": "Point on the picture",
+            "map-place": "Place",
+            "podcast": "Podcast"
         },
         "defaults": {
             "heading": "Heading",
             "text": "Your text goes here.",
-            "button": "Button",
-            "list_item": "Item"
+            "button": "Button"
         },
         "settings": {
             "text": "Text",
@@ -1127,7 +1135,7 @@
             "right": "Right",
             "h2": "Main headings only (H2)",
             "h2-h3": "Headings and subheadings (H2, H3)",
-            "bullet": "Bullet or number (by the kind of the list)",
+            "bullet": "Bullet or number",
             "small": "Small",
             "medium": "Medium",
             "large": "Large",
@@ -1138,14 +1146,14 @@
             "columns": "Moving columns",
             "carousel": "A row to turn",
             "bento": "Bento (mixed sizes)",
-            "avatars": "Portraits with one testimonial",
+            "avatars": "Portraits with 1 testimonial",
             "photo": "Cards with a large photo",
             "picked": "Picked pictures",
             "folder": "A folder of the media library",
             "newest": "Newest first",
             "oldest": "Oldest first",
             "justified": "Rows of equal height",
-            "showcase": "Showcase (large and small pictures in turn)",
+            "showcase": "Showcase (large and small)",
             "below": "Under the picture",
             "overlay": "On the picture, at the bottom",
             "az": "By name (A–Z)",
@@ -1188,7 +1196,7 @@
             "background": "Background",
             "border": "Border",
             "effects": "Effects",
-            "child": "Placement in the parent",
+            "child": "Its place in the box around it",
             "other": "Other"
         },
         "properties": {
@@ -1397,23 +1405,6 @@
         "unitless": "number",
         "icon_search": "Search for an icon (e.g. heart, phone, arrow)",
         "icon_more": "More results: narrow the search.",
-        "conditions": {
-            "title": "Display conditions",
-            "help": "If a condition is not met, the element (and everything in it) does not get onto the page. It is always visible on the canvas, with an orange dashed frame.",
-            "kinds": {
-                "language": "Language",
-                "date": "Period",
-                "field": "Value of a field"
-            },
-            "from": "From (if empty: at once)",
-            "to": "Until (if empty: always)",
-            "field": "Which detail",
-            "op": "Condition",
-            "filled": "is filled in",
-            "empty": "is empty",
-            "remove": "Remove condition",
-            "incomplete": "A condition is not filled in yet: it is dropped when you save."
-        },
         "animation": {
             "title": "Motion",
             "help": "Choose how the element moves. For visitors who asked their device for less motion, everything stands in place. For hover effects use the “Mouse over” state of the Style panel.",
@@ -1479,8 +1470,8 @@
                 "hold": {
                     "name": "Hold while scrolling",
                     "none": "No, it moves with the page",
-                    "short": "Held for one screen of scrolling",
-                    "long": "Held for two screens of scrolling"
+                    "short": "Held for 1 screen of scrolling",
+                    "long": "Held for 2 screens of scrolling"
                 },
                 "by": {
                     "name": "What lights up at a time?",
@@ -1625,7 +1616,127 @@
         "font_inherited": "— Inherited: {name} —",
         "font_default": "— Default —",
         "font_custom": "Type a value of your own…",
+        "color": {
+            "pick_for": "Pick a color: {name}",
+            "design": "Colors of the design",
+            "none": "The Design page has no colors yet.",
+            "custom": "A color of its own",
+            "shade": "Saturation and brightness",
+            "shade_value": "Saturation {saturation}%, brightness {brightness}%",
+            "hue": "Hue",
+            "solid": "Opacity",
+            "code": "Color code",
+            "dropper": "Take a color from the screen"
+        },
+        "grid": {
+            "title": "Grid editor",
+            "close": "Close the grid editor",
+            "columns": "Columns",
+            "rows": "Rows",
+            "gap": "Gap",
+            "fewer_columns": "One column fewer",
+            "more_columns": "One column more",
+            "fewer_rows": "One row fewer",
+            "more_rows": "One row more",
+            "column_size": "Width of column {number}",
+            "row_size": "Height of row {number}",
+            "remove_column": "Remove column {number}",
+            "remove_row": "Remove row {number}",
+            "border": "Ratio of columns {first} and {second}",
+            "pull": "Drag to change the ratio",
+            "new_row": "New row",
+            "size": "Drag to size it",
+            "place": "{name}: column {column}, row {row}, {columns} wide, {rows} high",
+            "layered": "Another element is in this cell too. The one later in the structure is on top.",
+            "flow": "Elements in order",
+            "flow_help": "The elements fill the grid in their order again, one cell each.",
+            "help": "Drag the elements to their place, size them at their lower right corner. With the keyboard: arrows, and Shift + arrows to size. A change applies to the screen chosen above and to smaller ones.",
+            "fluid": "This grid lays out as many columns as fit, so its elements have no fixed place. To arrange them yourself, switch to fixed columns.",
+            "fix": "Make it 3 columns",
+            "not_grid": "This box is not a grid on this screen.",
+            "make": "Make it a grid here too"
+        },
+        "folds": {
+            "shapes": "Shape of the edges",
+            "reader": "Names for screen readers"
+        },
+        "box": {
+            "layout": "Layout",
+            "phone": "On a phone",
+            "width": "Width of the content",
+            "height": "Height",
+            "several": "This section has several parts, one under the other. Set the layout on the container inside it.",
+            "custom": "A layout of its own, set in the grid editor or in the Style panel on the right. Choosing one here takes its place.",
+            "reverse_help": "Only the look is reversed: screen readers and the keyboard follow the original order."
+        },
         "own": {
+            "box": {
+                "layout": {
+                    "one": "1 column",
+                    "two": "2 columns",
+                    "third_left": "1/3-2/3",
+                    "third_right": "2/3-1/3",
+                    "three": "3 columns",
+                    "four": "4 columns",
+                    "cards": "Card grid"
+                },
+                "phone": {
+                    "stack": "One under the other",
+                    "reverse": "Reverse order",
+                    "keep": "Keep the columns"
+                },
+                "width": {
+                    "boxed": "Boxed",
+                    "narrow": "Narrow",
+                    "wide": "Wide",
+                    "full": "Edge to edge"
+                },
+                "height": {
+                    "auto": "Fits the content",
+                    "half": "1/2 screen",
+                    "screen": "Full screen"
+                }
+            },
+            "section": {
+                "shape_top": {
+                    "name": "Shape of the top edge",
+                    "none": "Straight",
+                    "wave": "Wave",
+                    "waves": "Layered waves",
+                    "slant": "Slant",
+                    "curve": "Curved outwards",
+                    "arch": "Curved inwards",
+                    "point": "Point"
+                },
+                "shape_top_color": {
+                    "name": "Color of the top shape"
+                },
+                "shape_top_height": {
+                    "name": "Height of the top shape (px)"
+                },
+                "shape_top_flip": {
+                    "name": "Mirror the top shape"
+                },
+                "shape_bottom": {
+                    "name": "Shape of the bottom edge",
+                    "none": "Straight",
+                    "wave": "Wave",
+                    "waves": "Layered waves",
+                    "slant": "Slant",
+                    "curve": "Curved outwards",
+                    "arch": "Curved inwards",
+                    "point": "Point"
+                },
+                "shape_bottom_color": {
+                    "name": "Color of the bottom shape"
+                },
+                "shape_bottom_height": {
+                    "name": "Height of the bottom shape (px)"
+                },
+                "shape_bottom_flip": {
+                    "name": "Mirror the bottom shape"
+                }
+            },
             "content-slides": {
                 "layout": {
                     "slide-overlay": "Text over the picture",
@@ -1662,13 +1773,13 @@
                     "name": "Cards visible at once"
                 },
                 "mosaic": {
-                    "tall": "One tall, two small",
+                    "tall": "1 tall, 2 small",
                     "even": "All the same",
-                    "wide": "One wide, two small"
+                    "wide": "1 wide, 2 small"
                 },
                 "hero": {
-                    "eight": "Eight tiles around the text",
-                    "four": "Four tiles beside the text"
+                    "eight": "8 tiles around the text",
+                    "four": "4 tiles beside the text"
                 },
                 "side": {
                     "left": "Left",
@@ -1890,7 +2001,7 @@
                 "kind": {
                     "name": "Kind of chart",
                     "bars": "Bars or columns",
-                    "compare": "Two series",
+                    "compare": "2 series",
                     "mirror": "Mirrored",
                     "ring": "Rings",
                     "radial": "Nested rings",
@@ -2051,6 +2162,455 @@
                 "replay": {
                     "name": "Again every time it appears"
                 }
+            },
+            "counter": {
+                "look": {
+                    "name": "Look",
+                    "count": "Counting up",
+                    "odometer": "Odometer",
+                    "flip": "Flip cards",
+                    "slot": "Slot machine",
+                    "roll": "Rolling digits",
+                    "scramble": "Decoding",
+                    "blur": "Motion blur",
+                    "push": "Pushed up",
+                    "pop": "Pop",
+                    "retype": "Typed in",
+                    "stagger": "One after another",
+                    "dots": "Dot matrix",
+                    "segment": "Digital display",
+                    "particles": "Particles",
+                    "bar": "Progress bar",
+                    "ring": "Ring",
+                    "gauge": "Gauge",
+                    "ruler": "Ruler",
+                    "spark": "Small line chart",
+                    "delta": "With its change"
+                },
+                "change": {
+                    "name": "Change, with its sign (e.g. +12% or -3%)"
+                },
+                "points": {
+                    "name": "Earlier values, with spaces (e.g. 12 18 15 22)"
+                },
+                "scale_max": {
+                    "name": "End of the scale"
+                },
+                "start_from": {
+                    "name": "Starts from"
+                },
+                "duration": {
+                    "name": "Length (milliseconds)"
+                },
+                "color_accent": {
+                    "name": "Accent colour"
+                },
+                "color_card": {
+                    "name": "Card colour"
+                },
+                "color_digit": {
+                    "name": "Digit colour on the card"
+                }
+            },
+            "countdown": {
+                "look": {
+                    "name": "Look",
+                    "plain": "Plain",
+                    "flip": "Flip cards",
+                    "segment": "Digital display",
+                    "ring": "Emptying rings",
+                    "stopwatch": "Stopwatch",
+                    "calendar": "Calendar sheets"
+                },
+                "show_seconds": {
+                    "name": "Show the seconds"
+                },
+                "color_accent": {
+                    "name": "Accent colour"
+                },
+                "color_card": {
+                    "name": "Card colour"
+                },
+                "color_digit": {
+                    "name": "Digit colour on the card"
+                }
+            },
+            "rating": {
+                "score": {
+                    "name": "Exact value between 0 and 5 (e.g. 4.8); empty: the number of stars"
+                },
+                "show_value": {
+                    "name": "Show the number too"
+                },
+                "count_up": {
+                    "name": "The number and the stars count up"
+                },
+                "color_stars": {
+                    "name": "Colour of the stars"
+                }
+            },
+            "price-table": {
+                "old_price": {
+                    "name": "Original price (struck through)"
+                },
+                "old_label": {
+                    "name": "Name of the original price (for screen readers)"
+                },
+                "price_drop": {
+                    "name": "The price drop is animated"
+                },
+                "color_sale": {
+                    "name": "Colour of the new price"
+                }
+            },
+            "audio": {
+                "source": {
+                    "name": "Source",
+                    "file": "File from the library",
+                    "url": "Address elsewhere"
+                },
+                "audio": {
+                    "name": "Audio file"
+                },
+                "url": {
+                    "name": "Address of the audio file (https://…mp3)"
+                },
+                "title": {
+                    "name": "Title"
+                },
+                "artist": {
+                    "name": "Artist"
+                },
+                "cover": {
+                    "name": "Cover"
+                },
+                "layout": {
+                    "name": "Layout",
+                    "row": "Beside the cover",
+                    "card": "Card",
+                    "compact": "In one line"
+                },
+                "theme": {
+                    "name": "Theme",
+                    "light": "Light",
+                    "dark": "Dark",
+                    "plain": "No background"
+                },
+                "accent": {
+                    "name": "Color of the play button"
+                },
+                "skip": {
+                    "name": "15 seconds back and forward"
+                },
+                "speed": {
+                    "name": "Playback speed"
+                },
+                "download": {
+                    "name": "Download button"
+                },
+                "loop": {
+                    "name": "Repeat"
+                },
+                "autoplay": {
+                    "name": "Play automatically (many browsers block it)"
+                },
+                "preload": {
+                    "name": "Preload",
+                    "metadata": "Only its length",
+                    "none": "Nothing until it plays"
+                },
+                "transcript": {
+                    "name": "Transcript (for who cannot hear it, and for search engines)"
+                },
+                "transcript_label": {
+                    "name": "Title of the transcript"
+                },
+                "play": {
+                    "name": "Play button"
+                },
+                "pause": {
+                    "name": "Pause button"
+                },
+                "back": {
+                    "name": "Back button"
+                },
+                "forward": {
+                    "name": "Forward button"
+                },
+                "seek": {
+                    "name": "Position slider"
+                },
+                "speed_label": {
+                    "name": "Speed button"
+                },
+                "download_label": {
+                    "name": "Name of the download button"
+                }
+            },
+            "hotspots": {
+                "trigger": {
+                    "name": "When the box opens",
+                    "click": "On click",
+                    "hover": "Under the mouse too"
+                },
+                "size": {
+                    "name": "Size of the points"
+                },
+                "color": {
+                    "name": "Color of the points"
+                },
+                "ink": {
+                    "name": "Color of their mark"
+                },
+                "pulse": {
+                    "name": "Pulse when they appear"
+                },
+                "box_bg": {
+                    "name": "Background of the box"
+                },
+                "box_ink": {
+                    "name": "Text of the box"
+                }
+            },
+            "hotspot": {
+                "x": {
+                    "name": "Horizontal place"
+                },
+                "y": {
+                    "name": "Vertical place"
+                },
+                "marker": {
+                    "name": "Mark of the point",
+                    "dot": "Dot",
+                    "number": "Number",
+                    "icon": "Icon",
+                    "text": "Text"
+                },
+                "short": {
+                    "name": "Short text on the point"
+                },
+                "title": {
+                    "name": "Title"
+                },
+                "text": {
+                    "name": "Description"
+                },
+                "link_text": {
+                    "name": "Text of the link"
+                },
+                "color": {
+                    "name": "Own color (empty: the shared one)"
+                },
+                "label": {
+                    "name": "Name of the point (for screen readers; empty: its title)"
+                }
+            },
+            "map": {
+                "source": {
+                    "name": "Map",
+                    "google": "Google Maps",
+                    "osm": "OpenStreetMap",
+                    "mymaps": "Google My Maps"
+                },
+                "point": {
+                    "name": "Coordinates (47.4979, 19.0402)"
+                },
+                "mymaps": {
+                    "name": "Sharing link of your map"
+                },
+                "zoom": {
+                    "name": "Zoom (0 = automatic, 20 = closest)"
+                },
+                "view": {
+                    "name": "View",
+                    "map": "Map",
+                    "satellite": "Satellite"
+                },
+                "places": {
+                    "name": "List of the places",
+                    "left": "On the left",
+                    "right": "On the right",
+                    "below": "Below"
+                },
+                "poster": {
+                    "name": "Picture before loading"
+                },
+                "osm_notice": {
+                    "name": "Note (privacy)"
+                },
+                "directions": {
+                    "name": "Text of the directions link (empty: none)"
+                },
+                "link_text": {
+                    "name": "Text of the link that opens the map"
+                }
+            },
+            "map-place": {
+                "name": {
+                    "name": "Name"
+                },
+                "address": {
+                    "name": "Address"
+                },
+                "point": {
+                    "name": "Coordinates (needed for OpenStreetMap)"
+                },
+                "phone": {
+                    "name": "Phone"
+                },
+                "email": {
+                    "name": "E-mail"
+                },
+                "hours": {
+                    "name": "Opening hours"
+                },
+                "directions": {
+                    "name": "Text of the directions link (empty: none)"
+                }
+            },
+            "video-gallery": {
+                "source": {
+                    "name": "Source",
+                    "picked": "Videos added one by one",
+                    "playlist": "YouTube playlist"
+                },
+                "playlist": {
+                    "name": "Link of the playlist or channel"
+                },
+                "limit": {
+                    "name": "This many videos (at most 15)"
+                }
+            },
+            "video": {
+                "source": {
+                    "youtube": "YouTube (video or Shorts)",
+                    "facebook": "Facebook (video or Reels)",
+                    "instagram": "Instagram (Reels or post)"
+                },
+                "ratio": {
+                    "auto": "Automatic"
+                }
+            },
+            "image": {
+                "source": {
+                    "name": "Source",
+                    "picked": "A chosen picture",
+                    "query": "From an entry (dynamic)"
+                },
+                "entry_link": {
+                    "name": "A click opens the entry"
+                },
+                "entry_caption": {
+                    "name": "Caption: the title of the entry"
+                },
+                "query": {
+                    "name": "From which entry (the first by the order)"
+                }
+            },
+            "gallery": {
+                "source": {
+                    "query": "Pictures of entries (dynamic)"
+                },
+                "entry_link": {
+                    "name": "A click opens the entry"
+                },
+                "query": {
+                    "name": "From which entries"
+                }
+            },
+            "icon": {
+                "motion": {
+                    "name": "Animation",
+                    "none": "None",
+                    "draw": "Draws itself",
+                    "pop": "Pops up",
+                    "bounce": "Bounces",
+                    "swing": "Swings",
+                    "spin": "Turns",
+                    "beat": "Beats",
+                    "slide": "Slides in"
+                },
+                "start": {
+                    "name": "When it starts",
+                    "view": "When it is seen",
+                    "load": "When the page loads",
+                    "hover": "Under the mouse"
+                },
+                "again": {
+                    "name": "Again at every scroll"
+                },
+                "order": {
+                    "name": "Order of the lines",
+                    "one": "One by one",
+                    "delayed": "One after the other, overlapping",
+                    "together": "Together"
+                },
+                "duration": {
+                    "name": "Duration (milliseconds)"
+                },
+                "wait": {
+                    "name": "Delay (milliseconds)"
+                },
+                "ease": {
+                    "name": "Timing",
+                    "ease": "Ease",
+                    "ease-in": "Ease in",
+                    "ease-out": "Ease out",
+                    "linear": "Linear",
+                    "bounce": "Bounce"
+                }
+            },
+            "podcast": {
+                "spotify": {
+                    "name": "Spotify link (show or episode)"
+                },
+                "apple": {
+                    "name": "Apple Podcasts link (show or episode)"
+                },
+                "youtube": {
+                    "name": "YouTube link (playlist or episode)"
+                },
+                "player": {
+                    "name": "Which player to show",
+                    "spotify": "Spotify",
+                    "apple": "Apple Podcasts",
+                    "youtube": "YouTube"
+                },
+                "title": {
+                    "name": "Title"
+                },
+                "text": {
+                    "name": "Short description"
+                },
+                "cover": {
+                    "name": "Cover"
+                },
+                "others": {
+                    "name": "Links to every place"
+                },
+                "others_label": {
+                    "name": "Text before the links"
+                },
+                "button": {
+                    "name": "Text of the button"
+                },
+                "notice": {
+                    "name": "Note (privacy)"
+                },
+                "player_title": {
+                    "name": "Name of the player (for screen readers)"
+                },
+                "layout": {
+                    "name": "Layout",
+                    "row": "Beside the cover",
+                    "card": "Card",
+                    "plain": "No background"
+                },
+                "theme": {
+                    "name": "Theme",
+                    "light": "Light",
+                    "dark": "Dark"
+                }
             }
         },
         "slides": {
@@ -2095,11 +2655,26 @@
             "image": "Picture",
             "video": "Video file",
             "poster": "Picture until loaded",
-            "video_help": "The video plays without sound, over and over, with a pause button. The \"Picture until loaded\" shows while the video loads, and to those who asked for less motion.",
+            "video_help": "The “Picture until loaded” shows while the video loads, and to those who asked for less motion.",
             "remove": "Take off",
             "over_image": "Gradient over the picture",
             "over_video": "Gradient over the video",
-            "ready": "Ready overlays"
+            "ready": "Ready overlays",
+            "source": "Where it comes from",
+            "sources": {
+                "file": "Uploaded file",
+                "youtube": "YouTube link"
+            },
+            "url": "YouTube link",
+            "url_wrong": "This is not the address of a YouTube video.",
+            "fetch_poster": "Take the picture of the video",
+            "loop": "Plays again and again",
+            "loop_help": "Off: it plays once.",
+            "muted": "Muted",
+            "muted_help": "Off: a sound button appears. Most browsers allow sound only after the visitor clicked something.",
+            "controls": "Video controls",
+            "controls_help": "Play, sound and a seek bar in the corner of the box. A small pause button stays even when off: accessibility requires it.",
+            "youtube_help": "YouTube loads only when the visitor accepted marketing cookies or clicks the play button (GDPR). Until then the picture shows, so give one. It does not play on the canvas."
         },
         "gradient": {
             "kind": "Kind of gradient",
@@ -2192,6 +2767,65 @@
             "help": "You can paste from Excel or Google Sheets: copy the cells (name, value, second value) and paste them into one of the fields. A CSV file replaces every row.",
             "pasted": "{count} rows are now in the chart.",
             "no_rows": "No numbers were found in this file. The first column is the name, the second is the value."
+        },
+        "element_actions": "Actions of the element",
+        "page_settings": {
+            "title": "Page settings",
+            "is_set": "Something is set",
+            "parts": {
+                "look": "Look",
+                "conditions": "Display conditions",
+                "search": "SEO",
+                "ai": "AI",
+                "social": "Social sharing",
+                "code": "Custom code"
+            },
+            "header": "Show the header",
+            "footer": "Show the footer",
+            "background": "Background color of the page",
+            "onepage": "One-page navigation",
+            "onepage_help": "Dots at the side of the page jump to its sections. They are named after the section in the structure, or its first heading. Not shown on phones.",
+            "nav_look": "Look",
+            "looks": {
+                "dots": "Dots",
+                "lines": "Lines",
+                "numbers": "Numbers",
+                "names": "Names"
+            },
+            "nav_side": "Where",
+            "sides": {
+                "right": "On the right",
+                "left": "On the left"
+            },
+            "nav_color": "Color of the dots",
+            "nav_active": "Color of the active dot",
+            "nav_tips": "Show the name of the section when the pointer is over it",
+            "nav_snap": "Snap to the start of the sections while scrolling",
+            "nav_part": "Part :number",
+            "code_help": "This code runs on this page only. It does not run on the canvas; try it on the live page.",
+            "code": {
+                "head": "Header scripts (head)",
+                "head_help": "Before </head>: measuring codes, meta tags.",
+                "body": "Body scripts (header)",
+                "body_help": "Right after <body>.",
+                "end": "Body scripts (footer)",
+                "end_help": "Before </body>.",
+                "css": "CSS",
+                "css_help": "For this page only, after every other style. The canvas shows it at once."
+            },
+            "run": "When it runs",
+            "run_help": "Measuring and advertising codes need consent (GDPR). “Always” is only for code the page cannot work without.",
+            "runs": {
+                "marketing": "After marketing consent",
+                "statistics": "After statistics consent",
+                "necessary": "Always (necessary code)"
+            }
+        },
+        "link_box_help": "The whole box becomes a link, a card for example. If there is another link or button in it, the box itself is not clickable.",
+        "hotspot": {
+            "place": "Place of the point",
+            "place_now": "{x}% from the left, {y}% from the top",
+            "place_help": "Pull the point on the picture, here or on the canvas. On the keyboard the arrows move it, Shift takes bigger steps."
         }
     },
     "modules": {
@@ -2368,7 +3002,39 @@
         "noindex": "Do not show it in search engines",
         "noindex_help": "Search engines leave it out of their results, and it is left out of the sitemap too.",
         "canonical": "Canonical address",
-        "canonical_help": "Only if the same content exists somewhere else: the address of that. If empty, the page's own address."
+        "canonical_help": "Only if the same content exists somewhere else: the address of that. If empty, the page's own address.",
+        "parts": {
+            "search": "Search",
+            "social": "Sharing",
+            "ai": "AI"
+        },
+        "nofollow": "Search engines should not follow the links of the page",
+        "nofollow_help": "Links on this page do not recommend where they lead.",
+        "schema": "Kind of page for search engines",
+        "schema_help": "This is how it is described in Google's data (schema.org).",
+        "schemas": {
+            "auto": "Automatic (page or article)",
+            "AboutPage": "About page",
+            "ContactPage": "Contact page",
+            "CollectionPage": "Collection, list",
+            "ProfilePage": "A person's page",
+            "Article": "Article"
+        },
+        "ai_summary": "Summary for AI assistants",
+        "ai_summary_help": "One or two factual sentences about the page. It goes into llms.txt (Settings → SEO); visitors do not see it. Empty: the description is used there.",
+        "nosnippet": "Do not quote from it",
+        "nosnippet_help": "Search engines show no snippet of the page, and it stays out of Google's AI answers too.",
+        "noai": "AI models should not learn from it",
+        "noai_help": "A request to robots (noai, noimageai). Not all of them keep to it. It is left out of llms.txt too.",
+        "nollms": "Leave it out of llms.txt",
+        "nollms_help": "The table of contents for AI assistants does not list it.",
+        "social_title": "Title for sharing",
+        "social_description": "Text for sharing",
+        "card": "Card on X",
+        "cards": {
+            "large": "Large picture",
+            "small": "Small picture beside the text"
+        }
     },
     "seo_settings": {
         "title": "SEO",
@@ -4115,6 +4781,131 @@
             "pink": "Initials, pink",
             "teal": "Initials, teal",
             "plum": "Initials, plum"
+        }
+    },
+    "conditions": {
+        "title": "Display conditions",
+        "help_element": "When the conditions are not met, the element (and what is in it) is left out of the page. The canvas always shows it, with an orange dashed outline.",
+        "help_page": "When the conditions are not met, the visitor does not get the page.",
+        "otherwise": "Where to send visitors otherwise",
+        "otherwise_help": "An address on the site or elsewhere. Empty: “Page not found” is shown.",
+        "add": "Add a condition",
+        "remove": "Delete the condition",
+        "join": "How it joins the one before",
+        "and": "and",
+        "or": "or",
+        "not": "reversed",
+        "not_help": "Met when the one below is not true.",
+        "incomplete": "A condition is not filled in yet: it is left out when saving.",
+        "personal": "This condition depends on the visitor, so the page is drawn for each visitor instead of coming from the cache.",
+        "search": "Search…",
+        "nothing": "Nothing found.",
+        "take_off": "Remove: {name}",
+        "source_title": "Title",
+        "from": "From (empty: at once)",
+        "to": "Until (empty: always)",
+        "time_from": "From",
+        "time_to": "Until",
+        "days_help": "On which days (none: every day)",
+        "day_unit": "days",
+        "date": "Date",
+        "version": "Version",
+        "consent_category": "Cookie category",
+        "op": "Condition",
+        "value": "Value",
+        "field": "Which data",
+        "groups": {
+            "when": "When",
+            "who": "For whom",
+            "where": "From where and with what",
+            "what": "For what content"
+        },
+        "kinds": {
+            "date": "Period",
+            "time": "Hours and days",
+            "language": "Language",
+            "country": "Country",
+            "browser": "Browser",
+            "system": "Operating system",
+            "signed_in": "Signed in or out",
+            "user": "User",
+            "role": "Role",
+            "capability": "Permission",
+            "published": "When the page was published",
+            "status": "Status of the page",
+            "title": "Title of the page",
+            "field": "Dynamic data (value of a field)",
+            "consent": "Cookie consent"
+        },
+        "browsers": {
+            "chrome": "Chrome",
+            "safari": "Safari",
+            "firefox": "Firefox",
+            "edge": "Edge",
+            "opera": "Opera",
+            "samsung": "Samsung Internet",
+            "other": "Another browser"
+        },
+        "versions": {
+            "any": "any version",
+            "min": "at least this version",
+            "max": "at most this version"
+        },
+        "systems": {
+            "desktop_windows": "Desktop: Windows",
+            "desktop_macos": "Desktop: macOS",
+            "desktop_linux": "Desktop: Linux",
+            "desktop_chromeos": "Desktop: ChromeOS",
+            "mobile_ios": "Phone: iOS (iPhone)",
+            "mobile_android": "Phone: Android",
+            "mobile_other": "Phone: another system",
+            "tablet_ipados": "Tablet: iPadOS (iPad)",
+            "tablet_android": "Tablet: Android",
+            "tablet_other": "Tablet: another system"
+        },
+        "statuses": {
+            "published": "Published",
+            "private": "Private",
+            "scheduled": "Scheduled",
+            "draft": "Draft",
+            "protected": "Password protected"
+        },
+        "signed": {
+            "in": "Signed in",
+            "out": "Not signed in"
+        },
+        "categories": {
+            "statistics": "Statistics cookies",
+            "marketing": "Marketing cookies"
+        },
+        "consents": {
+            "given": "accepted",
+            "refused": "did not accept",
+            "unset": "has not chosen yet"
+        },
+        "published": {
+            "newer": "newer than",
+            "older": "older than",
+            "after": "on this day or later",
+            "before": "before this day"
+        },
+        "ops": {
+            "filled": "is filled in",
+            "empty": "is empty",
+            "is": "is exactly",
+            "contains": "contains",
+            "starts": "starts with",
+            "more": "is more than",
+            "less": "is less than"
+        },
+        "days": {
+            "1": "Monday",
+            "2": "Tuesday",
+            "3": "Wednesday",
+            "4": "Thursday",
+            "5": "Friday",
+            "6": "Saturday",
+            "7": "Sunday"
         }
     }
 }

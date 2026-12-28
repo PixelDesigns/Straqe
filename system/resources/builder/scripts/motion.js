@@ -149,7 +149,7 @@
 
     // How far the content stands from the side of its box: a card is not cut into it.
     function margin(el) {
-        var content = el.querySelector(':scope > :not(.b-bg)');
+        var content = el.querySelector(':scope > :not(.b-bg):not(.b-shape)');
         return content ? content.getBoundingClientRect().left - el.getBoundingClientRect().left + (parseFloat(getComputedStyle(content).paddingLeft) || 0) : Infinity;
     }
     // A card that opens to the full width, or the other way round.

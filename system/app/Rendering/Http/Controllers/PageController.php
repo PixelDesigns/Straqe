@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Rendering\Http\Controllers;
 
+use App\Content\Conditions\Visitor;
 use App\Content\Embeds\EmbedResult;
 use App\Content\Embeds\Embeds;
 use App\Content\Locales;
@@ -13,8 +14,10 @@ use App\Content\Schema\ContentType;
 use App\Content\Views\ModulePages;
 use App\Core\Http\ClientIp;
 use App\Rendering\Cache\PageCache;
+use App\Rendering\Pages\BaseCss;
 use App\Rendering\Pages\EntryPassword;
 use App\Rendering\Pages\ListPages;
+use App\Rendering\Pages\PageAccess;
 use App\Rendering\Pages\PageRenderer;
 use App\Rendering\Pages\PageResolver;
 use App\Rendering\Redirects\NotFoundLog;
@@ -41,6 +44,7 @@ final readonly class PageController
         private ListPages $lists,
         private PageRenderer $renderer,
         private EntryPassword $passwords,
+        private PageAccess $access,
         private PageCache $cache,
         private Redirector $redirects,
         private NotFoundLog $notFoundLog,
@@ -122,6 +126,12 @@ final readonly class PageController
             return redirect($this->urls->to('/'), 301);
         }
 
+        $kept = $this->keptFrom($entry, $request);
+
+        if ($kept !== null) {
+            return $kept;
+        }
+
         if ($this->passwords->isLocked($entry, $request)) {
             return $this->passwordForm($entry);
         }
@@ -130,7 +140,7 @@ final readonly class PageController
 
         // The next visitor gets it as a file (FRONTEND.md 4.); a protected
         // page, or one asked for with a query, never.
-        if ($request->isMethod('GET') && $request->getQueryString() === null && ! $this->isProtected($entry)) {
+        if ($request->isMethod('GET') && $request->getQueryString() === null && ! $this->isProtected($entry) && ! self::isPersonal($request)) {
             $this->cache->store('/'.trim($request->path(), '/'), (string) $response->getContent(), $request->attributes->getString(self::GENERATION));
         }
 
@@ -176,11 +186,11 @@ final readonly class PageController
             return $this->notFound();
         }
 
-        if ($request->isMethod('GET') && $request->getQueryString() === null) {
+        if ($request->isMethod('GET') && $request->getQueryString() === null && ! self::isPersonal($request)) {
             $this->cache->store($path, $html, $request->attributes->getString(self::GENERATION));
         }
 
-        return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+        return self::html($request, $html);
     }
 
     /**
@@ -202,17 +212,23 @@ final readonly class PageController
             return redirect((string) $this->urls->entry($entry), $page === 1 ? 301 : 302);
         }
 
+        $kept = $this->keptFrom($entry, $request);
+
+        if ($kept !== null) {
+            return $kept;
+        }
+
         $html = $this->renderer->render($entry, $type, number: $page);
 
         if (! str_contains($html, 'aria-current="page">'.$page.'<')) {
             return null;
         }
 
-        if ($request->isMethod('GET') && $request->getQueryString() === null) {
+        if ($request->isMethod('GET') && $request->getQueryString() === null && ! self::isPersonal($request)) {
             $this->cache->store($path, $html, $request->attributes->getString(self::GENERATION));
         }
 
-        return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+        return self::html($request, $html);
     }
 
     /** "/kereses?q=…": a page at that address with its lists, or the built-in results. Never stored. */
@@ -225,7 +241,7 @@ final readonly class PageController
             ? $this->renderer->renderList($list)
             : $this->renderer->render($found[0], $found[1], list: $list);
 
-        return response($html)->header('Content-Type', 'text/html; charset=UTF-8')->header('X-Robots-Tag', 'noindex');
+        return self::html($request, $html)->header('X-Robots-Tag', 'noindex');
     }
 
     /** A page of a module (the cart, the checkout): always drawn fresh, kept by nobody. */
@@ -326,6 +342,12 @@ final readonly class PageController
         }
 
         [$entry] = $found;
+        $kept = $this->keptFrom($entry, $request);
+
+        if ($kept !== null) {
+            return $kept;
+        }
+
         $key = 'entry-password:'.$entry->id.'|'.ClientIp::key($request);
 
         if (RateLimiter::tooManyAttempts($key, 10)) {
@@ -351,7 +373,38 @@ final readonly class PageController
 
     private function page(Entry $entry, ContentType $type, int $status = 200): Response
     {
-        return response($this->renderer->render($entry, $type), $status)->header('Content-Type', 'text/html; charset=UTF-8');
+        return self::html(request(), $this->renderer->render($entry, $type), $status);
+    }
+
+    /**
+     * The answer to somebody the page is not for (D-166): where its settings
+     * send them, or as if there was no such page. Null when they may see it.
+     */
+    private function keptFrom(Entry $entry, Request $request): Response|RedirectResponse|null
+    {
+        if ($this->access->allows($entry, new Visitor($request))) {
+            return null;
+        }
+
+        $target = $this->access->otherwise($entry);
+        $answer = $target === null ? $this->notFound() : redirect($target, 302);
+        // Another visitor, or the same one later, may get the page.
+        $answer->headers->set('Cache-Control', 'no-store, private');
+
+        return $answer;
+    }
+
+    /** Drawn for this visitor alone: conditions looked at who it is. */
+    private static function isPersonal(Request $request): bool
+    {
+        return $request->attributes->getBoolean(PageRenderer::PERSONAL);
+    }
+
+    private static function html(Request $request, string $html, int $status = 200): Response
+    {
+        $response = response($html, $status)->header('Content-Type', 'text/html; charset=UTF-8');
+
+        return self::isPersonal($request) ? $response->header('Cache-Control', 'no-store, private') : $response;
     }
 
     private function notFound(): Response
@@ -362,12 +415,12 @@ final readonly class PageController
             return $this->page($picked[0], $picked[1], 404);
         }
 
-        return response(view('rendering.not-found', ['baseCss' => PageRenderer::baseCss()])->render(), 404);
+        return response(view('rendering.not-found', ['baseCss' => BaseCss::for('')])->render(), 404);
     }
 
     private function passwordForm(Entry $entry, ?string $error = null, int $status = 200): Response
     {
-        return response(view('rendering.password', ['entry' => $entry, 'error' => $error, 'baseCss' => PageRenderer::baseCss()])->render(), $status)
+        return response(view('rendering.password', ['entry' => $entry, 'error' => $error, 'baseCss' => BaseCss::for('')])->render(), $status)
             ->header('X-Robots-Tag', 'noindex');
     }
 }

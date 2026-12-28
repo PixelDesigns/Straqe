@@ -184,12 +184,12 @@ class ContentServiceProvider extends ServiceProvider
                 $labels["entries.{$type->key}.{$action}"] = fn (): string => __("content.actions.{$action}");
             }
 
-            $capabilities->register("entries.{$type->key}", array_keys($labels), labels: $labels, groupLabel: fn (): string => $this->app->make(SchemaRepository::class)->all()->types[$type->key]->plural ?? $type->plural);
+            $capabilities->register("entries.{$type->key}", array_keys($labels), labels: $labels, groupLabel: fn (): string => $this->app->make(SchemaRepository::class)->known()->types[$type->key]->plural ?? $type->plural);
         }
 
         foreach ($schema->taxonomies as $taxonomy) {
             $capabilities->register('taxonomies', ["terms.{$taxonomy->key}.manage"], labels: [
-                "terms.{$taxonomy->key}.manage" => fn (): string => __('content.manage_terms', ['name' => $this->app->make(SchemaRepository::class)->all()->taxonomies[$taxonomy->key]->plural ?? $taxonomy->plural]),
+                "terms.{$taxonomy->key}.manage" => fn (): string => __('content.manage_terms', ['name' => $this->app->make(SchemaRepository::class)->known()->taxonomies[$taxonomy->key]->plural ?? $taxonomy->plural]),
             ], groupLabel: fn (): string => __('content.taxonomies'));
         }
     }

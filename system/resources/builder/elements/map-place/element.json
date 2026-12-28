@@ -1,0 +1,54 @@
+{
+    "type": "map-place",
+    "group": "media",
+    "icon": "map-place",
+    "styles": "text",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "li"
+    ],
+    "defaultTag": "li",
+    "initial": {
+        "name": {
+            "hu": "Új helyszín",
+            "en": "New place",
+            "de": "Neuer Ort"
+        },
+        "directions": {
+            "hu": "Útvonalterv",
+            "en": "Directions",
+            "de": "Route planen"
+        }
+    },
+    "settings": [
+        {
+            "key": "name",
+            "type": "text"
+        },
+        {
+            "key": "address",
+            "type": "text"
+        },
+        {
+            "key": "point",
+            "type": "text"
+        },
+        {
+            "key": "phone",
+            "type": "text"
+        },
+        {
+            "key": "email",
+            "type": "text"
+        },
+        {
+            "key": "hours",
+            "type": "textarea"
+        },
+        {
+            "key": "directions",
+            "type": "text"
+        }
+    ]
+}

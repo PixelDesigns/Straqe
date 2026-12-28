@@ -23,6 +23,58 @@
     ],
     "settings": [
         {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "playlist"
+            ],
+            "default": "picked",
+            "client": false
+        },
+        {
+            "key": "playlist",
+            "type": "text",
+            "when": {
+                "key": "source",
+                "is": [
+                    "playlist"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "limit",
+            "type": "number",
+            "min": 1,
+            "max": 15,
+            "default": 6,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "playlist"
+                ]
+            }
+        },
+        {
+            "key": "playback",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "inline",
+                "popup"
+            ],
+            "default": "inline",
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "playlist"
+                ]
+            }
+        },
+        {
             "key": "layout",
             "type": "select",
             "visual": true,

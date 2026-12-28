@@ -14,7 +14,9 @@ use App\Builder\Design\StyleClasses;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Media\VideoPoster;
+use App\Builder\Media\YoutubeLists;
 use App\Builder\Rendering\ShownPage;
+use App\Builder\Styles\StyleCompiler;
 use App\Builder\Templates\BreadcrumbMarkup;
 use App\Builder\Templates\DynamicData;
 use App\Builder\Templates\EmbedMarkup;
@@ -24,10 +26,14 @@ use App\Builder\Templates\QueryRunner;
 use App\Builder\Templates\ShareTarget;
 use App\Builder\Templates\SocialMarkup;
 use App\Builder\Templates\TemplatePreview;
+use App\Content\Conditions\ConditionOptions;
 use App\Content\Embeds\Embeds;
 use App\Content\Entries\EntryLock;
 use App\Content\Entries\EntryService;
+use App\Content\Entries\PageSettings;
 use App\Content\Entries\Revisions;
+use App\Content\Entries\SeoData;
+use App\Content\Fields\MediaLibrary;
 use App\Content\Locales;
 use App\Content\Menus\Menu;
 use App\Content\Models\Entry;
@@ -143,6 +149,7 @@ class BuilderController
             // The pictures of the galleries that show a folder, and the folders to choose from (never a protected one).
             'sets' => (object) ($sets = $this->media->sets([...$blocks, ...($autosaved ?? []), ...$frameBlocks])),
             'setMedia' => (object) $this->media->forIds(array_values(array_unique(array_merge([], ...array_values($sets))))),
+            'drawings' => (object) $this->media->drawings([...$blocks, ...($autosaved ?? []), ...$frameBlocks, ...array_merge([], ...array_values($embedded))]),
             'mediaFolders' => $asDeveloper ? array_values(array_map(fn (array $folder): array => ['id' => $folder['id'], 'name' => $folder['name'], 'depth' => $folder['depth'], 'count' => $folder['count']], array_filter(app(FolderService::class)->tree(), fn (array $folder): bool => ! $folder['locked']))) : [],
             'typeSources' => $asDeveloper ? (object) $this->typeSources() : (object) [],
             // Every menu, drawn for this page's address: the menu element only puts it in place.
@@ -152,6 +159,9 @@ class BuilderController
             'frames' => (object) $frameTrees,
             // A client sees the content tab and the templates allowed for clients, nothing else.
             'asDeveloper' => $asDeveloper,
+            // The settings of the page itself (D-166); a section or a header has none.
+            'settings' => $this->settings($contentType, $entry, $user),
+            'conditionOptions' => $asDeveloper ? app(ConditionOptions::class)->all() : null,
             // The "Pages" menu of the top bar: another page opens in the builder.
             'pages' => Entry::query()->where('type', 'page')->whereNot('status', EntryStatus::Trash)->orderBy('title')->limit(500)
                 ->get(['id', 'title', 'path', 'status'])
@@ -175,17 +185,68 @@ class BuilderController
         $this->authorize($contentType, $entry);
         $user = $this->user($request);
         $this->ensureNotLocked($entry, $user);
+        $seo = $contentType->public && $request->has('seo') ? SeoData::clean($request->validate(SeoData::rules())['seo'] ?? [], $entry->seo, $user->hasCapability('developer.fields')) : null;
+        $page = $this->pageSettings($request, $contentType, $entry, $user);
 
-        DB::transaction(function () use ($request, $classes, $validator, $entry, $user): void {
+        DB::transaction(function () use ($request, $classes, $validator, $entry, $user, $seo, $page): void {
             // Styles are the developer's: a client's classes are not even looked at.
             if ($user->hasCapability('developer.builder')) {
                 $classes->save((array) $request->input('classes', []));
             }
 
-            $this->entries->saveBlocks($entry, $this->tree($request, $validator, $entry, $user), $user);
+            $this->entries->saveBlocks($entry, $this->tree($request, $validator, $entry, $user), $user, $seo, $page);
         });
 
         return response()->json(['saved_at' => $entry->updated_at->toIso8601String()]);
+    }
+
+    /**
+     * What the page settings panel edits: a public page with its SEO, a
+     * template only its look. Null: nothing to set (a header, a section).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function settings(ContentType $type, Entry $entry, User $user): ?array
+    {
+        $isTemplate = in_array($type->key, [BuilderSections::TYPE_TEMPLATE, BuilderSections::MODULE_TEMPLATE], true);
+
+        if (! $type->public && ! $isTemplate) {
+            return null;
+        }
+
+        return [
+            'isTemplate' => $isTemplate,
+            'page' => (object) ($entry->page ?? []),
+            'seo' => SeoData::form($entry->seo),
+            'media' => (object) app(MediaLibrary::class)->summaries(array_filter([is_string($entry->seo['image'] ?? null) ? $entry->seo['image'] : ''])),
+            'path' => $type->public ? app(PublicUrls::class)->entry($entry) : null,
+            'site' => ['name' => app(Settings::class)->string('site.name'), 'url' => rtrim(config()->string('app.url'), '/')],
+            'canCanonical' => $user->hasCapability('developer.fields'),
+            // No code of others runs on a module's own pages: their address may be a secret.
+            'canCode' => $user->hasCapability('developer.code') && $type->key !== BuilderSections::MODULE_TEMPLATE,
+        ];
+    }
+
+    /**
+     * The page settings sent, or null to keep them: they are the
+     * developer's, and the code in them needs its own right.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function pageSettings(Request $request, ContentType $type, Entry $entry, User $user): ?array
+    {
+        if (! $request->has('page') || ! $user->hasCapability('developer.builder') || $this->settings($type, $entry, $user) === null) {
+            return null;
+        }
+
+        $page = PageSettings::clean($request->input('page'));
+
+        if (! $user->hasCapability('developer.code')) {
+            unset($page['code']);
+            $page += array_intersect_key($entry->page ?? [], ['code' => true]);
+        }
+
+        return $type->public ? $page : array_diff_key($page, ['conditions' => true, 'otherwise' => true]);
     }
 
     public function autosave(Request $request, ContentType $contentType, Entry $entry, BlockValidator $validator): JsonResponse
@@ -283,6 +344,7 @@ class BuilderController
         $shownId = $request->string('entry')->toString();
         // The entry the canvas shows, for the related lists; only what a visitor could see comes back.
         $shown = $shownId === '' ? null : Entry::query()->whereNot('status', EntryStatus::Trash)->find($shownId);
+        app(YoutubeLists::class)->prepare(StyleCompiler::flatten($blocks));
         $results = app(Locales::class)->drawing(fn (): array => $runner->run($blocks, $entry === null ? null : ($preview->archive($entry)['list'] ?? null), $shown));
 
         $sets = $this->media->sets($blocks);
@@ -290,6 +352,7 @@ class BuilderController
         return response()->json([
             'queries' => (object) $results,
             'sets' => (object) $sets,
+            'drawings' => (object) $this->media->drawings($blocks),
             'media' => (object) $this->media->forIds([...self::listMedia($results), ...array_merge([], ...array_values($sets))]),
         ]);
     }

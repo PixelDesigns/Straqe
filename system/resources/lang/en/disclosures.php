@@ -11,6 +11,10 @@ return [
         'action' => 'On the visitor\'s own action',
         'contract' => 'Performing the contract, legal duty',
     ],
+    'tablet' => [
+        'purpose' => 'That the visitor uses an iPad (its browser calls itself a Mac). Only set where what is shown depends on the system.',
+        'kept' => '1 year',
+    ],
     'consent' => [
         'purpose' => 'Remembers the choice about cookies.',
         'kept' => '6 months',
@@ -68,11 +72,19 @@ return [
         'kept' => 'as the service says',
     ],
     'video' => [
-        'purpose' => 'Playing a YouTube, Vimeo or TikTok video; loads only on the play button.',
+        'purpose' => 'Playing a YouTube, Vimeo, TikTok, Facebook or Instagram video; loads only on the play button.',
+        'kept' => 'as the service says',
+    ],
+    'podcast' => [
+        'purpose' => 'Playing a podcast; loads only on the “Load the player” button.',
+        'kept' => 'as the service says',
+    ],
+    'background_video' => [
+        'purpose' => 'A YouTube video behind a part of a page; loaded only after marketing cookies are accepted, or on its play button.',
         'kept' => 'as the service says',
     ],
     'map' => [
-        'purpose' => 'Showing a Google map; loads only on the “Load the map” button.',
+        'purpose' => 'Showing a map from Google or OpenStreetMap; loads only on the “Load the map” button.',
         'kept' => 'as the service says',
     ],
     'password' => [

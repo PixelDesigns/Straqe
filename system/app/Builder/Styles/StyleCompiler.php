@@ -172,7 +172,13 @@ final readonly class StyleCompiler
 
         foreach (['', ...$this->catalog->states()] as $state) {
             $key = $breakpoint === '' ? ($state === '' ? 'base' : $state) : $breakpoint.$state;
-            $values = is_array($style[$key] ?? null) ? $style[$key] : [];
+            $values = $style[$key] ?? null;
+
+            // Most elements have a few of the many screens and states.
+            if (! is_array($values) || $values === []) {
+                continue;
+            }
+
             $base = $key !== 'base' && is_array($style['base'] ?? null) ? $style['base'] : [];
 
             // The picture and its overlay are one declaration: where only one changes, the other comes from the base.
@@ -215,8 +221,9 @@ final readonly class StyleCompiler
         // A gradient over the background picture: both go into one background-image.
         $overlay = is_string($values[self::OVERLAY] ?? null) && isset($properties[self::OVERLAY]) && StyleValue::isValid($properties[self::OVERLAY], trim($values[self::OVERLAY])) ? trim($values[self::OVERLAY]) : null;
 
-        foreach ($properties as $name => $property) {
-            $value = $values[$name] ?? null;
+        // Only what is set, in the order of the catalog.
+        foreach (array_intersect_key($properties, $values) as $name => $property) {
+            $value = $values[$name];
 
             if (! is_string($value) || ! StyleValue::isValid($property, trim($value))) {
                 continue;

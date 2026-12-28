@@ -7,6 +7,7 @@ namespace App\Builder\Providers;
 use App\Builder\Blocks\BlockText;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Elements\ElementRegistry;
+use App\Builder\Media\YoutubeLists;
 use App\Builder\Rendering\TemplateEngine;
 use App\Builder\Rendering\TemplateRenderer;
 use App\Builder\Styles\StyleCatalog;
@@ -23,6 +24,7 @@ use App\Core\Navigation\Navigation;
 use App\Core\Privacy\Disclosures;
 use App\Core\Settings\Settings;
 use App\Core\System\Layout;
+use App\Core\System\MinutePassed;
 use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +59,9 @@ class BuilderServiceProvider extends ServiceProvider
         // A popup remembers in the browser when it was closed (Disclosures).
         $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(fn (): array => [Disclosures::item('storage', 'popup', 'cms-popup-*')]));
         $settings->define(DesignSystem::SETTING);
+        // The videos of the YouTube lists on the pages: one list a minute, each every few hours.
+        $settings->define(YoutubeLists::SETTING, [], autoload: false);
+        Event::listen(MinutePassed::class, fn () => $this->app->make(YoutubeLists::class)->refreshDue());
         // A new site starts with the system's own fonts.
         Event::listen(SiteInstalled::class, fn () => $this->app->make(DesignSystem::class)->startNewSite());
         // Clients edit the content of builder pages; the rest stays with developer.builder.

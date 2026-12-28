@@ -1,1 +1,0 @@
-import{n as e}from"./useForwardExpose-Bh3t0U_h.js";import{dt as t,o as n}from"./runtime-core.esm-bundler-BodxvtzP.js";function r(){let r=t();return{primitiveElement:r,currentElement:n(()=>e(r.value))}}export{r as t};

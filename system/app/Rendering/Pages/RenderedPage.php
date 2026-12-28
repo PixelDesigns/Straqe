@@ -19,5 +19,6 @@ final readonly class RenderedPage
         public array $schema = [],
         /** @var list<array<string, string>> attributes of the preload links (PageMedia) */
         public array $preloads = [],
+        public PageExtras $extras = new PageExtras,
     ) {}
 }

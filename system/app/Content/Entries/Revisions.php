@@ -23,7 +23,7 @@ final readonly class Revisions
         private Settings $settings,
     ) {}
 
-    /** @return array{title: string, slug: string, status: string, parent_id: string|null, template: string|null, fields: array<string, mixed>, blocks: list<mixed>|null, seo: array<string, mixed>|null, terms: array<string, list<string>>} */
+    /** @return array{title: string, slug: string, status: string, parent_id: string|null, template: string|null, fields: array<string, mixed>, blocks: list<mixed>|null, seo: array<string, mixed>|null, page?: array<string, mixed>|null, terms: array<string, list<string>>} */
     public function snapshot(Entry $entry): array
     {
         $taxonomies = $this->schema->get()->type($entry->type)->taxonomies ?? [];
@@ -44,6 +44,7 @@ final readonly class Revisions
             'fields' => $entry->fields,
             'blocks' => $entry->blocks,
             'seo' => $entry->seo,
+            'page' => $entry->page,
             'terms' => $terms,
         ];
     }
@@ -86,6 +87,7 @@ final readonly class Revisions
             'fields' => $input->fields,
             'terms' => $input->terms,
             'seo' => $input->seo ?? $entry->seo,
+            'page' => $input->access === null ? $entry->page : PageSettings::clean([...($entry->page ?? []), ...$input->access]),
         ]);
     }
 

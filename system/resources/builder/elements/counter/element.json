@@ -15,9 +15,39 @@
             "hu": "elégedett ügyfél",
             "en": "happy clients",
             "de": "zufriedene Kunden"
-        }
+        },
+        "points": "12 18 15 22 28 36",
+        "change": "+12%"
     },
     "settings": [
+        {
+            "key": "look",
+            "type": "select",
+            "options": [
+                "count",
+                "odometer",
+                "flip",
+                "slot",
+                "roll",
+                "scramble",
+                "blur",
+                "push",
+                "pop",
+                "retype",
+                "stagger",
+                "dots",
+                "segment",
+                "particles",
+                "bar",
+                "ring",
+                "gauge",
+                "ruler",
+                "spark",
+                "delta"
+            ],
+            "default": "count",
+            "visual": true
+        },
         {
             "key": "number_text",
             "type": "text"
@@ -34,6 +64,122 @@
         {
             "key": "note",
             "type": "text"
+        },
+        {
+            "key": "change",
+            "type": "text",
+            "when": {
+                "key": "look",
+                "is": [
+                    "delta"
+                ]
+            }
+        },
+        {
+            "key": "points",
+            "type": "text",
+            "when": {
+                "key": "look",
+                "is": [
+                    "spark"
+                ]
+            }
+        },
+        {
+            "key": "scale_max",
+            "type": "number",
+            "min": 1,
+            "max": 1000000000,
+            "default": 100,
+            "when": {
+                "key": "look",
+                "is": [
+                    "bar",
+                    "ring",
+                    "gauge",
+                    "ruler"
+                ]
+            }
+        },
+        {
+            "key": "start_from",
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "count",
+                    "odometer",
+                    "flip",
+                    "roll",
+                    "push",
+                    "dots",
+                    "segment",
+                    "bar",
+                    "ring",
+                    "gauge",
+                    "ruler",
+                    "delta"
+                ]
+            }
+        },
+        {
+            "key": "duration",
+            "type": "number",
+            "min": 300,
+            "max": 5000,
+            "default": 1500,
+            "client": false
+        },
+        {
+            "key": "color_accent",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "odometer",
+                    "scramble",
+                    "pop",
+                    "retype",
+                    "dots",
+                    "segment",
+                    "particles",
+                    "bar",
+                    "ring",
+                    "gauge",
+                    "ruler",
+                    "spark",
+                    "delta"
+                ]
+            }
+        },
+        {
+            "key": "color_card",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "odometer",
+                    "flip"
+                ]
+            }
+        },
+        {
+            "key": "color_digit",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "odometer",
+                    "flip"
+                ]
+            }
         }
     ]
 }

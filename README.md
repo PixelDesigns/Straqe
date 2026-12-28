@@ -65,6 +65,7 @@ Open a topic to see the details.
 - Drag and drop, separate settings per screen size, hover, focus and after-scrolling styles
 - Several elements at once: move, copy, style or wrap them; copy a style from one element to another
 - Panels that follow the element: only the groups it has, the most important first; layouts picked from small drawings
+- A grid editor under the canvas: columns, rows, places and sizes by dragging, screen by screen; shaped edges for sections
 - Client mode: the client edits texts and pictures, and cannot break the layout
 
 **Elements**
@@ -72,7 +73,8 @@ Open a topic to see the details.
 - Section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, form, query loop and more
 - Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
-- Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards, timeline, counters, countdown, logo wall, a map that loads only on a click
+- Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
+- Audio player with a transcript, podcasts from Spotify, Apple Podcasts and YouTube, pictures with clickable points, videos of YouTube, Facebook and Instagram, YouTube playlists, icons that draw themselves
 - Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
 
 **Design system**
@@ -85,7 +87,7 @@ Open a topic to see the details.
 **Templates and data**
 
 - Reusable components and sections; templates for headers, footers, content types and shop pages
-- Data of an entry inside any text ("From {fields.price}"), lists filtered and ordered by fields, conditions by language, date or field
+- Data of an entry inside any text ("From {fields.price}"), lists filtered and ordered by fields, display conditions for elements, pages and posts by date, time, language, country, browser, system, sign-in, role, field or cookie choice
 - Mega menu, slide-in mobile menu, a header that changes on scrolling
 - Popups with rules of their own: where, when, how often, on which device and between which dates
 - Accessibility settings where they have an effect: names, descriptions, roles, decoration
@@ -154,7 +156,7 @@ Open a topic to see the details.
 
 - Admin interface in English and Hungarian, chosen per user
 - Several languages with their own addresses, linked translations and hreflang
-- SEO title, description and sharing image per page, sitemap, robots.txt, RSS, structured data, optional llms.txt
+- SEO title, description, sharing data, AI summary and custom code per page, also from the builder, sitemap, robots.txt, RSS, structured data, optional llms.txt
 - Redirects with a log of missing pages and CSV import
 - Google Analytics 4, Tag Manager and Meta Pixel, with purchases and sent forms after consent; visitor statistics on the dashboard
 - Lead sources: which campaign or site a form submission or an order came from

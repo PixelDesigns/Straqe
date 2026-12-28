@@ -1,0 +1,1 @@
+.b-hotspots{position:relative;width:100%;margin:0}.b-hotspots-img{display:block;width:100%;height:auto}.b-hotspots-list{position:absolute;inset:0;margin:0;padding:0;list-style:none;counter-reset:hotspot}.b-hotspots[data-empty]{min-height:12rem;border:2px dashed rgba(127,127,127,.5);border-radius:.375rem;background:rgba(127,127,127,.08)}

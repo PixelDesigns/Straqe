@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Builder\Blocks;
 
+use App\Builder\Media\SvgLines;
+use App\Builder\Media\YoutubeLists;
 use App\Builder\Styles\StyleCompiler;
 use App\Core\Settings\Settings;
 use App\Media\Library\MediaPresenter;
+use App\Media\Library\MediaStorage;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
 
 /** What the templates need of the files: address, sizes for srcset, alt text. */
 final readonly class BuilderMedia
 {
-    public function __construct(private MediaPresenter $presenter, private Settings $settings) {}
+    public function __construct(private MediaPresenter $presenter, private MediaStorage $storage, private Settings $settings) {}
 
     /**
      * @param  list<string>  $ids
@@ -28,6 +31,15 @@ final readonly class BuilderMedia
         $locale = $this->settings->string('site.locale');
         $found = [];
 
+        foreach ($ids as $id) {
+            // The picture of a video from a YouTube list: not in the library.
+            $kept = YoutubeLists::media($id);
+
+            if ($kept !== null) {
+                $found[$id] = $kept;
+            }
+        }
+
         foreach (Media::query()->whereKey($ids)->get() as $media) {
             $found[$media->id] = [
                 'url' => $this->presenter->url($media),
@@ -39,6 +51,35 @@ final readonly class BuilderMedia
         }
 
         return $found;
+    }
+
+    /**
+     * The uploaded icons of the trees that draw themselves: their lines,
+     * written anew (SvgLines). Never from a protected file.
+     *
+     * @param  list<array<string, mixed>>  $tree
+     * @return array<string, string> by file id
+     */
+    public function drawings(array $tree): array
+    {
+        $ids = [];
+
+        foreach (StyleCompiler::flatten($tree) as $node) {
+            $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
+
+            if (($node['type'] ?? null) === 'icon' && ($settings['source'] ?? null) === 'upload' && ($settings['motion'] ?? null) === 'draw' && is_string($settings['image'] ?? null)) {
+                $ids[] = $settings['image'];
+            }
+        }
+
+        $drawings = [];
+
+        foreach ($ids === [] ? [] : Media::query()->whereKey(array_unique($ids))->where('extension', 'svg')->where('protected', false)->where('size', '<=', SvgLines::MAX_BYTES)->get() as $media) {
+            $file = $this->storage->pathFor($media, $media->path);
+            $drawings[$media->id] = is_file($file) ? SvgLines::draw((string) file_get_contents($file)) : '';
+        }
+
+        return $drawings;
     }
 
     /** The orders a gallery can show a folder in. */

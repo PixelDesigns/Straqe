@@ -19,6 +19,12 @@ use App\Core\Language\LocalizedText;
  */
 final readonly class BlockRenderer
 {
+    /** The boxes that can be a link as a whole. */
+    private const array LINKABLE = ['container', 'block'];
+
+    /** What may not stand inside a link. */
+    private const string INTERACTIVE = '/<(?:a|button|input|select|textarea|iframe|details|label)[ >]/';
+
     /** Global sections inside global sections, at most this deep. */
     public const int MAX_EMBEDDED = 5;
 
@@ -63,6 +69,27 @@ final readonly class BlockRenderer
         /** @var array<string, mixed> $settings */
         $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
+        $prepared = $this->settings($definition, $settings, $context, (string) $node['id']);
+        $inner = match (true) {
+            $definition->slides => $this->slides($definition, (string) $node['id'], $children, $settings, $context, $within),
+            $definition->type === 'video-gallery' && ($settings['source'] ?? null) === 'playlist' => $this->videos((string) $node['id'], $settings, $context, $within),
+            $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
+            $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
+            $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
+            $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
+            $definition->nestable => $this->render($children, $context, $within),
+            default => '',
+        };
+
+        // A box that is a link as a whole; not around another link or button, which HTML does not allow.
+        if (in_array($definition->type, self::LINKABLE, true) && $prepared['link'] !== null) {
+            if (preg_match(self::INTERACTIVE, $inner) === 1) {
+                $prepared['link'] = null;
+            } else {
+                $tag = 'a';
+            }
+        }
+
         return $this->templates->render($definition->template, [
             'id' => (string) $node['id'],
             'prefix' => $context->prefix,
@@ -76,19 +103,11 @@ final readonly class BlockRenderer
             'share_url' => $context->share['url'],
             'share_title' => $context->share['title'],
             'tag' => $tag,
-            'attrs' => $this->attributes($node, $definition, $context),
-            's' => $this->settings($definition, $settings, $context, (string) $node['id']),
+            'attrs' => $this->attributes($node, $definition, $context, $tag),
+            's' => $prepared,
             // Of the content slides element a slide is in: what draws all of them alike.
             'slide' => $context->slide,
-            'children' => match (true) {
-                $definition->slides => $this->slides($definition, (string) $node['id'], $children, $settings, $context, $within),
-                $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
-                $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
-                $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
-                $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
-                $definition->nestable => $this->render($children, $context, $within),
-                default => '',
-            },
+            'children' => $inner,
         ]);
     }
 
@@ -130,6 +149,33 @@ final readonly class BlockRenderer
                 'type' => 'content-slide',
                 'settings' => SlideData::settings($definition, $settings, $data, $context->locale),
             ], $inside->embedded()->withData($data), $within);
+        }
+
+        return $html;
+    }
+
+    /**
+     * The videos of a YouTube list (YoutubeLists), each like one typed by hand.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  list<string>  $within
+     */
+    private function videos(string $id, array $settings, RenderContext $context, array $within): string
+    {
+        $html = '';
+
+        foreach ($context->queries[$id]['items'] ?? [] as $index => $video) {
+            $html .= $this->node([
+                'id' => SlideData::id($id, $index),
+                'type' => 'video',
+                'settings' => [
+                    'source' => 'youtube',
+                    'url' => $video['url']['value'] ?? '',
+                    'title' => ['dynamic' => 'title'],
+                    'poster' => ['dynamic' => 'image'],
+                    'playback' => $settings['playback'] ?? 'inline',
+                ],
+            ], $context->embedded()->withData($video), $within);
         }
 
         return $html;
@@ -302,17 +348,80 @@ final readonly class BlockRenderer
             $prepared['images'] = [];
         }
 
-        // The address of a map, as an address of the web takes it.
+        // Pictures of the entries a query found: the products of a shop, the newest posts.
+        if ($definition->type === 'gallery' && ($settings['source'] ?? null) === 'query') {
+            $prepared['images'] = [];
+
+            foreach ($context->queries[$id]['items'] ?? [] as $row) {
+                $picture = $this->picture($settings, $row, $context);
+
+                if ($picture !== null) {
+                    $prepared['images'][] = [...$picture['media'], 'alt' => $picture['title'], 'href' => $prepared['entry_link'] ? ($picture['link']['href'] ?? null) : null];
+                }
+            }
+        }
+
+        if ($definition->type === 'image' && ($settings['source'] ?? null) === 'query') {
+            $picture = $this->picture($settings, $context->queries[$id]['items'][0] ?? [], $context);
+            $prepared['image'] = $picture['media'] ?? null;
+
+            if ($picture !== null) {
+                $prepared['alt'] = $prepared['alt'] !== '' ? $prepared['alt'] : $picture['title'];
+                $prepared['link'] ??= $prepared['entry_link'] ? $picture['link'] : null;
+                $prepared['caption'] = $prepared['caption'] === '' && $prepared['entry_caption'] ? $picture['title'] : $prepared['caption'];
+            }
+        }
+
         if ($definition->type === 'map') {
-            $prepared['query'] = rawurlencode(is_string($settings['address'] ?? null) ? trim($settings['address']) : '');
+            $prepared = [...$prepared, ...MapData::map(is_string($prepared['source']) ? $prepared['source'] : '', $settings)];
+        }
+
+        if ($definition->type === 'map-place') {
+            $prepared = [...$prepared, ...MapData::place($settings)];
+        }
+
+        // A file of the library, or one elsewhere: that is asked for only when it is played.
+        if ($definition->type === 'audio') {
+            $away = $prepared['source'] === 'url';
+            $url = $away ? Html::escape(self::webAddress(self::dynamic($settings['url'] ?? null, 'text', $context))) : ($prepared['audio']['url'] ?? '');
+            $prepared['src'] = $url;
+            $prepared['load'] = $away ? 'none' : $prepared['preload'];
+        }
+
+        if ($definition->type === 'podcast') {
+            $links = [];
+
+            foreach (['spotify', 'apple', 'youtube'] as $place) {
+                $typed = self::dynamic($settings[$place] ?? null, 'text', $context);
+                $links[$place] = is_string($typed) ? $typed : '';
+            }
+
+            $prepared = [...$prepared, ...PodcastData::of(is_string($prepared['player']) ? $prepared['player'] : '', $links, $prepared['theme'] === 'dark')];
+        }
+
+        if ($definition->type === 'hotspot') {
+            $prepared['left'] = self::tenths($prepared['x']);
+            $prepared['top'] = self::tenths($prepared['y']);
+            $prepared['boxed'] = $prepared['title'] !== '' || $prepared['text'] !== '' || $prepared['image'] !== null;
+            $said = is_string($settings['label'] ?? null) && $settings['label'] !== '' ? $prepared['label'] : $prepared['title'];
+            // What is written on it has to be in its name too.
+            $short = $prepared['marker'] === 'text' ? $prepared['short'] : '';
+            $names = array_unique(array_filter([$short, $said], fn (mixed $name): bool => is_string($name) && $name !== ''));
+            $prepared['named'] = $names === [] ? $prepared['label'] : implode(': ', $names);
+        }
+
+        if ($definition->type === 'icon') {
+            $file = $settings['image'] ?? null;
+            $prepared['moving'] = IconMotion::attributes($prepared);
+            $prepared['drawn'] = $prepared['source'] === 'upload' && $prepared['motion'] === 'draw' && is_string($file) ? ($context->drawings[$file] ?? '') : '';
         }
 
         if ($definition->type === 'logo') {
             $prepared = [...$prepared, ...$this->logo($settings, $prepared, $context)];
         }
 
-        // Its numbers and its words, drawn here (ChartMarkup): a template could not count.
-        if ($definition->type === 'chart') {
+        // Its numbers and its words, drawn here (ChartMarkup, CounterMarkup): a template could not count.
+        if (in_array($definition->type, ['chart', 'counter', 'rating'], true)) {
             $texts = [];
 
             foreach ($definition->settings as $setting) {
@@ -323,7 +432,17 @@ final readonly class BlockRenderer
                 }
             }
 
-            $prepared['chart'] = ChartMarkup::draw($prepared, $texts, ChartData::points($id, $settings, $context), $context->locale, $context->media);
+            if ($definition->type === 'chart') {
+                $prepared['chart'] = ChartMarkup::draw($prepared, $texts, ChartData::points($id, $settings, $context), $context->locale, $context->media);
+            } elseif ($definition->type === 'counter') {
+                $prepared['counter'] = CounterMarkup::counter($prepared, $texts, $context->locale);
+            } else {
+                $prepared['number'] = CounterMarkup::rating($texts['score'] ?? '', is_string($prepared['stars']) ? $prepared['stars'] : '', $context->locale);
+            }
+        }
+
+        if ($definition->type === 'countdown') {
+            $prepared['clock'] = CounterMarkup::countdown($prepared, $context->editor);
         }
 
         if ($definition->type === 'reading-time') {
@@ -339,6 +458,19 @@ final readonly class BlockRenderer
             $url = is_string($settings['film'] ?? null) ? $settings['film'] : '';
             $embed = self::embed('youtube', $url) ?? self::embed('vimeo', $url);
             $prepared['embed'] = $embed === null ? null : Html::escape($embed);
+        }
+
+        // The edges of a section, drawn in the colour beside it (ShapeDivider).
+        if ($definition->type === 'section') {
+            $prepared['shape_top_drawn'] = ShapeDivider::draw($prepared, 'top');
+            $prepared['shape_bottom_drawn'] = ShapeDivider::draw($prepared, 'bottom');
+        }
+
+        // The film behind a box, by its YouTube link; a file goes before it.
+        if ($definition->setting('video_url') !== null) {
+            $url = $settings['video_url'] ?? null;
+            $tube = self::embed('youtube', is_string($url) ? $url : '');
+            $prepared['tube'] = $tube === null ? null : substr($tube, -11);
         }
 
         if ($definition->type === 'video') {
@@ -358,9 +490,45 @@ final readonly class BlockRenderer
             }
 
             $prepared['embed'] = $embed === null ? null : Html::escape($embed);
+
+            // A film held upright gets an upright frame, unless another one was chosen.
+            if ($prepared['ratio'] === 'auto') {
+                $prepared['ratio'] = $embed !== null && ($source === 'tiktok' || $source === 'instagram' || preg_match('/\/(?:shorts|reel)\//', (string) $url) === 1) ? '9:16' : '16:9';
+            }
         }
 
         return $prepared;
+    }
+
+    /**
+     * The picture of an entry, its title and the way to it.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  array<string, array{kind: string, value: string}>  $data
+     * @return array{media: array{url: string, alt: string, width: int|null, height: int|null, srcset: string}, title: string, link: array{href: string, extra: string}|null}|null
+     */
+    private function picture(array $settings, array $data, RenderContext $context): ?array
+    {
+        $found = SlideData::picture($settings, $data);
+        $media = $found === null ? null : $this->media($found['id'], $context);
+
+        return $found === null || $media === null ? null : ['media' => $media, 'title' => Html::escape($found['title']), 'link' => $this->link(['url' => $found['url']])];
+    }
+
+    /** An address on the web, or ''. */
+    private static function webAddress(mixed $url): string
+    {
+        $url = is_string($url) ? trim($url) : '';
+
+        return preg_match('/^https?:\/\/[^\x00-\x20]+$/i', $url) === 1 ? $url : '';
+    }
+
+    /** 425 as "42.5": the place of a point, in percent. */
+    private static function tenths(mixed $value): string
+    {
+        $value = is_int($value) ? $value : 0;
+
+        return intdiv($value, 10).($value % 10 === 0 ? '' : '.'.($value % 10));
     }
 
     /**
@@ -490,11 +658,20 @@ final readonly class BlockRenderer
             return "https://www.tiktok.com/embed/v2/{$match[1]}";
         }
 
+        // A public video or Reel; the links of the "share" button lead there only after a redirect.
+        if ($source === 'facebook' && preg_match('/facebook\.com\/(reel\/[0-9]+|watch\/?\?v=[0-9]+|[A-Za-z0-9.-]+\/videos\/(?:[A-Za-z0-9%._-]+\/)?[0-9]+)/', $url, $match) === 1) {
+            return 'https://www.facebook.com/plugins/video.php?href='.rawurlencode("https://www.facebook.com/{$match[1]}").'&show_text=false';
+        }
+
+        if ($source === 'instagram' && preg_match('/instagram\.com\/(?:[A-Za-z0-9._]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]{5,40})/', $url, $match) === 1) {
+            return 'https://www.instagram.com/'.($match[1] === 'p' ? 'p' : 'reel')."/{$match[2]}/embed/";
+        }
+
         return null;
     }
 
     /** @param array<string, mixed> $node */
-    private function attributes(array $node, ElementDefinition $definition, RenderContext $context): string
+    private function attributes(array $node, ElementDefinition $definition, RenderContext $context, string $tag): string
     {
         $id = (string) ($node['id'] ?? '');
         $html = '';
@@ -524,7 +701,7 @@ final readonly class BlockRenderer
         }
 
         // Its name, role and the like for assistive technology (D-138).
-        $html .= Accessibility::attributes($node['a11y'] ?? null, $definition->a11y, is_string($node['tag'] ?? null) && in_array($node['tag'], $definition->tags, true) ? $node['tag'] : $definition->defaultTag);
+        $html .= Accessibility::attributes($node['a11y'] ?? null, $definition->a11y, $tag);
         // How it comes in on scrolling (M12.4).
         $html .= Animation::attributes($node['animation'] ?? null);
 

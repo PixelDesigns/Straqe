@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Templates;
 
 use App\Builder\Elements\ElementRegistry;
+use App\Builder\Media\YoutubeLists;
 use App\Builder\Styles\StyleCompiler;
 use App\Content\Entries\EntryList;
 use App\Content\Locales;
@@ -54,6 +55,7 @@ final readonly class QueryRunner
         private Locales $locales,
         private TypeViews $views,
         private SiteTime $time,
+        private YoutubeLists $lists,
     ) {}
 
     /**
@@ -74,9 +76,17 @@ final readonly class QueryRunner
                 $results[(string) $node['id']] = $this->one($settings['query'], $current, $entry);
             }
 
-            // Slides and charts made of entries: all of them at once, there is nowhere to put page numbers.
+            // Slides, charts and pictures made of entries: all of them at once, there is nowhere to put page numbers.
             if ($definition !== null && ($definition->slides || $definition->feeds) && ($settings['source'] ?? null) === 'query' && is_array($settings['query'] ?? null)) {
-                $results[(string) $node['id']] = $this->one([...$settings['query'], 'paginate' => false], $current, $entry);
+                // One picture needs one entry.
+                $query = $definition->type === 'image' ? [...$settings['query'], 'limit' => 1] : $settings['query'];
+                $results[(string) $node['id']] = $this->one([...$query, 'paginate' => false], $current, $entry);
+            }
+
+            // The videos of a YouTube list, as if they were entries.
+            if (($list = YoutubeLists::idOf($node)) !== null) {
+                $videos = $this->lists->rows($list, is_int($settings['limit'] ?? null) ? $settings['limit'] : 6);
+                $results[(string) $node['id']] = ['items' => $videos, 'empty' => $videos === [], 'links' => [], 'label' => '', 'more' => ''];
             }
         }
 
@@ -196,7 +206,7 @@ final readonly class QueryRunner
             ->where('locale', $this->locales->current())
             ->where('status', EntryStatus::Published)
             ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password');
+            ->open();
     }
 
     /**

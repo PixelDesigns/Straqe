@@ -47,6 +47,40 @@
             "type": "text"
         },
         {
+            "key": "old_price",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "old_label",
+            "type": "text",
+            "default": {
+                "hu": "Eredeti ár",
+                "en": "Original price",
+                "de": "Ursprünglicher Preis"
+            },
+            "when": {
+                "key": "old_price"
+            }
+        },
+        {
+            "key": "price_drop",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "old_price"
+            }
+        },
+        {
+            "key": "color_sale",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "old_price"
+            }
+        },
+        {
             "key": "period",
             "type": "text"
         },

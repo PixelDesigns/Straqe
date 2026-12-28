@@ -28,7 +28,7 @@ final class PerformanceController
     public function show(SchemaRepository $schema, PublicUrls $urls): Response
     {
         $types = array_keys(array_filter($schema->get()->types, fn (ContentType $type): bool => $type->public));
-        $pages = Entry::query()->whereIn('type', $types)->where('status', EntryStatus::Published)->whereNull('password')
+        $pages = Entry::query()->whereIn('type', $types)->where('status', EntryStatus::Published)->open()
             ->orderByRaw("type = 'page' desc")->orderByDesc('updated_at')->limit(200)->get();
 
         return Inertia::render('system/Performance', [

@@ -1,0 +1,1 @@
+import{$n as e,Ct as t,Dr as n,Hr as r,Jn as i,Kr as a,nr as o,pr as s}from"./app-B7A5sXXK.js";import{t as c}from"./badge-GsmTxmsB.js";var l=o({__name:`StatusBadge`,props:{status:{}},setup(o){return(l,u)=>(s(),i(r(c),{variant:o.status===`published`?`secondary`:`outline`},{default:n(()=>[e(a(r(t)(`content.status_${o.status}`)),1)]),_:1},8,[`variant`]))}});export{l as t};

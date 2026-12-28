@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Rendering\Api;
 
+use App\Content\Conditions\Visitor;
 use App\Content\Entries\EntryList;
 use App\Content\Locales;
 use App\Content\Models\Entry;
@@ -12,6 +13,7 @@ use App\Content\Models\Term;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
+use App\Rendering\Pages\PageAccess;
 use App\Rendering\Pages\PageResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -91,6 +93,10 @@ final readonly class ApiController
         $this->locales->use($entry->locale);
         app()->setLocale($entry->locale);
 
+        if (! app(PageAccess::class)->allows($entry, Visitor::nobody())) {
+            return response()->json(['message' => __('api.not_found')], 404);
+        }
+
         return response()->json(['data' => $this->present->full($entry, $this->publicTypes()[$entry->type])]);
     }
 
@@ -102,7 +108,7 @@ final readonly class ApiController
         $this->locales->use($locale);
         $found = app(PageResolver::class)->find($path);
 
-        if ($found === null || ! isset($this->publicTypes()[$found[1]->key]) || $found[0]->password !== null) {
+        if ($found === null || ! isset($this->publicTypes()[$found[1]->key]) || ! $found[0]->isOpen() || ! app(PageAccess::class)->allows($found[0], Visitor::nobody())) {
             return response()->json(['message' => __('api.not_found')], 404);
         }
 
@@ -154,7 +160,7 @@ final readonly class ApiController
         $query = Entry::query()
             ->where('status', EntryStatus::Published)
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->whereNull('password')
+            ->open()
             ->whereIn('locale', $this->locales->all());
 
         return $all ? $query : $query->where('locale', $this->locales->current());

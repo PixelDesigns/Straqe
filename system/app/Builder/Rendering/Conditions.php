@@ -4,90 +4,129 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Builder\Elements\ElementRegistry;
+use App\Content\Conditions\Conditions as Rules;
+use App\Content\Conditions\Facts;
+
 /**
- * The display conditions of an element (M12.3): every one must hold, or the
- * element is not drawn at all. The same rules as builder/conditions.ts.
+ * The display conditions of the elements (M12.3, D-166): what does not hold
+ * is not drawn at all. The rules are the content's (Content\Conditions).
  *
- *  - language: only in these languages,
- *  - date: from (inclusive) and/or until (exclusive), site time "YYYY-MM-DDTHH:MM",
- *  - field: a value of the entry (a template's data) is filled or empty.
- *
- * On the builder's canvas every element shows, so it can be edited.
+ * Before a page is drawn prune() takes out what its visitor must not see,
+ * so neither its styles, its pictures nor its search data reach the page;
+ * what depends on an entry of a list is decided when that is drawn. On the
+ * builder's canvas every element shows, so it can be edited.
  */
-final class Conditions
+final readonly class Conditions
 {
-    public const array KINDS = ['language', 'date', 'field'];
+    public function __construct(private ElementRegistry $elements) {}
 
-    private const string DATE = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/';
-
-    /**
-     * Keeps only well-formed conditions.
-     *
-     * @return list<array<string, mixed>>
-     */
+    /** @return list<array<string, mixed>> */
     public static function clean(mixed $conditions): array
     {
-        $clean = [];
-
-        foreach (array_slice(is_array($conditions) ? $conditions : [], 0, 10) as $condition) {
-            if (! is_array($condition)) {
-                continue;
-            }
-
-            $kind = $condition['kind'] ?? null;
-
-            if ($kind === 'language') {
-                $locales = array_values(array_unique(array_filter(is_array($condition['locales'] ?? null) ? $condition['locales'] : [], fn (mixed $locale): bool => is_string($locale) && preg_match('/^[a-z]{2}$/', $locale) === 1)));
-
-                if ($locales !== []) {
-                    $clean[] = ['kind' => 'language', 'locales' => $locales];
-                }
-            } elseif ($kind === 'date') {
-                $from = is_string($condition['from'] ?? null) && preg_match(self::DATE, $condition['from']) === 1 ? $condition['from'] : '';
-                $to = is_string($condition['to'] ?? null) && preg_match(self::DATE, $condition['to']) === 1 ? $condition['to'] : '';
-
-                if ($from !== '' || $to !== '') {
-                    $clean[] = ['kind' => 'date', 'from' => $from, 'to' => $to];
-                }
-            } elseif ($kind === 'field') {
-                $key = $condition['key'] ?? null;
-
-                if (is_string($key) && preg_match('/^[a-z][a-z0-9_.]{0,80}$/', $key) === 1) {
-                    $clean[] = ['kind' => 'field', 'key' => $key, 'op' => ($condition['op'] ?? null) === 'empty' ? 'empty' : 'filled'];
-                }
-            }
-        }
-
-        return $clean;
+        return Rules::clean($conditions);
     }
 
     /** @param  array<string, mixed>  $node */
     public static function pass(array $node, RenderContext $context): bool
     {
-        if ($context->editor) {
-            return true;
-        }
-
-        foreach (self::clean($node['conditions'] ?? null) as $condition) {
-            $ok = match ($condition['kind']) {
-                'language' => $context->locale === '' || in_array($context->locale, (array) $condition['locales'], true),
-                'date' => $context->now === ''
-                    || (($condition['from'] === '' || strcmp($context->now, (string) $condition['from']) >= 0)
-                        && ($condition['to'] === '' || strcmp($context->now, (string) $condition['to']) < 0)),
-                'field' => (trim($context->data[(string) $condition['key']]['value'] ?? '') !== '') === ($condition['op'] === 'filled'),
-                default => true,
-            };
-
-            if (! $ok) {
-                return false;
-            }
-        }
-
-        return true;
+        return $context->editor || ! isset($node['conditions'])
+            || Rules::hold($node['conditions'], new Facts(null, $context->locale, $context->now, $context->data));
     }
 
     /**
-     * The next moment a date condition in the trees flips, after now: the
+     * The trees without what this visitor must not see.
+     *
+     * @param  list<array<string, mixed>>  $tree
+     * @return list<array<string, mixed>>
+     */
+    public function prune(array $tree, Facts $facts): array
+    {
+        $kept = [];
+
+        foreach ($tree as $node) {
+            if (isset($node['conditions'])) {
+                $open = Rules::reduce($node['conditions'], $facts);
+
+                if ($open === false) {
+                    continue;
+                }
+
+                if ($open === true) {
+                    unset($node['conditions']);
+                } else {
+                    $node['conditions'] = $open;
+                }
+            }
+
+            /** @var list<array<string, mixed>> $children */
+            $children = is_array($node['children'] ?? null) ? array_values($node['children']) : [];
+
+            if ($children !== []) {
+                // Inside a list the data is that of its entries.
+                $node['children'] = $this->prune($children, $this->repeats($node) ? $facts->withData(null) : $facts);
+            }
+
+            $kept[] = $node;
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The kinds of the conditions anywhere in the trees.
+     *
+     * @param  list<array<string, mixed>>  $tree
+     * @return list<string>
+     */
+    public static function kinds(array $tree): array
+    {
+        $kinds = [];
+
+        foreach ($tree as $node) {
+            /** @var list<array<string, mixed>> $children */
+            $children = is_array($node['children'] ?? null) ? array_values($node['children']) : [];
+            array_push($kinds, ...(isset($node['conditions']) ? Rules::kinds($node['conditions']) : []), ...self::kinds($children));
+        }
+
+        return array_values(array_unique($kinds));
+    }
+
+    /**
+     * The global sections that repeat inside a list: their data is that of its entries.
+     *
+     * @param  list<array<string, mixed>>  $tree
+     * @return list<string>
+     */
+    public function repeated(array $tree, bool $isInside = false): array
+    {
+        $ids = [];
+
+        foreach ($tree as $node) {
+            $section = $node['settings']['section'] ?? null;
+
+            if ($isInside && ($node['type'] ?? null) === 'global-section' && is_string($section)) {
+                $ids[] = $section;
+            }
+
+            /** @var list<array<string, mixed>> $children */
+            $children = is_array($node['children'] ?? null) ? array_values($node['children']) : [];
+            array_push($ids, ...$this->repeated($children, $isInside || $this->repeats($node)));
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** @param array<string, mixed> $node */
+    private function repeats(array $node): bool
+    {
+        $definition = $this->elements->find((string) ($node['type'] ?? ''));
+
+        return $definition !== null && ($definition->loop || $definition->slides || $definition->rows !== null);
+    }
+
+    /**
+     * The next moment a condition in the trees may turn, after now: the
      * stored pages have to go then.
      *
      * @param  list<array<string, mixed>>  $tree
@@ -97,24 +136,13 @@ final class Conditions
         $next = null;
 
         foreach ($tree as $node) {
-            foreach (self::clean($node['conditions'] ?? null) as $condition) {
-                if ($condition['kind'] !== 'date') {
-                    continue;
-                }
-
-                foreach ([(string) $condition['from'], (string) $condition['to']] as $moment) {
-                    if ($moment !== '' && strcmp($moment, $now) > 0 && ($next === null || strcmp($moment, $next) < 0)) {
-                        $next = $moment;
-                    }
-                }
-            }
-
             /** @var list<array<string, mixed>> $children */
             $children = is_array($node['children'] ?? null) ? array_values($node['children']) : [];
-            $child = self::nextChange($children, $now);
 
-            if ($child !== null && ($next === null || strcmp($child, $next) < 0)) {
-                $next = $child;
+            foreach ([isset($node['conditions']) ? Rules::nextChange($node['conditions'], $now) : null, self::nextChange($children, $now)] as $moment) {
+                if ($moment !== null && ($next === null || strcmp($moment, $next) < 0)) {
+                    $next = $moment;
+                }
             }
         }
 

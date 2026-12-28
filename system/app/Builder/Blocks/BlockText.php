@@ -45,7 +45,8 @@ final readonly class BlockText
             foreach ($definition === null ? [] : $definition->settings as $setting) {
                 $key = $setting['key'];
                 $type = $setting['type'];
-                $value = $node['settings'][$key] ?? null;
+                // What stands behind a box is not its text.
+                $value = isset($setting['panel']) ? null : ($node['settings'][$key] ?? null);
 
                 if (! in_array($type, self::TYPES, true) || $value === null) {
                     continue;

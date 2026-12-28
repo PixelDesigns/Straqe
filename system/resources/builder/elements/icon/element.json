@@ -127,6 +127,146 @@
             "client": false
         },
         {
+            "key": "motion",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "none",
+                "draw",
+                "pop",
+                "bounce",
+                "swing",
+                "spin",
+                "beat",
+                "slide"
+            ],
+            "default": "none",
+            "client": false
+        },
+        {
+            "key": "start",
+            "type": "select",
+            "options": [
+                "view",
+                "load",
+                "hover"
+            ],
+            "default": "view",
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw",
+                    "pop",
+                    "bounce",
+                    "swing",
+                    "spin",
+                    "beat",
+                    "slide"
+                ]
+            }
+        },
+        {
+            "key": "again",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw",
+                    "pop",
+                    "bounce",
+                    "swing",
+                    "spin",
+                    "beat",
+                    "slide"
+                ]
+            }
+        },
+        {
+            "key": "order",
+            "type": "select",
+            "options": [
+                "one",
+                "delayed",
+                "together"
+            ],
+            "default": "one",
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw"
+                ]
+            }
+        },
+        {
+            "key": "duration",
+            "type": "number",
+            "min": 100,
+            "max": 5000,
+            "default": 1200,
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw",
+                    "pop",
+                    "bounce",
+                    "swing",
+                    "spin",
+                    "beat",
+                    "slide"
+                ]
+            }
+        },
+        {
+            "key": "wait",
+            "type": "number",
+            "min": 0,
+            "max": 10000,
+            "default": 0,
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw",
+                    "pop",
+                    "bounce",
+                    "swing",
+                    "spin",
+                    "beat",
+                    "slide"
+                ]
+            }
+        },
+        {
+            "key": "ease",
+            "type": "select",
+            "options": [
+                "ease",
+                "ease-in",
+                "ease-out",
+                "linear",
+                "bounce"
+            ],
+            "default": "ease",
+            "client": false,
+            "when": {
+                "key": "motion",
+                "is": [
+                    "draw",
+                    "pop",
+                    "bounce",
+                    "swing",
+                    "spin",
+                    "beat",
+                    "slide"
+                ]
+            }
+        },
+        {
             "key": "link",
             "type": "link"
         },

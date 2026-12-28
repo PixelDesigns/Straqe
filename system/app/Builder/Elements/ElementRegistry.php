@@ -49,7 +49,10 @@ final class ElementRegistry
 
     public function find(string $type): ?ElementDefinition
     {
-        return $this->all()[$type] ?? null;
+        $known = $this->elements[$type] ?? null;
+
+        // Only the names of the site's own elements depend on the language.
+        return $known !== null && ! $known->site ? $known : ($this->all()[$type] ?? null);
     }
 
     /** @return array<string, ElementDefinition> */

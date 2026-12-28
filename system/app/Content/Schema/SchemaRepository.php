@@ -115,6 +115,15 @@ final class SchemaRepository
         return $overruled;
     }
 
+    /**
+     * Like all(), without looking at the files again once they are read:
+     * for names, which a page of the admin asks for one by one.
+     */
+    public function known(): Schema
+    {
+        return $this->loaded[app()->getLocale()][1] ?? $this->all();
+    }
+
     public function refresh(): void
     {
         $this->schemas = [];

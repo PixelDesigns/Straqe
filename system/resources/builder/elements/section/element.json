@@ -28,6 +28,177 @@
             ],
             "client": false,
             "panel": "background"
+        },
+        {
+            "key": "video_url",
+            "type": "text",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_once",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_sound",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "video_controls",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "shape_top",
+            "type": "select",
+            "options": [
+                "none",
+                "wave",
+                "waves",
+                "slant",
+                "curve",
+                "arch",
+                "point"
+            ],
+            "default": "none",
+            "visual": true,
+            "client": false,
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_top_color",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "shape_top",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_top_height",
+            "type": "number",
+            "default": 80,
+            "min": 10,
+            "max": 400,
+            "client": false,
+            "when": {
+                "key": "shape_top",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_top_flip",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "shape_top",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_bottom",
+            "type": "select",
+            "options": [
+                "none",
+                "wave",
+                "waves",
+                "slant",
+                "curve",
+                "arch",
+                "point"
+            ],
+            "default": "none",
+            "visual": true,
+            "client": false,
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_bottom_color",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "shape_bottom",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_bottom_height",
+            "type": "number",
+            "default": 80,
+            "min": 10,
+            "max": 400,
+            "client": false,
+            "when": {
+                "key": "shape_bottom",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
+        },
+        {
+            "key": "shape_bottom_flip",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "shape_bottom",
+                "is": [
+                    "wave",
+                    "waves",
+                    "slant",
+                    "curve",
+                    "arch",
+                    "point"
+                ]
+            },
+            "fold": "shapes"
         }
     ]
 }

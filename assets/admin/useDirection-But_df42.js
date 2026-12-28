@@ -1,1 +1,0 @@
-import{t as e}from"./ConfigProvider-_BRrkgaW.js";import{dt as t,o as n}from"./runtime-core.esm-bundler-BodxvtzP.js";function r(r){let i=e({dir:t(`ltr`)});return n(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};

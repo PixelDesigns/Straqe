@@ -35,7 +35,7 @@ final readonly class Breadcrumbs
 
         for ($parent = $entry->parent; $parent !== null && count($parents) < self::MAX_PARENTS; $parent = $parent->parent) {
             // A draft above it is nobody's business.
-            if ($parent->status !== EntryStatus::Published || ($parent->password ?? '') !== '') {
+            if ($parent->status !== EntryStatus::Published || ! $parent->isOpen()) {
                 continue;
             }
 

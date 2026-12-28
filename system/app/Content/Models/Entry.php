@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Content\Models;
 
+use App\Content\Conditions\Conditions;
 use App\Content\Policies\EntryPolicy;
 use App\Core\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -34,8 +36,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $author_id
  * @property int|null $updated_by who changed it last
  * @property string|null $template
- * @property array{title?: string, description?: string, image?: string, noindex?: bool, canonical?: string}|null $seo
+ * @property array<string, string|bool>|null $seo what it tells search engines, AI and shares (SeoData)
+ * @property array<string, mixed>|null $page the settings of its page (PageSettings)
  * @property bool $noindex kept from seo.noindex, for the lists' filter
+ * @property bool $gated kept from its conditions: only some of those signed in see it, so it is in no list
  * @property int $sort_order
  * @property bool $is_new opened with "New" and never saved (EntryService::start)
  * @property array<string, mixed> $fields
@@ -97,7 +101,28 @@ class Entry extends Model
         // "noindex" lives in the SEO data; the column follows it, so the lists can filter on it.
         static::saving(function (Entry $entry): void {
             $entry->noindex = ($entry->seo['noindex'] ?? false) === true;
+            // Read without them (a list's columns), they did not change.
+            if (array_key_exists('page', $entry->getAttributes())) {
+                $entry->gated = Conditions::has($entry->page['conditions'] ?? null, Conditions::ACCOUNT);
+            }
         });
+    }
+
+    /**
+     * What anybody may read: neither behind a password nor only for those
+     * signed in. Every public list, feed and map of the site asks for this.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('password'))->where($query->qualifyColumn('gated'), false);
+    }
+
+    public function isOpen(): bool
+    {
+        return ($this->password ?? '') === '' && ! $this->gated;
     }
 
     /** @return BelongsTo<User, $this> */
@@ -153,6 +178,8 @@ class Entry extends Model
             'fields' => 'array',
             'blocks' => 'array',
             'seo' => 'array',
+            'page' => 'array',
+            'gated' => 'boolean',
             'noindex' => 'boolean',
             'is_new' => 'boolean',
             'published_at' => 'datetime',

@@ -1,0 +1,1 @@
+import{Hn as e,Kr as t,Or as n,Xn as r,nr as i,pr as a,qn as o}from"./app-B7A5sXXK.js";var s={role:`alert`,class:`text-sm text-red-600 dark:text-red-400`},c=i({__name:`InputError`,props:{message:{}},setup(i){return(c,l)=>n((a(),r(`div`,null,[o(`p`,s,t(i.message),1)],512)),[[e,i.message]])}});export{c as t};

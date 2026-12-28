@@ -12,6 +12,11 @@ return [
     'published_at' => 'Közzététel ideje',
     'expires_at' => 'Lejárat',
     'expiry_redirect' => 'Lejárat utáni cím',
+    'access_otherwise' => '„Ha nem teljesül” cím',
+    // Accounts of modules, in the display conditions.
+    'accounts' => [
+        'customer' => 'Bolt vevője',
+    ],
     'expires_in_past' => 'A lejárat ideje a jövőben legyen.',
     'copy_title' => ':title (másolat)',
     'replace_search' => 'keresett szöveg',

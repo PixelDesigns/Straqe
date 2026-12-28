@@ -43,7 +43,7 @@
                 if(!again)seen.unobserve(chart);
             }else if(again){settle(chart);chart.classList.remove('is-moving');chart.classList.add('is-armed')}
         })},{threshold:.2});
-        document.querySelectorAll('[data-cms-chart][data-motion]').forEach(function(chart){chart.classList.add('is-armed');void chart.offsetWidth;seen.observe(chart)});
+        document.querySelectorAll('[data-cms-chart][data-motion]').forEach(function(chart){chart.classList.add('is-armed');chart.getBoundingClientRect();seen.observe(chart)});
         // On paper everything shows.
         addEventListener('beforeprint',function(){document.querySelectorAll('.b-chart.is-armed').forEach(function(chart){chart.classList.remove('is-armed')})});
     }

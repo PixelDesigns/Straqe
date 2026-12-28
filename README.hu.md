@@ -65,6 +65,7 @@ Kattints egy témára a részletekért.
 - Húzás, külön beállítás képernyőméretenként, stílus egér alatt, fókuszban és görgetés után
 - Több elem egyszerre: együtt mozgathatók, másolhatók, formázhatók, becsomagolhatók; egy elem stílusa átmásolható a többire
 - Az elemhez igazodó panelek: csak a hozzá tartozó csoportok, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók
+- Rácsszerkesztő a vászon alatt: oszlopok, sorok, helyek és méretek húzással, képernyőméretenként; formázott szekciószélek
 - Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
 
 **Elemek**
@@ -72,7 +73,8 @@ Kattints egy témára a részletekért.
 - Szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, űrlap, bejegyzéslista és mások
 - Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
-- Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya, idővonal, számlálók, visszaszámláló, logófal, kattintásra betöltődő térkép
+- Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
+- Hanglejátszó leirattal, podcast a Spotifyról, az Apple Podcastsról és a YouTube-ról, kép kattintható pontokkal, YouTube-, Facebook- és Instagram-videók, YouTube-lejátszási listák, kirajzolódó ikonok
 - Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
 
 **Design rendszer**
@@ -85,7 +87,7 @@ Kattints egy témára a részletekért.
 **Sablonok és adatok**
 
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
-- A bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”), mező szerint szűrt és rendezett listák, feltételek nyelv, dátum vagy mező szerint
+- A bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”), mező szerint szűrt és rendezett listák, megjelenési feltételek elemre, oldalra és bejegyzésre dátum, idő, nyelv, ország, böngésző, rendszer, belépés, szerepkör, mező vagy süti-választás szerint
 - Megamenü, beúszó mobilmenü, görgetésre változó fejléc
 - Felugró ablakok saját szabályokkal: hol, mikor, milyen gyakran, melyik eszközön és mettől meddig
 - Akadálymentességi beállítások, ahol van hatásuk: felirat, leírás, szerep, díszítés
@@ -154,7 +156,7 @@ Kattints egy témára a részletekért.
 
 - Magyar és angol admin felület, felhasználónként választható
 - Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
-- SEO-cím, leírás és megosztási kép oldalanként, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
+- SEO-cím, leírás, megosztási adatok, AI-összefoglaló és egyéni kód oldalanként, a builderből is, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
 - Átirányítások a hiányzó oldalak naplójával és CSV-importtal
 - Google Analytics 4, Tag Manager és Meta Pixel, hozzájárulás után a vásárlásokkal és a beküldött űrlapokkal; látogatottság az admin kezdőlapján
 - Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés

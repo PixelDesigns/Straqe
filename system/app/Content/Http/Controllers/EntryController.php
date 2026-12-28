@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Http\Controllers;
 
+use App\Content\Conditions\ConditionOptions;
 use App\Content\ContentException;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Entries\EntryForm;
@@ -27,6 +28,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
 use App\Core\Settings\SiteTime;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +42,9 @@ use Inertia\Response;
 /** The route bindings make sure that the entry belongs to the type. */
 class EntryController
 {
+    /** How many entries the chooser gets at once. */
+    private const int BROWSED = 50;
+
     public function __construct(
         private readonly EntryService $entries,
         private readonly EntryLock $lock,
@@ -211,6 +216,9 @@ class EntryController
                 // The canonical address of the SEO panel is the developer's.
                 'canonical' => $user->hasCapability('developer.fields'),
             ],
+            // Who sees its page (D-166): the developer's.
+            'conditionOptions' => $contentType->public && $user->hasCapability('developer.fields') ? app(ConditionOptions::class)->all() : null,
+            'siteLocales' => app(Locales::class)->options(),
             // For the search result preview of the SEO panel.
             'site' => ['name' => app(Settings::class)->string('site.name'), 'url' => rtrim(config()->string('app.url'), '/')],
         ]);
@@ -359,6 +367,57 @@ class EntryController
         return response()->json([
             'entries' => $query->orderByDesc('updated_at')->limit($ids === [] ? 20 : 50)->get(['id', 'title', 'type', 'path', 'locale', 'translation_group'])
                 ->map(fn (Entry $entry): array => [...$form->option($entry), 'public' => app(PublicUrls::class)->entry($entry), 'url' => route('content.edit', [$entry->type, $entry->id], false)]),
+        ]);
+    }
+
+    /**
+     * For the chooser of a page or an entry: its types with their counts, and
+     * one page of one type's list. Pages by title, everything else newest first.
+     */
+    public function browse(Request $request, SchemaRepository $schema, EntryList $list, EntryForm $form, PublicUrls $urls): JsonResponse
+    {
+        $user = $this->user($request);
+        $asked = array_filter($request->array('types'), is_string(...));
+        // With no type asked for, those a link can point to.
+        $types = array_filter(
+            $schema->get()->types,
+            fn (ContentType $type): bool => ($asked === [] ? $type->public && $type->access === null : in_array($type->key, $asked, true))
+                && $user->hasCapability($type->capability('view')),
+        );
+        $all = fn (): Builder => Entry::query()->whereIn('type', array_map(fn (ContentType $type): string => $type->key, $types))->whereNot('status', EntryStatus::Trash);
+        /** @var array<string, int> $counts */
+        $counts = $all()->toBase()->selectRaw('type, count(*) as entries')->groupBy('type')->pluck('entries', 'type')->all();
+        $tabs = array_values(array_map(fn (ContentType $type): array => ['key' => $type->key, 'label' => $type->plural, 'count' => (int) ($counts[$type->key] ?? 0)], $types));
+        $filled = array_values(array_filter($tabs, fn (array $tab): bool => $tab['count'] > 0));
+        $key = $request->string('type')->toString();
+        $chosen = array_find($types, fn (ContentType $type): bool => $type->key === $key)
+            ?? array_find($types, fn (ContentType $type): bool => $type->key === ($filled[0]['key'] ?? null));
+
+        if ($chosen === null) {
+            return response()->json(['types' => $tabs, 'type' => null, 'entries' => [], 'more' => false]);
+        }
+
+        $query = $all()->where('type', $chosen->key);
+        $search = $request->string('q')->trim()->limit(100, '')->toString();
+
+        if ($search !== '') {
+            $list->search($query, $search);
+        }
+
+        $chosen->hierarchical ? $query->orderBy('title')->orderBy('id') : $query->orderByRaw('coalesce(published_at, created_at) desc, id desc');
+        $found = $query->offset(max(0, min(100000, $request->integer('offset'))))->limit(self::BROWSED + 1)
+            ->get(['id', 'title', 'type', 'path', 'locale', 'translation_group', 'status']);
+
+        return response()->json([
+            'types' => $tabs,
+            'type' => $chosen->key,
+            'entries' => $found->take(self::BROWSED)->map(fn (Entry $entry): array => [
+                ...$form->option($entry),
+                'public' => $urls->entry($entry),
+                'status' => $entry->status->value,
+                'locale' => $this->locales->isMultilingual() ? $entry->locale : null,
+            ])->values(),
+            'more' => $found->count() > self::BROWSED,
         ]);
     }
 

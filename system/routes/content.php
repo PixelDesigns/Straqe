@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 // check the rights, because they depend on the type and the entry.
 Route::middleware('auth')->group(function (): void {
     Route::get('content-lookup', [EntryController::class, 'lookup'])->name('content.lookup');
+    Route::get('content-browse', [EntryController::class, 'browse'])->name('content.browse');
 
     // Search and replace over all content (M13.2).
     Route::middleware('can:replace.run')->controller(ReplaceController::class)->group(function (): void {

@@ -62,24 +62,11 @@ final readonly class EntryForm
             'parent_id' => $snapshot['parent_id'],
             'fields' => (object) $this->fieldSet->toForm($type->fields, $fields, $user->hasCapability('developer.fields')),
             'terms' => (object) $snapshot['terms'],
-            'seo' => self::seo(is_array($snapshot['seo'] ?? null) ? $snapshot['seo'] : []),
-        ];
-    }
-
-    /**
-     * The SEO panel with every key, for the form.
-     *
-     * @param  array<string, mixed>  $seo
-     * @return array{title: string, description: string, image: string, noindex: bool, canonical: string}
-     */
-    public static function seo(array $seo): array
-    {
-        return [
-            'title' => is_string($seo['title'] ?? null) ? $seo['title'] : '',
-            'description' => is_string($seo['description'] ?? null) ? $seo['description'] : '',
-            'image' => is_string($seo['image'] ?? null) ? $seo['image'] : '',
-            'noindex' => ($seo['noindex'] ?? false) === true,
-            'canonical' => is_string($seo['canonical'] ?? null) ? $seo['canonical'] : '',
+            'seo' => SeoData::form(is_array($snapshot['seo'] ?? null) ? $snapshot['seo'] : null),
+            'access' => [
+                'conditions' => $snapshot['page']['conditions'] ?? [],
+                'otherwise' => $snapshot['page']['otherwise'] ?? '',
+            ],
         ];
     }
 
