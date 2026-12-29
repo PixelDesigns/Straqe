@@ -4,7 +4,7 @@
 
 <br><br>
 
-[![Legújabb kiadás](https://img.shields.io/github/v/release/PixelDesigns/Straqe?style=flat-square&color=12463A)](../../releases/latest)
+[![Legújabb kiadás](https://img.shields.io/github/v/release/PixelDesigns/Straqe-CMS?style=flat-square&color=12463A)](../../releases/latest)
 [![Licenc: GPL v3](https://img.shields.io/badge/licenc-GPL%20v3-101815?style=flat-square)](LICENSE)
 ![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-101815?style=flat-square)
 ![MariaDB 10.11+](https://img.shields.io/badge/MariaDB-10.11%2B-101815?style=flat-square)

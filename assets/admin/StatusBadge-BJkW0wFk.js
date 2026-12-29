@@ -1,1 +1,0 @@
-import{Ar as e,Et as t,Gr as n,Yr as r,Zn as i,ar as a,gr as o,nr as s}from"./app-7e8L6IjY.js";import{t as c}from"./badge-B8lSQmfA.js";var l=a({__name:`StatusBadge`,props:{status:{}},setup(a){return(l,u)=>(o(),i(n(c),{variant:a.status===`published`?`secondary`:`outline`},{default:e(()=>[s(r(n(t)(`content.status_${a.status}`)),1)]),_:1},8,[`variant`]))}});export{l as t};

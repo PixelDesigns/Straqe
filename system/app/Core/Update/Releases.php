@@ -145,9 +145,10 @@ final readonly class Releases
         }
     }
 
+    /** Of the owner, whatever the repository is called now; the signature decides about what is in it. */
     private function isOurs(mixed $url): bool
     {
-        return is_string($url) && str_starts_with($url, 'https://github.com/PixelDesigns/Straqe/releases/download/');
+        return is_string($url) && preg_match('#^https://github\.com/PixelDesigns/[A-Za-z0-9._-]+/releases/download/#', $url) === 1;
     }
 
     /** @return array{version: string, notes: string, url: string, size: int, checked_at: int, told: string} */
