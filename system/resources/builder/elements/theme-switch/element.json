@@ -1,0 +1,19 @@
+{
+    "type": "theme-switch",
+    "group": "action",
+    "icon": "theme-switch",
+    "styles": "text",
+    "nestable": false,
+    "needs": "dark-mode",
+    "tags": ["div"],
+    "defaultTag": "div",
+    "settings": [
+        { "key": "layout", "type": "select", "visual": true, "options": ["icon", "switch", "text", "buttons"], "default": "icon", "client": false },
+        { "key": "size", "type": "select", "options": ["small", "medium", "large"], "default": "medium", "client": false },
+        { "key": "label", "type": "text", "default": { "hu": "Sötét mód", "en": "Dark mode", "de": "Dunkler Modus" } },
+        { "key": "names", "type": "toggle", "default": false, "client": false, "when": { "key": "layout", "is": ["buttons"] } },
+        { "key": "light", "type": "text", "default": { "hu": "Világos", "en": "Light", "de": "Hell" }, "when": { "key": "layout", "is": ["buttons"] } },
+        { "key": "auto", "type": "text", "default": { "hu": "Automatikus", "en": "Automatic", "de": "Automatisch" }, "when": { "key": "layout", "is": ["buttons"] } },
+        { "key": "dark", "type": "text", "default": { "hu": "Sötét", "en": "Dark", "de": "Dunkel" }, "when": { "key": "layout", "is": ["buttons"] } }
+    ]
+}

@@ -14,7 +14,7 @@ final readonly class ElementDefinition
 {
     /**
      * @param  list<string>  $tags
-     * @param  list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, default?: mixed}>  $settings
+     * @param  list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, marks?: list<string>, default?: mixed}>  $settings
      */
     public function __construct(
         public string $type,
@@ -43,6 +43,10 @@ final readonly class ElementDefinition
         public bool $slides = false,
         /** What it shows may come from the entries of its query, without children (a chart). */
         public bool $feeds = false,
+        /** The type of its items (an accordion's rows): they know what is set on it (RenderContext::$up). */
+        public ?string $item = null,
+        /** @var list<array{key: string, selector: string}> Its pieces with a style of their own (D-174); "&" is the element. */
+        public array $parts = [],
     ) {}
 
     /**
@@ -72,7 +76,7 @@ final readonly class ElementDefinition
     {
         /** @var list<string> $tags */
         $tags = $json['tags'];
-        /** @var list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, default?: mixed}> $settings */
+        /** @var list<array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, source?: string, label?: string, client?: bool, panel?: string, marks?: list<string>, default?: mixed}> $settings */
         $settings = $json['settings'];
 
         return new self(
@@ -95,10 +99,12 @@ final readonly class ElementDefinition
             array_values(array_intersect(Accessibility::OPTIONS, is_array($json['a11y'] ?? null) ? $json['a11y'] : [])),
             ($json['slides'] ?? false) === true,
             ($json['feeds'] ?? false) === true,
+            is_string($json['item'] ?? null) ? $json['item'] : null,
+            array_values(array_filter(is_array($json['parts'] ?? null) ? $json['parts'] : [], fn (mixed $part): bool => is_array($part) && is_string($part['key'] ?? null) && is_string($part['selector'] ?? null))),
         );
     }
 
-    /** @return array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, label?: string, client?: bool, panel?: string, default?: mixed}|null */
+    /** @return array{key: string, type: string, options?: list<string>, accept?: list<string>, to?: list<string>, label?: string, client?: bool, panel?: string, marks?: list<string>, default?: mixed}|null */
     public function setting(string $key): ?array
     {
         foreach ($this->settings as $setting) {

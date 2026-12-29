@@ -9,7 +9,71 @@
     ],
     "defaultTag": "div",
     "item": "tab",
+    "parts": [
+        { "key": "list", "selector": "&>.b-tabs-list", "styles": "box" },
+        { "key": "tab", "selector": "&>.b-tabs-list>.b-tabs-button", "styles": "text" },
+        { "key": "tab-active", "selector": "&>.b-tabs-list>.b-tabs-button[aria-selected=true]", "styles": "text" },
+        { "key": "icon", "selector": "&>.b-tabs-list>.b-tabs-button>.b-tab-icon", "styles": "mark" },
+        { "key": "icon-active", "selector": "&>.b-tabs-list>.b-tabs-button[aria-selected=true]>.b-tab-icon", "styles": "mark" },
+        { "key": "body", "selector": "&>.b-tab>.b-tab-panel", "styles": "text" },
+        { "key": "fold", "selector": "&>.b-tab>.b-tab-title>.b-tab-fold", "styles": "text", "when": { "key": "phone", "is": ["accordion"] }}
+    ],
     "settings": [
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "line",
+                "pills",
+                "boxed",
+                "buttons"
+            ],
+            "default": "line",
+            "client": false
+        },
+        {
+            "key": "side",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "top",
+                "left",
+                "right"
+            ],
+            "default": "top",
+            "client": false
+        },
+        {
+            "key": "align",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "start",
+                "center",
+                "stretch"
+            ],
+            "default": "start",
+            "client": false,
+            "when": {
+                "key": "side",
+                "is": [
+                    "top"
+                ]
+            }
+        },
+        {
+            "key": "phone",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "wrap",
+                "scroll",
+                "accordion"
+            ],
+            "default": "wrap",
+            "client": false
+        },
         {
             "key": "label",
             "type": "text",

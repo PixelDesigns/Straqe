@@ -17,7 +17,7 @@ final class Animation
     public const array SCROLL_TYPES = ['scroll-parallax', 'scroll-fade', 'scroll-zoom'];
 
     /** Moved by resources/builder/scripts/motion.js. */
-    public const array MOTION_TYPES = ['frame', 'expand', 'lit', 'window', 'frost', 'color', 'pointer', 'tilt', 'light'];
+    public const array MOTION_TYPES = ['frame', 'expand', 'lit', 'window', 'frost', 'color', 'pointer', 'tilt', 'light', 'scene', 'sideways'];
 
     /** Its text piece by piece; the children cannot follow each other there. */
     public const array TEXT_TYPES = ['lines', 'words', 'letters'];
@@ -32,6 +32,8 @@ final class Animation
         'window' => ['hold' => ['none', 'short', 'long']],
         'frost' => ['tone' => ['dark', 'light'], 'hold' => ['none', 'short', 'long']],
         'light' => ['tone' => ['light', 'dark']],
+        'scene' => ['play' => ['enter', 'load', 'scroll'], 'hold' => ['short', 'long', 'none']],
+        'sideways' => ['wide' => ['three', 'two', 'one', 'own']],
     ];
 
     /** Only on wide screens, unless asked for on phones too. */
@@ -42,14 +44,17 @@ final class Animation
 
     public const array DURATIONS = ['300', '600', '1000', '1500'];
 
-    public const array DELAYS = ['0', '150', '300', '600'];
+    public const array DELAYS = ['0', '150', '300', '600', '900', '1200'];
 
     /** The children one after the other, this many milliseconds apart. */
     public const array STAGGERS = ['0', '100', '200'];
 
     public const array STRENGTHS = ['1', '2', '3'];
 
-    /** @return array{type: string, duration: string, delay: string, repeat: bool, stagger: string, strength: string, ease?: string, shape?: string, mode?: string, hold?: string, by?: string, tone?: string, small?: true}|null */
+    /** When a step of a scene begins: over the one before it (unasked), once everything before it is done, or together with it. */
+    public const array WHENS = ['after', 'with'];
+
+    /** @return array{type: string, duration: string, delay: string, repeat: bool, stagger: string, strength: string, ease?: string, shape?: string, mode?: string, hold?: string, by?: string, tone?: string, play?: string, wide?: string, small?: true, start?: string, when?: string, order?: int}|null */
     public static function clean(mixed $animation): ?array
     {
         if (! is_array($animation) || ! in_array($animation['type'] ?? null, self::TYPES, true)) {
@@ -65,8 +70,22 @@ final class Animation
             'strength' => in_array($animation['strength'] ?? null, self::STRENGTHS, true) ? (string) $animation['strength'] : '2',
         ];
 
-        if (! in_array($clean['type'], [...self::SCROLL_TYPES, ...self::MOTION_TYPES], true) && in_array($animation['ease'] ?? null, self::EASES, true)) {
-            $clean['ease'] = (string) $animation['ease'];
+        if (! in_array($clean['type'], [...self::SCROLL_TYPES, ...self::MOTION_TYPES], true)) {
+            if (in_array($animation['ease'] ?? null, self::EASES, true)) {
+                $clean['ease'] = (string) $animation['ease'];
+            }
+
+            if (($animation['start'] ?? null) === 'load') {
+                $clean['start'] = 'load';
+            }
+
+            if (in_array($animation['when'] ?? null, self::WHENS, true)) {
+                $clean['when'] = (string) $animation['when'];
+            }
+
+            if (is_int($animation['order'] ?? null) && $animation['order'] > 0 && $animation['order'] < 1000) {
+                $clean['order'] = $animation['order'];
+            }
         }
 
         foreach (self::OPTIONS[$clean['type']] ?? [] as $key => $choices) {
@@ -97,6 +116,13 @@ final class Animation
             $options .= isset($clean[$key]) ? " data-cms-{$key}=\"{$clean[$key]}\"" : '';
         }
 
+        // The steps inside a scene say themselves how and when they move; only a scene tied to the scrolling needs motion.js.
+        if ($clean['type'] === 'scene') {
+            $play = $clean['play'] ?? 'enter';
+
+            return " data-cms-scene=\"{$play}\"".($play === 'scroll' ? ' data-cms-motion="scene"'.(isset($clean['hold']) ? " data-cms-hold=\"{$clean['hold']}\"" : '') : '');
+        }
+
         if (in_array($clean['type'], self::MOTION_TYPES, true)) {
             return " data-cms-motion=\"{$clean['type']}\" data-cms-strength=\"{$clean['strength']}\"{$options}".(isset($clean['small']) ? ' data-cms-small' : '');
         }
@@ -108,6 +134,9 @@ final class Animation
         return " data-cms-animate=\"{$clean['type']}\" data-cms-duration=\"{$clean['duration']}\" data-cms-delay=\"{$clean['delay']}\""
             .($clean['stagger'] !== '0' && ! in_array($clean['type'], self::TEXT_TYPES, true) ? " data-cms-stagger=\"{$clean['stagger']}\"" : '')
             .(isset($clean['ease']) ? " data-cms-ease=\"{$clean['ease']}\"" : '').$options
+            .(isset($clean['start']) ? ' data-cms-start="load"' : '')
+            .(isset($clean['when']) ? " data-cms-when=\"{$clean['when']}\"" : '')
+            .(isset($clean['order']) ? " data-cms-order=\"{$clean['order']}\"" : '')
             .($clean['repeat'] ? ' data-cms-repeat' : '');
     }
 }

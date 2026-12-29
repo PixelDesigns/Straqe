@@ -73,22 +73,23 @@ Kattints egy témára a részletekért.
 - Szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, űrlap, bejegyzéslista és mások
 - Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
-- Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
+- Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya havi/éves váltóval, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
 - Hanglejátszó leirattal, podcast a Spotifyról, az Apple Podcastsról és a YouTube-ról, kép kattintható pontokkal, YouTube-, Facebook- és Instagram-videók, YouTube-lejátszási listák, kirajzolódó ikonok
 - Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
 
 **Design rendszer**
 
 - Színek, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok; a builder mindenhol felkínálja őket
+- Sötét mód a weboldalon: a sötét színek a tieidből számolódnak, egyenként átírhatók, a látogató kapcsolóval válthat
 - Saját szerverre feltöltött betűtípusok, vagy a két beépített (Straqe Sans, Straqe Text)
 - Üveghatás, szűrők, keverési módok, kivágás, valamint kép, videó és színátmenet a háttérben, CSS írása nélkül
-- Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, görgetéshez kötött szekciók, az egeret követő kártyák, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
+- Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, jelenetek egymás után mozgó elemekkel, görgetésre oldalra haladó sorok és kirajzolódó vonalak, az egeret követő kártyák, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
 
 **Sablonok és adatok**
 
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
 - A bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”), mező szerint szűrt és rendezett listák, megjelenési feltételek elemre, oldalra és bejegyzésre dátum, idő, nyelv, ország, böngésző, rendszer, belépés, szerepkör, mező vagy süti-választás szerint
-- Megamenü, beúszó mobilmenü, görgetésre változó fejléc
+- Megamenü, a menüből lenyíló, builderben készült szekciók, beúszó mobilmenü, görgetésre változó fejléc
 - Felugró ablakok saját szabályokkal: hol, mikor, milyen gyakran, melyik eszközön és mettől meddig
 - Akadálymentességi beállítások, ahol van hatásuk: felirat, leírás, szerep, díszítés
 
@@ -101,6 +102,7 @@ Kattints egy témára a részletekért.
 - Oldalak és blog, valamint saját tartalomtípusok és kategóriák, JSON-fájlban megadva, programozás nélkül
 - Mezőtípusok: szöveg, formázott szöveg, szám, dátum, hivatkozás, szín, választó, média, kapcsolat, csoport, ismétlődő sorok és mások
 - Piszkozat, időzített közzététel, lejárati dátum, jelszóval védett oldal, visszaállítható előzmények
+- Builder-elemek a bejegyzés szövegében: podcast, diagram, galéria vagy űrlap, írás közben is úgy látszik, ahogy az oldalon
 - Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
 - Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal és „hol használják” nézettel
 

@@ -25,7 +25,9 @@ final readonly class RenderContext
      * @param  array<string, list<string>>  $sets  the pictures of the galleries that show a folder, by BuilderMedia::setKey()
      * @param  array{level: string, layout: string}  $slide  while the slides of a content slides element are drawn: what they share
      * @param  ShownPage  $page  the page itself: which entry, how long, on which site
+     * @param  array<string, mixed>  $up  what is set on the element whose items are being drawn (an accordion), and its id
      * @param  array<string, string>  $drawings  the lines of the uploaded icons that draw themselves, by file id (SvgLines)
+     * @param  array<string, string>  $types  the names of the content types a search can be about, by key (PublicTypes)
      */
     public function __construct(
         public array $media = [],
@@ -47,6 +49,8 @@ final readonly class RenderContext
         public array $slide = ['level' => 'h3', 'layout' => ''],
         public ShownPage $page = new ShownPage,
         public array $drawings = [],
+        public array $up = [],
+        public array $types = [],
     ) {}
 
     /** Inside a global section nothing is selectable on its own. */
@@ -69,6 +73,16 @@ final readonly class RenderContext
     public function withSlide(string $level, string $layout): self
     {
         return $this->with(['slide' => ['level' => $level, 'layout' => $layout]]);
+    }
+
+    /**
+     * For the items of one element.
+     *
+     * @param  array<string, mixed>  $up
+     */
+    public function withUp(array $up): self
+    {
+        return $this->with(['up' => $up]);
     }
 
     public function withPage(ShownPage $page): self

@@ -11,5 +11,88 @@
     "a11y": [
         "hidden"
     ],
-    "settings": []
+    "settings": [
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "line",
+                "dashed",
+                "dotted",
+                "double",
+                "fade",
+                "wave",
+                "zigzag"
+            ],
+            "default": "line",
+            "client": false
+        },
+        {
+            "key": "middle",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "none",
+                "icon",
+                "text"
+            ],
+            "default": "none",
+            "client": false
+        },
+        {
+            "key": "text",
+            "type": "text",
+            "when": {
+                "key": "middle",
+                "is": [
+                    "text"
+                ]
+            }
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "default": "star",
+            "client": false,
+            "when": {
+                "key": "middle",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "at",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "center",
+                "left",
+                "right"
+            ],
+            "default": "center",
+            "client": false,
+            "when": {
+                "key": "middle",
+                "is": [
+                    "icon",
+                    "text"
+                ]
+            }
+        },
+        {
+            "key": "thickness",
+            "type": "number",
+            "min": 1,
+            "max": 24,
+            "default": 1,
+            "client": false
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        }
+    ]
 }

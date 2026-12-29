@@ -28,6 +28,8 @@ final readonly class PageExtras
         public bool $isPersonal = false,
         public bool $asksTablet = false,
         public bool $asksConsent = false,
+        /** "light" or "dark": the page is always so (DarkMode). */
+        public string $theme = '',
     ) {}
 
     /**
@@ -55,7 +57,7 @@ final readonly class PageExtras
             }
         }
 
-        return new self($css, $code, $nav, array_intersect($kinds, Conditions::PERSONAL) !== [], in_array('system', $kinds, true), in_array('consent', $kinds, true));
+        return new self($css, $code, $nav, array_intersect($kinds, Conditions::PERSONAL) !== [], in_array('system', $kinds, true), in_array('consent', $kinds, true), is_string($theme = $page['theme'] ?? $template['theme'] ?? null) ? $theme : '');
     }
 
     /**

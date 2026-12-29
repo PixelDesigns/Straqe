@@ -66,7 +66,7 @@ final readonly class DefaultList
         }
 
         if ($page->search !== null) {
-            $this->list->search($query, $page->search);
+            $this->list->search($query, $page->search, $page->any);
         }
 
         if ($page->listing !== null) {

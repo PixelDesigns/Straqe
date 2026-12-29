@@ -115,6 +115,26 @@
         {
             "key": "badge",
             "type": "text"
+        },
+        {
+            "key": "price_b",
+            "type": "text",
+            "fold": "second_price"
+        },
+        {
+            "key": "old_price_b",
+            "type": "text",
+            "fold": "second_price"
+        },
+        {
+            "key": "period_b",
+            "type": "text",
+            "fold": "second_price"
+        },
+        {
+            "key": "link_b",
+            "type": "link",
+            "fold": "second_price"
         }
     ]
 }

@@ -22,11 +22,134 @@
     "settings": [
         {
             "key": "text",
-            "type": "text"
+            "type": "text",
+            "marks": [
+                "bold",
+                "italic",
+                "mark",
+                "link"
+            ]
         },
         {
             "key": "link",
             "type": "link"
+        },
+        {
+            "key": "kicker",
+            "type": "text",
+            "fold": "kicker"
+        },
+        {
+            "key": "kicker_look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "plain",
+                "line",
+                "badge"
+            ],
+            "default": "plain",
+            "client": false,
+            "when": {
+                "key": "kicker"
+            },
+            "fold": "kicker"
+        },
+        {
+            "key": "kicker_color",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "kicker"
+            },
+            "fold": "kicker"
+        },
+        {
+            "key": "mark_style",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "color",
+                "gradient",
+                "marker",
+                "underline",
+                "brush",
+                "circle",
+                "none"
+            ],
+            "default": "color",
+            "client": false,
+            "fold": "highlight"
+        },
+        {
+            "key": "mark_color",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "mark_style",
+                "is": [
+                    "color",
+                    "gradient",
+                    "marker",
+                    "underline",
+                    "brush",
+                    "circle"
+                ]
+            },
+            "fold": "highlight"
+        },
+        {
+            "key": "mark_color_b",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "mark_style",
+                "is": [
+                    "gradient"
+                ]
+            },
+            "fold": "highlight"
+        },
+        {
+            "key": "words_mode",
+            "type": "select",
+            "options": [
+                "none",
+                "swap",
+                "type"
+            ],
+            "default": "none",
+            "client": false,
+            "fold": "highlight"
+        },
+        {
+            "key": "words",
+            "type": "list",
+            "when": {
+                "key": "words_mode",
+                "is": [
+                    "swap",
+                    "type"
+                ]
+            },
+            "fold": "highlight"
+        },
+        {
+            "key": "pause",
+            "type": "text",
+            "default": {
+                "hu": "Mozgó szöveg szüneteltetése",
+                "en": "Pause the moving text",
+                "de": "Bewegten Text anhalten"
+            },
+            "when": {
+                "key": "words_mode",
+                "is": [
+                    "swap",
+                    "type"
+                ]
+            },
+            "fold": "highlight"
         }
     ]
 }

@@ -44,6 +44,10 @@ return [
         'name' => 'Web shop',
         'description' => 'Products, cart, checkout and orders, with online payment, invoicing and pickup points.',
     ],
+    'dark-mode' => [
+        'name' => 'Dark mode',
+        'description' => 'The site in a dark look too: made from the colors of the design, with a switch for the visitors, whose choice is remembered.',
+    ],
     'popups' => [
         'name' => 'Popups',
         'description' => 'Popups made in the builder, each with rules of its own: on which pages, when, how often and on which devices it shows.',

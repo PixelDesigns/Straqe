@@ -6,10 +6,12 @@ namespace App\Rendering\Api;
 
 use App\Content\Conditions\Visitor;
 use App\Content\Fields\MediaLibrary;
+use App\Content\Fields\TextElements;
 use App\Content\Models\Entry;
 use App\Content\Models\Term;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
+use App\Content\TableOfContents;
 use App\Content\Views\TypeViews;
 use App\Rendering\Pages\BaseCss;
 use App\Rendering\Pages\PageRenderer;
@@ -89,7 +91,8 @@ final readonly class EntryPresenter
                 $value = ($field->options['multiple'] ?? false) === true ? $files : ($files[0] ?? null);
             }
 
-            $fields[$field->key] = $value;
+            // The place of a table of contents or of an element means nothing outside the page ("content" has them drawn).
+            $fields[$field->key] = $field->type === 'richtext' && is_string($value) ? TextElements::without(TableOfContents::without($value)) : $value;
         }
 
         return $fields;

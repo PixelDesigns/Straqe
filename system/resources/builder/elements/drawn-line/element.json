@@ -1,0 +1,126 @@
+{
+    "type": "drawn-line",
+    "group": "other",
+    "icon": "drawn-line",
+    "styles": "line",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "shape",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "wave",
+                "curve",
+                "loops",
+                "steps",
+                "straight",
+                "across",
+                "arc",
+                "own"
+            ],
+            "default": "wave",
+            "client": false
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "client": false,
+            "when": {
+                "key": "shape",
+                "is": [
+                    "own"
+                ]
+            }
+        },
+        {
+            "key": "place",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "flow",
+                "behind"
+            ],
+            "default": "flow",
+            "client": false
+        },
+        {
+            "key": "mirror",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "play",
+            "type": "select",
+            "options": [
+                "scroll",
+                "enter"
+            ],
+            "default": "scroll",
+            "client": false
+        },
+        {
+            "key": "track",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "tip",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "none",
+                "dot",
+                "arrow"
+            ],
+            "default": "none",
+            "client": false,
+            "when": {
+                "key": "shape",
+                "is": [
+                    "wave",
+                    "curve",
+                    "loops",
+                    "steps",
+                    "straight",
+                    "across",
+                    "arc"
+                ]
+            }
+        },
+        {
+            "key": "thickness",
+            "type": "number",
+            "min": 1,
+            "max": 24,
+            "default": 3,
+            "client": false,
+            "when": {
+                "key": "shape",
+                "is": [
+                    "wave",
+                    "curve",
+                    "loops",
+                    "steps",
+                    "straight",
+                    "across",
+                    "arc"
+                ]
+            }
+        },
+        {
+            "key": "color",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

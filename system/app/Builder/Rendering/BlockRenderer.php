@@ -31,6 +31,9 @@ final readonly class BlockRenderer
     /** The entry's own tree, drawn by the template-content element. */
     public const string CONTENT = '@content';
 
+    /** The place of a section under a menu item. */
+    private const string PANEL = '/<!--panel:([0-9a-z]{26})-->/';
+
     /** Data named inside a text; the keys are those of DynamicData::KEY. */
     private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|event|row)\.[a-z][a-z0-9_]{0,39})\}/';
 
@@ -70,6 +73,16 @@ final readonly class BlockRenderer
         $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
         $prepared = $this->settings($definition, $settings, $context, (string) $node['id']);
+
+        // The sections that drop down in a menu (MenuMarkup). The end is marked for the pictures of the page (PageMedia).
+        if ($definition->type === 'menu') {
+            $prepared['menu'] = (string) preg_replace_callback(self::PANEL, function (array $match) use ($context, $within): string {
+                $html = $this->embedded($match[1], $context, $within);
+
+                return $html === '' ? '' : '<div class="b-menu-panel">'.$html.'</div><!--/panel-->';
+            }, is_string($prepared['menu']) ? $prepared['menu'] : '');
+        }
+
         $inner = match (true) {
             $definition->slides => $this->slides($definition, (string) $node['id'], $children, $settings, $context, $within),
             $definition->type === 'video-gallery' && ($settings['source'] ?? null) === 'playlist' => $this->videos((string) $node['id'], $settings, $context, $within),
@@ -77,9 +90,15 @@ final readonly class BlockRenderer
             $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
             $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
             $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
+            $definition->item !== null => $this->render($children, $context->withUp(['id' => (string) $node['id'], ...$prepared]), $within),
             $definition->nestable => $this->render($children, $context, $within),
             default => '',
         };
+
+        // On the canvas the tab list, which the script makes on the page, is drawn from the names.
+        if ($definition->type === 'tabs' && $context->editor) {
+            $prepared['names'] = $this->names($children, $context);
+        }
 
         // A box that is a link as a whole; not around another link or button, which HTML does not allow.
         if (in_array($definition->type, self::LINKABLE, true) && $prepared['link'] !== null) {
@@ -107,8 +126,43 @@ final readonly class BlockRenderer
             's' => $prepared,
             // Of the content slides element a slide is in: what draws all of them alike.
             'slide' => $context->slide,
+            // Of the element an item is in.
+            'up' => $context->up,
             'children' => $inner,
         ]);
+    }
+
+    /** @return array{all: string, picked: bool, list: list<array{key: string, label: string}>} */
+    private static function types(mixed $value, RenderContext $context): array
+    {
+        $picked = array_intersect_key($context->types, array_flip(array_filter(is_array($value) ? $value : [], is_string(...))));
+        $shown = $picked === [] ? $context->types : $picked;
+
+        return [
+            'all' => implode(',', array_keys($picked)),
+            'picked' => $picked !== [],
+            'list' => array_map(fn (string $key, string $name): array => ['key' => $key, 'label' => Html::escape($name)], array_keys($shown), array_values($shown)),
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $children
+     * @return list<array{name: mixed, icon: mixed}>
+     */
+    private function names(array $children, RenderContext $context): array
+    {
+        $names = [];
+
+        foreach ($children as $child) {
+            $definition = $this->elements->find((string) ($child['type'] ?? ''));
+
+            if ($definition !== null && $definition->type === 'tab') {
+                $prepared = $this->settings($definition, is_array($child['settings'] ?? null) ? $child['settings'] : [], $context, '');
+                $names[] = ['name' => $prepared['name'], 'icon' => $prepared['icon']];
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -302,7 +356,7 @@ final readonly class BlockRenderer
             // A built-in text ("Menu", "Close") in the language of the page.
             $default = is_array($default) && $setting['type'] === 'text' ? LocalizedText::of($default, $context->locale) : $default;
 
-            $prepared[$setting['key']] = match ($setting['type']) {
+            $prepared[$setting['key']] = is_string($raw) && $raw !== '' && isset($setting['marks']) ? self::marked($raw, $setting, $settings, $context) : match ($setting['type']) {
                 'text' => Html::escape(is_string($value) && $value !== '' ? $value : (is_string($default) ? $default : '')),
                 'textarea' => str_replace("\n", '<br>', Html::escape(str_replace("\r\n", "\n", is_string($value) ? $value : ''))),
                 // Cleaned when they are saved (BlockValidator).
@@ -317,6 +371,8 @@ final readonly class BlockRenderer
                 'media' => is_string($value) ? $this->media($value, $context) : null,
                 'gallery' => array_values(array_filter(array_map(fn (mixed $id): ?array => is_string($id) ? $this->media($id, $context) : null, is_array($value) ? $value : []))),
                 'link' => $this->link($value),
+                // Content types by name; none picked is every one of them.
+                'types' => self::types($value, $context),
                 'entry' => is_string($value) ? $value : null,
                 // Run by the server before drawing (RenderContext::$queries).
                 'query' => null,
@@ -388,6 +444,30 @@ final readonly class BlockRenderer
             $prepared['load'] = $away ? 'none' : $prepared['preload'];
         }
 
+        // Words that change, and whether there is anything to highlight.
+        if ($definition->type === 'heading') {
+            $text = is_string($prepared['text']) ? $prepared['text'] : '';
+
+            if ($prepared['words_mode'] !== 'none' && is_array($prepared['words'])) {
+                $text = InlineMarks::changing($text, array_values(array_filter($prepared['words'], is_string(...))), is_string($prepared['words_mode']) ? $prepared['words_mode'] : '', is_string($prepared['pause']) ? $prepared['pause'] : '');
+            }
+
+            $prepared['text'] = $text;
+            $prepared['marked'] = str_contains($text, 'class="b-mark"');
+        }
+
+        // A file to save goes before a page to open.
+        $file = $definition->type === 'button' ? ($prepared['file']['url'] ?? null) : null;
+
+        if (is_string($file)) {
+            $prepared['link'] = ['href' => $file, 'extra' => ' download'];
+        }
+
+        // Pictures beside the rows show one at a time.
+        if ($definition->type === 'accordion') {
+            $prepared['single'] = $prepared['single'] || $prepared['picture'] !== 'none';
+        }
+
         if ($definition->type === 'podcast') {
             $links = [];
 
@@ -414,6 +494,12 @@ final readonly class BlockRenderer
             $file = $settings['image'] ?? null;
             $prepared['moving'] = IconMotion::attributes($prepared);
             $prepared['drawn'] = $prepared['source'] === 'upload' && $prepared['motion'] === 'draw' && is_string($file) ? ($context->drawings[$file] ?? '') : '';
+        }
+
+        // The lines of an uploaded drawing, written anew (SvgLines).
+        if ($definition->type === 'drawn-line') {
+            $file = $settings['image'] ?? null;
+            $prepared['drawn'] = $prepared['shape'] === 'own' && is_string($file) ? ($context->drawings[$file] ?? '') : '';
         }
 
         if ($definition->type === 'logo') {
@@ -555,6 +641,7 @@ final readonly class BlockRenderer
             ...$logo,
             'image' => $image,
             'image_scrolled' => $rule['scrolled'] === '' ? null : $this->media($rule['scrolled'], $context),
+            'image_dark' => $rule['dark'] === '' ? null : $this->media($rule['dark'], $context),
             'alt' => $rule['alt'] !== '' ? Html::escape($rule['alt']) : ($image['alt'] !== '' ? $image['alt'] : $alt),
         ];
     }
@@ -578,6 +665,27 @@ final readonly class BlockRenderer
 
             return $escaped ? Html::escape($data['value']) : $data['value'];
         }, $text);
+    }
+
+    /**
+     * A text with signs for bold, links and the like (InlineMarks). They are
+     * read before the data is put in: what comes from the entry is only words.
+     *
+     * @param  array{type: string, marks?: list<string>}  $setting
+     * @param  array<string, mixed>  $settings
+     */
+    private static function marked(string $text, array $setting, array $settings, RenderContext $context): string
+    {
+        $linked = self::linked(self::dynamic($settings['link'] ?? null, 'link', $context));
+        $html = InlineMarks::html(Html::escape(str_replace("\r\n", "\n", $text)), $setting['marks'] ?? [], $linked);
+        $html = self::tokens($html, $context, escaped: true);
+
+        return $setting['type'] === 'textarea' ? str_replace("\n", '<br>', $html) : $html;
+    }
+
+    private static function linked(mixed $link): bool
+    {
+        return is_array($link) && is_string($link['url'] ?? null) && Html::safeHref($link['url']) !== null;
     }
 
     /**

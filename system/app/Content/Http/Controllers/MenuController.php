@@ -7,6 +7,7 @@ namespace App\Content\Http\Controllers;
 use App\Content\Locales;
 use App\Content\Menus\Menu;
 use App\Content\Menus\MenuItem;
+use App\Content\Menus\MenuPanels;
 use App\Content\Menus\MenuService;
 use App\Content\Models\Entry;
 use App\Content\Models\Term;
@@ -23,7 +24,7 @@ final readonly class MenuController
 {
     public function __construct(private MenuService $menus) {}
 
-    public function index(Request $request, SchemaRepository $schema, Locales $locales): Response
+    public function index(Request $request, SchemaRepository $schema, Locales $locales, MenuPanels $panels): Response
     {
         $all = Menu::query()->orderBy('name')->get(['id', 'name', 'locale', 'translation_group']);
         $current = $request->filled('menu') ? $all->firstWhere('id', $request->string('menu')->toString()) : $all->first();
@@ -40,6 +41,8 @@ final readonly class MenuController
                 'translations' => (object) $all->where('translation_group', $current->translation_group)->where('id', '!=', $current->id)
                     ->mapWithKeys(fn (Menu $menu): array => [$menu->locale => $menu->id])->all(),
             ],
+            // The sections that can drop down under an item; none without the builder.
+            'panels' => $panels->all(),
             'languages' => $locales->isMultilingual() ? $locales->options() : [],
             'types' => array_values(array_map(fn (ContentType $type): array => ['key' => $type->key, 'label' => $type->plural, 'archive' => $type->urlPrefix !== ''], $types)),
             'terms' => Term::query()->whereIn('taxonomy', array_keys(array_filter($schema->get()->taxonomies, fn ($taxonomy): bool => $taxonomy->public)))
@@ -113,6 +116,7 @@ final readonly class MenuController
                 'label' => $item->label,
                 'new_tab' => $item->new_tab,
                 'css_class' => $item->css_class,
+                'panel_id' => $item->panel_id,
                 // What the label falls back to, and whether the target is gone.
                 'target' => $item->entry !== null ? $item->entry->title : $item->term?->name,
                 'missing' => ($item->kind === 'entry' && $item->entry === null) || ($item->kind === 'term' && $item->term === null),

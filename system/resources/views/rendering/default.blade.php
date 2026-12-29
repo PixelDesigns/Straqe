@@ -16,7 +16,7 @@
                     <figure><img src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" @if ($image['width']) width="{{ $image['width'] }}" height="{{ $image['height'] }}" @endif loading="lazy" decoding="async"></figure>
                 @endforeach
             @else
-                <h2>{{ $field['label'] }}</h2>
+                <h2 class="cms-label">{{ $field['label'] }}</h2>
                 <p>{!! nl2br(e($field['value'])) !!}</p>
             @endif
         </section>

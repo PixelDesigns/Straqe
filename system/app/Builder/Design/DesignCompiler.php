@@ -64,6 +64,7 @@ final readonly class DesignCompiler
         foreach ($elements as $name => $style) {
             if (is_string($name) && preg_match(self::KEY, $name) === 1 && is_array($style)) {
                 $targets[] = ['selector' => ".b-{$name}", 'style' => $style];
+                array_push($targets, ...$this->styles->partTargets(".b-{$name}", $name, $style));
             }
         }
 

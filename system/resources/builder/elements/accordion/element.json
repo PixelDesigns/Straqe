@@ -15,7 +15,100 @@
         "describedby",
         "role"
     ],
+    "parts": [
+        { "key": "row", "selector": ":where(&)>.b-accordion-item", "styles": "box" },
+        { "key": "row-open", "selector": ":where(&)>.b-accordion-item[open]", "styles": "box" },
+        { "key": "title", "selector": "&>.b-accordion-item>.b-accordion-summary", "styles": "text" },
+        { "key": "title-open", "selector": "&>.b-accordion-item[open]>.b-accordion-summary", "styles": "text" },
+        { "key": "number", "selector": "&>.b-accordion-item>.b-accordion-summary::before", "styles": "text", "when": "numbers" },
+        { "key": "icon", "selector": "&>.b-accordion-item>.b-accordion-summary>.b-accordion-icon", "styles": "mark" },
+        { "key": "marker", "selector": "&>.b-accordion-item>.b-accordion-summary::after", "styles": "mark", "when": { "key": "marker", "is": ["chevron", "plus", "arrow"] }},
+        { "key": "marker-open", "selector": "&>.b-accordion-item[open]>.b-accordion-summary::after", "styles": "mark", "when": { "key": "marker", "is": ["chevron", "plus", "arrow"] }},
+        { "key": "body", "selector": "&>.b-accordion-item>.b-accordion-body", "styles": "text" },
+        { "key": "picture", "selector": "&>.b-accordion-item>.b-accordion-body>.b-accordion-img", "styles": "media" }
+    ],
     "settings": [
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "boxes",
+                "lines",
+                "soft",
+                "cards"
+            ],
+            "default": "boxes",
+            "client": false
+        },
+        {
+            "key": "marker",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "chevron",
+                "plus",
+                "arrow",
+                "none"
+            ],
+            "default": "chevron",
+            "client": false
+        },
+        {
+            "key": "marker_side",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "right",
+                "left"
+            ],
+            "default": "right",
+            "client": false,
+            "when": {
+                "key": "marker",
+                "is": [
+                    "chevron",
+                    "plus",
+                    "arrow"
+                ]
+            }
+        },
+        {
+            "key": "picture",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "none",
+                "right",
+                "left"
+            ],
+            "default": "none",
+            "client": false
+        },
+        {
+            "key": "single",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "numbers",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "level",
+            "type": "select",
+            "options": [
+                "none",
+                "h2",
+                "h3",
+                "h4"
+            ],
+            "default": "none",
+            "client": false
+        },
         {
             "key": "faq",
             "type": "toggle",

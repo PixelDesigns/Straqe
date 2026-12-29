@@ -235,7 +235,9 @@ final readonly class PageController
     private function search(Request $request): Response
     {
         $query = mb_substr(trim(is_string($asked = $request->query('q')) ? $asked : ''), 0, 100);
-        $list = $this->lists->search($query, max(1, min(1000, $request->integer('oldal', 1))));
+        // Where and how, as the search element sent it: "in=post,page", "any=1".
+        $within = is_string($in = $request->query('in')) ? explode(',', mb_substr($in, 0, 500)) : [];
+        $list = $this->lists->search($query, max(1, min(1000, $request->integer('oldal', 1))), $within, $request->query('any') === '1');
         $found = $this->pages->find(ListPages::SEARCH);
         $html = $found === null
             ? $this->renderer->renderList($list)

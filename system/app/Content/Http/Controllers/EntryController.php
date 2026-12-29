@@ -14,6 +14,7 @@ use App\Content\Entries\EntryService;
 use App\Content\Entries\EntryTree;
 use App\Content\Entries\Revisions;
 use App\Content\Fields\FieldSet;
+use App\Content\Fields\TextElements;
 use App\Content\Http\Requests\AutosaveRequest;
 use App\Content\Http\Requests\EntryRequest;
 use App\Content\Locales;
@@ -218,6 +219,8 @@ class EntryController
             ],
             // Who sees its page (D-166): the developer's.
             'conditionOptions' => $contentType->public && $user->hasCapability('developer.fields') ? app(ConditionOptions::class)->all() : null,
+            // Elements of the builder in the texts (D-175), in the language of the entry; null where the user cannot set them.
+            'textElements' => app(TextElements::class)->allows($user) ? $entry->locale : null,
             'siteLocales' => app(Locales::class)->options(),
             // For the search result preview of the SEO panel.
             'site' => ['name' => app(Settings::class)->string('site.name'), 'url' => rtrim(config()->string('app.url'), '/')],

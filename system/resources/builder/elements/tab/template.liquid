@@ -1,1 +1,1 @@
-<{{ tag }}{{ attrs }}><h3 class="b-tab-title">{{ s.name }}</h3><div class="b-tab-panel">{{ children }}</div></{{ tag }}>
+<{{ tag }}{{ attrs }}><h3 class="b-tab-title">{% if s.icon != "" %}<span class="b-tab-icon" aria-hidden="true">{{ s.icon }}</span>{% endif %}{{ s.name }}</h3><div class="b-tab-panel">{{ children }}</div></{{ tag }}>

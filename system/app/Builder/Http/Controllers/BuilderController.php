@@ -9,6 +9,7 @@ use App\Builder\Blocks\BlockValidator;
 use App\Builder\Blocks\BuilderMedia;
 use App\Builder\Blocks\BuilderSections;
 use App\Builder\Blocks\ClientTree;
+use App\Builder\Dark\DarkMode;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Design\StyleClasses;
 use App\Builder\Elements\ElementDefinition;
@@ -22,6 +23,8 @@ use App\Builder\Templates\DynamicData;
 use App\Builder\Templates\EmbedMarkup;
 use App\Builder\Templates\LanguageMarkup;
 use App\Builder\Templates\MenuMarkup;
+use App\Builder\Templates\PanelData;
+use App\Builder\Templates\PublicTypes;
 use App\Builder\Templates\QueryRunner;
 use App\Builder\Templates\ShareTarget;
 use App\Builder\Templates\SocialMarkup;
@@ -40,11 +43,9 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
-use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
-use App\Media\Library\FolderService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -102,7 +103,9 @@ class BuilderController
         $shown = $sample['id'] !== null ? Entry::query()->find($sample['id']) : ($contentType->access === null ? $entry : null);
         $queryResults = $locales->drawing(fn (): array => app(QueryRunner::class)->run([...$blocks, ...($autosaved ?? []), ...$frameBlocks], $preview->archive($entry)['list'] ?? null, $shown));
         $embedded = [
-            ...$sections->treesFor([...$blocks, ...$frameBlocks, ...($autosaved ?? []), ...$content]),
+            // Those of every menu too: another one may be picked any time.
+            ...$locales->drawing(fn (): array => $sections->treesFor([...$blocks, ...$frameBlocks, ...($autosaved ?? []), ...$content,
+                ...array_values(Menu::query()->pluck('id')->map(fn (string $id): array => ['id' => 'menu', 'type' => 'menu', 'settings' => ['menu' => $id]])->all())])),
             ...($template === null ? [] : [BuilderSections::CONTENT => $content]),
         ];
 
@@ -142,7 +145,9 @@ class BuilderController
             'template' => $template === null ? null : [...$template, 'sampleId' => $sample['id'], 'data' => (object) $sample['data']],
             // The lists of the page, run once here; the canvas asks again when they change.
             'queries' => (object) $queryResults,
-            'queryTypes' => $asDeveloper ? $this->queryTypes() : [],
+            'queryTypes' => $asDeveloper ? app(PanelData::class)->queryTypes() : [],
+            // What a search element can be about, by name.
+            'typeNames' => (object) app(PublicTypes::class)->names(),
             'shownEntry' => $shown?->id,
             // Which page it is, for the logo of a page (Logos).
             'page' => ShownPage::of($shown, $shown->type ?? '')->toArray(),
@@ -150,8 +155,8 @@ class BuilderController
             'sets' => (object) ($sets = $this->media->sets([...$blocks, ...($autosaved ?? []), ...$frameBlocks])),
             'setMedia' => (object) $this->media->forIds(array_values(array_unique(array_merge([], ...array_values($sets))))),
             'drawings' => (object) $this->media->drawings([...$blocks, ...($autosaved ?? []), ...$frameBlocks, ...array_merge([], ...array_values($embedded))]),
-            'mediaFolders' => $asDeveloper ? array_values(array_map(fn (array $folder): array => ['id' => $folder['id'], 'name' => $folder['name'], 'depth' => $folder['depth'], 'count' => $folder['count']], array_filter(app(FolderService::class)->tree(), fn (array $folder): bool => ! $folder['locked']))) : [],
-            'typeSources' => $asDeveloper ? (object) $this->typeSources() : (object) [],
+            'mediaFolders' => $asDeveloper ? app(PanelData::class)->mediaFolders() : [],
+            'typeSources' => $asDeveloper ? (object) app(PanelData::class)->typeSources() : (object) [],
             // Every menu, drawn for this page's address: the menu element only puts it in place.
             'menus' => $locales->drawing(fn (): array => $this->menus($entry)),
             // What the modules let pages embed (a form), drawn by them.
@@ -174,6 +179,7 @@ class BuilderController
             'siteElements' => array_values(array_map(fn (ElementDefinition $element): array => $element->toBuilder(), $this->elements->site())),
             'siteProblems' => $asDeveloper ? $this->elements->problems() : [],
             'design' => $design->get(),
+            'darkMode' => app(DarkMode::class)->isOn(),
             'classes' => $classes->all(),
             'designMedia' => (object) $design->fontMedia(),
         ]);
@@ -374,37 +380,6 @@ class BuilderController
         }
 
         return array_values(array_unique($ids));
-    }
-
-    /** @return list<array{key: string, label: string, fields: list<array{key: string, label: string, type: string}>}> the types a list element can list, with the fields a list can filter and order by */
-    private function queryTypes(): array
-    {
-        $types = array_filter(app(SchemaRepository::class)->get()->types, fn (ContentType $type): bool => $type->public && $type->access === null);
-
-        return array_values(array_map(fn (ContentType $type): array => [
-            'key' => $type->key,
-            'label' => $type->plural,
-            'fields' => array_map(
-                fn (string $key, FieldDefinition $field): array => ['key' => $key, 'label' => (string) $field->label, 'type' => $field->type],
-                array_keys($type->indexedFields()),
-                array_values($type->indexedFields()),
-            ),
-        ], $types));
-    }
-
-    /** @return array<string, list<array{key: string, label: string, kind: string}>> what an entry of each type can show, for the bindings inside a list */
-    private function typeSources(): array
-    {
-        $data = app(DynamicData::class);
-        $sources = [];
-
-        foreach (app(SchemaRepository::class)->get()->types as $type) {
-            if ($type->public && $type->access === null) {
-                $sources[$type->key] = $data->sources($type, whole: false);
-            }
-        }
-
-        return $sources;
     }
 
     /** Another entry as the sample of a content type's template. */

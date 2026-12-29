@@ -1,1 +1,1 @@
-<{{ tag }}{{ attrs }}{% if s.faq %} data-faq{% endif %}>{{ children }}</{{ tag }}>
+<{{ tag }}{{ attrs }}{% if s.look != "boxes" %} data-look="{{ s.look }}"{% endif %}{% if s.marker != "chevron" %} data-marker="{{ s.marker }}"{% endif %}{% if s.marker_side == "left" %} data-side="left"{% endif %}{% if s.numbers %} data-numbers{% endif %}{% if s.picture != "none" %} data-picture="{{ s.picture }}"{% endif %}{% if s.faq %} data-faq{% endif %}>{{ children }}</{{ tag }}>

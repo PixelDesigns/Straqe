@@ -15,6 +15,10 @@ return [
         'purpose' => 'That the visitor uses an iPad (its browser calls itself a Mac). Only set where what is shown depends on the system.',
         'kept' => '1 year',
     ],
+    'theme' => [
+        'purpose' => 'Remembers the light or dark mode the visitor chose with the switch.',
+        'kept' => 'until the visitor deletes it',
+    ],
     'consent' => [
         'purpose' => 'Remembers the choice about cookies.',
         'kept' => '6 months',

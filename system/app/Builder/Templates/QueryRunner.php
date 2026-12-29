@@ -120,7 +120,7 @@ final readonly class QueryRunner
         }
 
         if ($fromPage && $current->search !== null) {
-            $this->list->search($entries, $current->search);
+            $this->list->search($entries, $current->search, $current->any);
         }
 
         /** @var list<string> $terms */

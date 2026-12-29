@@ -29,6 +29,18 @@
         {
             "key": "body",
             "type": "textarea"
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "client": false
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
         }
     ]
 }

@@ -5,13 +5,38 @@
     "styles": "box",
     "nestable": true,
     "hidden": true,
-    "tags": ["details"],
+    "tags": [
+        "details"
+    ],
     "defaultTag": "details",
+    "parts": [
+        { "key": "title", "selector": ".b-accordion>&>.b-accordion-summary", "styles": "text" },
+        { "key": "number", "selector": ".b-accordion>&>.b-accordion-summary::before", "styles": "text", "when": { "key": "numbers", "is": ["true"], "parent": true}},
+        { "key": "icon", "selector": ".b-accordion>&>.b-accordion-summary>.b-accordion-icon", "styles": "mark", "when": { "key": "icon" }},
+        { "key": "marker", "selector": ".b-accordion>&>.b-accordion-summary::after", "styles": "mark", "when": { "key": "marker", "is": ["chevron", "plus", "arrow"], "parent": true}},
+        { "key": "body", "selector": ".b-accordion>&>.b-accordion-body", "styles": "text" }
+    ],
     "settings": [
         {
             "key": "summary",
             "type": "text",
-            "default": { "hu": "Kérdés", "en": "Question", "de": "Frage" }
+            "default": {
+                "hu": "Kérdés",
+                "en": "Question",
+                "de": "Frage"
+            }
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "client": false
+        },
+        {
+            "key": "image",
+            "type": "media",
+            "accept": [
+                "image"
+            ]
         },
         {
             "key": "open",

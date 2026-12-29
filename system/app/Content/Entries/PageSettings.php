@@ -57,6 +57,11 @@ final class PageSettings
             $clean['background'] = $background;
         }
 
+        // The dark mode (D-174): a page may stay light or dark whatever the visitor chose.
+        if (in_array($input['theme'] ?? null, ['light', 'dark'], true)) {
+            $clean['theme'] = $input['theme'];
+        }
+
         if (is_array($input['onepage'] ?? null)) {
             $clean['onepage'] = self::onePage($input['onepage']);
         }

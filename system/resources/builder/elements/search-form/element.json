@@ -7,7 +7,80 @@
         "form"
     ],
     "defaultTag": "form",
+    "parts": [
+        {
+            "key": "input",
+            "selector": "& .b-search-input",
+            "styles": "text"
+        },
+        {
+            "key": "button",
+            "selector": "& .b-search-button",
+            "styles": "button"
+        },
+        {
+            "key": "where",
+            "selector": "& .b-search-where",
+            "styles": "text",
+            "when": "choose"
+        },
+        {
+            "key": "open",
+            "selector": "&>.b-search-open",
+            "styles": "mark",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "panel",
+            "selector": "&>.b-search-panel",
+            "styles": "box",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon"
+                ]
+            }
+        }
+    ],
     "settings": [
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "field",
+                "inside",
+                "icon"
+            ],
+            "default": "field",
+            "client": false
+        },
+        {
+            "key": "where",
+            "type": "types",
+            "client": false
+        },
+        {
+            "key": "words",
+            "type": "select",
+            "options": [
+                "all",
+                "any"
+            ],
+            "default": "all",
+            "client": false
+        },
+        {
+            "key": "choose",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
         {
             "key": "placeholder",
             "type": "text",
@@ -24,6 +97,41 @@
                 "hu": "Keresés",
                 "en": "Search",
                 "de": "Suchen"
+            }
+        },
+        {
+            "key": "everywhere",
+            "type": "text",
+            "default": {
+                "hu": "Mindenhol",
+                "en": "Everywhere",
+                "de": "Überall"
+            },
+            "when": "choose"
+        },
+        {
+            "key": "where_label",
+            "type": "text",
+            "default": {
+                "hu": "Hol keressen?",
+                "en": "Where to search",
+                "de": "Wo suchen?"
+            },
+            "when": "choose"
+        },
+        {
+            "key": "close",
+            "type": "text",
+            "default": {
+                "hu": "Bezárás",
+                "en": "Close",
+                "de": "Schließen"
+            },
+            "when": {
+                "key": "layout",
+                "is": [
+                    "icon"
+                ]
             }
         }
     ]

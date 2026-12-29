@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'text_element' => 'An element stands here in the text; it shows on the page.',
     'errors' => [
         'bad_template' => 'This template is not for this content type, or it has been deleted meanwhile. Reload the page.',
         'no_poster' => 'The service gave no image for this video.',

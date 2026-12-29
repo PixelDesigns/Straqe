@@ -1,1 +1,1 @@
-<{{ tag }}{{ attrs }}>{% if s.link %}<a class="b-text-link" href="{{ s.link.href }}"{{ s.link.extra }}>{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</{{ tag }}>
+<{{ tag }}{{ attrs }}{% if s.columns != "1" %} data-columns="{{ s.columns }}"{% endif %}{% if s.dropcap %} data-dropcap{% endif %}{% if s.folded %} data-cms-fold="{{ s.lines }}" data-more="{{ s.more }}" data-less="{{ s.less }}"{% endif %}>{% if s.link %}<a class="b-text-link" href="{{ s.link.href }}"{{ s.link.extra }}>{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</{{ tag }}>

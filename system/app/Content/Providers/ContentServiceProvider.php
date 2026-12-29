@@ -11,8 +11,10 @@ use App\Content\Fields\FieldSet;
 use App\Content\Fields\FieldTypes;
 use App\Content\Fields\MediaLibrary;
 use App\Content\Fields\NoMediaLibrary;
+use App\Content\Fields\TextElements;
 use App\Content\ListPrefixes;
 use App\Content\Locales;
+use App\Content\Menus\MenuPanels;
 use App\Content\Models\Entry;
 use App\Content\Models\Term;
 use App\Content\PublicUrls;
@@ -23,6 +25,7 @@ use App\Content\Schema\SchemaFolders;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\SchemaValidator;
 use App\Content\Schema\Taxonomy;
+use App\Content\TableOfContents;
 use App\Content\Views\ModulePages;
 use App\Content\Views\TypeViews;
 use App\Core\Access\CapabilityRegistry;
@@ -53,8 +56,10 @@ class ContentServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ReplaceTargets::class);
         $this->app->singleton(FieldTypes::class);
+        $this->app->singleton(TextElements::class);
         $this->app->singleton(EntryExtensions::class);
         $this->app->singleton(Embeds::class);
+        $this->app->singleton(MenuPanels::class);
         $this->app->singleton(TypeViews::class);
         $this->app->singleton(ModulePages::class);
         $this->app->singleton(Locales::class);
@@ -82,6 +87,7 @@ class ContentServiceProvider extends ServiceProvider
         // Pages a visitor gets for "/" and for an unknown address (FRONTEND.md 3.).
         $settings->define('content.home', '');
         $settings->define('content.not_found', '');
+        TableOfContents::define($settings);
         // The address part of each list in the further languages (M13.3).
         $settings->define(ListPrefixes::SETTING, []);
 

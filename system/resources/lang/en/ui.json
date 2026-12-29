@@ -517,7 +517,36 @@
         "media_add_many": "Add files",
         "media_change": "Change",
         "media_missing": "Deleted file",
-        "image": "Insert image"
+        "image": "Insert image",
+        "table": "Table",
+        "table_row": "+ Row",
+        "table_column": "+ Column",
+        "table_header": "Heading row",
+        "table_drop_row": "Delete row",
+        "table_drop_column": "Delete column",
+        "table_drop": "Delete table",
+        "callout": "Callout",
+        "callout_info": "Information",
+        "callout_tip": "Tip",
+        "callout_warning": "Warning",
+        "callout_success": "Success",
+        "toc": "Table of contents",
+        "toc_here": "Table of contents: made from the headings of the text on the page.",
+        "element": "Element",
+        "element_hint": "Insert an element into the text (typing / in an empty line opens this too)",
+        "element_add": "Insert an element",
+        "element_add_help": "It goes into the text, under the cursor. Its settings open below the text.",
+        "element_search": "Search the elements",
+        "element_none": "There is no such element.",
+        "element_failed": "The data of the elements did not load. Refresh the page.",
+        "element_empty": "Nothing to show yet: fill in its settings in the box below the text.",
+        "element_unseen": "The preview did not load this time.",
+        "element_kept": "This element cannot be edited here, but it stays in the text.",
+        "element_named": "{name} element in the text",
+        "element_settings": "{name} settings",
+        "element_fold": "Fold the settings",
+        "element_remove": "Delete the element from the text",
+        "element_close": "Close"
     },
     "revisions": {
         "title": "History",
@@ -573,7 +602,18 @@
         "home_help": "Visitors get this page at the address of the site. Only a published page can be chosen.",
         "not_found": "“Not found” page",
         "not_found_help": "Shown at an unknown address (with code 404). If none is chosen, a simple built-in page is shown.",
-        "no_page": "— None chosen —"
+        "no_page": "— None chosen —",
+        "toc": {
+            "title": "Table of contents",
+            "help": "Put into the text of the ticked types by itself, from its headings. It can be inserted by hand too, with a button of the text editor: where there is one, that counts.",
+            "at": "Where it goes",
+            "start": "At the start of the text",
+            "heading": "Before heading 1",
+            "paragraph": "After a paragraph",
+            "after": "After which paragraph",
+            "min": "With at least this many headings",
+            "deep": "List the level 3 headings too"
+        }
     },
     "media": {
         "title": "Media library",
@@ -714,6 +754,7 @@
         "undo": "Undo",
         "redo": "Redo",
         "preview_size": "Width of the view",
+        "show_dark": "Preview in dark mode",
         "breakpoints": {
             "desktop": "Desktop",
             "tablet": "Tablet",
@@ -728,6 +769,7 @@
         "state": "State",
         "states": {
             "base": "Base",
+            ":dark": "In dark mode",
             ":scrolled": "After scrolling (a header, for example)",
             ":parent-hover": "Mouse over the parent or the card",
             ":hover": "Mouse over it (:hover)",
@@ -797,6 +839,7 @@
             "menu": "Menu",
             "form": "Form",
             "language-switcher": "Language switcher",
+            "theme-switch": "Dark mode switch",
             "social": "Social icons",
             "share": "Share",
             "icon": "Icon",
@@ -804,7 +847,7 @@
             "accordion-item": "Accordion item",
             "tabs": "Tabs",
             "tab": "Tab",
-            "slider": "Slider",
+            "slider": "Free slider",
             "popup": "Popup",
             "product-price": "Product price",
             "product-gallery": "Product images",
@@ -850,7 +893,9 @@
             "hotspots": "Picture with points",
             "hotspot": "Point on the picture",
             "map-place": "Place",
-            "podcast": "Podcast"
+            "podcast": "Podcast",
+            "price-switch": "Price switch (monthly/yearly)",
+            "drawn-line": "Drawn line"
         },
         "defaults": {
             "heading": "Heading",
@@ -1062,7 +1107,8 @@
             "place": "Where should it be?",
             "of": "What should it measure?",
             "thickness": "Thickness (px)",
-            "track": "Behind the bar"
+            "track": "Behind the bar",
+            "image_dark": "Picture in dark mode"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -1183,7 +1229,8 @@
             "cross": "Cross",
             "plus": "Plus",
             "star": "Star",
-            "number": "Number"
+            "number": "Number",
+            "whole": "Whole element"
         },
         "style_groups": {
             "layout": "Display",
@@ -1420,7 +1467,9 @@
                 "0": "None",
                 "150": "0.15 s",
                 "300": "0.3 s",
-                "600": "0.6 s"
+                "600": "0.6 s",
+                "900": "0.9 s",
+                "1200": "1.2 s"
             },
             "repeat": "Every time it reaches the screen again",
             "play": "Play",
@@ -1456,7 +1505,9 @@
                 "color": "The sections marked like this, with a plain background color, all take the color of the one in the middle of the screen. Turn it on for at least two.",
                 "pointer": "Moves gently with the mouse. Stands still on phones.",
                 "tilt": "The card tilts slightly towards the mouse. Stands still on phones.",
-                "light": "A spot of light follows the mouse on the element. Not visible on phones."
+                "light": "A spot of light follows the mouse on the element. Not visible on phones.",
+                "scene": "The elements of the box appear in the given order, building on each other. For a section or a container.",
+                "sideways": "Scrolling down, the box stops and the cards in it pass by sideways. It needs at least 3 cards and has to fit on one screen. On phones and tablets the cards keep their own layout."
             },
             "options": {
                 "shape": {
@@ -1483,6 +1534,19 @@
                     "name": "Tone",
                     "dark": "Dark",
                     "light": "Light"
+                },
+                "play": {
+                    "name": "When should it play?",
+                    "enter": "When it reaches the screen",
+                    "load": "When the page loads",
+                    "scroll": "Along with the scrolling"
+                },
+                "wide": {
+                    "name": "Seen at a time",
+                    "three": "3 cards",
+                    "two": "2 cards",
+                    "one": "1 card",
+                    "own": "By the width of the cards"
                 }
             },
             "small": "On phones and tablets too",
@@ -1495,7 +1559,8 @@
                 "standard": "More even",
                 "bounce": "With a small overshoot"
             },
-            "set": "A motion is set"
+            "set": "A motion is set",
+            "at_load": "Start when the page loads"
         },
         "poster_from_video": "Image from the video",
         "poster_failed": "The service gave no image for this video. Choose one from the media library.",
@@ -1658,7 +1723,10 @@
         },
         "folds": {
             "shapes": "Shape of the edges",
-            "reader": "Names for screen readers"
+            "reader": "Names for screen readers",
+            "second_price": "Second price for the Price switch",
+            "kicker": "Small line above the heading",
+            "highlight": "Highlighted and changing words"
         },
         "box": {
             "layout": "Layout",
@@ -1840,6 +1908,9 @@
                 },
                 "link": {
                     "name": "Link (the home page if empty)"
+                },
+                "image_dark": {
+                    "name": "Logo in dark mode"
                 }
             },
             "reading-time": {
@@ -1885,7 +1956,9 @@
                     "color": "Color changes by section",
                     "pointer": "Follows the mouse",
                     "tilt": "Tilts under the mouse",
-                    "light": "Light follows the mouse"
+                    "light": "Light follows the mouse",
+                    "scene": "Scene: its elements in order",
+                    "sideways": "Row moving sideways"
                 },
                 "shape": {
                     "up": "From the bottom up",
@@ -2261,6 +2334,18 @@
                 },
                 "color_sale": {
                     "name": "Colour of the new price"
+                },
+                "price_b": {
+                    "name": "Second price (yearly, for example)"
+                },
+                "old_price_b": {
+                    "name": "Second original price (struck through)"
+                },
+                "period_b": {
+                    "name": "Second period (e.g. / year)"
+                },
+                "link_b": {
+                    "name": "Link of the button at the second price"
                 }
             },
             "audio": {
@@ -2611,6 +2696,401 @@
                     "light": "Light",
                     "dark": "Dark"
                 }
+            },
+            "button": {
+                "note": {
+                    "name": "Second line (in smaller letters)"
+                },
+                "file": {
+                    "name": "File to download (instead of the link)"
+                },
+                "icon_motion": {
+                    "name": "Motion of the icon under the pointer",
+                    "none": "None",
+                    "forward": "Slides forward",
+                    "back": "Slides back",
+                    "up": "Slides up",
+                    "down": "Slides down",
+                    "grow": "Grows",
+                    "turn": "Turns"
+                },
+                "look": {
+                    "name": "Look",
+                    "fill": "Filled",
+                    "outline": "Outlined",
+                    "plain": "Text only",
+                    "underline": "Underlined",
+                    "arrow": "With an arrow"
+                },
+                "size": {
+                    "name": "Size",
+                    "small": "Small",
+                    "medium": "Medium",
+                    "large": "Large"
+                },
+                "shape": {
+                    "name": "Corners",
+                    "rounded": "Rounded",
+                    "square": "Square",
+                    "pill": "Pill"
+                },
+                "phone": {
+                    "name": "On phones",
+                    "auto": "As wide as its text",
+                    "full": "Full width"
+                }
+            },
+            "divider": {
+                "look": {
+                    "name": "Line",
+                    "line": "Plain",
+                    "dashed": "Dashed",
+                    "dotted": "Dotted",
+                    "double": "Double",
+                    "fade": "Fading",
+                    "wave": "Wavy",
+                    "zigzag": "Zigzag"
+                },
+                "middle": {
+                    "name": "In the line",
+                    "none": "Nothing",
+                    "icon": "Icon",
+                    "text": "Text"
+                },
+                "at": {
+                    "name": "Place of the icon or text",
+                    "center": "In the middle",
+                    "left": "At the left",
+                    "right": "At the right"
+                },
+                "color": {
+                    "name": "Color of the line"
+                }
+            },
+            "accordion": {
+                "look": {
+                    "name": "Look",
+                    "boxes": "Boxes",
+                    "lines": "Lines",
+                    "soft": "Soft background",
+                    "cards": "Cards"
+                },
+                "marker": {
+                    "name": "Mark in the rows",
+                    "chevron": "Chevron",
+                    "plus": "Plus",
+                    "arrow": "Arrow",
+                    "none": "None"
+                },
+                "marker_side": {
+                    "name": "Place of the mark",
+                    "right": "Right",
+                    "left": "Left"
+                },
+                "picture": {
+                    "name": "Picture beside the rows",
+                    "none": "None",
+                    "right": "Right",
+                    "left": "Left"
+                },
+                "single": {
+                    "name": "Only 1 row open at a time"
+                },
+                "numbers": {
+                    "name": "Numbers"
+                },
+                "level": {
+                    "name": "Titles of the rows in the code",
+                    "none": "Plain text",
+                    "h2": "Heading 2",
+                    "h3": "Heading 3",
+                    "h4": "Heading 4"
+                },
+                "part": {
+                    "row": "Row",
+                    "row-open": "Open row",
+                    "title": "Title",
+                    "title-open": "Open title",
+                    "number": "Number",
+                    "icon": "Icon",
+                    "marker": "Arrow",
+                    "marker-open": "Open arrow",
+                    "body": "Content",
+                    "picture": "Picture"
+                }
+            },
+            "accordion-item": {
+                "icon": {
+                    "name": "Icon before the title"
+                },
+                "image": {
+                    "name": "Picture (of the open row)"
+                },
+                "part": {
+                    "title": "Title",
+                    "number": "Number",
+                    "icon": "Icon",
+                    "marker": "Arrow",
+                    "body": "Content"
+                }
+            },
+            "tabs": {
+                "look": {
+                    "name": "Look",
+                    "line": "Underlined",
+                    "pills": "Pills",
+                    "boxed": "One band",
+                    "buttons": "Outlined"
+                },
+                "side": {
+                    "name": "Place of the tabs",
+                    "top": "Top",
+                    "left": "Left",
+                    "right": "Right"
+                },
+                "align": {
+                    "name": "Alignment of the tabs",
+                    "start": "Left",
+                    "center": "Center",
+                    "stretch": "Full width"
+                },
+                "phone": {
+                    "name": "On phones",
+                    "wrap": "In more rows",
+                    "scroll": "Scrolls sideways",
+                    "accordion": "Accordion"
+                },
+                "part": {
+                    "list": "Row of tabs",
+                    "tab": "Tab",
+                    "tab-active": "Active tab",
+                    "icon": "Icon",
+                    "icon-active": "Active icon",
+                    "body": "Content",
+                    "fold": "Rows on phones"
+                }
+            },
+            "tab": {
+                "icon": {
+                    "name": "Icon on the tab"
+                }
+            },
+            "timeline": {
+                "look": {
+                    "name": "Layout",
+                    "line": "One under another",
+                    "alternate": "On 2 sides in turn",
+                    "horizontal": "Horizontal",
+                    "cards": "Cards"
+                },
+                "marker": {
+                    "name": "Mark on the line",
+                    "dot": "Dot",
+                    "ring": "Ring",
+                    "number": "Number"
+                },
+                "fill": {
+                    "name": "The line fills up on scrolling"
+                },
+                "accent": {
+                    "name": "Color of the marks and the filling"
+                },
+                "ink": {
+                    "name": "Color of the icons and numbers in the marks"
+                }
+            },
+            "timeline-item": {
+                "icon": {
+                    "name": "Icon instead of the mark"
+                },
+                "image": {
+                    "name": "Picture"
+                }
+            },
+            "price-switch": {
+                "first": {
+                    "name": "First choice"
+                },
+                "second": {
+                    "name": "Second choice"
+                },
+                "badge": {
+                    "name": "Badge at the second (e.g. -20%)"
+                },
+                "second_first": {
+                    "name": "The second is chosen at first"
+                },
+                "label": {
+                    "name": "Name of the switch (for screen readers)"
+                }
+            },
+            "heading": {
+                "kicker": {
+                    "name": "Line"
+                },
+                "kicker_look": {
+                    "name": "Look",
+                    "plain": "Plain",
+                    "line": "With a line",
+                    "badge": "Badge"
+                },
+                "kicker_color": {
+                    "name": "Color of the line"
+                },
+                "mark_style": {
+                    "name": "Look of the highlighted words",
+                    "color": "Other color",
+                    "gradient": "Gradient",
+                    "marker": "Highlighter",
+                    "underline": "Underline",
+                    "brush": "Brush stroke",
+                    "circle": "Circled",
+                    "none": "None"
+                },
+                "mark_color": {
+                    "name": "Color of the highlight"
+                },
+                "mark_color_b": {
+                    "name": "End of the gradient"
+                },
+                "words_mode": {
+                    "name": "Changing words",
+                    "none": "None",
+                    "swap": "One after another",
+                    "type": "Typed"
+                },
+                "words": {
+                    "name": "The other words (1 in a row)"
+                },
+                "pause": {
+                    "name": "Name of the pause button (for screen readers)"
+                }
+            },
+            "text": {
+                "columns": {
+                    "name": "Columns",
+                    "1": "1 column",
+                    "2": "2 columns",
+                    "3": "3 columns"
+                },
+                "dropcap": {
+                    "name": "Large first letter"
+                },
+                "folded": {
+                    "name": "Only its beginning shows, a button opens the rest"
+                },
+                "lines": {
+                    "name": "Lines to show"
+                },
+                "more": {
+                    "name": "Text of the button that opens it"
+                },
+                "less": {
+                    "name": "Text of the button that closes it"
+                }
+            },
+            "theme-switch": {
+                "layout": {
+                    "name": "Look",
+                    "icon": "Icon",
+                    "switch": "Switch",
+                    "text": "Icon and name",
+                    "buttons": "3 buttons"
+                },
+                "size": {
+                    "name": "Size"
+                },
+                "label": {
+                    "name": "Name of the switch"
+                },
+                "names": {
+                    "name": "Show the names of the buttons"
+                },
+                "light": {
+                    "name": "Light button"
+                },
+                "auto": {
+                    "name": "Automatic button"
+                },
+                "dark": {
+                    "name": "Dark button"
+                }
+            },
+            "search-form": {
+                "layout": {
+                    "name": "Look",
+                    "field": "Field and button",
+                    "inside": "Button in the field",
+                    "icon": "Icon, search drops down"
+                },
+                "words": {
+                    "name": "With more than one word",
+                    "all": "Every word has to be there (and)",
+                    "any": "One of the words is enough (or)"
+                },
+                "part": {
+                    "input": "Field",
+                    "button": "Button",
+                    "where": "Choice",
+                    "open": "Icon in the header",
+                    "panel": "Drop-down bar"
+                },
+                "where": {
+                    "name": "Search in"
+                },
+                "choose": {
+                    "name": "Visitors can choose where to search"
+                },
+                "everywhere": {
+                    "name": "Text of “Everywhere”"
+                },
+                "where_label": {
+                    "name": "Name of the choice (for screen readers)"
+                },
+                "close": {
+                    "name": "Name of the close button"
+                }
+            },
+            "drawn-line": {
+                "shape": {
+                    "name": "Shape",
+                    "wave": "Winding",
+                    "curve": "Curve down",
+                    "loops": "With loops",
+                    "steps": "Stairs",
+                    "straight": "Straight",
+                    "across": "Wave across",
+                    "arc": "Arch",
+                    "own": "Own SVG"
+                },
+                "image": {
+                    "name": "SVG file (line drawing)"
+                },
+                "place": {
+                    "name": "Where should it be?",
+                    "flow": "In its own place",
+                    "behind": "Behind the content of the box"
+                },
+                "mirror": {
+                    "name": "Mirrored"
+                },
+                "play": {
+                    "name": "How should it be drawn?",
+                    "scroll": "Along with the scrolling",
+                    "enter": "By itself, when it reaches the screen"
+                },
+                "track": {
+                    "name": "The whole way shows faintly"
+                },
+                "tip": {
+                    "name": "At the end of the line",
+                    "none": "Nothing",
+                    "dot": "Dot",
+                    "arrow": "Arrow"
+                },
+                "color": {
+                    "name": "Color of the line"
+                }
             }
         },
         "slides": {
@@ -2620,6 +3100,7 @@
         },
         "states_short": {
             "base": "Plain",
+            ":dark": "In dark mode",
             ":scrolled": "After scrolling",
             ":parent-hover": "Mouse on parent",
             ":hover": "Mouse over",
@@ -2709,7 +3190,9 @@
             "number": "Logo {number}",
             "image": "Logo",
             "scrolled": "After scrolling",
+            "dark": "In dark mode",
             "remove_scrolled": "Take off the one after scrolling",
+            "remove_dark": "Remove the dark mode one",
             "pages": "On these pages",
             "add_page": "Page or post",
             "remove_page": "Take off: {title}",
@@ -2783,6 +3266,12 @@
             "header": "Show the header",
             "footer": "Show the footer",
             "background": "Background color of the page",
+            "theme": {
+                "name": "Light or dark mode",
+                "visitor": "As the visitor chooses",
+                "light": "Always light",
+                "dark": "Always dark"
+            },
             "onepage": "One-page navigation",
             "onepage_help": "Dots at the side of the page jump to its sections. They are named after the section in the structure, or its first heading. Not shown on phones.",
             "nav_look": "Look",
@@ -2826,6 +3315,42 @@
             "place": "Place of the point",
             "place_now": "{x}% from the left, {y}% from the top",
             "place_help": "Pull the point on the picture, here or on the canvas. On the keyboard the arrows move it, Shift takes bigger steps."
+        },
+        "button_own": "One of its own, set in the Style panel on the right.",
+        "icon_open": "Choose an icon",
+        "icon_none": "Remove the icon",
+        "marks": {
+            "all": "Text formatting",
+            "bold": "Bold",
+            "italic": "Italic",
+            "mark": "Highlight",
+            "link": "Link on the chosen words",
+            "help": "Choose the words and press Highlight. Changing words appear in the place of the highlighted part; with nothing highlighted, at the end of the heading.",
+            "done": "Make the link"
+        },
+        "style_part": "What to style",
+        "types_help": "With none ticked the whole site is searched.",
+        "element_help": {
+            "slider": "Empty slides that can hold any element. For ready layouts and entries use Content slides.",
+            "content-slides": "Ready layouts with a picture, title, text and link, from entries too. For slides of your own making use the Free slider.",
+            "drawn-line": "A line that draws itself on scrolling, for example between the steps of a process. It can stand behind the content too."
+        },
+        "scene": {
+            "steps": "Order of the elements",
+            "empty": "The box is still empty: put elements in it.",
+            "select": "Select the element",
+            "earlier": "Earlier",
+            "later": "Later",
+            "how": "Motion",
+            "still": "Does not move",
+            "when": "When it starts",
+            "whens": {
+                "over": "Starts during the previous one",
+                "after": "Starts after the previous ones",
+                "with": "Starts with the previous one"
+            },
+            "step_of": "Part of a scene, which tells when it starts.",
+            "open": "Open the scene"
         }
     },
     "modules": {
@@ -2856,6 +3381,7 @@
         "variables_help": "Rounded corners, shadows, widths and everything else. To use them: var(--key).",
         "fonts": "Fonts",
         "fonts_help": "The system's own fonts (Straqe Sans, Straqe Text) can be added without uploading; another one comes from your own woff2 files, which go into the media library. Neither uses an outside service (GDPR). To use them: var(--font-key).",
+        "font_missing": "Not in the list: :name",
         "text_font": "Font of the text",
         "heading_font": "Font of the headings",
         "role_fonts_help": "It goes into the base style of the body text (body) and the headings (h1–h6); you can refine it on the Typography styles tab.",
@@ -2909,6 +3435,7 @@
         "element": "Element",
         "tabs": {
             "colors": "Colours",
+            "dark": "Dark mode",
             "typography": "Fonts",
             "spacing": "Spacing",
             "other": "Other variables",
@@ -2977,6 +3504,49 @@
                 "bottom": "At the bottom",
                 "both": "At the bottom and the top"
             }
+        },
+        "dark": {
+            "title": "When is the site dark?",
+            "help": "Visitors change it with the “Dark mode switch” element, which goes into the header or the footer. Their choice is remembered.",
+            "start": {
+                "name": "On the first visit",
+                "system": "As the visitor’s device is set",
+                "light": "Always light",
+                "dark": "Always dark",
+                "evening": "Dark in the evening, light by day",
+                "help": "Until the visitor makes a choice."
+            },
+            "from": "Dark from",
+            "to": "Until",
+            "corner": {
+                "name": "Floating switch",
+                "off": "None",
+                "right": "Bottom right corner",
+                "left": "Bottom left corner",
+                "help": "On every page, without an element."
+            },
+            "dim": {
+                "name": "Dim the pictures",
+                "0": "No",
+                "10": "A little (10%)",
+                "20": "Medium (20%)",
+                "30": "Strongly (30%)",
+                "help": "So a bright photo does not glare on the dark page. The logo is left alone."
+            },
+            "colors": "Colors in dark mode",
+            "colors_help": "The light color is on the left, its dark twin beside it. An “automatic” one is made from the light one and changes with it. Click a color to pick another.",
+            "background": "Background of the page",
+            "text": "Text",
+            "auto": "automatic",
+            "reset": "Back to automatic",
+            "light_one": "In light mode",
+            "color_of": "{name} in dark mode",
+            "contrast_help": "How readable it is on the dark background: a text needs at least 4.5.",
+            "no_colors": "There are no colors on the Colors tab yet. The site turns dark without them too.",
+            "sample": "Sample",
+            "sample_light": "Light",
+            "sample_dark": "Dark",
+            "sample_text": "This is how the text and the colors of the design look."
         }
     },
     "cache": {
@@ -3129,7 +3699,11 @@
         "create": "Create",
         "new_help": "For example Main menu, Footer or Legal links.",
         "entry_help": "A page or entry; if you rename or move it, the menu follows by itself.",
-        "label_help": "A label without a link, as the heading of a submenu."
+        "label_help": "A label without a link, as the heading of a submenu.",
+        "panel": "Drop-down section",
+        "panel_none": "— None, the items below open —",
+        "panel_help": "A global section you edit in the builder: pictures, a button, products, anything. On a phone the items below it are shown instead, if there are any.",
+        "panel_edit": "Open in the builder"
     },
     "forms": {
         "title": "Forms",

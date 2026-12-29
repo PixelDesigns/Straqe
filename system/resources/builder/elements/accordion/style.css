@@ -1,1 +1,1 @@
-.b-accordion{display:flex;flex-direction:column;gap:.5rem}
+.b-accordion{display:flex;flex-direction:column;gap:.5rem}.b-accordion:where([data-look=lines]){gap:0}.b-accordion:where([data-numbers]){counter-reset:b-acc}@media (min-width:48rem){.b-accordion:where([data-picture]){position:relative;min-height:22rem;padding-right:calc(50% + 1rem)}.b-accordion:where([data-picture=left]){padding-right:0;padding-left:calc(50% + 1rem)}}

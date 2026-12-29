@@ -73,22 +73,23 @@ Open a topic to see the details.
 - Section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, form, query loop and more
 - Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
-- Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
+- Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards with a monthly and yearly switch, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
 - Audio player with a transcript, podcasts from Spotify, Apple Podcasts and YouTube, pictures with clickable points, videos of YouTube, Facebook and Instagram, YouTube playlists, icons that draw themselves
 - Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
 
 **Design system**
 
 - Colors, fluid spacing and type scales, element styles, global classes, all offered by the pickers of the builder
+- Dark mode of the site: the dark colors are worked out from yours and can be changed one by one, with a switch for the visitors
 - Fonts uploaded to your own server, or the two that come with it (Straqe Sans, Straqe Text)
 - Frosted glass, filters, blend modes, clip shapes, picture, video and gradient backgrounds without writing CSS
-- Motion without a library: text by line, word or letter, scroll-linked sections, cards that follow the pointer, page transitions; it stands still for visitors who prefer less motion
+- Motion without a library: text by line, word or letter, scenes whose pieces follow each other, rows that move sideways and lines that draw themselves on scrolling, cards that follow the pointer, page transitions; it stands still for visitors who prefer less motion
 
 **Templates and data**
 
 - Reusable components and sections; templates for headers, footers, content types and shop pages
 - Data of an entry inside any text ("From {fields.price}"), lists filtered and ordered by fields, display conditions for elements, pages and posts by date, time, language, country, browser, system, sign-in, role, field or cookie choice
-- Mega menu, slide-in mobile menu, a header that changes on scrolling
+- Mega menu, sections of the builder dropping down in the menu, slide-in mobile menu, a header that changes on scrolling
 - Popups with rules of their own: where, when, how often, on which device and between which dates
 - Accessibility settings where they have an effect: names, descriptions, roles, decoration
 
@@ -101,6 +102,7 @@ Open a topic to see the details.
 - Pages and blog, and your own content types and categories, defined in JSON files without programming ([guide](docs/CONTENT-TYPES.md), Hungarian)
 - Field types: text, rich text, number, date, link, color, choice, media, relation, group, repeating rows and more
 - Draft, scheduled publishing, expiry date, password-protected pages, revisions that can be restored
+- Elements of the builder inside the text of a post: a podcast, a chart, a gallery or a form, seen as on the page while you write
 - Duplicating, bulk actions, search and replace across the whole site with a preview
 - Media library with folders, image sizes, WebP and AVIF, protected folders, and "where is it used"
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Http\Controllers;
 
+use App\Builder\Dark\DarkMode;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Design\StyleClasses;
 use App\Builder\Models\StyleClass;
@@ -39,6 +40,7 @@ class DesignController
 
         return Inertia::render('design/Index', [
             'design' => $this->design->get(),
+            'darkMode' => app(DarkMode::class)->isOn(),
             'classes' => array_map(fn (array $class): array => [...$class, 'usage' => $usage[$class['id']] ?? 0], $this->classes->all()),
             'fonts' => Media::query()->where('kind', MediaKind::Font)->orderBy('filename')->get()
                 ->map(fn (Media $media): array => ['id' => $media->id, 'name' => $media->filename, 'url' => $presenter->url($media)])

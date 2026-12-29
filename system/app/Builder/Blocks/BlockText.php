@@ -29,6 +29,16 @@ final readonly class BlockText
     }
 
     /**
+     * @param  list<array<mixed>>  $tree
+     * @param  Closure(array<string, string>, string, bool): string  $visit
+     * @return list<array<mixed>>
+     */
+    public function tree(array $tree, Closure $visit): array
+    {
+        return array_values(array_filter($this->nodes($tree, $visit), is_array(...)));
+    }
+
+    /**
      * @param  array<mixed>  $nodes
      * @param  Closure(array<string, string>, string, bool): string  $visit
      * @return list<mixed>

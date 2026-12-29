@@ -30,6 +30,9 @@ final readonly class StyleCompiler
     /** The page has been scrolled: a small script marks it on <html> (a header that changes). */
     private const string SCROLLED = ':scrolled';
 
+    /** In the dark mode only (D-174): stronger than a plain value of a smaller screen, as strong as ":hover". */
+    private const string DARK = ':dark';
+
     public function __construct(private ElementRegistry $elements, private StyleCatalog $catalog) {}
 
     /**
@@ -72,9 +75,42 @@ final readonly class StyleCompiler
      */
     public function compileElements(array $tree, array $media = [], array $sections = []): string
     {
-        $targets = array_map(fn (array $node): array => ['selector' => '.e-'.$node['id'], 'style' => $node['style'] ?? [], 'css' => $node['css'] ?? null], $this->valid($tree, $sections));
+        $targets = [];
+
+        foreach ($this->valid($tree, $sections) as $node) {
+            $targets[] = ['selector' => '.e-'.$node['id'], 'style' => $node['style'] ?? [], 'css' => $node['css'] ?? null];
+            array_push($targets, ...$this->partTargets('.e-'.$node['id'], (string) ($node['type'] ?? ''), $node['style'] ?? []));
+        }
 
         return implode("\n", $this->compileTargets($targets, $media));
+    }
+
+    /**
+     * The pieces of an element with styles of their own (element.json "parts":
+     * the title of an accordion's rows, their numbers …).
+     *
+     * @return list<array{selector: string, style: array<mixed>}>
+     */
+    public function partTargets(string $selector, string $type, mixed $style): array
+    {
+        $parts = is_array($style) ? ($this->elements->find($type)->parts ?? []) : [];
+        $targets = [];
+
+        foreach ($parts as $part) {
+            $own = [];
+
+            foreach ($style as $key => $values) {
+                if (str_starts_with((string) $key, $part['key'].'/')) {
+                    $own[substr((string) $key, strlen($part['key']) + 1)] = $values;
+                }
+            }
+
+            if ($own !== []) {
+                $targets[] = ['selector' => str_replace('&', $selector, $part['selector']), 'style' => $own];
+            }
+        }
+
+        return $targets;
     }
 
     /**
@@ -107,6 +143,11 @@ final readonly class StyleCompiler
 
             if (is_string($sectionId) && ! in_array($sectionId, $within, true) && count($within) < BlockRenderer::MAX_EMBEDDED) {
                 array_push($nodes, ...$this->valid($sections[$sectionId] ?? [], $sections, [...$within, $sectionId]));
+            }
+
+            // The sections that drop down in a menu (BuilderSections::treesFor).
+            if (($node['type'] ?? null) === 'menu' && is_string($settings['menu'] ?? null)) {
+                array_push($nodes, ...$this->valid($sections["menu:{$settings['menu']}"] ?? [], $sections, $within));
             }
 
             /** @var list<array<string, mixed>> $children */
@@ -204,9 +245,18 @@ final readonly class StyleCompiler
     {
         return match ($state) {
             self::PARENT_HOVER => ":where(.b-link-box):hover {$selector},:hover>{$selector}",
+            self::DARK => ".cms-dark {$selector}",
             self::SCROLLED => ":where(.cms-scrolled) {$selector}",
-            default => $selector.$state,
+            default => self::before($selector, $state),
         };
+    }
+
+    /** ".title::after" under the mouse is ".title:hover::after". */
+    private static function before(string $selector, string $state): string
+    {
+        $at = $state === '' ? false : strpos($selector, '::');
+
+        return $at === false ? $selector.$state : substr($selector, 0, $at).$state.substr($selector, $at);
     }
 
     /**

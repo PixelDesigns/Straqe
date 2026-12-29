@@ -87,6 +87,19 @@ final class StyleCatalog
         return $keys;
     }
 
+    /**
+     * The same for the pieces of an element ("title/base", "title/:hover" …).
+     *
+     * @param  list<array{key: string, selector: string}>  $parts
+     * @return list<string>
+     */
+    public function keysOf(array $parts): array
+    {
+        $keys = $this->variantKeys();
+
+        return [...$keys, ...array_merge(...array_map(fn (array $part): array => array_map(fn (string $key): string => "{$part['key']}/{$key}", $keys), $parts))];
+    }
+
     /** @return array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>} the movements of a whole site (D-145) */
     public function motion(): array
     {

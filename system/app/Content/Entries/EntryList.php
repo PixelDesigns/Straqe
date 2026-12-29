@@ -97,11 +97,27 @@ final readonly class EntryList
         return $values;
     }
 
-    /** @param Builder<Entry> $query */
-    public function search(Builder $query, string $text): void
+    /**
+     * @param  Builder<Entry>  $query
+     * @param  bool  $any  one of the words is enough; what has more of them comes first
+     */
+    public function search(Builder $query, string $text, bool $any = false): void
     {
         $words = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($text), flags: PREG_SPLIT_NO_EMPTY) ?: [];
         $indexed = [];
+
+        if ($any) {
+            $long = array_values(array_filter($words, fn (string $word): bool => mb_strlen($word) >= 3 && ! in_array($word, self::STOP_WORDS, true)));
+
+            // "a", "the": in nearly every entry, so they say nothing here.
+            if ($long !== []) {
+                $terms = implode(' ', array_map(fn (string $word): string => "{$word}*", $long));
+                $query->whereFullText(['title', 'search_text'], $terms, ['mode' => 'boolean'])
+                    ->orderByRaw('match(title, search_text) against (? in boolean mode) desc', [$terms]);
+
+                return;
+            }
+        }
 
         foreach ($words as $word) {
             if (mb_strlen($word) < 3 || in_array($word, self::STOP_WORDS, true)) {

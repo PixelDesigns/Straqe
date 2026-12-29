@@ -75,20 +75,27 @@ final readonly class ListPages
         return null;
     }
 
-    public function search(string $query, int $page): ListPage
+    /**
+     * @param  list<string>  $within  the content types to look in; none is all of them
+     * @param  bool  $any  one of the words is enough
+     */
+    public function search(string $query, int $page, array $within = [], bool $any = false): ListPage
     {
         $types = array_values(array_map(fn (ContentType $type): string => $type->key, array_filter($this->schema->get()->types, $this->isListed(...))));
+        // What does not exist (any more) is left out; with nothing left the whole site is searched.
+        $within = array_values(array_intersect($types, $within));
+        $asked = array_filter(['q' => $query, 'in' => implode(',', $within), 'any' => $any ? '1' : null]);
         $search = $this->urls->to(self::SEARCH);
-        $address = fn (int $number): string => $search.'?'.http_build_query(array_filter(['q' => $query, 'oldal' => $number > 1 ? $number : null]));
+        $address = fn (int $number): string => $search.'?'.http_build_query([...$asked, ...($number > 1 ? ['oldal' => $number] : [])]);
 
         $versions = [];
 
         foreach ($this->locales->all() as $locale) {
-            $versions[$locale] = $this->urls->to(self::SEARCH, $locale).($query === '' ? '' : '?'.http_build_query(['q' => $query]));
+            $versions[$locale] = $this->urls->to(self::SEARCH, $locale).($query === '' ? '' : '?'.http_build_query($asked));
         }
 
         // Nothing asked, nothing found: an empty search lists nothing.
-        return new ListPage('search', 'page', $query === '' ? (string) __('public.search_title') : (string) __('public.search_results', ['query' => $query]), '', $query === '' ? [] : $types, $address, $page, search: $query === '' ? null : $query, versions: $versions);
+        return new ListPage('search', 'page', $query === '' ? (string) __('public.search_title') : (string) __('public.search_results', ['query' => $query]), '', $query === '' ? [] : ($within === [] ? $types : $within), $address, $page, search: $query === '' ? null : $query, versions: $versions, any: $any, within: $within);
     }
 
     /** @return array<string, string> the languages that have something in the list */

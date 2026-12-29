@@ -4,9 +4,15 @@
 {{-- The share element's "copy link": the canonical address to the clipboard. --}}
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cms-share-copy]');if(!b||!navigator.clipboard)return;var c=document.querySelector('link[rel=canonical]');navigator.clipboard.writeText(c?c.href:location.href.split('#')[0]).then(function(){var n=b.querySelector('.b-share-name'),t=n.textContent;n.textContent=b.getAttribute('data-copied');setTimeout(function(){n.textContent=t},2000)})})</script>
 @endif
+@if (str_contains($html, 'data-cms-words'))
+<script>{!! \App\Builder\Elements\ElementScripts::inline('words') !!}</script>
+@endif
+@if (str_contains($html, 'data-cms-fold'))
+<script>{!! \App\Builder\Elements\ElementScripts::inline('text-fold') !!}</script>
+@endif
 @if (str_contains($html, 'data-cms-tabs'))
-{{-- Tabs: without the script every tab shows under its own title; with it, a tab list (WAI-ARIA tabs pattern). --}}
-<script>document.querySelectorAll('[data-cms-tabs]').forEach(function(w,n){var panels=[].slice.call(w.children).filter(function(c){return c.classList.contains('b-tab')});if(!panels.length)return;var list=document.createElement('div');list.className='b-tabs-list';list.setAttribute('role','tablist');if(w.getAttribute('aria-label')){list.setAttribute('aria-label',w.getAttribute('aria-label'));w.removeAttribute('aria-label')}var buttons=panels.map(function(p,i){var b=document.createElement('button'),id='cms-tab-'+n+'-'+i,t=p.querySelector('.b-tab-title');b.type='button';b.className='b-tabs-button';b.id=id;b.setAttribute('role','tab');b.textContent=t?t.textContent:String(i+1);if(!p.id)p.id=id+'-panel';b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',id);p.tabIndex=0;list.appendChild(b);return b});function pick(i,focus){buttons.forEach(function(b,j){var on=i===j;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;panels[j].hidden=!on});if(focus)buttons[i].focus()}list.addEventListener('click',function(e){var i=buttons.indexOf(e.target.closest('.b-tabs-button'));if(i>=0)pick(i,false)});list.addEventListener('keydown',function(e){var i=buttons.indexOf(document.activeElement),k=e.key,l=buttons.length;if(i<0)return;var to=k==='ArrowRight'?(i+1)%l:k==='ArrowLeft'?(i-1+l)%l:k==='Home'?0:k==='End'?l-1:-1;if(to>=0){e.preventDefault();pick(to,true)}});w.insertBefore(list,w.firstChild);w.classList.add('is-ready');pick(0,false)})</script>
+{{-- Tabs: a tab list made of the titles, or rows that open on a phone. --}}
+<script>{!! \App\Builder\Elements\ElementScripts::inline('tabs') !!}</script>
 @endif
 @if (str_contains($html, 'data-cms-slider'))
 {{-- Slider: swiping works without it (scroll snapping); the script adds arrows, dots, small pictures, fading, turning without an end (copies at both ends) and turning by itself, which stops on hover, on focus, for "reduce motion", while a video of the slide plays, and with its pause button (WCAG 2.2.2). --}}
@@ -115,9 +121,13 @@
 {{-- Icons that draw themselves or move: resources/builder/scripts/icon-motion.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('icon-motion') !!}</script>
 @endif
+@if (str_contains($html, 'data-cms-line='))
+{{-- A line drawn along with the scrolling (D-176): resources/builder/scripts/drawn-line.js. --}}
+<script>{!! \App\Builder\Elements\ElementScripts::inline('drawn-line') !!}</script>
+@endif
 @if (str_contains($html, 'data-cms-toc'))
 {{-- Table of contents (M17.4): the headings of the page's own content (heading elements and those of a text; not the titles inside a card, a list or a slider); a heading without an id gets one from its text. Stays hidden where there is no heading. --}}
-<script>document.querySelectorAll('[data-cms-toc]').forEach(function(nav){var list=nav.querySelector('.b-toc-list'),deep=nav.getAttribute('data-cms-toc')==='h2-h3',scope=document.getElementById('cms-main')||document.body,used={},last=null,count=0;scope.querySelectorAll(deep?'h2,h3':'h2').forEach(function(h){if(h.closest('[data-cms-toc],nav,[hidden],dialog,.b-popup,.b-query-loop,.b-repeater,.b-slider,.b-marquee')||(!h.classList.contains('b-heading')&&/(^|\s)b-/.test(h.className)))return;var text=h.textContent.trim();if(!text)return;if(!h.id){var base=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'resz',id=base,n=2;while(document.getElementById(id)||used[id])id=base+'-'+n++;h.id=id}used[h.id]=1;var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=text;li.appendChild(a);count++;if(h.tagName==='H3'&&last){var sub=last.querySelector('ol');if(!sub){sub=document.createElement('ol');last.appendChild(sub)}sub.appendChild(li)}else{list.appendChild(li);last=li}});if(count)nav.hidden=false})</script>
+<script>document.querySelectorAll('[data-cms-toc]').forEach(function(nav){var list=nav.querySelector('.b-toc-list'),deep=nav.getAttribute('data-cms-toc')==='h2-h3',scope=document.getElementById('cms-main')||document.body,used={},last=null,count=0;scope.querySelectorAll(deep?'h2,h3':'h2').forEach(function(h){if(h.closest('[data-cms-toc],nav,[hidden],dialog,.b-popup,.b-query-loop,.b-repeater,.b-slider,.b-marquee')||(!h.classList.contains('b-heading')&&/(^|\s)b-/.test(h.className)))return;var c=h.cloneNode(true);c.querySelectorAll('.b-heading-kicker').forEach(function(k){k.remove()});var text=c.textContent.trim();if(!text)return;if(!h.id){var base=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'resz',id=base,n=2;while(document.getElementById(id)||used[id])id=base+'-'+n++;h.id=id}used[h.id]=1;var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=text;li.appendChild(a);count++;if(h.tagName==='H3'&&last){var sub=last.querySelector('ol');if(!sub){sub=document.createElement('ol');last.appendChild(sub)}sub.appendChild(li)}else{list.appendChild(li);last=li}});if(count)nav.hidden=false})</script>
 @endif
 @if (str_contains($html, 'data-cms-filter'))
 {{-- The product filter starts closed on a phone, unless something is already filtered. --}}

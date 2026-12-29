@@ -39,10 +39,10 @@
         return el.tagName === 'IMG' ? el : el.classList.contains('b-image') ? el.querySelector('img') || el : el;
     }
 
-    // Held: the box stays on the screen for one or two screens of scrolling, in a taller frame.
-    function pin(item) {
+    // Held: the box stays on the screen for this much scrolling, in a taller frame.
+    function pin(item, length) {
         var el = item.kind === 'expand' || item.kind === 'frost' ? item.el : item.el.closest('section') || item.el, view = window.innerHeight;
-        if (!item.hold || !wide.matches || el.offsetHeight > view + 2 || el.parentNode.className === 'cms-pin') {
+        if (!length || !wide.matches || el.offsetHeight > view + 2 || el.parentNode.className === 'cms-pin') {
             return;
         }
         for (var up = el.parentElement; up && up !== document.body; up = up.parentElement) {
@@ -52,7 +52,7 @@
         }
         var frame = document.createElement('div'), top = Math.max(0, (view - el.offsetHeight) / 2);
         frame.className = 'cms-pin';
-        frame.style.height = el.offsetHeight + view * (item.hold === 'long' ? 2 : 1) + 'px';
+        frame.style.height = el.offsetHeight + length + 'px';
         el.parentNode.insertBefore(frame, el);
         frame.appendChild(el);
         item.pinned = { frame: frame, box: el, top: top, back: keep(el, ['position', 'top']) };
@@ -381,8 +381,197 @@
         },
     };
 
+    // The pieces of a box in their order, all along one time that the scrolling moves (D-176).
+    var CLIPS = {
+        up: ['inset(100% 0 0)', 'inset(0)'], down: ['inset(0 0 100%)', 'inset(0)'], left: ['inset(0 0 0 100%)', 'inset(0)'], right: ['inset(0 100% 0 0)', 'inset(0)'],
+        circle: ['circle(0)', 'circle(75%)'], diamond: ['polygon(50% 50%,50% 50%,50% 50%,50% 50%)', 'polygon(50% -50%,150% 50%,50% 150%,-50% 50%)'],
+        diagonal: ['polygon(0 100%,0 100%,0 100%)', 'polygon(0 -100%,0 100%,200% 100%)'],
+    };
+    // Without a last frame: the end is what the design says of the element.
+    function frames(step, far) {
+        var from = { opacity: 0, offset: 0 }, moves = {
+            'slide-up': 'translateY(' + far + ')', 'slide-down': 'translateY(calc(-1*' + far + '))', 'slide-left': 'translateX(' + far + ')', 'slide-right': 'translateX(calc(-1*' + far + '))',
+            zoom: 'scale(.92)', lines: 'translateY(.6em)', words: 'translateY(.6em)', letters: 'translateY(.6em)',
+        };
+        if (step.type === 'clip') {
+            var clip = CLIPS[step.shape] || CLIPS.up;
+            return [{ clipPath: clip[0] }, { clipPath: clip[1] }];
+        }
+        if (moves[step.type]) {
+            from.transform = moves[step.type];
+        }
+        if (step.type === 'blur') {
+            from.filter = 'blur(12px)';
+        }
+        return [from];
+    }
+    function readSteps(scene) {
+        return window.cmsSteps(scene).map(function (el) {
+            var read = function (name) {
+                return el.getAttribute('data-cms-' + name) || '';
+            };
+            var step = { el: el, type: read('animate'), shape: read('shape'), delay: +read('delay') || 0, gap: +read('stagger') || 0, time: +read('duration') || 600, ease: getComputedStyle(el).getPropertyValue('--a-ease') || 'ease' };
+            step.next = function (before, end) {
+                return window.cmsNext({ getAttribute: function () { return step.when; } }, before, end);
+            };
+            step.when = read('when');
+            el.removeAttribute('data-cms-animate');
+            return step;
+        });
+    }
+    kinds.scene = {
+        small: true,
+        open: function (item) {
+            var far = getComputedStyle(document.documentElement).getPropertyValue('--cms-distance').trim() || '2rem', before = null;
+            item.steps = item.steps || readSteps(item.el);
+            item.moves = [];
+            item.length = 0;
+            item.steps.forEach(function (step) {
+                var from = step.next(before, item.length) + step.delay, last = 0, nodes = [step.el], after = [0];
+                if (/^(lines|words|letters)$/.test(step.type)) {
+                    step.split = window.cmsSplit(step.el, step.type);
+                    step.el.classList.add('is-pieces');
+                    nodes = step.split.units;
+                    after = step.split.order();
+                    var pace = Math.min({ lines: 120, words: 40, letters: 20 }[step.type], 900 / Math.max(1, Math.max.apply(null, after.concat(0))));
+                    after = after.map(function (place) { return place * pace; });
+                } else if (step.gap) {
+                    nodes = [].slice.call(step.el.children);
+                    after = nodes.map(function (_, index) { return index * step.gap; });
+                }
+                nodes.forEach(function (node, index) {
+                    last = Math.max(last, after[index]);
+                    var move = node.animate(frames(step, far), { duration: step.time, delay: from + after[index], easing: step.ease, fill: 'both' });
+                    move.pause();
+                    item.moves.push(move);
+                });
+                before = { from: from, to: from + last + step.time };
+                item.length = Math.max(item.length, before.to);
+            });
+            // What is reached with the keyboard has to be seen.
+            item.focus = function () {
+                item.whole = true;
+                ask();
+            };
+            item.el.addEventListener('focusin', item.focus);
+            return item.moves.length > 0;
+        },
+        draw: function (item, box) {
+            var view = window.innerHeight, p = progress(item, box, view * 0.85, Math.min(view * 0.35, view * 0.85 - box.height));
+            if (item.pinned) {
+                // Begun while it is still coming in, or the screen would stand empty at first.
+                var frame = item.pinned.frame.getBoundingClientRect(), early = view * 0.45;
+                p = clamp((item.pinned.top + early - frame.top) / (early + (frame.height - item.pinned.box.offsetHeight) * 0.85), 0, 1);
+            }
+            if (item.whole) {
+                p = 1;
+            }
+            item.at = item.at === undefined ? p : item.at + (p - item.at) * 0.18;
+            if (Math.abs(p - item.at) < 0.001) {
+                item.at = p;
+            }
+            item.moves.forEach(function (move) {
+                // Done: nothing of it stays on the elements.
+                if (item.at === 1) {
+                    move.cancel();
+                } else {
+                    move.currentTime = item.at * item.length;
+                }
+            });
+            return item.at !== p;
+        },
+        close: function (item) {
+            item.moves.forEach(function (move) { move.cancel(); });
+            item.steps.forEach(function (step) {
+                if (step.split) {
+                    step.split.restore();
+                    step.split = null;
+                    step.el.classList.remove('is-pieces');
+                }
+            });
+            item.el.removeEventListener('focusin', item.focus);
+            item.at = undefined;
+        },
+    };
+
+    // The boxes of a row pass by sideways while the page is scrolled down.
+    function inside(el) {
+        return [].filter.call(el.children, function (child) {
+            return !/^(STYLE|SCRIPT|TEMPLATE)$/.test(child.tagName) && !/^(absolute|fixed)$/.test(getComputedStyle(child).position) && child.offsetWidth > 0;
+        });
+    }
+    kinds.sideways = {
+        pins: true,
+        open: function (item) {
+            var row = item.el, boxes = inside(row);
+            while (boxes.length === 1) {
+                row = boxes[0];
+                boxes = inside(row);
+            }
+            if (!wide.matches || boxes.length < 2) {
+                return false;
+            }
+            var style = getComputedStyle(row), gap = parseFloat(style.columnGap) || 0;
+            var room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            // Fewer at a time where there are only so many: something has to wait outside.
+            var count = Math.min({ two: 2, one: 1 }[item.wide] || 3, boxes.length - 1), each = (room - (count - 1) * gap) / count;
+            var own = boxes.map(function (box) { return box.offsetWidth; }), backs = [keep(row, ['display', 'flex-flow', 'justify-content', 'translate', 'will-change'])];
+            boxes.forEach(function (box) {
+                backs.push(keep(box, ['flex', 'width', 'min-width', 'max-width']));
+            });
+            item.back = function () {
+                backs.forEach(function (back) { back(); });
+            };
+            row.style.display = 'flex';
+            row.style.flexFlow = 'row nowrap';
+            row.style.justifyContent = 'flex-start';
+            row.style.willChange = 'translate';
+            boxes.forEach(function (box, index) {
+                box.style.width = (item.wide === 'own' ? own[index] : each) + 'px';
+                box.style.flex = '0 0 auto';
+                box.style.minWidth = '0';
+                box.style.maxWidth = 'none';
+            });
+            var last = boxes[boxes.length - 1].getBoundingClientRect(), first = boxes[0].getBoundingClientRect();
+            item.way = Math.round(last.right - first.left - room);
+            pin(item, Math.max(0, item.way));
+            if (!item.pinned) {
+                item.back();
+                return false;
+            }
+            // Not "hidden": that would be a box to scroll in, and nothing would stick.
+            item.pinned.frame.style.overflowX = 'clip';
+            item.row = row;
+            item.focus = function (event) {
+                var box = boxes.filter(function (one) { return one.contains(event.target); })[0];
+                if (box && event.target.matches(':focus-visible')) {
+                    var to = clamp(box.getBoundingClientRect().left - boxes[0].getBoundingClientRect().left, 0, item.way);
+                    window.scrollTo({ top: item.pinned.frame.getBoundingClientRect().top + window.scrollY - item.pinned.top + to, behavior: 'instant' });
+                }
+            };
+            row.addEventListener('focusin', item.focus);
+        },
+        draw: function (item) {
+            var top = item.pinned.frame.getBoundingClientRect().top;
+            // Waiting outside, a lazy picture would arrive only when it is already seen.
+            if (!item.ready && top < window.innerHeight * 2) {
+                item.ready = true;
+                item.row.querySelectorAll('img[loading=lazy]').forEach(function (image) {
+                    image.loading = 'eager';
+                });
+            }
+            item.row.style.translate = (-clamp(item.pinned.top - top, 0, item.way)).toFixed(1) + 'px 0';
+        },
+        close: function (item) {
+            item.row.removeEventListener('focusin', item.focus);
+            item.back();
+        },
+    };
+
     function start(item) {
-        pin(item);
+        if (!item.how.pins) {
+            pin(item, item.hold ? window.innerHeight * (item.hold === 'long' ? 2 : 1) : 0);
+        }
         if (item.how.open(item) === false) {
             unpin(item);
             item.off = true;
@@ -443,7 +632,10 @@
         };
         var how = kinds[read('motion')];
         if (how) {
-            items.push({ el: el, how: how, kind: read('motion'), strength: (parseInt(read('strength'), 10) || 2) - 1, hold: read('hold'), mode: read('mode'), tone: read('tone'), by: read('by') || 'words', small: el.hasAttribute('data-cms-small') });
+            var kind = read('motion'), hold = read('hold');
+            // A scene is held unless it is told not to be.
+            hold = hold === 'none' ? '' : hold || (kind === 'scene' ? 'short' : '');
+            items.push({ el: el, how: how, kind: kind, wide: read('wide'), strength: (parseInt(read('strength'), 10) || 2) - 1, hold: hold, mode: read('mode'), tone: read('tone'), by: read('by') || 'words', small: el.hasAttribute('data-cms-small') });
         }
     });
 

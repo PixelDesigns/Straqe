@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Builder\Templates;
 
+use App\Builder\Rendering\InlineMarks;
+
 /**
  * The FAQPage of schema.org from the accordions marked "GYIK" (M12.1): each
  * item's title is a question, the text inside it the answer. Google shows
@@ -51,6 +53,7 @@ final class FaqSchema
                 $value = $node['settings'][$key] ?? null;
 
                 if (is_string($value)) {
+                    $value = $key === 'text' ? InlineMarks::plain($value) : $value;
                     $text .= ' '.html_entity_decode(strip_tags(str_replace(['<br>', '</p>', '</li>'], ' ', $value)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 }
             }

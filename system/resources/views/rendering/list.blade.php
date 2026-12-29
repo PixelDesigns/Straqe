@@ -6,6 +6,12 @@
     @if ($page->search !== null || $page->template === 'search')
         <form class="cms-search" action="{{ app(\App\Content\PublicUrls::class)->to(\App\Rendering\Pages\ListPages::SEARCH) }}" method="get" role="search">
             <input type="search" name="q" value="{{ $page->search }}" aria-label="{{ __('public.search_label') }}" placeholder="{{ __('public.search_label') }}">
+            @if ($page->within !== [])
+                <input type="hidden" name="in" value="{{ implode(',', $page->within) }}">
+            @endif
+            @if ($page->any)
+                <input type="hidden" name="any" value="1">
+            @endif
             <button type="submit">{{ __('public.search_button') }}</button>
         </form>
     @endif

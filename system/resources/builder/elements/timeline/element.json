@@ -48,5 +48,58 @@
         "label",
         "labelledby"
     ],
-    "settings": []
+    "settings": [
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "line",
+                "alternate",
+                "horizontal",
+                "cards"
+            ],
+            "default": "line",
+            "client": false
+        },
+        {
+            "key": "marker",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "dot",
+                "ring",
+                "number"
+            ],
+            "default": "dot",
+            "client": false
+        },
+        {
+            "key": "fill",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": {
+                "key": "look",
+                "is": [
+                    "line",
+                    "alternate",
+                    "cards"
+                ]
+            }
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "ink",
+            "type": "color",
+            "client": false,
+            "when": {
+                "key": "accent"
+            }
+        }
+    ]
 }

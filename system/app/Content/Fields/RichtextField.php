@@ -14,12 +14,12 @@ class RichtextField extends FieldType
     /** The cleaner writes attributes with double quotes, so this is enough. */
     private const string IMAGE = '/<img\b[^>]*\bdata-media-id="([0-9a-hjkmnp-tv-z]{26})"[^>]*>/i';
 
-    public function __construct(private readonly HtmlCleaner $cleaner, private readonly MediaLibrary $library) {}
+    public function __construct(private readonly HtmlCleaner $cleaner, private readonly MediaLibrary $library, private readonly TextElements $elements) {}
 
-    /** Without letters it may still hold an image or a line. */
+    /** Without letters it may still hold an image, a line or an element. */
     private static function isEmpty(string $html): bool
     {
-        return HtmlCleaner::toText($html) === '' && preg_match('/<(hr|img)\b/i', $html) !== 1;
+        return HtmlCleaner::toText($html) === '' && preg_match('/<(hr|img)\b/i', $html) !== 1 && ! TextElements::has($html);
     }
 
     /** @return list<string> files of the library that the text shows */
@@ -27,7 +27,7 @@ class RichtextField extends FieldType
     {
         preg_match_all(self::IMAGE, $html, $matches);
 
-        return array_values(array_unique(array_map(strtolower(...), $matches[1])));
+        return array_values(array_unique([...array_map(strtolower(...), $matches[1]), ...app(TextElements::class)->mediaIds($html)]));
     }
 
     public function name(): string
@@ -46,13 +46,17 @@ class RichtextField extends FieldType
                 if ($field->required && $strict && is_string($value) && self::isEmpty($value)) {
                     $fail('validation.required')->translate();
                 }
+
+                foreach (is_string($value) ? $this->elements->problems($value) : [] as $problem) {
+                    $fail($problem);
+                }
             },
         ]];
     }
 
     public function normalize(mixed $value, FieldDefinition $field): ?string
     {
-        $html = is_string($value) ? $this->cleaner->clean($value) : '';
+        $html = is_string($value) ? $this->elements->clean($this->cleaner->clean($value, withElements: true)) : '';
 
         return self::isEmpty($html) ? null : $html;
     }
@@ -86,11 +90,11 @@ class RichtextField extends FieldType
 
     public function searchText(mixed $value, FieldDefinition $field): string
     {
-        return is_string($value) ? HtmlCleaner::toText($value) : '';
+        return is_string($value) ? trim(HtmlCleaner::toText($value).' '.$this->elements->words($value)) : '';
     }
 
     public function display(mixed $value, FieldDefinition $field): string
     {
-        return is_string($value) ? HtmlCleaner::toText($value, keepLines: true) : '';
+        return is_string($value) ? trim(HtmlCleaner::toText($value, keepLines: true)."\n".$this->elements->words($value)) : '';
     }
 }

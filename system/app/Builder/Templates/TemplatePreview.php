@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Templates;
 
 use App\Builder\Blocks\BuilderSections;
+use App\Content\Fields\TextElements;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
@@ -166,6 +167,11 @@ final readonly class TemplatePreview
         /** @var list<array<string, mixed>> $content */
         $content = $type->supports('builder') ? ($entry->blocks ?? []) : [];
 
-        return ['id' => $entry->id, 'data' => $this->data->values($entry, $type), 'content' => $content];
+        // An element inside its text (D-175) is drawn only on the page: the canvas marks its place.
+        $values = array_map(fn (array $value): array => $value['kind'] === 'html'
+            ? [...$value, 'value' => TextElements::map($value['value'], fn (): string => '<aside data-callout="info" role="note"><p>'.e(__('builder.text_element')).'</p></aside>')]
+            : $value, $this->data->values($entry, $type));
+
+        return ['id' => $entry->id, 'data' => $values, 'content' => $content];
     }
 }

@@ -517,7 +517,36 @@
         "media_add_many": "Fájlok hozzáadása",
         "media_change": "Csere",
         "media_missing": "Törölt fájl",
-        "image": "Kép beszúrása"
+        "image": "Kép beszúrása",
+        "table": "Táblázat",
+        "table_row": "+ Sor",
+        "table_column": "+ Oszlop",
+        "table_header": "Fejlécsor",
+        "table_drop_row": "Sor törlése",
+        "table_drop_column": "Oszlop törlése",
+        "table_drop": "Táblázat törlése",
+        "callout": "Kiemelt doboz",
+        "callout_info": "Információ",
+        "callout_tip": "Tipp",
+        "callout_warning": "Figyelem",
+        "callout_success": "Siker",
+        "toc": "Tartalomjegyzék",
+        "toc_here": "Tartalomjegyzék: a szöveg alcímeiből készül el az oldalon.",
+        "element": "Elem",
+        "element_hint": "Elem beszúrása a szövegbe (üres sorban a / jel is ezt nyitja)",
+        "element_add": "Elem beszúrása",
+        "element_add_help": "A szövegbe, a kurzor alá kerül. A beállításai a szöveg alatt nyílnak meg.",
+        "element_search": "Keresés az elemek között",
+        "element_none": "Nincs ilyen elem.",
+        "element_failed": "Az elemek adatai nem töltődtek be. Frissítsd az oldalt.",
+        "element_empty": "Még nincs mit mutatni: add meg az adatait a szöveg alatti dobozban.",
+        "element_unseen": "Az előnézet most nem töltődött be.",
+        "element_kept": "Ez az elem itt nem szerkeszthető, de a szövegben megmarad.",
+        "element_named": "{name} elem a szövegben",
+        "element_settings": "{name} beállításai",
+        "element_fold": "Beállítások összecsukása",
+        "element_remove": "Elem törlése a szövegből",
+        "element_close": "Bezárás"
     },
     "revisions": {
         "title": "Előzmények",
@@ -573,7 +602,18 @@
         "home_help": "Ezt az oldalt kapja a látogató a webhely címén. Csak közzétett oldal választható.",
         "not_found": "„Nem található” oldal",
         "not_found_help": "Ismeretlen címre ez jelenik meg (404-es kóddal). Ha nincs kiválasztva, egy egyszerű beépített lap.",
-        "no_page": "— Nincs kiválasztva —"
+        "no_page": "— Nincs kiválasztva —",
+        "toc": {
+            "title": "Tartalomjegyzék",
+            "help": "A kijelölt típusok szövegébe magától bekerül, az alcímekből. Kézzel is beszúrható a szövegszerkesztő gombjával: ahol van ilyen, ott az számít.",
+            "at": "Hová kerüljön",
+            "start": "A szöveg elejére",
+            "heading": "Az 1. alcím elé",
+            "paragraph": "Egy bekezdés után",
+            "after": "Hányadik bekezdés után",
+            "min": "Legalább ennyi alcímnél",
+            "deep": "A 3. szintű címsorok is szerepeljenek benne"
+        }
     },
     "media": {
         "title": "Médiatár",
@@ -714,6 +754,7 @@
         "undo": "Visszavonás",
         "redo": "Újra",
         "preview_size": "Nézet szélessége",
+        "show_dark": "Előnézet sötét módban",
         "breakpoints": {
             "desktop": "Asztali",
             "tablet": "Tablet",
@@ -728,6 +769,7 @@
         "state": "Állapot",
         "states": {
             "base": "Alap",
+            ":dark": "Sötét módban",
             ":scrolled": "Görgetés után (pl. fejléc)",
             ":parent-hover": "Egér a szülő vagy a kártya fölött",
             ":hover": "Egér fölötte (:hover)",
@@ -797,6 +839,7 @@
             "menu": "Menü",
             "form": "Űrlap",
             "language-switcher": "Nyelvváltó",
+            "theme-switch": "Sötét mód kapcsoló",
             "social": "Közösségi ikonok",
             "share": "Megosztás",
             "icon": "Ikon",
@@ -804,7 +847,7 @@
             "accordion-item": "Harmonika-elem",
             "tabs": "Fülek",
             "tab": "Fül",
-            "slider": "Diavetítő",
+            "slider": "Szabad diavetítő",
             "popup": "Felugró ablak",
             "product-price": "Termék ára",
             "product-gallery": "Termékképek",
@@ -850,7 +893,9 @@
             "hotspots": "Kép pontokkal",
             "hotspot": "Pont a képen",
             "map-place": "Helyszín",
-            "podcast": "Podcast"
+            "podcast": "Podcast",
+            "price-switch": "Árváltó (havi/éves)",
+            "drawn-line": "Rajzolódó vonal"
         },
         "defaults": {
             "heading": "Címsor",
@@ -1062,7 +1107,8 @@
             "place": "Hol legyen?",
             "of": "Mit mérjen?",
             "thickness": "Vastagság (px)",
-            "track": "A sáv háttere"
+            "track": "A sáv háttere",
+            "image_dark": "Kép sötét módban"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -1183,7 +1229,8 @@
             "cross": "X",
             "plus": "Plusz",
             "star": "Csillag",
-            "number": "Sorszám"
+            "number": "Sorszám",
+            "whole": "Egész elem"
         },
         "style_groups": {
             "layout": "Megjelenítés",
@@ -1420,7 +1467,9 @@
                 "0": "Nincs",
                 "150": "0,15 mp",
                 "300": "0,3 mp",
-                "600": "0,6 mp"
+                "600": "0,6 mp",
+                "900": "0,9 mp",
+                "1200": "1,2 mp"
             },
             "repeat": "Minden alkalommal, ha újra a képernyőre ér",
             "play": "Lejátszás",
@@ -1456,7 +1505,9 @@
                 "color": "Az így jelölt, egyszínű hátterű szekciók mind annak a színét veszik fel, amelyik épp a képernyő közepén van. Legalább kettőn kapcsold be.",
                 "pointer": "Finoman elmozdul az egér mozgására. Telefonon mozdulatlan.",
                 "tilt": "A kártya enyhén megdől arra, amerre az egér van. Telefonon mozdulatlan.",
-                "light": "Fényfolt követi az egeret az elemen. Telefonon nem látszik."
+                "light": "Fényfolt követi az egeret az elemen. Telefonon nem látszik.",
+                "scene": "A doboz elemei a megadott sorrendben, egymásra épülve jelennek meg. Szekcióhoz vagy konténerhez való.",
+                "sideways": "Lefelé görgetve a doboz megáll, és a benne lévő kártyák oldalra haladnak. Legalább 3 kártya kell bele, és el kell férnie egy képernyőn. Telefonon és tableten a kártyák a beállított elrendezésükben maradnak."
             },
             "options": {
                 "shape": {
@@ -1483,6 +1534,19 @@
                     "name": "Tónus",
                     "dark": "Sötét",
                     "light": "Világos"
+                },
+                "play": {
+                    "name": "Mikor játszódjon le?",
+                    "enter": "Amikor a képernyőre ér",
+                    "load": "Az oldal betöltésekor",
+                    "scroll": "A görgetéssel együtt halad"
+                },
+                "wide": {
+                    "name": "Egyszerre látszik",
+                    "three": "3 kártya",
+                    "two": "2 kártya",
+                    "one": "1 kártya",
+                    "own": "A kártyák saját szélessége szerint"
                 }
             },
             "small": "Telefonon és tableten is",
@@ -1495,7 +1559,8 @@
                 "standard": "Egyenletesebb",
                 "bounce": "Kis túllendüléssel"
             },
-            "set": "Van beállítva mozgás"
+            "set": "Van beállítva mozgás",
+            "at_load": "Az oldal betöltésekor induljon"
         },
         "poster_from_video": "Kép a videóból",
         "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból.",
@@ -1658,7 +1723,10 @@
         },
         "folds": {
             "shapes": "Elválasztó forma a széleken",
-            "reader": "Nevek a felolvasóknak"
+            "reader": "Nevek a felolvasóknak",
+            "second_price": "Második ár az Árváltóhoz",
+            "kicker": "Kis felirat a cím fölött",
+            "highlight": "Kiemelt és váltakozó szavak"
         },
         "box": {
             "layout": "Elrendezés",
@@ -1840,6 +1908,9 @@
                 },
                 "link": {
                     "name": "Hivatkozás (üresen a főoldal)"
+                },
+                "image_dark": {
+                    "name": "Logó sötét módban"
                 }
             },
             "reading-time": {
@@ -1885,7 +1956,9 @@
                     "color": "Színváltás a szekciók közt",
                     "pointer": "Követi az egeret",
                     "tilt": "Megdől az egér alatt",
-                    "light": "Fény követi az egeret"
+                    "light": "Fény követi az egeret",
+                    "scene": "Jelenet: elemei sorban",
+                    "sideways": "Vízszintesen görgő sor"
                 },
                 "shape": {
                     "up": "Alulról felfelé",
@@ -2261,6 +2334,18 @@
                 },
                 "color_sale": {
                     "name": "Új ár színe"
+                },
+                "price_b": {
+                    "name": "Második ár (pl. éves)"
+                },
+                "old_price_b": {
+                    "name": "Második eredeti ár (áthúzva)"
+                },
+                "period_b": {
+                    "name": "Második időszak (pl. / év)"
+                },
+                "link_b": {
+                    "name": "A gomb hivatkozása a második árnál"
                 }
             },
             "audio": {
@@ -2611,6 +2696,401 @@
                     "light": "Világos",
                     "dark": "Sötét"
                 }
+            },
+            "button": {
+                "note": {
+                    "name": "Második sor (kisebb betűvel)"
+                },
+                "file": {
+                    "name": "Letölthető fájl (a hivatkozás helyett)"
+                },
+                "icon_motion": {
+                    "name": "Az ikon mozgása egér alatt",
+                    "none": "Nincs",
+                    "forward": "Előre csúszik",
+                    "back": "Hátra csúszik",
+                    "up": "Felfelé csúszik",
+                    "down": "Lefelé csúszik",
+                    "grow": "Megnő",
+                    "turn": "Elfordul"
+                },
+                "look": {
+                    "name": "Kinézet",
+                    "fill": "Teli",
+                    "outline": "Keretes",
+                    "plain": "Csak szöveg",
+                    "underline": "Aláhúzott",
+                    "arrow": "Nyilas"
+                },
+                "size": {
+                    "name": "Méret",
+                    "small": "Kicsi",
+                    "medium": "Közepes",
+                    "large": "Nagy"
+                },
+                "shape": {
+                    "name": "Sarkok",
+                    "rounded": "Lekerekített",
+                    "square": "Szögletes",
+                    "pill": "Pirula"
+                },
+                "phone": {
+                    "name": "Telefonon",
+                    "auto": "Tartalomhoz igazodik",
+                    "full": "Teljes szélesség"
+                }
+            },
+            "divider": {
+                "look": {
+                    "name": "Vonal",
+                    "line": "Sima",
+                    "dashed": "Szaggatott",
+                    "dotted": "Pontozott",
+                    "double": "Dupla",
+                    "fade": "Elhalványuló",
+                    "wave": "Hullámos",
+                    "zigzag": "Cikcakk"
+                },
+                "middle": {
+                    "name": "A vonalban",
+                    "none": "Semmi",
+                    "icon": "Ikon",
+                    "text": "Szöveg"
+                },
+                "at": {
+                    "name": "Az ikon vagy szöveg helye",
+                    "center": "Középen",
+                    "left": "Bal szélen",
+                    "right": "Jobb szélen"
+                },
+                "color": {
+                    "name": "A vonal színe"
+                }
+            },
+            "accordion": {
+                "look": {
+                    "name": "Kinézet",
+                    "boxes": "Keretes",
+                    "lines": "Vonalas",
+                    "soft": "Halvány háttér",
+                    "cards": "Kártyák"
+                },
+                "marker": {
+                    "name": "Jel a sorokban",
+                    "chevron": "Kampó",
+                    "plus": "Plusz",
+                    "arrow": "Nyíl",
+                    "none": "Nincs"
+                },
+                "marker_side": {
+                    "name": "A jel helye",
+                    "right": "Jobbra",
+                    "left": "Balra"
+                },
+                "picture": {
+                    "name": "Kép a sorok mellett",
+                    "none": "Nincs",
+                    "right": "Jobbra",
+                    "left": "Balra"
+                },
+                "single": {
+                    "name": "Egyszerre csak 1 sor legyen nyitva"
+                },
+                "numbers": {
+                    "name": "Sorszámok"
+                },
+                "level": {
+                    "name": "A sorok címe a kód szerint",
+                    "none": "Sima szöveg",
+                    "h2": "Címsor 2",
+                    "h3": "Címsor 3",
+                    "h4": "Címsor 4"
+                },
+                "part": {
+                    "row": "Tétel",
+                    "row-open": "Nyitott tétel",
+                    "title": "Címsor",
+                    "title-open": "Nyitott címsor",
+                    "number": "Sorszám",
+                    "icon": "Ikon",
+                    "marker": "Nyíl",
+                    "marker-open": "Nyitott nyíl",
+                    "body": "Tartalom",
+                    "picture": "Kép"
+                }
+            },
+            "accordion-item": {
+                "icon": {
+                    "name": "Ikon a cím előtt"
+                },
+                "image": {
+                    "name": "Kép (a nyitott sorhoz)"
+                },
+                "part": {
+                    "title": "Címsor",
+                    "number": "Sorszám",
+                    "icon": "Ikon",
+                    "marker": "Nyíl",
+                    "body": "Tartalom"
+                }
+            },
+            "tabs": {
+                "look": {
+                    "name": "Kinézet",
+                    "line": "Aláhúzott",
+                    "pills": "Pirula",
+                    "boxed": "Közös sáv",
+                    "buttons": "Keretes"
+                },
+                "side": {
+                    "name": "A fülek helye",
+                    "top": "Felül",
+                    "left": "Balra",
+                    "right": "Jobbra"
+                },
+                "align": {
+                    "name": "A fülek igazítása",
+                    "start": "Balra",
+                    "center": "Középre",
+                    "stretch": "Teljes szélesség"
+                },
+                "phone": {
+                    "name": "Telefonon",
+                    "wrap": "Több sorban",
+                    "scroll": "Oldalra görgethető",
+                    "accordion": "Harmonika"
+                },
+                "part": {
+                    "list": "Fülek sora",
+                    "tab": "Fül",
+                    "tab-active": "Aktív fül",
+                    "icon": "Ikon",
+                    "icon-active": "Aktív ikon",
+                    "body": "Tartalom",
+                    "fold": "Sorok telefonon"
+                }
+            },
+            "tab": {
+                "icon": {
+                    "name": "Ikon a fülön"
+                }
+            },
+            "timeline": {
+                "look": {
+                    "name": "Elrendezés",
+                    "line": "Egymás alatt",
+                    "alternate": "2 oldalt, felváltva",
+                    "horizontal": "Vízszintes",
+                    "cards": "Kártyák"
+                },
+                "marker": {
+                    "name": "Jel a vonalon",
+                    "dot": "Pont",
+                    "ring": "Karika",
+                    "number": "Sorszám"
+                },
+                "fill": {
+                    "name": "A vonal görgetésre kitöltődik"
+                },
+                "accent": {
+                    "name": "A jelek és a kitöltés színe"
+                },
+                "ink": {
+                    "name": "Az ikonok és sorszámok színe a jelekben"
+                }
+            },
+            "timeline-item": {
+                "icon": {
+                    "name": "Ikon a jel helyett"
+                },
+                "image": {
+                    "name": "Kép"
+                }
+            },
+            "price-switch": {
+                "first": {
+                    "name": "Első lehetőség"
+                },
+                "second": {
+                    "name": "Második lehetőség"
+                },
+                "badge": {
+                    "name": "Jelvény a másodiknál (pl. -20%)"
+                },
+                "second_first": {
+                    "name": "Alapból a második legyen kiválasztva"
+                },
+                "label": {
+                    "name": "A váltó neve (felolvasóknak)"
+                }
+            },
+            "heading": {
+                "kicker": {
+                    "name": "Felirat"
+                },
+                "kicker_look": {
+                    "name": "Kinézet",
+                    "plain": "Sima",
+                    "line": "Vonallal",
+                    "badge": "Jelvény"
+                },
+                "kicker_color": {
+                    "name": "A felirat színe"
+                },
+                "mark_style": {
+                    "name": "A kiemelt szavak kinézete",
+                    "color": "Más szín",
+                    "gradient": "Színátmenet",
+                    "marker": "Szövegkiemelő",
+                    "underline": "Aláhúzás",
+                    "brush": "Ecsetvonás",
+                    "circle": "Bekarikázva",
+                    "none": "Nincs"
+                },
+                "mark_color": {
+                    "name": "A kiemelés színe"
+                },
+                "mark_color_b": {
+                    "name": "A színátmenet vége"
+                },
+                "words_mode": {
+                    "name": "Váltakozó szavak",
+                    "none": "Nincs",
+                    "swap": "Egymást váltják",
+                    "type": "Gépelve jelennek meg"
+                },
+                "words": {
+                    "name": "A többi szó (soronként 1)"
+                },
+                "pause": {
+                    "name": "A szünet gomb neve (felolvasóknak)"
+                }
+            },
+            "text": {
+                "columns": {
+                    "name": "Hasábok",
+                    "1": "1 hasáb",
+                    "2": "2 hasáb",
+                    "3": "3 hasáb"
+                },
+                "dropcap": {
+                    "name": "Nagy kezdőbetű"
+                },
+                "folded": {
+                    "name": "Csak az eleje látszik, a többi gombra nyílik"
+                },
+                "lines": {
+                    "name": "Ennyi sor látszik"
+                },
+                "more": {
+                    "name": "A nyitó gomb szövege"
+                },
+                "less": {
+                    "name": "A csukó gomb szövege"
+                }
+            },
+            "theme-switch": {
+                "layout": {
+                    "name": "Megjelenés",
+                    "icon": "Ikon",
+                    "switch": "Kapcsoló",
+                    "text": "Ikon és név",
+                    "buttons": "3 gomb"
+                },
+                "size": {
+                    "name": "Méret"
+                },
+                "label": {
+                    "name": "A kapcsoló neve"
+                },
+                "names": {
+                    "name": "A gombok neve is látszik"
+                },
+                "light": {
+                    "name": "Világos gomb"
+                },
+                "auto": {
+                    "name": "Automatikus gomb"
+                },
+                "dark": {
+                    "name": "Sötét gomb"
+                }
+            },
+            "search-form": {
+                "layout": {
+                    "name": "Megjelenés",
+                    "field": "Mező és gomb",
+                    "inside": "Gomb a mezőben",
+                    "icon": "Ikon, lenyíló kereső"
+                },
+                "words": {
+                    "name": "Több beírt szónál",
+                    "all": "Mindegyik szó szerepeljen (és)",
+                    "any": "Elég az egyik szó (vagy)"
+                },
+                "part": {
+                    "input": "Mező",
+                    "button": "Gomb",
+                    "where": "Választó",
+                    "open": "Ikon a fejlécben",
+                    "panel": "Lenyíló sáv"
+                },
+                "where": {
+                    "name": "Miben keressen?"
+                },
+                "choose": {
+                    "name": "A látogató is választhat, hol keres"
+                },
+                "everywhere": {
+                    "name": "„Mindenhol” felirata"
+                },
+                "where_label": {
+                    "name": "A választó neve (felolvasóknak)"
+                },
+                "close": {
+                    "name": "Bezárás gomb neve"
+                }
+            },
+            "drawn-line": {
+                "shape": {
+                    "name": "Forma",
+                    "wave": "Kanyargó",
+                    "curve": "Ív lefelé",
+                    "loops": "Hurkos",
+                    "steps": "Lépcsős",
+                    "straight": "Egyenes",
+                    "across": "Hullám oldalra",
+                    "arc": "Boltív",
+                    "own": "Saját SVG"
+                },
+                "image": {
+                    "name": "SVG-fájl (vonalas rajz)"
+                },
+                "place": {
+                    "name": "Hol legyen?",
+                    "flow": "A saját helyén",
+                    "behind": "A doboz tartalma mögött"
+                },
+                "mirror": {
+                    "name": "Tükrözve"
+                },
+                "play": {
+                    "name": "Hogyan rajzolódjon?",
+                    "scroll": "A görgetéssel együtt",
+                    "enter": "Magától, amikor a képernyőre ér"
+                },
+                "track": {
+                    "name": "A teljes út halványan látszik"
+                },
+                "tip": {
+                    "name": "A vonal végén",
+                    "none": "Semmi",
+                    "dot": "Pont",
+                    "arrow": "Nyíl"
+                },
+                "color": {
+                    "name": "A vonal színe"
+                }
             }
         },
         "slides": {
@@ -2620,6 +3100,7 @@
         },
         "states_short": {
             "base": "Alap",
+            ":dark": "Sötét módban",
             ":scrolled": "Görgetés után",
             ":parent-hover": "Egér a szülőn",
             ":hover": "Egér fölötte",
@@ -2709,7 +3190,9 @@
             "number": "{number}. logó",
             "image": "Logó",
             "scrolled": "Görgetés után",
+            "dark": "Sötét módban",
             "remove_scrolled": "Görgetés utáni levétele",
+            "remove_dark": "A sötét módé levétele",
             "pages": "Ezeken az oldalakon",
             "add_page": "Oldal vagy bejegyzés",
             "remove_page": "Levétel: {title}",
@@ -2783,6 +3266,12 @@
             "header": "Fejléc megjelenítése",
             "footer": "Lábléc megjelenítése",
             "background": "Az oldal háttérszíne",
+            "theme": {
+                "name": "Világos vagy sötét mód",
+                "visitor": "Ahogy a látogató választja",
+                "light": "Mindig világos",
+                "dark": "Mindig sötét"
+            },
             "onepage": "Egyoldalas navigáció",
             "onepage_help": "Az oldal szélén a szekciókra ugró pontok jelennek meg. A nevük a szekció neve a szerkezetben, vagy az első címsora. Telefonon nem látszik.",
             "nav_look": "Kinézet",
@@ -2826,6 +3315,42 @@
             "place": "A pont helye",
             "place_now": "{x}% balról, {y}% felülről",
             "place_help": "Húzd a pontot a képen, itt vagy a vásznon. Billentyűzettel a nyilak mozgatják, a Shift nagyobbat lép."
+        },
+        "button_own": "Egyedi, a jobb oldali Stílus panelen beállítva.",
+        "icon_open": "Ikon választása",
+        "icon_none": "Ikon törlése",
+        "marks": {
+            "all": "Szövegformázás",
+            "bold": "Félkövér",
+            "italic": "Dőlt",
+            "mark": "Kiemelés",
+            "link": "Hivatkozás a kijelölt szavakra",
+            "help": "Jelöld ki a szavakat, és nyomd meg a Kiemelés gombot. Váltakozásnál a kiemelt rész helyén jelennek meg a többi szavak; ha nincs kiemelve semmi, a cím végén.",
+            "done": "Hivatkozás kész"
+        },
+        "style_part": "Mit formázol?",
+        "types_help": "Ha egyiket sem jelölöd be, az egész webhelyen keres.",
+        "element_help": {
+            "slider": "Üres diák, amelyekbe bármilyen elem tehető. Kész elrendezésekhez és bejegyzésekhez a Tartalomdiák való.",
+            "content-slides": "Kész elrendezések képpel, címmel, szöveggel és linkkel, bejegyzésekből is. Saját felépítésű diákhoz a Szabad diavetítő való.",
+            "drawn-line": "Vonal, amely görgetés közben rajzolódik ki, például egy folyamat lépései között. A tartalom mögé is tehető."
+        },
+        "scene": {
+            "steps": "Az elemek sorrendje",
+            "empty": "A doboz még üres: tegyél bele elemeket.",
+            "select": "Az elem kijelölése",
+            "earlier": "Előbbre",
+            "later": "Hátrébb",
+            "how": "Mozgás",
+            "still": "Nem mozog",
+            "when": "Mikor induljon",
+            "whens": {
+                "over": "Az előző közben indul",
+                "after": "Az előzőek után indul",
+                "with": "Az előzővel együtt indul"
+            },
+            "step_of": "Egy jelenet része, az indulását a jelenet adja.",
+            "open": "Jelenet megnyitása"
         }
     },
     "modules": {
@@ -2856,6 +3381,7 @@
         "variables_help": "Lekerekítések, árnyékok, szélességek és minden más. Használat: var(--kulcs).",
         "fonts": "Betűtípusok",
         "fonts_help": "A rendszer saját betűtípusai (Straqe Sans, Straqe Text) feltöltés nélkül hozzáadhatók; másikat saját woff2-fájlokból tölthetsz fel, a Médiatárba kerülnek. Külső szolgáltató egyiknél sincs (GDPR). Használat: var(--font-kulcs).",
+        "font_missing": "Nincs a listában: :name",
         "text_font": "Szöveg betűje",
         "heading_font": "Címsorok betűje",
         "role_fonts_help": "A törzsszöveg (body) és a címsorok (h1–h6) alapstílusába kerül, a Tipográfiai stílusok fülön finomítható.",
@@ -2909,6 +3435,7 @@
         "element": "Elem",
         "tabs": {
             "colors": "Színek",
+            "dark": "Sötét mód",
             "typography": "Betűtípusok",
             "spacing": "Térközök",
             "other": "Egyéb változók",
@@ -2977,6 +3504,49 @@
                 "bottom": "Alul",
                 "both": "Alul és felül"
             }
+        },
+        "dark": {
+            "title": "Mikor legyen sötét az oldal?",
+            "help": "A látogató a „Sötét mód kapcsoló” elemmel vált, amelyet a fejlécbe vagy a láblécbe tehetsz. A választását az oldal megjegyzi.",
+            "start": {
+                "name": "Első megnyitáskor",
+                "system": "A látogató gépe szerint",
+                "light": "Mindig világos",
+                "dark": "Mindig sötét",
+                "evening": "Este sötét, nappal világos",
+                "help": "Addig érvényes, amíg a látogató nem választ."
+            },
+            "from": "Sötét ettől",
+            "to": "Eddig",
+            "corner": {
+                "name": "Lebegő kapcsoló",
+                "off": "Nincs",
+                "right": "Jobb alsó sarok",
+                "left": "Bal alsó sarok",
+                "help": "Minden oldalon ott van, elem nélkül is."
+            },
+            "dim": {
+                "name": "Képek halványítása",
+                "0": "Nincs",
+                "10": "Kicsit (10%)",
+                "20": "Közepesen (20%)",
+                "30": "Erősen (30%)",
+                "help": "Hogy egy világos fotó ne vakítson a sötét oldalon. A logóra nem hat."
+            },
+            "colors": "Színek sötét módban",
+            "colors_help": "Bal oldalon a világos szín, mellette a sötét párja. Ami „automatikus”, azt a rendszer a világosból készíti, és vele együtt változik. Kattints a színre, ha mást szeretnél.",
+            "background": "Az oldal háttere",
+            "text": "Szöveg",
+            "auto": "automatikus",
+            "reset": "Vissza az automatikusra",
+            "light_one": "Világos módban",
+            "color_of": "{name} sötét módban",
+            "contrast_help": "Olvashatóság a sötét háttéren: szövegnél legalább 4,5 legyen.",
+            "no_colors": "A Színek fülön még nincs szín. Az oldal enélkül is sötétre vált.",
+            "sample": "Minta",
+            "sample_light": "Világos",
+            "sample_dark": "Sötét",
+            "sample_text": "Így látszik a szöveg és a design színei."
         }
     },
     "cache": {
@@ -3129,7 +3699,11 @@
         "create": "Létrehozás",
         "new_help": "Például Fő menü, Lábléc vagy Jogi linkek.",
         "entry_help": "Egy oldal vagy bejegyzés; ha átnevezed vagy áthelyezed, a menü magától követi.",
-        "label_help": "Link nélküli felirat, egy almenü fejlécének."
+        "label_help": "Link nélküli felirat, egy almenü fejlécének.",
+        "panel": "Lenyíló szekció",
+        "panel_none": "— Nincs, az alpontok nyílnak le —",
+        "panel_help": "Egy globális szekció, amelyet a builderben szerkesztesz: kép, gomb, termékek, bármi. Telefonon az alpontok látszanak helyette, ha vannak.",
+        "panel_edit": "Megnyitás a builderben"
     },
     "forms": {
         "title": "Űrlapok",

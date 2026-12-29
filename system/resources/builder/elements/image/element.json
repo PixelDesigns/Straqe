@@ -83,6 +83,20 @@
             }
         },
         {
+            "key": "image_dark",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "when": {
+                "key": "source",
+                "is": [
+                    "picked"
+                ]
+            },
+            "needs": "dark-mode"
+        },
+        {
             "key": "alt",
             "type": "text"
         },

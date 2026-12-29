@@ -20,7 +20,7 @@ final class Logos
     /**
      * Keeps only well-formed ones: a picture, and somewhere to show it.
      *
-     * @return list<array{image: string, scrolled: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}>
+     * @return list<array{image: string, scrolled: string, dark: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}>
      */
     public static function clean(mixed $rules): array
     {
@@ -34,6 +34,7 @@ final class Logos
             $clean[] = [
                 'image' => $rule['image'],
                 'scrolled' => self::isId($rule['scrolled'] ?? null) ? $rule['scrolled'] : '',
+                'dark' => self::isId($rule['dark'] ?? null) ? $rule['dark'] : '',
                 'alt' => is_string($rule['alt'] ?? null) ? mb_substr(trim($rule['alt']), 0, 200) : '',
                 'url' => is_string($rule['url'] ?? null) ? mb_substr(trim($rule['url']), 0, 2000) : '',
                 'pages' => array_slice(array_values(array_unique(array_filter(is_array($rule['pages'] ?? null) ? $rule['pages'] : [], self::isId(...)))), 0, self::MAX_PAGES),
@@ -49,7 +50,7 @@ final class Logos
      * The one for the page shown: named itself, then under the nearest page
      * named, then by its content type.
      *
-     * @return array{image: string, scrolled: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}|null
+     * @return array{image: string, scrolled: string, dark: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}|null
      */
     public static function pick(mixed $rules, ShownPage $page): ?array
     {
@@ -85,7 +86,7 @@ final class Logos
      */
     public static function mediaIds(mixed $rules): array
     {
-        return array_values(array_filter(array_merge([], ...array_map(fn (array $rule): array => [$rule['image'], $rule['scrolled']], self::clean($rules)))));
+        return array_values(array_filter(array_merge([], ...array_map(fn (array $rule): array => [$rule['image'], $rule['scrolled'], $rule['dark']], self::clean($rules)))));
     }
 
     /** @phpstan-assert-if-true string $id */

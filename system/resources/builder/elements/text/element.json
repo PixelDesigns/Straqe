@@ -16,11 +16,69 @@
     "settings": [
         {
             "key": "text",
-            "type": "textarea"
+            "type": "textarea",
+            "marks": [
+                "bold",
+                "italic",
+                "link"
+            ]
         },
         {
             "key": "link",
             "type": "link"
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "1",
+                "2",
+                "3"
+            ],
+            "default": "1",
+            "client": false
+        },
+        {
+            "key": "dropcap",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "folded",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "lines",
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 4,
+            "client": false,
+            "when": "folded"
+        },
+        {
+            "key": "more",
+            "type": "text",
+            "default": {
+                "hu": "Tovább olvasom",
+                "en": "Read more",
+                "de": "Weiterlesen"
+            },
+            "when": "folded"
+        },
+        {
+            "key": "less",
+            "type": "text",
+            "default": {
+                "hu": "Kevesebb",
+                "en": "Show less",
+                "de": "Weniger anzeigen"
+            },
+            "when": "folded"
         }
     ]
 }

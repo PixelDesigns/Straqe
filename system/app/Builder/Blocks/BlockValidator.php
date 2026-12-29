@@ -165,7 +165,7 @@ final class BlockValidator
         }
 
         $clean['settings'] = (object) $this->settings($definition, is_array($node['settings'] ?? null) ? $node['settings'] : [], $name);
-        $clean['style'] = (object) $this->style(is_array($node['style'] ?? null) ? $node['style'] : [], $name);
+        $clean['style'] = (object) $this->style(is_array($node['style'] ?? null) ? $node['style'] : [], $name, $definition->parts);
         $this->extras($clean, $node, $name);
         $conditions = Conditions::clean($node['conditions'] ?? null);
 
@@ -250,6 +250,8 @@ final class BlockValidator
                 // What fills in a part of a slide: a key of the data, or nothing.
                 'slot' => is_string($value) && ($value === SlideData::NONE || $value === 'image' || preg_match(DynamicData::KEY, $value) === 1) ? $value : null,
                 'query' => is_array($value) ? self::query($value) : null,
+                // Content types, by key: one whose module is off is passed over when drawn.
+                'types' => is_array($value) ? array_slice(array_values(array_unique(array_filter($value, fn (mixed $key): bool => is_string($key) && preg_match('/^[a-z][a-z0-9_-]{0,39}$/', $key) === 1))), 0, 50) : null,
                 'menu' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $value : null,
                 // A form's id, or a page of a module ("checkout" of the shop-page embed).
                 'embed' => is_string($value) && preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $value) === 1 ? $value : null,
@@ -266,14 +268,15 @@ final class BlockValidator
 
     /**
      * @param  array<mixed>  $style
+     * @param  list<array{key: string, selector: string}>  $parts  the pieces of the element with styles of their own
      * @return array<string, array<string, string>>
      */
-    private function style(array $style, string $name): array
+    private function style(array $style, string $name, array $parts): array
     {
         $properties = $this->catalog->properties();
         $clean = [];
 
-        foreach ($this->catalog->variantKeys() as $key) {
+        foreach ($this->catalog->keysOf($parts) as $key) {
             $values = $style[$key] ?? null;
 
             if (! is_array($values)) {
@@ -347,7 +350,7 @@ final class BlockValidator
         }
     }
 
-    /** @return list<array{image: string, scrolled: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}>|null */
+    /** @return list<array{image: string, scrolled: string, dark: string, alt: string, url: string, pages: list<string>, below: bool, types: list<string>}>|null */
     private function logos(mixed $value): ?array
     {
         array_map($this->rememberMedia(...), Logos::mediaIds($value));

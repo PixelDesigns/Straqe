@@ -22,7 +22,7 @@ final readonly class MenuService
 
     public const int MAX_ITEMS = 300;
 
-    public function __construct(private ActivityLogger $log, private Locales $locales) {}
+    public function __construct(private ActivityLogger $log, private Locales $locales, private MenuPanels $panels) {}
 
     public function create(string $name, User $user, ?string $locale = null): Menu
     {
@@ -58,7 +58,7 @@ final readonly class MenuService
 
             foreach (MenuItem::query()->where('menu_id', $source->id)->get() as $item) {
                 MenuItem::query()->forceCreate([
-                    ...$item->only(['sort_order', 'kind', 'type_key', 'url', 'label', 'new_tab', 'css_class']),
+                    ...$item->only(['sort_order', 'kind', 'type_key', 'url', 'label', 'new_tab', 'css_class', 'panel_id']),
                     'id' => $ids[$item->id],
                     'menu_id' => $menu->id,
                     'parent_id' => $item->parent_id === null ? null : ($ids[$item->parent_id] ?? null),
@@ -142,7 +142,7 @@ final readonly class MenuService
     /**
      * Replaces the items of the menu with the given tree.
      *
-     * @param  array<mixed>  $tree  list of {kind, entry_id?, term_id?, type_key?, url?, label?, new_tab?, css_class?, children?}
+     * @param  array<mixed>  $tree  list of {kind, entry_id?, term_id?, type_key?, url?, label?, new_tab?, css_class?, panel_id?, children?}
      *
      * @throws ValidationException
      */
@@ -150,6 +150,9 @@ final readonly class MenuService
     {
         $rows = [];
         $this->flatten($tree, null, 1, $rows);
+        // A section deleted meanwhile, or never one, is left out.
+        $panels = array_filter(array_column($rows, 'panel_id')) === [] ? [] : $this->panels->ids();
+        $rows = array_map(fn (array $row): array => [...$row, 'panel_id' => in_array($row['panel_id'], $panels, true) ? $row['panel_id'] : null], $rows);
 
         if (count($rows) > self::MAX_ITEMS) {
             throw ValidationException::withMessages(['items' => __('content.menus.too_many', ['max' => self::MAX_ITEMS])]);
@@ -207,6 +210,7 @@ final readonly class MenuService
             'label' => $label === '' ? null : $label,
             'new_tab' => ($node['new_tab'] ?? false) === true,
             'css_class' => ($class = $string('css_class', 100)) !== null && preg_match('/^[A-Za-z0-9_ -]+$/', $class) === 1 ? $class : null,
+            'panel_id' => $string('panel_id', 26),
             'entry_id' => null,
             'term_id' => null,
             'type_key' => null,

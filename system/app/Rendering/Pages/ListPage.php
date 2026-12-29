@@ -19,6 +19,8 @@ final readonly class ListPage
      * @param  Closure(int): string  $url  the address of a page of it, without what was asked of it
      * @param  Listing|null  $listing  what the visitor asked of it (the filter of the products)
      * @param  array<string, string>  $versions  its first page in every language it is in
+     * @param  bool  $any  a search where one of the words is enough
+     * @param  list<string>  $within  the content types a search was narrowed to
      */
     public function __construct(
         public string $template,
@@ -32,6 +34,8 @@ final readonly class ListPage
         public ?string $search = null,
         public ?Listing $listing = null,
         public array $versions = [],
+        public bool $any = false,
+        public array $within = [],
     ) {}
 
     /** The address of a page of it as it is now, with what was asked. */

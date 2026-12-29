@@ -40,6 +40,7 @@ use App\Rendering\Consent\MeasureController;
 use App\Rendering\Consent\Tracking;
 use App\Rendering\Http\Controllers\CacheController;
 use App\Rendering\Http\Controllers\ConsentSettingsController;
+use App\Rendering\Http\Controllers\ElementPreviewController;
 use App\Rendering\Http\Controllers\LlmsController;
 use App\Rendering\Http\Controllers\PerformanceController;
 use App\Rendering\Http\Controllers\PreviewController;
@@ -167,6 +168,7 @@ final class RenderingServiceProvider extends ServiceProvider
             }
             Route::middleware(['web', 'auth'])->prefix(config()->string('cms.admin_path'))->group(function (): void {
                 Route::get('preview/{contentType}/{entry}', PreviewController::class)->name('rendering.preview');
+                Route::post('preview-element', ElementPreviewController::class)->middleware('can:builder.content')->name('rendering.preview-element');
                 Route::middleware('can:settings.general')->group(function (): void {
                     Route::get('site/seo', [SeoSettingsController::class, 'show'])->name('site.seo');
                     Route::put('site/seo', [SeoSettingsController::class, 'update'])->name('site.seo.update');

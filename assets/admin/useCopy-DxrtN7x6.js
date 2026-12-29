@@ -1,1 +1,0 @@
-import{Ct as e,n as t}from"./app-B7A5sXXK.js";async function n(n){try{await navigator.clipboard.writeText(n),t.success(e(`common.copied`))}catch{t.error(e(`common.copy_failed`))}}export{n as t};

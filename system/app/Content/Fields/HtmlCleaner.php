@@ -12,9 +12,19 @@ final class HtmlCleaner
 {
     private ?HtmlSanitizer $sanitizer = null;
 
-    public function clean(string $html): string
+    /** @param bool $withElements whether elements of the builder may stand in it (TextElements); who allows them checks them */
+    public function clean(string $html, bool $withElements = false): string
     {
         $clean = $this->sanitizer()->sanitize($html);
+        // The four kinds the editor knows; anything else is a plain note.
+        $clean = (string) preg_replace('/<aside(?! data-callout="(?:info|tip|warning|success)")[^>]*>/', '<aside data-callout="info" role="note">', $clean);
+
+        // Only the place of the table of contents is kept, never what is in it (TableOfContents).
+        $clean = (string) preg_replace('#<nav\b[^>]*>.*?</nav>#s', '<nav data-toc="1"></nav>', $clean);
+
+        if (! $withElements) {
+            $clean = TextElements::without($clean);
+        }
 
         // An image that is not from the library (pasted from elsewhere) goes.
         return trim((string) preg_replace('/<img\b(?![^>]*\sdata-media-id="[0-9a-hjkmnp-tv-z]{26}")[^>]*>/i', '', $clean));
@@ -23,7 +33,7 @@ final class HtmlCleaner
     public static function toText(string $html, bool $keepLines = false): string
     {
         // Without this the last word of a paragraph sticks to the next one.
-        $spaced = (string) preg_replace('#<(br|hr)\b[^>]*>|</(p|h[1-6]|li|blockquote|pre)>#i', "$0\n", $html);
+        $spaced = (string) preg_replace('#<(br|hr)\b[^>]*>|</(p|h[1-6]|li|blockquote|pre|td|th|table|aside)>#i', "$0\n", $html);
         $text = html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = (string) preg_replace($keepLines ? '/[^\S\n]+/u' : '/\s+/u', ' ', $text);
 
@@ -48,6 +58,17 @@ final class HtmlCleaner
                     ->allowElement('img', ['src', 'alt', 'title', 'width', 'height', 'data-media-id'])
                     ->allowMediaSchemes([])
                     ->allowRelativeMedias()
+                    // Tables and callouts (resources/js/lib/richtextBlocks.ts).
+                    ->allowElement('figure', ['data-table', 'data-element'])
+                    ->allowElement('table')
+                    ->allowElement('thead')
+                    ->allowElement('tbody')
+                    ->allowElement('tr')
+                    ->allowElement('th', ['colspan', 'rowspan'])
+                    ->allowElement('td', ['colspan', 'rowspan'])
+                    ->allowElement('nav', ['data-toc'])
+                    ->allowElement('aside', ['data-callout'])
+                    ->forceAttribute('aside', 'role', 'note')
                     ->blockElement('h1')
                     ->blockElement('div')
                     ->blockElement('span')

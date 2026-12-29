@@ -7,12 +7,14 @@ namespace App\Builder\Templates;
 use App\Builder\Rendering\Html;
 use App\Content\Fields\FieldTypes;
 use App\Content\Fields\ReferenceField;
+use App\Content\Fields\TextElements;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
+use App\Content\TableOfContents;
 use App\Content\Views\TypeViews;
 use App\Core\Settings\SiteTime;
 use App\Core\Users\Avatars;
@@ -119,12 +121,22 @@ final readonly class DynamicData
         }
 
         $fields = $entry->fields;
+        $contents = app(TableOfContents::class);
+        $main = true;
 
         foreach ($type->fields as $field) {
             $kind = self::kind($field);
 
             if ($kind !== null) {
-                $values["fields.{$field->key}"] = ['kind' => $kind, 'value' => $this->value($field, $kind, $fields[$field->key] ?? null)];
+                $value = $this->value($field, $kind, $fields[$field->key] ?? null);
+
+                // The list of its headings, on the entry's own page and in its main text only.
+                if ($kind === 'html') {
+                    $value = $whole ? $contents->draw($value, $type, $main) : TextElements::without(TableOfContents::without($value));
+                    $main = false;
+                }
+
+                $values["fields.{$field->key}"] = ['kind' => $kind, 'value' => $value];
             }
         }
 

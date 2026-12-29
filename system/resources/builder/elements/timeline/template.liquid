@@ -1,1 +1,1 @@
-<{{ tag }}{{ attrs }} role="list">{{ children }}</{{ tag }}>
+<{{ tag }}{{ attrs }}{% if s.look != "line" %} data-look="{{ s.look }}"{% endif %}{% if s.marker != "dot" %} data-marker="{{ s.marker }}"{% endif %}{% if s.fill and s.look != "horizontal" %} data-fill{% endif %}{% if s.accent != "" %} style="--b-accent:{{ s.accent }}{% if s.ink != "" %};--b-ink:{{ s.ink }}{% endif %}"{% endif %} role="list">{{ children }}</{{ tag }}>

@@ -1,1 +1,0 @@
-import{Pr as e,mr as t,or as n}from"./app-B7A5sXXK.js";var r=Symbol(`editor`);function i(n){let i=e(n);return t(r,i),i}function a(){return n(r,()=>({linked:{},media:{},taxonomies:[]}),!0)}export{a as n,i as t};

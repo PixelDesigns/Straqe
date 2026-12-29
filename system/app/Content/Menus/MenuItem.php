@@ -26,8 +26,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $label
  * @property bool $new_tab
  * @property string|null $css_class
+ * @property string|null $panel_id the section that drops down under it (MenuPanels)
  * @property-read Entry|null $entry
  * @property-read Term|null $term
+ * @property-read Entry|null $panel
  */
 class MenuItem extends Model
 {
@@ -49,6 +51,12 @@ class MenuItem extends Model
     public function term(): BelongsTo
     {
         return $this->belongsTo(Term::class);
+    }
+
+    /** @return BelongsTo<Entry, $this> */
+    public function panel(): BelongsTo
+    {
+        return $this->belongsTo(Entry::class, 'panel_id');
     }
 
     /** @return array<string, string> */

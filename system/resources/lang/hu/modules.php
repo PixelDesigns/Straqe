@@ -44,6 +44,10 @@ return [
         'name' => 'Webshop',
         'description' => 'Termékek, kosár, pénztár és rendelések, online fizetéssel, számlázással és csomagpontokkal.',
     ],
+    'dark-mode' => [
+        'name' => 'Sötét mód',
+        'description' => 'A weboldal sötét megjelenése is: a design színeiből magától elkészül, a látogató kapcsolóval vált, és a választását az oldal megjegyzi.',
+    ],
     'popups' => [
         'name' => 'Felugró ablakok',
         'description' => 'Felugró ablakok a builderben szerkesztve, saját szabályokkal: mely oldalakon, mikor, milyen gyakran és milyen eszközön jelenjenek meg.',

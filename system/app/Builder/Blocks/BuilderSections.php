@@ -9,6 +9,7 @@ use App\Builder\Rendering\BlockRenderer;
 use App\Builder\Styles\StyleCompiler;
 use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
+use App\Content\Menus\MenuTree;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\SchemaRepository;
@@ -39,7 +40,7 @@ final readonly class BuilderSections
     /** The key under which the entry's own tree is drawn by the template-content element. */
     public const string CONTENT = BlockRenderer::CONTENT;
 
-    public function __construct(private ElementRegistry $elements, private Locales $locales, private SchemaRepository $schema) {}
+    public function __construct(private ElementRegistry $elements, private Locales $locales, private SchemaRepository $schema, private MenuTree $menus) {}
 
     /**
      * The same section, header or template in the language drawn (D-092):
@@ -79,6 +80,8 @@ final readonly class BuilderSections
 
     /**
      * The trees of the global sections a tree shows, also those inside them.
+     * Under "menu:…" the sections that drop down in a menu, each in an
+     * element of its own, so both the drawing and the styles reach them.
      *
      * @param  list<array<string, mixed>>  $tree
      * @return array<string, list<array<string, mixed>>>
@@ -86,7 +89,7 @@ final readonly class BuilderSections
     public function treesFor(array $tree): array
     {
         $found = [];
-        $wanted = $this->references($tree);
+        $wanted = $this->references($tree, $found);
 
         for ($depth = 0; $wanted !== [] && $depth < BlockRenderer::MAX_EMBEDDED; $depth++) {
             $entries = Entry::query()->where('type', self::GLOBAL)->whereNot('status', EntryStatus::Trash)->whereKey($wanted)->get(['id', 'locale', 'translation_group', 'blocks']);
@@ -97,7 +100,7 @@ final readonly class BuilderSections
                 /** @var list<array<string, mixed>> $blocks */
                 $blocks = $this->translated($entry)->blocks ?? [];
                 $found[$entry->id] = $blocks;
-                $wanted = [...$wanted, ...$this->references($blocks)];
+                $wanted = [...$wanted, ...$this->references($blocks, $found)];
             }
 
             $wanted = array_values(array_diff(array_unique($wanted), array_keys($found)));
@@ -308,13 +311,25 @@ final readonly class BuilderSections
 
     /**
      * @param  list<array<string, mixed>>  $tree
+     * @param  array<string, list<array<string, mixed>>>  $found  gets what drops down in the menus of the tree
      * @return list<string>
      */
-    private function references(array $tree): array
+    private function references(array $tree, array &$found): array
     {
         $ids = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
+            $menu = ($node['type'] ?? null) === 'menu' && is_array($node['settings'] ?? null) ? ($node['settings']['menu'] ?? null) : null;
+
+            if (is_string($menu) && ! isset($found["menu:{$menu}"])) {
+                $panels = $this->menus->panels($menu);
+                array_push($ids, ...$panels);
+
+                if ($panels !== []) {
+                    $found["menu:{$menu}"] = array_map(fn (int $index, string $id): array => ['id' => "panel{$index}", 'type' => 'global-section', 'settings' => ['section' => $id]], array_keys($panels), $panels);
+                }
+            }
+
             $embeds = $this->elements->find((string) ($node['type'] ?? ''))?->embeds;
             $value = $embeds === null || $embeds === self::CONTENT || ! is_array($node['settings'] ?? null) ? null : ($node['settings'][$embeds] ?? null);
 

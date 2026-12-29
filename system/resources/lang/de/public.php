@@ -76,4 +76,6 @@ return [
     'comments_check' => 'Bitte korrigiere die markierten Felder.',
     'comments_too_many' => 'Zu viele Kommentare von hier. Bitte versuche es in einer Minute erneut.',
     'comments_staff' => 'Team der Website',
+    'toc_title' => 'Inhalt',
+    'toc_label' => 'Inhaltsverzeichnis',
 ];

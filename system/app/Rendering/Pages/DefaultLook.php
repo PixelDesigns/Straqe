@@ -8,6 +8,7 @@ use App\Content\Fields\FieldTypes;
 use App\Content\Fields\ReferenceField;
 use App\Content\Models\Entry;
 use App\Content\Schema\ContentType;
+use App\Content\TableOfContents;
 use App\Content\Views\TypeViews;
 use App\Core\Settings\SiteTime;
 use App\Media\Library\MediaPresenter;
@@ -26,6 +27,7 @@ final readonly class DefaultLook
         private MediaPresenter $presenter,
         private SiteTime $time,
         private TypeViews $views,
+        private TableOfContents $contents,
     ) {}
 
     public function render(Entry $entry, ContentType $type): string
@@ -42,7 +44,7 @@ final readonly class DefaultLook
             }
 
             $fields[] = match ($field->type) {
-                'richtext' => ['kind' => 'html', 'label' => $field->label, 'value' => is_string($value) ? $value : ''],
+                'richtext' => ['kind' => 'html', 'label' => $field->label, 'value' => is_string($value) ? $this->contents->draw($value, $type, array_all($fields, fn (array $one): bool => $one['kind'] !== 'html')) : ''],
                 'media' => ['kind' => 'images', 'label' => $field->label, 'value' => $this->images(ReferenceField::ids($value), $locale)],
                 default => ['kind' => 'text', 'label' => $field->label, 'value' => $this->fieldTypes->of($field)->publicDisplay($value, $field)],
             };

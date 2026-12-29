@@ -75,8 +75,9 @@ final readonly class PageMedia
 
         $result = '';
         $position = 0;
+        $seen = 0;
 
-        foreach ($matches[0] as $index => [$tag, $offset]) {
+        foreach ($matches[0] as [$tag, $offset]) {
             $before = substr($html, $position, $offset - $position);
             $result .= $before;
             $position = $offset + strlen($tag);
@@ -88,9 +89,12 @@ final readonly class PageMedia
                 continue;
             }
 
-            $main = $first && $index === 0 && self::isOnFirstScreen($before);
+            // What is shut in a menu's panel is not asked for until it opens.
+            $shut = str_contains($html, '<!--/panel-->') && strrpos(substr($html, 0, $offset), '<div class="b-menu-panel">') > (strrpos(substr($html, 0, $offset), '<!--/panel-->') ?: -1);
 
-            if ($main || $eager) {
+            $main = $first && ! $shut && $seen++ === 0 && self::isOnFirstScreen($before);
+
+            if ($main || ($eager && ! $shut)) {
                 $tag = (string) preg_replace('/\sloading="lazy"/i', '', $tag);
             }
 

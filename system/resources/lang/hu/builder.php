@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'text_element' => 'Itt egy elem áll a szövegben, amely az oldalon jelenik meg.',
     'errors' => [
         'bad_template' => 'Ez a sablon nem ehhez a tartalomtípushoz való, vagy időközben törölték. Töltsd újra az oldalt.',
         'no_poster' => 'A szolgáltató nem adott képet ehhez a videóhoz.',

@@ -81,4 +81,6 @@ return [
     'comments_check' => 'Kérjük, javítsd a jelölt mezőket.',
     'comments_too_many' => 'Túl sok hozzászólás érkezett innen. Kérjük, próbáld újra egy perc múlva.',
     'comments_staff' => 'a webhely csapata',
+    'toc_title' => 'Tartalom',
+    'toc_label' => 'Tartalomjegyzék',
 ];

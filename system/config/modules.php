@@ -6,6 +6,7 @@ use App\Blog\Providers\BlogServiceProvider;
 use App\Booking\Providers\BookingServiceProvider;
 use App\Builder\Providers\BuilderServiceProvider;
 use App\Comments\Providers\CommentsServiceProvider;
+use App\DarkMode\Providers\DarkModeServiceProvider;
 use App\Events\Providers\EventsServiceProvider;
 use App\Forms\Providers\FormsServiceProvider;
 use App\Languages\Providers\LanguagesServiceProvider;
@@ -86,6 +87,15 @@ return [
         'provider' => LanguagesServiceProvider::class,
         'icon' => 'languages',
         'requires' => [],
+    ],
+
+    // The pages in a dark look too: its colors and its switch are the builder's.
+    'dark-mode' => [
+        'provider' => DarkModeServiceProvider::class,
+        'icon' => 'moon',
+        'requires' => ['builder'],
+        'optional' => true,
+        'stays_on_dashboard' => true,
     ],
 
     // The popups of the site: their content is made in the builder.

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Builder\Providers;
 
 use App\Builder\Blocks\BlockText;
+use App\Builder\Blocks\BuilderSections;
+use App\Builder\Blocks\TextBlocks;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Media\YoutubeLists;
@@ -13,7 +15,10 @@ use App\Builder\Rendering\TemplateRenderer;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Templates\TemplateChoice;
 use App\Content\Entries\EntryExtensions;
+use App\Content\Fields\TextElements;
+use App\Content\Menus\MenuPanels;
 use App\Content\Models\Entry;
+use App\Content\Models\EntryStatus;
 use App\Content\Replace\ReplaceTargets;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaFolders;
@@ -27,6 +32,7 @@ use App\Core\System\Layout;
 use App\Core\System\MinutePassed;
 use Closure;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -68,6 +74,11 @@ class BuilderServiceProvider extends ServiceProvider
         $capabilities->register('builder', [self::CONTENT]);
         // The words of the builder content in search and replace (M13.2).
         $this->callAfterResolving(ReplaceTargets::class, fn (ReplaceTargets $targets) => $targets->add('blocks', fn (Entry $entry, Closure $visit) => $this->app->make(BlockText::class)->walk($entry, $visit)));
+        // The elements a written text can hold (D-175).
+        $this->app->make(TextElements::class)->use($this->app->make(TextBlocks::class));
+        // A global section can drop down under a menu item (D-174).
+        $this->app->make(MenuPanels::class)->offer(fn (): array => array_values(Entry::query()->where('type', BuilderSections::GLOBAL)->whereNot('status', EntryStatus::Trash)->orderBy('title')->get(['id', 'title'])
+            ->map(fn (Entry $entry): array => ['id' => $entry->id, 'title' => $entry->title, 'url' => Gate::allows('developer.builder') ? route('builder.edit', [BuilderSections::GLOBAL, $entry->id], absolute: false) : null])->all()));
         $navigation->register('design', 'design', 'builder.design', 'palette', 'developer.builder', 125);
         $navigation->section('templates', 'design', 'templates', 'layout-template', 127);
 

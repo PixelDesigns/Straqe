@@ -82,4 +82,6 @@ return [
     'comments_check' => 'Please correct the marked fields.',
     'comments_too_many' => 'Too many comments from here. Please try again in a minute.',
     'comments_staff' => 'site team',
+    'toc_title' => 'Contents',
+    'toc_label' => 'Table of contents',
 ];

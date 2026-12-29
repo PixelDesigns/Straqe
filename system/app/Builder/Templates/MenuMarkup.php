@@ -87,18 +87,27 @@ final readonly class MenuMarkup
             $children = $item['children'];
             $url = is_string($item['url']) ? $item['url'] : null;
             $current = $url !== null && self::same($url, $path);
-            $classes = 'b-menu-item'.($children === [] ? '' : ' has-children').(self::within($children, $path) ? ' is-current-parent' : '');
+            // A section made in the builder; where it has no room (a phone), the list under the item is shown, if there is one.
+            $panel = is_string($item['panel']) ? $item['panel'] : null;
+            $opens = $children !== [] || $panel !== null;
+            $classes = 'b-menu-item'.($opens ? ' has-children' : '').($panel === null ? '' : ' has-panel').(self::within($children, $path) ? ' is-current-parent' : '');
             $extra = trim((string) $item['class']);
             $label = Html::escape((string) $item['label']);
             $html .= '<li class="'.$classes.($extra === '' ? '' : ' '.Html::escape($extra)).'">';
             // A label over a submenu takes the focus, so the submenu opens from the keyboard too.
             $html .= $url === null
-                ? ($children === [] ? '<span class="b-menu-link">'.$label.'</span>' : '<button class="b-menu-link" type="button">'.$label.'</button>')
+                ? (! $opens ? '<span class="b-menu-link">'.$label.'</span>' : '<button class="b-menu-link" type="button">'.$label.'</button>')
                 : '<a class="b-menu-link" href="'.Html::escape($url).'"'.($current ? ' aria-current="page"' : '').($item['new_tab'] === true ? ' target="_blank" rel="noopener"' : '').'>'.$label.'</a>';
-            $html .= $this->list($children, $path, 'b-menu-sub').'</li>';
+            $html .= $this->list($children, $path, 'b-menu-sub').($panel === null ? '' : self::panel($panel)).'</li>';
         }
 
         return $html.'</ul>';
+    }
+
+    /** Its place: the renderers draw the section there (BlockRenderer::PANEL). */
+    private static function panel(string $id): string
+    {
+        return "<!--panel:{$id}-->";
     }
 
     /** @param  list<array<string, mixed>>  $items */

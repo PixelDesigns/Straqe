@@ -299,8 +299,11 @@ final readonly class FieldSet
                 }
 
                 $stored[$field->key] = $value;
-            } elseif (in_array($field->type, ['text', 'textarea', 'url', 'email', 'richtext'], true) && is_string($value)) {
-                $stored[$field->key] = $visit(['part' => 'fields', 'label' => $label], $value, $field->type === 'richtext');
+            } elseif ($field->type === 'richtext' && is_string($value)) {
+                // The elements in it apart: their settings are not HTML.
+                $stored[$field->key] = app(TextElements::class)->replace($value, fn (string $text, bool $isHtml): string => $visit(['part' => 'fields', 'label' => $label], $text, $isHtml));
+            } elseif (in_array($field->type, ['text', 'textarea', 'url', 'email'], true) && is_string($value)) {
+                $stored[$field->key] = $visit(['part' => 'fields', 'label' => $label], $value, false);
             } elseif ($field->type === 'link' && is_array($value)) {
                 foreach (['url', 'label'] as $part) {
                     if (is_string($value[$part] ?? null)) {

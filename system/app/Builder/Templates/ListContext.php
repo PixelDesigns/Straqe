@@ -19,6 +19,7 @@ final readonly class ListContext
      * @param  Closure(int): string  $url  the address of a page of the list
      * @param  Listing|null  $listing  what the visitor asked of it (a filter)
      * @param  array<string, string>  $versions  its first page in every language it is in
+     * @param  bool  $any  a search where one of the words is enough
      */
     public function __construct(
         public array $types,
@@ -28,5 +29,6 @@ final readonly class ListContext
         public ?string $search = null,
         public ?Listing $listing = null,
         public array $versions = [],
+        public bool $any = false,
     ) {}
 }

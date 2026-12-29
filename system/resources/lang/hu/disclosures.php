@@ -15,6 +15,10 @@ return [
         'purpose' => 'Hogy a látogató iPadet használ (a böngészője Macnek mondja magát). Csak ott kerül be, ahol a megjelenítés a rendszertől függ.',
         'kept' => '1 év',
     ],
+    'theme' => [
+        'purpose' => 'Ha a látogató a kapcsolóval világos vagy sötét módot választott, ezt jegyzi meg.',
+        'kept' => 'amíg a látogató nem törli',
+    ],
     'consent' => [
         'purpose' => 'A sütikről hozott választás megjegyzése.',
         'kept' => '6 hónap',

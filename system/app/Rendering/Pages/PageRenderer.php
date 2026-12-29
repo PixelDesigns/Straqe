@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Rendering\Pages;
 
+use App\Builder\Dark\DarkMode;
 use App\Builder\Templates\ListContext;
 use App\Content\Conditions\Conditions;
 use App\Content\Conditions\Visitor;
 use App\Content\Embeds\Embeds;
 use App\Content\Fields\MediaLibrary;
+use App\Content\Fields\TextElements;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\PublicUrls;
@@ -71,7 +73,7 @@ final readonly class PageRenderer
 
         return $this->modules->isModuleEnabled('builder')
             ? app(BuilderPage::class)->render($entry, $type, $visitor, $preview, $fallback, $list === null ? self::numbers($entry, $number) : self::context($list))
-            : new RenderedPage(main: $fallback(), extras: PageExtras::of([], $entry->page ?? [], kinds: Conditions::kinds($entry->page['conditions'] ?? null)));
+            : new RenderedPage(main: TextElements::without($fallback()), extras: PageExtras::of([], $entry->page ?? [], kinds: Conditions::kinds($entry->page['conditions'] ?? null)));
     }
 
     /** The lists on an entry's page can have pages too: its address with "/oldal/2". Lists nothing itself. */
@@ -115,7 +117,7 @@ final readonly class PageRenderer
 
     private static function context(ListPage $list): ListContext
     {
-        return new ListContext($list->types, $list->address(...), $list->page, $list->termId, $list->search, $list->listing, $list->versions);
+        return new ListContext($list->types, $list->address(...), $list->page, $list->termId, $list->search, $list->listing, $list->versions, $list->any);
     }
 
     /** The shared frame of every page: language, head, CSS, the parts. */
@@ -128,12 +130,15 @@ final readonly class PageRenderer
         }
 
         $isInline = strlen($page->designCss) <= self::INLINE_CSS;
+        $darkMode = $this->modules->isModuleEnabled('builder') ? app(DarkMode::class) : null;
+        $dark = $darkMode?->page($page->extras->theme, $this->locales->current());
 
-        return view('rendering.page', [
+        $html = view('rendering.page', [
             'lang' => substr($this->locales->current(), 0, 2),
             'head' => $head,
             'page' => $page,
-            'designUrl' => $isInline ? null : $this->cache->asset($page->designCss),
+            'dark' => $dark,
+            'designUrl' => $isInline ? null : $this->cache->asset($dark === null ? $page->designCss : $darkMode->css($page->designCss)),
             'designCss' => $isInline ? $page->designCss : '',
             'icon' => $this->icon(),
             'prefetch' => $preview ? null : $this->prefetchRules(),
@@ -147,6 +152,9 @@ final readonly class PageRenderer
             'measure' => ! $tracking && ! $preview && str_contains($page->main, 'data-cms-measure') && app(Tracking::class)->measures(),
             'robots' => implode(', ', $preview ? ['noindex'] : $head->robots),
         ])->render();
+
+        // Every style of the page gets its dark twin, those of the modules and of the custom CSS too.
+        return $dark === null ? $html : $darkMode->styles($html);
     }
 
     /** @return array{url: string, png: bool} the icon of the browser tab; without one the browser is told not to look for it */

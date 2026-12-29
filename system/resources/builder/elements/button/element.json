@@ -17,8 +17,22 @@
             "type": "text"
         },
         {
+            "key": "note",
+            "type": "text"
+        },
+        {
             "key": "link",
             "type": "link"
+        },
+        {
+            "key": "file",
+            "type": "media",
+            "accept": [
+                "document",
+                "image",
+                "audio",
+                "video"
+            ]
         },
         {
             "key": "icon",
@@ -35,7 +49,28 @@
                 "after"
             ],
             "default": "before",
-            "client": false
+            "client": false,
+            "when": {
+                "key": "icon"
+            }
+        },
+        {
+            "key": "icon_motion",
+            "type": "select",
+            "options": [
+                "none",
+                "forward",
+                "back",
+                "up",
+                "down",
+                "grow",
+                "turn"
+            ],
+            "default": "none",
+            "client": false,
+            "when": {
+                "key": "icon"
+            }
         },
         {
             "key": "label",

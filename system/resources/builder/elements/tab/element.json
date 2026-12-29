@@ -5,13 +5,25 @@
     "styles": "box",
     "nestable": true,
     "hidden": true,
-    "tags": ["section", "div"],
+    "tags": [
+        "section",
+        "div"
+    ],
     "defaultTag": "section",
     "settings": [
         {
             "key": "name",
             "type": "text",
-            "default": { "hu": "Fül", "en": "Tab", "de": "Tab" }
+            "default": {
+                "hu": "Fül",
+                "en": "Tab",
+                "de": "Tab"
+            }
+        },
+        {
+            "key": "icon",
+            "type": "icon",
+            "client": false
         }
     ]
 }

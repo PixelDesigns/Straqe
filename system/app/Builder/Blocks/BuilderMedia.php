@@ -67,7 +67,13 @@ final readonly class BuilderMedia
         foreach (StyleCompiler::flatten($tree) as $node) {
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
-            if (($node['type'] ?? null) === 'icon' && ($settings['source'] ?? null) === 'upload' && ($settings['motion'] ?? null) === 'draw' && is_string($settings['image'] ?? null)) {
+            $draws = match ($node['type'] ?? null) {
+                'icon' => ($settings['source'] ?? null) === 'upload' && ($settings['motion'] ?? null) === 'draw',
+                'drawn-line' => ($settings['shape'] ?? null) === 'own',
+                default => false,
+            };
+
+            if ($draws && is_string($settings['image'] ?? null)) {
                 $ids[] = $settings['image'];
             }
         }

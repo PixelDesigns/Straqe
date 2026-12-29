@@ -1,6 +1,6 @@
 {
     "type": "slider",
-    "group": "action",
+    "group": "media",
     "icon": "slider",
     "styles": "box",
     "item": "block",

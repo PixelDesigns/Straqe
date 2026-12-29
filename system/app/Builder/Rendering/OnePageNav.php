@@ -84,7 +84,7 @@ final class OnePageNav
 
         // The name of a value ("{title}") says nothing to a visitor.
         if (($node['type'] ?? null) === 'heading' && is_string($text) && ! str_contains($text, '{')) {
-            return $text;
+            return InlineMarks::plain($text);
         }
 
         foreach (is_array($node['children'] ?? null) ? $node['children'] : [] as $child) {

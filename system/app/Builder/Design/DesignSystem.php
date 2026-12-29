@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Design;
 
+use App\Builder\Dark\DarkMode;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Models\StyleClass;
 use App\Builder\Styles\StyleCatalog;
@@ -24,7 +25,7 @@ final readonly class DesignSystem
 {
     public const string SETTING = 'builder.design';
 
-    private const array EMPTY = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => []];
+    private const array EMPTY = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => [], 'dark' => []];
 
     /** Spacing, font sizes and the rest: the builder offers each where it fits. */
     public const array GROUPS = ['spacing', 'size', 'other'];
@@ -37,7 +38,7 @@ final readonly class DesignSystem
         private ElementRegistry $elements,
     ) {}
 
-    /** @return array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>} */
+    /** @return array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} */
     public function get(): array
     {
         $stored = $this->settings->get(self::SETTING);
@@ -48,7 +49,7 @@ final readonly class DesignSystem
             $stored = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
         }
 
-        /** @var array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>} $design */
+        /** @var array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} $design */
         $design = [...self::EMPTY, ...array_intersect_key(is_array($stored) ? $stored : [], self::EMPTY)];
 
         // Saved before the groups: told by the name (space-80-40, heading-48-32).
@@ -123,7 +124,7 @@ final readonly class DesignSystem
 
     /**
      * @param  array<mixed>  $design
-     * @return array{colors: list<array<string, string>>, variables: list<array<string, string>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, motion: array<string, string>}
+     * @return array{colors: list<array<string, string>>, variables: list<array<string, string>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, motion: array<string, string>, dark: array<string, int|string>}
      *
      * @throws ValidationException
      */
@@ -131,7 +132,7 @@ final readonly class DesignSystem
     {
         /** @var list<string> $problems */
         $problems = [];
-        $clean = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => []];
+        $clean = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => [], 'dark' => []];
         $colorKind = ['name' => 'color', 'group' => '', 'kind' => 'color'];
         $textKind = ['name' => 'text', 'group' => '', 'kind' => 'text'];
 
@@ -149,7 +150,15 @@ final readonly class DesignSystem
                     $problems[] = (string) __("builder.design.bad_{$what}", ['key' => $key, 'value' => mb_substr($value, 0, 60)]);
                 } else {
                     $group = $row['group'] ?? null;
-                    $clean[$list][] = ['key' => $key, 'label' => $label, 'value' => $value, ...($list === 'variables' ? ['group' => in_array($group, self::GROUPS, true) ? $group : self::groupOf($key)] : [])];
+                    // Its twin in the dark mode where it is not the one made from it (DarkColor).
+                    $dark = $list === 'colors' && is_string($row['dark'] ?? null) ? trim($row['dark']) : '';
+
+                    if ($dark !== '' && ! StyleValue::isValid($colorKind, $dark)) {
+                        $problems[] = (string) __('builder.design.bad_color', ['key' => $key, 'value' => mb_substr($dark, 0, 60)]);
+                        $dark = '';
+                    }
+
+                    $clean[$list][] = ['key' => $key, 'label' => $label, 'value' => $value, ...($list === 'variables' ? ['group' => in_array($group, self::GROUPS, true) ? $group : self::groupOf($key)] : []), ...($dark === '' ? [] : ['dark' => $dark])];
                     $keys[] = $key;
                 }
             }
@@ -210,7 +219,7 @@ final readonly class DesignSystem
                 continue;
             }
 
-            $style = $this->style($style, $definition->label ?? (string) $type, $problems);
+            $style = $this->style($style, $definition->label ?? (string) $type, $problems, $definition->parts ?? []);
 
             if ($style !== []) {
                 $clean['elements'][$type] = $style;
@@ -227,6 +236,9 @@ final readonly class DesignSystem
         foreach (array_keys(DesignCompiler::motion($motion, $this->catalog)) as $name) {
             $clean['motion'][$name] = (string) $motion[$name];
         }
+
+        // Only what differs from how a new site starts.
+        $clean['dark'] = array_diff_assoc(DarkMode::settings(is_array($design['dark'] ?? null) ? $design['dark'] : []), DarkMode::settings([]));
 
         if ($problems !== []) {
             throw ValidationException::withMessages(['design' => array_values(array_unique($problems))]);
@@ -250,14 +262,15 @@ final readonly class DesignSystem
      *
      * @param  array<mixed>  $style
      * @param  list<string>  $problems
+     * @param  list<array{key: string, selector: string}>  $parts  the pieces of an element type
      * @return array<string, array<string, string>>
      */
-    public function style(array $style, string $name, array &$problems): array
+    public function style(array $style, string $name, array &$problems, array $parts = []): array
     {
         $properties = $this->catalog->properties();
         $clean = [];
 
-        foreach ($this->catalog->variantKeys() as $key) {
+        foreach ($this->catalog->keysOf($parts) as $key) {
             foreach (is_array($style[$key] ?? null) ? $style[$key] : [] as $property => $value) {
                 $value = is_string($value) ? trim($value) : '';
 

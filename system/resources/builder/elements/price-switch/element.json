@@ -1,0 +1,54 @@
+{
+    "type": "price-switch",
+    "group": "other",
+    "icon": "price-switch",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div"
+    ],
+    "defaultTag": "div",
+    "settings": [
+        {
+            "key": "first",
+            "type": "text",
+            "default": {
+                "hu": "Havonta",
+                "en": "Monthly",
+                "de": "Monatlich"
+            }
+        },
+        {
+            "key": "second",
+            "type": "text",
+            "default": {
+                "hu": "Évente",
+                "en": "Yearly",
+                "de": "Jährlich"
+            }
+        },
+        {
+            "key": "badge",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "second_first",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "label",
+            "type": "text",
+            "default": {
+                "hu": "Fizetési időszak",
+                "en": "Billing period",
+                "de": "Abrechnungszeitraum"
+            }
+        }
+    ],
+    "initial": {
+        "badge": "-20%"
+    }
+}
