@@ -35,18 +35,39 @@ Tartalomkezelő rendszer vizuális oldalépítővel, webshoppal és foglalással
 </tr>
 </table>
 
-<img src="docs/images/site.webp" alt="Az oldalépítővel készült oldal asztali gépen és telefonon" width="100%">
+<img src="docs/images/site.webp" alt="Az oldalépítővel készült oldal: világos asztali gépen, sötét telefonon" width="100%">
 
 ## Így néz ki
 
+### Az oldalépítő
+
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="Az oldalépítő egy kijelölt diagrammal, a diagramfajták kis rajzaival"><br><b>Vizuális oldalépítő.</b> Rajzból választasz elrendezést, jobb oldalt formázod, és azonnal látod.</td>
+<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="Az oldalépítő egy kijelölt diagrammal, a diagramfajták kis rajzaival"><br><b>Választás rajzokból.</b> Az elrendezéseknél, a diagramoknál, a gomboknál és a füleknél előre látod, milyen lesz.</td>
+<td width="50%" valign="top"><img src="docs/images/builder-grid.webp" alt="A rácsszerkesztő a vászon alatt, egy mozaik oszlopaival és soraival"><br><b>Rácsszerkesztő.</b> Az elemeket a helyükre húzod és méretezed, képernyőméretenként külön.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/builder-scene.webp" alt="A Mozgás panel egy jelenet négy lépésével"><br><b>Mozgások külső könyvtár nélkül.</b> Sorba teszed egy szekció elemeit, és egymás után jelennek meg.</td>
+<td valign="top"><img src="docs/images/elements.webp" alt="Kép kattintható pontokkal, hanglejátszó, kérdések és négy számláló"><br><b>Több mint 65 elem.</b> Kép kattintható pontokkal, lejátszók, számlálók, árazók, podcast, térkép és sok más.</td>
+</tr>
+</table>
+
+### Világos és sötét
+
+<img src="docs/images/dark-mode.webp" alt="Ugyanaz az oldal világos és sötét módban, egymás mellett" width="100%">
+
+A sötét színek a tieidből számolódnak, és bármelyiket átírhatod. A látogató az eszköze beállítását kapja, vagy maga vált.
+
+### Tartalom, webshop, foglalás
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/text-elements.webp" alt="Egy bejegyzés, a szövegében diagrammal, alatta a diagram beállításaival"><br><b>Elemek a szövegben.</b> Diagramot, podcastot, galériát vagy űrlapot tehetsz egy bejegyzésbe, és írás közben is látod.</td>
 <td width="50%" valign="top"><img src="docs/images/shop.webp" alt="Termékoldal méretekkel és színmintákkal"><br><b>Webshop.</b> Változatok, készlet, kuponok, online fizetés, csomagpontok és számlázás.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/booking.webp" alt="A foglalási oldal naptárral"><br><b>Foglalás.</b> Időpontok, csoportos órák és kölcsönzés; a szabad időket a nyitvatartásból számolja.</td>
-<td valign="top"><img src="docs/images/design-dark.webp" alt="Az admin Design oldala sötét témában"><br><b>Design rendszer.</b> Színek, betűtípusok és folyékony méretek egy helyen. Az admin világos és sötét témát is tud.</td>
+<td valign="top"><img src="docs/images/design-dark.webp" alt="A Design oldal Sötét mód füle, az admin sötét témájában"><br><b>Design rendszer.</b> Színek, sötét mód, betűtípusok és folyékony méretek egy helyen. Az admin világos és sötét témát is tud.</td>
 </tr>
 </table>
 
@@ -57,7 +78,7 @@ A képeken egy kitalált bolt látható.
 Kattints egy témára a részletekért.
 
 <details>
-<summary><b>Vizuális oldalépítő</b> · több mint 60 elem, design rendszer, mozgások, sablonok</summary>
+<summary><b>Vizuális oldalépítő</b> · több mint 65 elem, design rendszer, sötét mód, mozgások, sablonok</summary>
 <br>
 
 **A vásznon**
@@ -66,11 +87,15 @@ Kattints egy témára a részletekért.
 - Több elem egyszerre: együtt mozgathatók, másolhatók, formázhatók, becsomagolhatók; egy elem stílusa átmásolható a többire
 - Az elemhez igazodó panelek: csak a hozzá tartozó csoportok, a legfontosabbal az elején; az elrendezések kis rajzokból választhatók
 - Rácsszerkesztő a vászon alatt: oszlopok, sorok, helyek és méretek húzással, képernyőméretenként; formázott szekciószélek
+- Az egész oldal beállításai az építőben: fejléc és lábléc ki-be, háttér, egyoldalas navigáció, SEO, megosztás, egyéni kód
+- Színválasztó a design színeivel, azokhoz kötve
 - Ügyfél mód: az ügyfél a szövegeket és a képeket szerkeszti, az elrendezést nem tudja elrontani
 
 **Elemek**
 
 - Szekció, konténer, címsor, kép, videó, gomb, ikon, menü, lista, harmonika, fülek, diavetítő, űrlap, bejegyzéslista és mások
+- Címsor kiemelt, váltakozó vagy gépelődő szavakkal; félkövér, hivatkozás, hasábok és iniciálé a sima szövegben
+- Gomb, harmonika, fülek, idővonal és elválasztó többféle kinézettel; a harmonika és a fülek részei külön formázhatók
 - Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
 - Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya havi/éves váltóval, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
@@ -103,6 +128,7 @@ Kattints egy témára a részletekért.
 - Mezőtípusok: szöveg, formázott szöveg, szám, dátum, hivatkozás, szín, választó, média, kapcsolat, csoport, ismétlődő sorok és mások
 - Piszkozat, időzített közzététel, lejárati dátum, jelszóval védett oldal, visszaállítható előzmények
 - Builder-elemek a bejegyzés szövegében: podcast, diagram, galéria vagy űrlap, írás közben is úgy látszik, ahogy az oldalon
+- Táblázat, kiemelt doboz és tartalomjegyzék a formázott szövegben; a tartalomjegyzék minden bejegyzésbe magától is bekerülhet
 - Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
 - Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal és „hol használják” nézettel
 
@@ -159,6 +185,7 @@ Kattints egy témára a részletekért.
 - Magyar és angol admin felület, felhasználónként választható
 - Több nyelv saját címekkel, összekötött fordításokkal és hreflang jelöléssel
 - SEO-cím, leírás, megosztási adatok, AI-összefoglaló és egyéni kód oldalanként, a builderből is, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
+- Keresés abban, amit megadsz: oldalak, bejegyzések, termékek vagy mind, az összes szóra vagy bármelyikre
 - Átirányítások a hiányzó oldalak naplójával és CSV-importtal
 - Google Analytics 4, Tag Manager és Meta Pixel, hozzájárulás után a vásárlásokkal és a beküldött űrlapokkal; látogatottság az admin kezdőlapján
 - Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés

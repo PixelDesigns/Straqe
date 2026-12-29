@@ -35,18 +35,39 @@ A content management system with a visual page builder, a web shop and booking, 
 </tr>
 </table>
 
-<img src="docs/images/site.webp" alt="A page made with the builder, on a desktop and on a phone" width="100%">
+<img src="docs/images/site.webp" alt="A page made with the builder: light on a desktop, dark on a phone" width="100%">
 
 ## A look inside
 
+### The builder
+
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="The builder with a chart selected and its kinds as small drawings"><br><b>Visual builder.</b> Pick a layout from drawings, style it on the right, see it at once.</td>
+<td width="50%" valign="top"><img src="docs/images/builder-chart.webp" alt="The builder with a chart selected and its kinds as small drawings"><br><b>Pick from drawings.</b> Layouts, charts, buttons and tabs show what they look like before you choose.</td>
+<td width="50%" valign="top"><img src="docs/images/builder-grid.webp" alt="The grid editor under the canvas with the columns and rows of a mosaic"><br><b>Grid editor.</b> Drag elements to their place and size, for each screen size on its own.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/builder-scene.webp" alt="The motion panel with the four steps of a scene"><br><b>Motion without a library.</b> Put the elements of a section in order, and they appear one after the other.</td>
+<td valign="top"><img src="docs/images/elements.webp" alt="A picture with clickable points, an audio player, questions and four counters"><br><b>Over 65 elements.</b> Pictures with clickable points, players, counters, price cards, podcasts, maps and more.</td>
+</tr>
+</table>
+
+### Light and dark
+
+<img src="docs/images/dark-mode.webp" alt="The same page in light and in dark mode, side by side" width="100%">
+
+The dark colors are worked out from yours, and you can change any of them. Visitors get the mode of their device, or switch it themselves.
+
+### Content, shop and booking
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/text-elements.webp" alt="A post with a chart in its text, and the settings of the chart under it"><br><b>Elements inside a text.</b> Put a chart, a podcast, a gallery or a form into a post, and see it while you write.</td>
 <td width="50%" valign="top"><img src="docs/images/shop.webp" alt="A product page with sizes and colour swatches"><br><b>Web shop.</b> Variants, stock, coupons, online payment, pickup points and invoicing.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/booking.webp" alt="The booking page with a calendar"><br><b>Booking.</b> Appointments, classes and rentals, with free times counted from your opening hours.</td>
-<td valign="top"><img src="docs/images/design-dark.webp" alt="The design page of the admin in the dark theme"><br><b>Design system.</b> Colors, fonts and fluid sizes in one place. The admin has a light and a dark theme.</td>
+<td valign="top"><img src="docs/images/design-dark.webp" alt="The dark mode tab of the Design page, in the dark theme of the admin"><br><b>Design system.</b> Colors, dark mode, fonts and fluid sizes in one place. The admin has a light and a dark theme too.</td>
 </tr>
 </table>
 
@@ -57,7 +78,7 @@ The pictures show an invented shop.
 Open a topic to see the details.
 
 <details>
-<summary><b>Visual builder</b> · over 60 elements, design system, motion, templates</summary>
+<summary><b>Visual builder</b> · over 65 elements, design system, dark mode, motion, templates</summary>
 <br>
 
 **On the canvas**
@@ -66,11 +87,15 @@ Open a topic to see the details.
 - Several elements at once: move, copy, style or wrap them; copy a style from one element to another
 - Panels that follow the element: only the groups it has, the most important first; layouts picked from small drawings
 - A grid editor under the canvas: columns, rows, places and sizes by dragging, screen by screen; shaped edges for sections
+- Settings of the whole page in the builder: header and footer on or off, background, one-page navigation, SEO, sharing, custom code
+- A color picker with the colors of your design, linked to them
 - Client mode: the client edits texts and pictures, and cannot break the layout
 
 **Elements**
 
 - Section, container, heading, image, video, button, icon, menu, list, accordion, tabs, slider, form, query loop and more
+- Headings with highlighted, changing or typed words; bold, links, columns and drop caps in plain texts
+- Buttons, accordions, tabs, timelines and dividers in several looks; the parts of accordions and tabs are styled on their own
 - Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
 - Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards with a monthly and yearly switch, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
@@ -103,6 +128,7 @@ Open a topic to see the details.
 - Field types: text, rich text, number, date, link, color, choice, media, relation, group, repeating rows and more
 - Draft, scheduled publishing, expiry date, password-protected pages, revisions that can be restored
 - Elements of the builder inside the text of a post: a podcast, a chart, a gallery or a form, seen as on the page while you write
+- Tables, callouts and a table of contents in rich text; the table of contents can go into every post by itself
 - Duplicating, bulk actions, search and replace across the whole site with a preview
 - Media library with folders, image sizes, WebP and AVIF, protected folders, and "where is it used"
 
@@ -159,6 +185,7 @@ Open a topic to see the details.
 - Admin interface in English and Hungarian, chosen per user
 - Several languages with their own addresses, linked translations and hreflang
 - SEO title, description, sharing data, AI summary and custom code per page, also from the builder, sitemap, robots.txt, RSS, structured data, optional llms.txt
+- Search in what you choose: pages, posts, products or all of them, for all the words or any
 - Redirects with a log of missing pages and CSV import
 - Google Analytics 4, Tag Manager and Meta Pixel, with purchases and sent forms after consent; visitor statistics on the dashboard
 - Lead sources: which campaign or site a form submission or an order came from
