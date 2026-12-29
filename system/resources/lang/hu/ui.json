@@ -202,7 +202,26 @@
         "reset_title": "Visszaállítod a 2FA-t nála: {name}?",
         "reset_text": "Akkor használd, ha elveszett a telefonja. A következő belépéskor újra beállítja.",
         "empty": "Nincs ilyen felhasználó.",
-        "language_help": "A meghívó is ezen a nyelven megy."
+        "language_help": "A meghívó is ezen a nyelven megy.",
+        "status_ended": "Lejárt",
+        "until": "eddig: {day}",
+        "access_until": "Hozzáférés vége",
+        "access_until_help": "Ez az utolsó nap, amikor beléphet, utána magától lezárul. 3 nappal előtte levélben szól neki és az adminisztrátoroknak. Üresen nincs lejárata.",
+        "rights": "Egyéni jogok",
+        "rights_of": "Egyéni jogok: {name}",
+        "rights_help": "Szerepköre: {role}. Amit itt megváltoztatsz, csak rá vonatkozik.",
+        "rights_own": "egyéni jogok",
+        "rights_limited": "kijelölt tartalmak",
+        "rights_same": "Minden joga a szerepköréből jön.",
+        "rights_differ": "{count} jog eltér a szerepkörétől.",
+        "rights_reset": "Vissza a szerepkörhöz",
+        "right_given": "egyénileg megadva",
+        "right_taken": "egyénileg elvéve",
+        "contents": "Tartalmak",
+        "contents_help": "Hogy szerkeszthet, közzétehet vagy törölhet-e, azt továbbra is a jogai döntik el.",
+        "contents_only": "Csak a kijelölt tartalmakhoz férjen hozzá, és ahhoz, amit ő hoz létre",
+        "contents_entries": "Oldalak és bejegyzések",
+        "contents_terms": "{name}: a kijelöltek összes tartalma"
     },
     "roles": {
         "title": "Szerepkörök",
@@ -217,7 +236,16 @@
         "yes": "Igen",
         "no": "Nem",
         "delete_title": "Törlöd ezt a szerepkört: {name}?",
-        "developer_note": "A Fejlesztő szerepkör mindig mindent elérhet, ezért nem szerkeszthető."
+        "developer_note": "A Fejlesztő szerepkör mindig mindent elérhet, ezért nem szerkeszthető.",
+        "export": "Letöltés",
+        "import": "Beolvasás",
+        "import_title": "Szerepkörök beolvasása",
+        "import_help": "Egy másik webhelyen letöltött fájlból. Amit itt kipipálsz, az kerül be.",
+        "import_file": "A letöltött fájl (straqe-roles.json)",
+        "import_wrong": "Ez nem szerepköröket tartalmazó fájl.",
+        "import_new": "új szerepkör",
+        "import_replaces": "felülírja ezt: {name} (felhasználók: {count})",
+        "import_button": "Beolvasás"
     },
     "site": {
         "general_title": "Alapbeállítások",
@@ -280,7 +308,8 @@
         "log_details": "Részletek",
         "log_ip": "IP-cím",
         "log_time": "Időpont",
-        "log_empty": "Nincs ilyen bejegyzés."
+        "log_empty": "Nincs ilyen bejegyzés.",
+        "log_export": "Letöltés CSV-ben"
     },
     "install": {
         "step": "{current}. lépés, összesen {last}",
@@ -429,6 +458,18 @@
             "minutes": "{count} perc múlva",
             "hours": "{count} óra múlva",
             "days": "{count} nap múlva"
+        },
+        "filters": {
+            "title": "Mentett szűrők",
+            "save": "Szűrő mentése",
+            "help": "A mostani keresés, szűrés és rendezés egy kattintásra elérhető lesz a lista fölött. Ha már van ilyen nevű, az változik meg.",
+            "name_example": "Például: Rejtett oldalak",
+            "shared": "Mindenki lássa, aki ezt a listát megnyithatja",
+            "for_all": "mindenki látja",
+            "delete": "„{name}” törlése",
+            "delete_title": "Törlöd a szűrőt?",
+            "delete_text": "A(z) „{name}” szűrő eltűnik a lista fölül. A tartalmak nem változnak.",
+            "delete_shared": "A(z) „{name}” szűrő mindenkinél eltűnik a lista fölül. A tartalmak nem változnak."
         }
     },
     "editor": {
@@ -725,7 +766,19 @@
         "share_for": "{days} napig",
         "unused_only": "Csak a nem használtak",
         "focal_x": "Vízszintesen (%)",
-        "focal_y": "Függőlegesen (%)"
+        "focal_y": "Függőlegesen (%)",
+        "versions": {
+            "title": "Korábbi változatok",
+            "help": "A cserélt fájlból az utolsó 5 marad meg. A látogató nem éri el őket.",
+            "restore": "Visszahozás",
+            "restore_title": "Visszahozod ezt a változatot?",
+            "restore_text": "A(z) „{name}” kerül mindenhová, ahol ez a fájl használatban van. A mostani fájl a korábbi változatok közé kerül.",
+            "restored": "A korábbi változat visszakerült.",
+            "delete": "„{name}” végleges törlése",
+            "delete_title": "Törlöd ezt a változatot?",
+            "delete_text": "A(z) „{name}” korábbi változat véglegesen törlődik. A most használt fájl marad.",
+            "deleted": "A korábbi változat törlődött."
+        }
     },
     "media_settings": {
         "title": "Médiatár beállításai",
@@ -3927,7 +3980,14 @@
         "panel": "Lenyíló szekció",
         "panel_none": "— Nincs, az alpontok nyílnak le —",
         "panel_help": "Egy globális szekció, amelyet a builderben szerkesztesz: kép, gomb, termékek, bármi. Telefonon az alpontok látszanak helyette, ha vannak.",
-        "panel_edit": "Megnyitás a builderben"
+        "panel_edit": "Megnyitás a builderben",
+        "shown": "Hol látszódjon",
+        "shown_on": {
+            "all": "Mindenhol",
+            "phone": "Csak telefonon",
+            "desktop": "Csak asztali gépen és táblagépen",
+            "none": "Sehol (rejtve, az alpontjaival együtt)"
+        }
     },
     "forms": {
         "title": "Űrlapok",

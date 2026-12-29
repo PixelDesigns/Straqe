@@ -32,6 +32,6 @@ class RolePolicy
     /** Whether the role may be given to someone else. */
     public function assign(User $user, Role $role): bool
     {
-        return $user->role->covers($role);
+        return $user->coversRole($role);
     }
 }

@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Core\Http\Controllers;
 
 use App\Core\Access\CapabilityRegistry;
+use App\Core\Access\RoleTransfer;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Http\Requests\StoreRoleRequest;
 use App\Core\Models\Role;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RoleController
 {
@@ -29,6 +33,7 @@ class RoleController
         return Inertia::render('roles/Index', [
             'roles' => Role::query()->withCount('users')->orderBy('id')->get()->map(fn (Role $role): array => [
                 'id' => $role->id,
+                'key' => $role->key,
                 'name' => $role->name,
                 'is_system' => $role->is_system,
                 'is_developer' => $role->isDeveloper(),
@@ -37,6 +42,44 @@ class RoleController
                 'users_count' => (int) $role->users_count,
             ]),
         ]);
+    }
+
+    public function export(RoleTransfer $transfer): StreamedResponse
+    {
+        Gate::authorize('viewAny', Role::class);
+        $data = $transfer->export();
+
+        return response()->streamDownload(
+            fn () => print (json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+            'straqe-roles.json',
+            ['Content-Type' => 'application/json'],
+        );
+    }
+
+    /** The browser reads the file and sends the roles that were ticked. */
+    public function import(Request $request, RoleTransfer $transfer): RedirectResponse
+    {
+        Gate::authorize('create', Role::class);
+        $input = $request->validate([
+            'roles' => ['required', 'array', 'list', 'max:'.RoleTransfer::MAX_ROLES],
+            'roles.*.key' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'distinct', Rule::notIn([Role::DEVELOPER])],
+            'roles.*.name' => ['required', 'string', 'max:100'],
+            'roles.*.requires_two_factor' => ['required', 'boolean'],
+            'roles.*.capabilities' => ['present', 'array', 'list', 'max:1000'],
+            'roles.*.capabilities.*' => ['string', 'max:150'],
+        ]);
+        $result = $transfer->import(array_values(array_map(fn (array $role): array => [
+            'key' => (string) $role['key'],
+            'name' => (string) $role['name'],
+            'requires_two_factor' => (bool) $role['requires_two_factor'],
+            'capabilities' => array_values($role['capabilities']),
+        ], $input['roles'])));
+        Inertia::flash('toast', [
+            'type' => $result['skipped'] === [] ? 'success' : 'info',
+            'message' => __('core.roles_imported', ['count' => $result['roles']]).($result['skipped'] === [] ? '' : ' '.__('core.roles_import_skipped', ['count' => count($result['skipped'])])),
+        ]);
+
+        return redirect()->route('roles.index');
     }
 
     public function create(): Response

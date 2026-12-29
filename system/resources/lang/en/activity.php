@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'columns' => [
+        'time' => 'Time',
+        'action' => 'Action',
+        'user' => 'User',
+        'details' => 'Details',
+        'ip' => 'IP address',
+    ],
     'actions' => [
         'auth' => [
             'login' => 'Login',
@@ -23,6 +30,7 @@ return [
             'disabled' => 'User disabled',
             'enabled' => 'User enabled',
             'deleted' => 'User deleted',
+            'access_changed' => 'Changing the personal rights of a user',
             'two_factor_reset' => 'Two-factor authentication reset',
         ],
         'document' => [
@@ -56,7 +64,12 @@ return [
             'updated' => 'Role changed',
             'deleted' => 'Role deleted',
         ],
+        'log' => [
+            'exported' => 'Activity log downloaded',
+        ],
         'media' => [
+            'restored' => 'Earlier file brought back',
+            'version_deleted' => 'Earlier file deleted',
             'uploaded' => 'File uploaded',
             'replaced' => 'File replaced',
             'deleted' => 'File deleted',

@@ -116,6 +116,7 @@ final readonly class MenuController
                 'label' => $item->label,
                 'new_tab' => $item->new_tab,
                 'css_class' => $item->css_class,
+                'shown_on' => $item->shown_on,
                 'panel_id' => $item->panel_id,
                 // What the label falls back to, and whether the target is gone.
                 'target' => $item->entry !== null ? $item->entry->title : $item->term?->name,

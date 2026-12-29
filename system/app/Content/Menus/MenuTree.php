@@ -15,8 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * A menu as a visitor gets it: labels and addresses worked out, items whose
- * target cannot be seen (a draft, a switched-off type) left out together
- * with what is below them.
+ * target cannot be seen (a draft, a switched-off type) and hidden ones left
+ * out together with what is below them.
  */
 final readonly class MenuTree
 {
@@ -27,7 +27,7 @@ final readonly class MenuTree
     public function __construct(private SchemaRepository $schema, private Locales $locales, private PublicUrls $urls) {}
 
     /**
-     * @return array{name: string, items: list<array{label: string, url: string|null, new_tab: bool, class: string, panel: string|null, children: list<mixed>}>}|null
+     * @return array{name: string, items: list<array{label: string, url: string|null, new_tab: bool, class: string, shown_on: string, panel: string|null, children: list<mixed>}>}|null
      */
     public function resolve(string $menuId): ?array
     {
@@ -38,7 +38,7 @@ final readonly class MenuTree
         }
 
         // Only what a link needs: the content of every page in the menu would be megabytes.
-        $rows = MenuItem::query()->where('menu_id', $menu->id)->with(['entry:'.self::ENTRY, 'term:'.self::TERM, 'panel:id,status'])->orderBy('sort_order')->get();
+        $rows = MenuItem::query()->where('menu_id', $menu->id)->where('shown_on', '!=', 'none')->with(['entry:'.self::ENTRY, 'term:'.self::TERM, 'panel:id,status'])->orderBy('sort_order')->get();
         $this->translations($rows);
         $items = collect($rows->all())->groupBy(fn (MenuItem $item): string => (string) $item->parent_id);
 
@@ -60,12 +60,12 @@ final readonly class MenuTree
     {
         $menu = $this->drawn($menuId);
 
-        return $menu === null ? [] : array_values(array_unique(array_map(strval(...), MenuItem::query()->where('menu_id', $menu->id)->whereNull('parent_id')->whereNotNull('panel_id')->orderBy('sort_order')->pluck('panel_id')->all())));
+        return $menu === null ? [] : array_values(array_unique(array_map(strval(...), MenuItem::query()->where('menu_id', $menu->id)->whereNull('parent_id')->whereNotNull('panel_id')->where('shown_on', '!=', 'none')->orderBy('sort_order')->pluck('panel_id')->all())));
     }
 
     /**
      * @param  Collection<array-key, Collection<int, MenuItem>>  $items  by parent id ('' for the top)
-     * @return list<array{label: string, url: string|null, new_tab: bool, class: string, panel: string|null, children: list<mixed>}>
+     * @return list<array{label: string, url: string|null, new_tab: bool, class: string, shown_on: string, panel: string|null, children: list<mixed>}>
      */
     private function level(Collection $items, string $parent): array
     {
@@ -83,6 +83,7 @@ final readonly class MenuTree
                 'url' => $target['url'],
                 'new_tab' => $item->new_tab,
                 'class' => (string) $item->css_class,
+                'shown_on' => $item->shown_on,
                 // Only the first level has room for one.
                 'panel' => $parent === '' && $item->panel !== null && $item->panel->status !== EntryStatus::Trash ? $item->panel->id : null,
                 'children' => $this->level($items, $item->id),

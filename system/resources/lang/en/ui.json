@@ -202,7 +202,26 @@
         "reset_title": "Reset 2FA for {name}?",
         "reset_text": "Use this if they have lost their phone. They set it up again at the next login.",
         "empty": "No such user.",
-        "language_help": "The invitation is sent in this language too."
+        "language_help": "The invitation is sent in this language too.",
+        "status_ended": "Ended",
+        "until": "until {day}",
+        "access_until": "End of access",
+        "access_until_help": "The last day they can log in; after that it closes by itself. 3 days before, a letter tells them and the administrators. Leave it empty for no end.",
+        "rights": "Personal rights",
+        "rights_of": "Personal rights: {name}",
+        "rights_help": "Role: {role}. What you change here is only for this person.",
+        "rights_own": "personal rights",
+        "rights_limited": "chosen contents",
+        "rights_same": "All of their rights come from the role.",
+        "rights_differ": "Rights that differ from the role: {count}.",
+        "rights_reset": "Back to the role",
+        "right_given": "given personally",
+        "right_taken": "taken personally",
+        "contents": "Contents",
+        "contents_help": "Whether they may edit, publish or delete is still decided by their rights.",
+        "contents_only": "Only the chosen contents, and what they make themselves",
+        "contents_entries": "Pages and entries",
+        "contents_terms": "{name}: every content of the chosen ones"
     },
     "roles": {
         "title": "Roles",
@@ -217,7 +236,16 @@
         "yes": "Yes",
         "no": "No",
         "delete_title": "Delete this role: {name}?",
-        "developer_note": "The Developer role always has access to everything, so it cannot be edited."
+        "developer_note": "The Developer role always has access to everything, so it cannot be edited.",
+        "export": "Download",
+        "import": "Read in",
+        "import_title": "Read in roles",
+        "import_help": "From a file downloaded on another site. Those you tick here come in.",
+        "import_file": "The downloaded file (straqe-roles.json)",
+        "import_wrong": "This file does not hold roles.",
+        "import_new": "new role",
+        "import_replaces": "replaces this one: {name} (users: {count})",
+        "import_button": "Read in"
     },
     "site": {
         "general_title": "General settings",
@@ -280,7 +308,8 @@
         "log_details": "Details",
         "log_ip": "IP address",
         "log_time": "Time",
-        "log_empty": "No such record."
+        "log_empty": "No such record.",
+        "log_export": "Download as CSV"
     },
     "install": {
         "step": "Step {current} of {last}",
@@ -429,6 +458,18 @@
             "minutes": "in {count} min",
             "hours": "in {count} h",
             "days": "in {count} days"
+        },
+        "filters": {
+            "title": "Saved filters",
+            "save": "Save filter",
+            "help": "The present search, filters and order will be one click away above the list. If there is one with this name already, it changes.",
+            "name_example": "For example: Hidden pages",
+            "shared": "For everybody who can open this list",
+            "for_all": "everybody sees it",
+            "delete": "Delete “{name}”",
+            "delete_title": "Delete the filter?",
+            "delete_text": "The filter “{name}” goes from above the list. The contents do not change.",
+            "delete_shared": "The filter “{name}” goes from above the list for everybody. The contents do not change."
         }
     },
     "editor": {
@@ -725,7 +766,19 @@
         "share_for": "for {days} days",
         "unused_only": "Only the unused ones",
         "focal_x": "Across (%)",
-        "focal_y": "Down (%)"
+        "focal_y": "Down (%)",
+        "versions": {
+            "title": "Earlier versions",
+            "help": "The last 5 files that were replaced are kept. Visitors cannot reach them.",
+            "restore": "Bring back",
+            "restore_title": "Bring this version back?",
+            "restore_text": "“{name}” will show everywhere this file is used. The present file goes among the earlier versions.",
+            "restored": "The earlier version is back.",
+            "delete": "Delete “{name}” for good",
+            "delete_title": "Delete this version?",
+            "delete_text": "The earlier version “{name}” is deleted for good. The file in use stays.",
+            "deleted": "The earlier version is deleted."
+        }
     },
     "media_settings": {
         "title": "Media library settings",
@@ -3927,7 +3980,14 @@
         "panel": "Drop-down section",
         "panel_none": "— None, the items below open —",
         "panel_help": "A global section you edit in the builder: pictures, a button, products, anything. On a phone the items below it are shown instead, if there are any.",
-        "panel_edit": "Open in the builder"
+        "panel_edit": "Open in the builder",
+        "shown": "Where it shows",
+        "shown_on": {
+            "all": "Everywhere",
+            "phone": "Only on phones",
+            "desktop": "Only on computers and tablets",
+            "none": "Nowhere (hidden, with the items below it)"
+        }
     },
     "forms": {
         "title": "Forms",

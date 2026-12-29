@@ -131,7 +131,8 @@ Open a topic to see the details.
 - Elements of the builder inside the text of a post: a podcast, a chart, a gallery or a form, seen as on the page while you write
 - Tables, callouts and a table of contents in rich text; the table of contents can go into every post by itself
 - Duplicating, bulk actions, search and replace across the whole site with a preview
-- Media library with folders, image sizes, WebP and AVIF, protected folders, and "where is it used"
+- Media library with folders, image sizes, WebP and AVIF, protected folders, "where is it used", and the earlier versions of a replaced file
+- Saved filters above the lists
 
 </details>
 
@@ -173,7 +174,7 @@ Open a topic to see the details.
 <summary><b>Menus, forms and e-mail</b> · conditional and multi-step forms, payment, newsletters</summary>
 <br>
 
-- Menus by drag and drop, with a mobile menu that works without JavaScript
+- Menus by drag and drop, with a mobile menu that works without JavaScript, and items only for phones or only for computers
 - Forms with conditional fields, several steps, calculated fields and file upload
 - Submissions in the admin, CSV export, notification and confirmation e-mails
 - Payment inside a form: a fixed amount or a calculated one, with any of the online payment providers
@@ -215,6 +216,8 @@ Open a topic to see the details.
 
 - Two-factor login, login limits, alerts about new devices and administrator accounts, activity log
 - Roles with detailed permissions, and a check that explains why somebody cannot see something
+- Access for one person: until a given day, with single rights added or taken away, or only for chosen pages and categories
+- Roles carried to the next site in a file, activity log as CSV
 - Backups on a schedule: on the server, S3-compatible storage, FTP, SFTP, Google Drive, Dropbox; restore from the browser
 - Looks for a new version every week; one button downloads it, checks its signature, makes a backup and updates, and rolls back when a step fails
 - System status, background jobs, and a speed test per page

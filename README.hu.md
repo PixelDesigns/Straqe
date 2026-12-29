@@ -131,7 +131,8 @@ Kattints egy témára a részletekért.
 - Builder-elemek a bejegyzés szövegében: podcast, diagram, galéria vagy űrlap, írás közben is úgy látszik, ahogy az oldalon
 - Táblázat, kiemelt doboz és tartalomjegyzék a formázott szövegben; a tartalomjegyzék minden bejegyzésbe magától is bekerülhet
 - Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
-- Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal és „hol használják” nézettel
+- Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal, „hol használják” nézettel és a lecserélt fájlok korábbi változataival
+- Mentett szűrők a listák fölött
 
 </details>
 
@@ -173,7 +174,7 @@ Kattints egy témára a részletekért.
 <summary><b>Menük, űrlapok, e-mail</b> · feltételes és többlépéses űrlapok, fizetés, hírlevél</summary>
 <br>
 
-- Menük húzással, JavaScript nélkül is működő mobilmenüvel
+- Menük húzással, JavaScript nélkül is működő mobilmenüvel, csak telefonon vagy csak asztali gépen látszó pontokkal
 - Űrlapok feltételes mezőkkel, több lépéssel, számított mezőkkel és fájlfeltöltéssel
 - Beküldések az adminban, CSV-export, értesítő és visszaigazoló levél
 - Fizetés az űrlapban: fix vagy számított összeg, bármelyik online fizetési szolgáltatóval
@@ -215,6 +216,8 @@ Kattints egy témára a részletekért.
 
 - Kétlépcsős belépés, belépési korlát, értesítés új eszközről és adminisztrátori fiókról, tevékenységnapló
 - Szerepkörök részletes jogokkal, és egy ellenőrző, amely megmondja, valaki miért nem lát valamit
+- Hozzáférés egy-egy embernek: megadott napig, külön adott vagy elvett jogokkal, vagy csak kijelölt oldalakhoz és kategóriákhoz
+- Szerepkörök átvitele fájlban a következő webhelyre, tevékenységnapló CSV-ben
 - Ütemezett mentés: a szerverre, S3-kompatibilis tárolóra, FTP-re, SFTP-re, Google Drive-ra vagy Dropboxra; visszaállítás böngészőből
 - Hetente megnézi, van-e új verzió; egy gomb letölti, ellenőrzi az aláírását, mentést készít és frissít, hiba esetén visszaáll
 - Rendszerállapot, háttérfeladatok és oldalankénti sebességmérés

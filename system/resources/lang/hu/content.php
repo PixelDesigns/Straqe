@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'filters' => [
+        'too_many' => 'Listánként legfeljebb :max szűrő menthető. Törölj egyet, amelyik már nem kell.',
+    ],
     'yes' => 'igen',
     'no' => 'nem',
     'deleted' => '(törölt)',

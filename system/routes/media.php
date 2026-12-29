@@ -6,6 +6,7 @@ use App\Media\Http\Controllers\MediaController;
 use App\Media\Http\Controllers\MediaFolderController;
 use App\Media\Http\Controllers\MediaSettingsController;
 use App\Media\Http\Controllers\MediaUploadController;
+use App\Media\Http\Controllers\MediaVersionController;
 use Illuminate\Support\Facades\Route;
 
 // Prefixed with config('cms.admin_path') in bootstrap/app.php.
@@ -16,6 +17,13 @@ Route::middleware('auth')->prefix('media')->name('media.')->group(function (): v
         Route::get('status', 'status')->name('status');
         Route::get('{media}', 'show')->whereUlid('media')->name('show');
         Route::get('{media}/file', 'file')->whereUlid('media')->name('file');
+    });
+
+    // The earlier files of a replaced one (D-182).
+    Route::controller(MediaVersionController::class)->prefix('{media}/versions/{version}')->whereUlid(['media', 'version'])->name('versions.')->group(function (): void {
+        Route::get('/', 'file')->middleware('can:media.view')->name('file');
+        Route::post('restore', 'restore')->middleware('can:media.upload')->name('restore');
+        Route::delete('/', 'destroy')->middleware('can:media.delete')->name('destroy');
     });
 
     Route::middleware('can:media.upload')->controller(MediaUploadController::class)->prefix('uploads')->name('uploads.')->group(function (): void {

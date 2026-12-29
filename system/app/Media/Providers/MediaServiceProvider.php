@@ -22,6 +22,7 @@ use App\Media\Images\MediaConfig;
 use App\Media\Library\MediaLookup;
 use App\Media\Library\MediaService;
 use App\Media\Library\MediaStorage;
+use App\Media\Library\MediaVersions;
 use App\Media\Library\ProtectedFiles;
 use App\Media\Uploads\ChunkedUpload;
 use App\Media\Uploads\FileTypes;
@@ -39,6 +40,7 @@ class MediaServiceProvider extends ServiceProvider
         $this->callAfterResolving(BackupFolders::class, function (BackupFolders $folders): void {
             $folders->add('media', $this->app->make(MediaStorage::class)->root(), FileTypes::extensions());
             $folders->add('protected-media', $this->app->make(ProtectedFiles::class)->root(), FileTypes::extensions());
+            $folders->add(MediaVersions::FOLDER, MediaVersions::root(), FileTypes::extensions());
         });
         $this->app->singleton(ImageProcessor::class);
         $this->app->singleton(MediaConfig::class, function (): MediaConfig {

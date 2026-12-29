@@ -101,6 +101,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('{user}/enable', 'enable')->name('enable');
         Route::post('{user}/reset-two-factor', 'resetTwoFactor')->name('reset-two-factor');
     });
+    Route::get('roles/export', [RoleController::class, 'export'])->name('roles.export');
+    Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
     Route::resource('roles', RoleController::class)->except('show');
     Route::middleware('can:users.edit')->controller(AccessController::class)->group(function (): void {
         Route::get('access', 'show')->name('access');
@@ -128,6 +130,7 @@ Route::middleware('auth')->group(function (): void {
     Route::controller(SystemController::class)->prefix('system')->name('system.')->group(function (): void {
         Route::get('health', 'health')->middleware('can:system.health')->name('health');
         Route::get('log', 'log')->middleware('can:system.logs')->name('log');
+        Route::get('log/export', 'exportLog')->middleware('can:system.logs')->name('log.export');
     });
     // A backup holds everything: an open session alone does not open this page.
     Route::middleware(['can:backups.manage', RequirePassword::class])->controller(BackupController::class)->prefix('system/backups')->name('system.backups')->group(function (): void {

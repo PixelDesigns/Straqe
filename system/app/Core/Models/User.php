@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core\Models;
 
+use App\Core\Access\CapabilityRegistry;
 use App\Core\Language\AdminLanguage;
 use App\Core\Policies\UserPolicy;
+use App\Core\Settings\Settings;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -33,6 +35,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $avatar see Avatars
  * @property bool $avatar_public whether visitors see it in the author box
  * @property UserStatus $status
+ * @property string|null $access_until the last day they get in, on the calendar of the site (Y-m-d)
+ * @property string|null $access_warned_for the last day a letter was already sent about
+ * @property array{granted?: list<string>, denied?: list<string>}|null $exceptions what differs from the role (D-181)
+ * @property array{entries: list<string>, terms: list<string>}|null $content_scope the only contents they may change; null: whatever the role allows
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -70,12 +76,58 @@ class User extends Authenticatable implements HasLocalePreference
 
     public function hasCapability(string $capability): bool
     {
-        return $this->role->allows($capability);
+        if ($this->role->isDeveloper()) {
+            return true;
+        }
+
+        if (Role::has($this->denied(), $capability) || ($this->content_scope !== null && app(CapabilityRegistry::class)->isSiteWide($capability))) {
+            return false;
+        }
+
+        return Role::has($this->granted(), $capability) || $this->role->allows($capability);
+    }
+
+    /** @return list<string> rights given to this person besides the role */
+    public function granted(): array
+    {
+        return $this->exceptions['granted'] ?? [];
+    }
+
+    /** @return list<string> rights of the role taken from this person */
+    public function denied(): array
+    {
+        return $this->exceptions['denied'] ?? [];
+    }
+
+    /** Whether this person may hand out or manage the role: nobody gives more than they have. */
+    public function coversRole(Role $role): bool
+    {
+        return $this->role->isDeveloper()
+            || (! $role->isDeveloper() && array_all($role->capabilities, $this->hasWhole(...)));
+    }
+
+    public function covers(self $other): bool
+    {
+        return $this->coversRole($other->role) && array_all($other->granted(), $this->hasWhole(...));
+    }
+
+    /** A group of rights ("entries.*") only counts when none of it was taken away. */
+    private function hasWhole(string $capability): bool
+    {
+        return $this->hasCapability($capability)
+            && (! str_ends_with($capability, '.*') || ! array_any($this->denied(), fn (string $denied): bool => str_starts_with($denied, substr($capability, 0, -1))));
     }
 
     public function isActive(): bool
     {
-        return $this->status === UserStatus::Active;
+        return $this->status === UserStatus::Active && ! $this->accessEnded();
+    }
+
+    /** Judged at every request, so it does not wait for the cron. */
+    public function accessEnded(): bool
+    {
+        return $this->access_until !== null
+            && $this->access_until < now(app(Settings::class)->string('site.timezone'))->toDateString();
     }
 
     public function mustSetUpTwoFactor(): bool
@@ -90,6 +142,8 @@ class User extends Authenticatable implements HasLocalePreference
             'password' => 'hashed',
             'status' => UserStatus::class,
             'avatar_public' => 'boolean',
+            'exceptions' => 'array',
+            'content_scope' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];

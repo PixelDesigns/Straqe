@@ -43,6 +43,7 @@ final class SecurityReview
         $unprotected = $active->filter(fn (User $user): bool => $user->mustSetUpTwoFactor());
         $idle = $active->filter(fn (User $user): bool => ($user->last_login_at ?? $user->created_at)?->lt(now()->subDays(self::IDLE_DAYS)) === true);
         $invited = $users->filter(fn (User $user): bool => $user->status === UserStatus::Invited && $user->created_at?->lt(now()->subDays(self::INVITED_DAYS)) === true);
+        $people = $active->filter(fn (User $user): bool => array_intersect(CapabilityRegistry::POWERFUL, $user->granted()) !== []);
         $roles = Role::query()->where('is_system', false)->orderBy('name')->get()
             ->filter(fn (Role $role): bool => array_any(CapabilityRegistry::POWERFUL, $role->allows(...)));
 
@@ -52,6 +53,7 @@ final class SecurityReview
             self::check('idle_accounts', $idle->isNotEmpty(), self::names($idle), ['days' => self::IDLE_DAYS]),
             self::check('old_invitations', $invited->isNotEmpty(), self::names($invited), ['days' => self::INVITED_DAYS]),
             self::check('powerful_roles', $roles->isNotEmpty(), $roles->map(fn (Role $role): string => $role->name.' ('.implode(', ', array_map($this->capabilities->label(...), array_values(array_filter(CapabilityRegistry::POWERFUL, $role->allows(...))))).')')->implode('; ')),
+            self::check('powerful_people', $people->isNotEmpty(), $people->map(fn (User $user): string => $user->name.' ('.implode(', ', array_map($this->capabilities->label(...), array_values(array_intersect(CapabilityRegistry::POWERFUL, $user->granted())))).')')->implode('; ')),
             ...array_map(fn (Closure $check): Check => $check(), $this->extensions),
         ];
     }

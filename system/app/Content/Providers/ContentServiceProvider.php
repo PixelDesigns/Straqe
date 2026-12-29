@@ -108,6 +108,7 @@ class ContentServiceProvider extends ServiceProvider
         $navigation->register('system', 'content_types', 'schema.show', 'blocks', 'developer.schema', 240, section: 'developer');
         // Search and replace over all content (M13.2).
         $capabilities->register('replace', ['replace.run']);
+        $capabilities->markSiteWide(['replace.run']);
         $navigation->register('system', 'replace', 'content.replace', 'replace', 'replace.run', 218, section: 'tools');
         $this->callAfterResolving(ReplaceTargets::class, function (ReplaceTargets $targets): void {
             $targets->add('title', function (Entry $entry, Closure $visit): void {

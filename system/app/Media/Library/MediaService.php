@@ -15,9 +15,11 @@ use App\Media\MediaException;
 use App\Media\Models\Media;
 use App\Media\Models\MediaFolder;
 use App\Media\Models\MediaStatus;
+use App\Media\Models\MediaVersion;
 use App\Media\Uploads\ChunkedUpload;
 use App\Media\Uploads\FileInspector;
 use App\Media\Uploads\FileTypes;
+use App\Media\Uploads\InspectedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -39,6 +41,7 @@ final readonly class MediaService
         private Settings $settings,
         private ActivityLogger $log,
         private ProtectedFiles $protected,
+        private MediaVersions $versions,
     ) {}
 
     /** @return list<string> */
@@ -120,22 +123,6 @@ final readonly class MediaService
             }
 
             $media = $replacing ?? new Media;
-            $old = $replacing === null ? null : ['path' => $media->path, 'variants' => $media->variants];
-
-            $media->forceFill([
-                'path' => $this->storage->freePath((string) $meta['name'], $file->extension, fn (string $candidate): bool => Cache::has(self::goneKey($candidate)) || Media::query()->where('path', $candidate)->exists()),
-                'original_name' => mb_substr((string) $meta['name'], 0, 255),
-                'extension' => $file->extension,
-                'mime' => $file->mime,
-                'kind' => $file->kind,
-                'size' => (int) filesize($path),
-                'width' => $file->width,
-                'height' => $file->height,
-                'checksum' => $checksum,
-                'status' => FileTypes::isResizable($file->extension) ? MediaStatus::Pending : MediaStatus::Ready,
-                'variants' => [],
-            ]);
-            $media->filename = basename($media->path);
 
             if ($replacing === null) {
                 $media->folder_id = is_string($meta['folder'] ?? null) ? $meta['folder'] : null;
@@ -143,21 +130,10 @@ final readonly class MediaService
                 $media->protected = ProtectedFiles::folderIsProtected($media->folder_id);
             }
 
-            $this->place($media, $path);
+            $this->put($media, $path, (string) $meta['name'], $file, $checksum, $user, $replacing === null ? 'media.uploaded' : 'media.replaced');
 
-            DB::transaction(function () use ($media, $old, $user): void {
-                $media->search_text = self::searchText($media);
-                $media->save();
-                $this->log->log($old === null ? 'media.uploaded' : 'media.replaced', $media, ['name' => $media->filename], $user);
-            });
-
-            if ($old !== null) {
-                $this->deleteFiles($old['path'], $old['variants']);
-            }
-
-            // A protected file goes out of the public folder at once; an image after its sizes are made.
-            if ($media->status !== MediaStatus::Pending) {
-                $this->protected->apply($media);
+            if ($replacing !== null) {
+                $this->versions->prune($media);
             }
         } finally {
             $this->uploads->forget($token);
@@ -168,6 +144,39 @@ final readonly class MediaService
         }
 
         return ['media' => $media, 'duplicate' => false];
+    }
+
+    /**
+     * Brings an earlier file back (D-182). The present one takes its place
+     * among the earlier ones, so this can be undone too.
+     */
+    public function restore(Media $media, MediaVersion $version, User $user): void
+    {
+        $path = $this->versions->path($version);
+
+        if (! is_file($path)) {
+            throw MediaException::because('missing');
+        }
+
+        if (! in_array($version->extension, $this->allowedExtensions($user), true)) {
+            throw MediaException::because(in_array($version->extension, FileTypes::DEVELOPER_ONLY, true) ? 'developer_only' : 'type_not_allowed', ['name' => $version->original_name]);
+        }
+
+        $file = $this->inspector->inspect($path, $version->extension);
+        $this->put($media, $path, $version->original_name, $file, (string) hash_file('sha256', $path), $user, 'media.restored');
+        // Its file is in use again.
+        $this->versions->delete($version);
+        $this->versions->prune($media);
+
+        if ($media->status === MediaStatus::Pending) {
+            $this->process($media);
+        }
+    }
+
+    public function deleteVersion(Media $media, MediaVersion $version, User $user): void
+    {
+        $this->versions->delete($version);
+        $this->log->log('media.version_deleted', $media, ['name' => $version->original_name], $user);
     }
 
     /**
@@ -245,6 +254,7 @@ final readonly class MediaService
 
         @unlink($this->storage->pendingPath($media));
         $this->deleteFiles($media->path, $media->variants);
+        $this->versions->forget($media);
     }
 
     /**
@@ -301,6 +311,48 @@ final readonly class MediaService
     public static function searchText(Media $media): string
     {
         return mb_substr(implode(' ', [$media->filename, $media->original_name, ...array_values($media->alt), ...array_values($media->title), ...array_values($media->caption)]), 0, 60000);
+    }
+
+    /** The file becomes the media's; the one it had goes to the earlier ones. */
+    private function put(Media $media, string $path, string $name, InspectedFile $file, string $checksum, User $user, string $action): void
+    {
+        $old = $media->exists ? $media->only(['path', 'variants', 'original_name', 'extension', 'width', 'height', 'checksum']) : null;
+
+        $media->forceFill([
+            'path' => $this->storage->freePath($name, $file->extension, fn (string $candidate): bool => Cache::has(self::goneKey($candidate)) || Media::query()->where('path', $candidate)->exists()),
+            'original_name' => mb_substr($name, 0, 255),
+            'extension' => $file->extension,
+            'mime' => $file->mime,
+            'kind' => $file->kind,
+            'size' => (int) filesize($path),
+            'width' => $file->width,
+            'height' => $file->height,
+            'checksum' => $checksum,
+            'status' => FileTypes::isResizable($file->extension) ? MediaStatus::Pending : MediaStatus::Ready,
+            'variants' => [],
+        ]);
+        $media->filename = basename($media->path);
+        $this->place($media, $path);
+
+        DB::transaction(function () use ($media, $user, $action): void {
+            $media->search_text = self::searchText($media);
+            $media->save();
+            $this->log->log($action, $media, ['name' => $media->filename], $user);
+        });
+
+        if ($old !== null) {
+            // The very same file again is no earlier one.
+            if ($old['checksum'] !== $checksum) {
+                $this->versions->keep($media, $old, $this->storage->pathFor($media, $old['path']), $user);
+            }
+
+            $this->deleteFiles($old['path'], $old['variants']);
+        }
+
+        // A protected file goes out of the public folder at once; an image after its sizes are made.
+        if ($media->status !== MediaStatus::Pending) {
+            $this->protected->apply($media);
+        }
     }
 
     /** Images wait in private until their camera data is gone, the others go public at once. */

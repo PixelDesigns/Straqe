@@ -19,7 +19,7 @@ class AccountAlert extends Notification implements ShouldQueue
     use Queueable;
 
     /**
-     * @param  'created'|'promoted'|'email'|'password'|'unknown'  $what
+     * @param  'created'|'granted'|'promoted'|'email'|'password'|'unknown'  $what
      * @param  string|list<array{string, array<string, string>}>  $account  or what differs, by its text in core.mail: each letter is in the language of who gets it
      * @param  string|null  $by  null: the system
      */

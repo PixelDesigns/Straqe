@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'filters' => [
+        'too_many' => 'At most :max filters can be saved for a list. Delete one that is no longer needed.',
+    ],
     'yes' => 'yes',
     'no' => 'no',
     'deleted' => '(deleted)',

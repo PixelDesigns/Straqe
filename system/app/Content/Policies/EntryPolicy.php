@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Policies;
 
+use App\Content\Access\ContentScope;
 use App\Content\Models\Entry;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
@@ -42,6 +43,9 @@ class EntryPolicy
 
     private function mayTouch(User $user, Entry $entry): bool
     {
-        return $entry->author_id === $user->id || $user->hasCapability($this->capability($entry, 'edit_others'));
+        // Chosen contents (D-181) are as good as their own; the others are closed, whatever the role says.
+        return ContentScope::isLimited($user)
+            ? app(ContentScope::class)->covers($user, $entry)
+            : $entry->author_id === $user->id || $user->hasCapability($this->capability($entry, 'edit_others'));
     }
 }

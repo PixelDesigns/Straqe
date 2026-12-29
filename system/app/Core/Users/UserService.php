@@ -40,10 +40,15 @@ final readonly class UserService
         return $user;
     }
 
-    public function invite(string $name, string $email, Role $role, ?string $language = null): User
+    public function invite(string $name, string $email, Role $role, ?string $language = null, ?string $until = null): User
     {
         // The random password is never shown: the invitee sets their own.
         $user = $this->create($name, $email, Str::random(64), $role, UserStatus::Invited, $language);
+
+        if ($until !== null) {
+            $user->access_until = $until;
+            $user->save();
+        }
         $this->log->log('user.invited', $user, ['name' => $user->name, 'role' => $role->name]);
 
         return $user;
@@ -88,9 +93,9 @@ final readonly class UserService
         $this->log->log('user.invitation_accepted', $user, ['name' => $user->name], $user);
     }
 
-    public function update(User $user, string $name, string $email, Role $role, ?string $language = null): void
+    public function update(User $user, string $name, string $email, Role $role, ?string $language = null, ?string $until = null): void
     {
-        DB::transaction(function () use ($user, $name, $email, $role, $language): void {
+        DB::transaction(function () use ($user, $name, $email, $role, $language, $until): void {
             if (! $role->isDeveloper()) {
                 $this->keepOneDeveloper($user);
             }
@@ -98,6 +103,8 @@ final readonly class UserService
             $user->fill(['name' => $name, 'email' => $email]);
             $user->role()->associate($role);
             $user->locale = AdminLanguage::has($language) ? $language : $user->locale;
+            $user->access_until = $until;
+            AccessRules::fitTo($user, $role);
             $changed = array_keys($user->getDirty());
             $user->save();
 

@@ -23,7 +23,7 @@ final readonly class AdminWatch
     public const string SETTING = 'system.known_admins';
 
     /** A change of anything else is no matter of this. */
-    private const array WATCHED = ['role_id', 'email', 'password', 'status', 'two_factor_secret', 'two_factor_confirmed_at'];
+    private const array WATCHED = ['role_id', 'email', 'password', 'status', 'two_factor_secret', 'two_factor_confirmed_at', 'access_until', 'exceptions', 'content_scope'];
 
     public function __construct(private Settings $settings, private ActivityLogger $log, private AdminLanguage $languages) {}
 
@@ -168,7 +168,11 @@ final readonly class AdminWatch
     {
         return [
             'email' => $user->email,
-            'print' => hash('sha256', implode('|', [$user->role->key, $user->password, $user->status->value, (string) $user->two_factor_secret, $user->two_factor_confirmed_at === null ? '0' : '1'])),
+            'print' => hash('sha256', implode('|', [
+                $user->role->key, $user->password, $user->status->value, (string) $user->two_factor_secret, $user->two_factor_confirmed_at === null ? '0' : '1',
+                // Only where there is one: a note taken before these existed stays good.
+                ...array_filter([$user->access_until, ...array_map(json_encode(...), array_filter([$user->exceptions, $user->content_scope], is_array(...)))]),
+            ])),
         ];
     }
 }

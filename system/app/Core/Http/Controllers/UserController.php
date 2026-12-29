@@ -43,11 +43,16 @@ class UserController
                 'avatar' => $this->avatars->shown($user),
                 'role' => ['id' => $user->role->id, 'name' => $user->role->name],
                 'language' => $user->locale,
-                'status' => $user->status->value,
+                // Judged by the day: nothing has to be switched when it comes.
+                'status' => $user->status !== UserStatus::Disabled && $user->accessEnded() ? 'ended' : $user->status->value,
+                'access_until' => $user->access_until,
+                'has_exceptions' => $user->granted() !== [] || $user->denied() !== [],
+                'is_limited' => $user->content_scope !== null,
                 'two_factor' => $user->hasEnabledTwoFactorAuthentication(),
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
                 'can' => [
                     'update' => $viewer->can('update', $user),
+                    'rights' => ! $user->role->isDeveloper() && $viewer->can('update', $user),
                     'delete' => $viewer->can('delete', $user),
                     'resend' => $viewer->can('resendInvitation', $user),
                 ],
@@ -59,7 +64,7 @@ class UserController
             'search' => $search,
             'roles' => Role::query()->orderBy('id')->get()
                 ->filter(fn (Role $role): bool => $viewer->can('assign', $role))
-                ->map(fn (Role $role): array => ['id' => $role->id, 'name' => $role->name])
+                ->map(fn (Role $role): array => ['id' => $role->id, 'name' => $role->name, 'is_developer' => $role->isDeveloper()])
                 ->values(),
             'languages' => AdminLanguage::ALL,
             'canInvite' => $viewer->can('invite', User::class),
@@ -75,6 +80,7 @@ class UserController
             $request->string('email')->toString(),
             $request->role(),
             $request->language(),
+            $request->until(),
         );
 
         return $this->invitationResult($this->users->sendInvitation($user));
@@ -90,6 +96,7 @@ class UserController
             $request->string('email')->toString(),
             $request->role(),
             $request->language(),
+            $request->until(),
         );
 
         return $this->done('core.user_updated');

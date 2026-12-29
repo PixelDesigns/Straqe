@@ -8,6 +8,7 @@ use App\Core\Concerns\ProfileValidationRules;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Core\Settings\Settings;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,6 +39,17 @@ class StoreUserRequest extends FormRequest
                     $fail(__('core.role_not_assignable'));
                 }
             }],
+            // The last day (D-181). A developer has none: somebody has to stay.
+            'access_until' => ['nullable', 'date_format:Y-m-d', function (string $attribute, mixed $value, Closure $fail) use ($target): void {
+                $today = now(app(Settings::class)->string('site.timezone'))->toDateString();
+
+                // One that has passed may stay as it is while something else is changed.
+                if ($value < $today && ! ($target instanceof User && $target->access_until === $value)) {
+                    $fail(__('core.end_has_passed'));
+                }
+
+                Role::query()->find($this->integer('role_id'))?->isDeveloper() === true && $fail(__('core.developer_without_end'));
+            }],
             // Of the invitation, too.
             'language' => ['nullable', Rule::in(array_keys(AdminLanguage::ALL))],
         ];
@@ -46,6 +58,11 @@ class StoreUserRequest extends FormRequest
     public function language(): ?string
     {
         return $this->string('language')->toString() ?: null;
+    }
+
+    public function until(): ?string
+    {
+        return $this->string('access_until')->toString() ?: null;
     }
 
     public function role(): Role

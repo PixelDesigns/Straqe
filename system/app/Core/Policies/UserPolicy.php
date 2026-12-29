@@ -48,6 +48,6 @@ class UserPolicy
 
     private function outranks(User $user, User $target): bool
     {
-        return ! $user->is($target) && $user->role->covers($target->role);
+        return ! $user->is($target) && $user->covers($target);
     }
 }

@@ -11,6 +11,7 @@ use App\Core\Settings\Settings;
 use App\Media\Images\MediaConfig;
 use App\Media\Models\Media;
 use App\Media\Models\MediaStatus;
+use App\Media\Models\MediaVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 
@@ -68,6 +69,14 @@ final readonly class MediaPresenter
             'uploaded_by' => $media->uploader?->name,
             'created_at' => $media->created_at->toIso8601String(),
             'usages' => $this->usages($media),
+            // The files it had before (D-182), the latest first.
+            'versions' => MediaVersion::query()->where('media_id', $media->id)->with('replacer:id,name')->orderByDesc('id')->get()
+                ->map(fn (MediaVersion $version): array => [
+                    ...$version->only(['id', 'extension', 'size', 'width', 'height']),
+                    'name' => $version->original_name,
+                    'replaced_by' => $version->replacer?->name,
+                    'replaced_at' => $version->created_at->toIso8601String(),
+                ])->all(),
         ];
     }
 

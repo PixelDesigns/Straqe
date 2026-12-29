@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $label
  * @property bool $new_tab
  * @property string|null $css_class
+ * @property string $shown_on one of SHOWN
  * @property string|null $panel_id the section that drops down under it (MenuPanels)
  * @property-read Entry|null $entry
  * @property-read Term|null $term
@@ -36,6 +37,9 @@ class MenuItem extends Model
     use HasUlids;
 
     public const array KINDS = ['entry', 'archive', 'term', 'url', 'label'];
+
+    /** Where a visitor sees it; none: nowhere, with everything below it. */
+    public const array SHOWN = ['all', 'phone', 'desktop', 'none'];
 
     public $timestamps = false;
 

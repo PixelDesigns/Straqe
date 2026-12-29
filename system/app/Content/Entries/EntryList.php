@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Content\Entries;
 
+use App\Content\Access\ContentScope;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
+use App\Core\Models\User;
 use App\Core\Settings\SiteTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -23,13 +25,13 @@ final readonly class EntryList
     /** Too common for MariaDB to index, so a full-text search never finds them. */
     private const array STOP_WORDS = ['about', 'and', 'are', 'com', 'for', 'from', 'how', 'that', 'the', 'this', 'und', 'was', 'what', 'when', 'where', 'who', 'will', 'with', 'www'];
 
-    public function __construct(private SiteTime $time) {}
+    public function __construct(private SiteTime $time, private ContentScope $scope) {}
 
     /**
      * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string}  $filters
      * @return LengthAwarePaginator<int, Entry>
      */
-    public function paginate(ContentType $type, array $filters): LengthAwarePaginator
+    public function paginate(ContentType $type, array $filters, User $user): LengthAwarePaginator
     {
         $query = Entry::query()
             ->select(['entries.id', 'type', 'title', 'path', 'status', 'published_at', 'author_id', 'updated_by', 'noindex', 'entries.updated_at', 'locked_by', 'locked_at', 'password', 'parent_id', 'translation_group'])
@@ -37,6 +39,7 @@ final readonly class EntryList
             ->where('type', $type->key)
             ->where('locale', $filters['locale']);
 
+        $this->scope->restrict($query, $user);
         $this->filter($query, $filters);
         $this->sort($query, $type, $filters['sort'], $filters['direction'] === 'asc' ? 'asc' : 'desc');
 
@@ -44,10 +47,12 @@ final readonly class EntryList
     }
 
     /** @return array<string, int> */
-    public function countByStatus(ContentType $type, string $locale): array
+    public function countByStatus(ContentType $type, string $locale, User $user): array
     {
+        $query = Entry::query()->where('type', $type->key)->where('locale', $locale);
+        $this->scope->restrict($query, $user);
         /** @var array<string, int> $counts */
-        $counts = Entry::query()->toBase()->where('type', $type->key)->where('locale', $locale)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status')->all();
+        $counts = $query->toBase()->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status')->all();
 
         return $counts;
     }
@@ -168,7 +173,7 @@ final readonly class EntryList
 
         // The smart filters of M11.2.
         match ($filters['show']) {
-            'not_in_menu' => $query->whereNotExists(fn ($items) => $items->from('menu_items')->whereColumn('menu_items.entry_id', 'entries.id')),
+            'not_in_menu' => $query->whereNotExists(fn ($items) => $items->from('menu_items')->whereColumn('menu_items.entry_id', 'entries.id')->where('menu_items.shown_on', '!=', 'none')),
             'noindex' => $query->where('noindex', true),
             default => null,
         };

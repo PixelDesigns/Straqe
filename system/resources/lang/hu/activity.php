@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'columns' => [
+        'time' => 'Időpont',
+        'action' => 'Művelet',
+        'user' => 'Felhasználó',
+        'details' => 'Részletek',
+        'ip' => 'IP-cím',
+    ],
     'actions' => [
         'auth' => [
             'login' => 'Belépés',
@@ -23,6 +30,7 @@ return [
             'disabled' => 'Felhasználó letiltása',
             'enabled' => 'Felhasználó engedélyezése',
             'deleted' => 'Felhasználó törlése',
+            'access_changed' => 'Felhasználó egyéni jogainak módosítása',
             'two_factor_reset' => 'Kétlépcsős azonosítás visszaállítása',
         ],
         'document' => [
@@ -56,7 +64,12 @@ return [
             'updated' => 'Szerepkör módosítása',
             'deleted' => 'Szerepkör törlése',
         ],
+        'log' => [
+            'exported' => 'Tevékenységnapló letöltése',
+        ],
         'media' => [
+            'restored' => 'Korábbi fájl visszahozása',
+            'version_deleted' => 'Korábbi fájl törlése',
             'uploaded' => 'Fájl feltöltése',
             'replaced' => 'Fájl cseréje',
             'deleted' => 'Fájl törlése',

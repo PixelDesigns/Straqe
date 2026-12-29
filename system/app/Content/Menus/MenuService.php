@@ -58,7 +58,7 @@ final readonly class MenuService
 
             foreach (MenuItem::query()->where('menu_id', $source->id)->get() as $item) {
                 MenuItem::query()->forceCreate([
-                    ...$item->only(['sort_order', 'kind', 'type_key', 'url', 'label', 'new_tab', 'css_class', 'panel_id']),
+                    ...$item->only(['sort_order', 'kind', 'type_key', 'url', 'label', 'new_tab', 'css_class', 'shown_on', 'panel_id']),
                     'id' => $ids[$item->id],
                     'menu_id' => $menu->id,
                     'parent_id' => $item->parent_id === null ? null : ($ids[$item->parent_id] ?? null),
@@ -142,7 +142,7 @@ final readonly class MenuService
     /**
      * Replaces the items of the menu with the given tree.
      *
-     * @param  array<mixed>  $tree  list of {kind, entry_id?, term_id?, type_key?, url?, label?, new_tab?, css_class?, panel_id?, children?}
+     * @param  array<mixed>  $tree  list of {kind, entry_id?, term_id?, type_key?, url?, label?, new_tab?, css_class?, shown_on?, panel_id?, children?}
      *
      * @throws ValidationException
      */
@@ -210,6 +210,7 @@ final readonly class MenuService
             'label' => $label === '' ? null : $label,
             'new_tab' => ($node['new_tab'] ?? false) === true,
             'css_class' => ($class = $string('css_class', 100)) !== null && preg_match('/^[A-Za-z0-9_ -]+$/', $class) === 1 ? $class : null,
+            'shown_on' => in_array($node['shown_on'] ?? null, MenuItem::SHOWN, true) ? $node['shown_on'] : 'all',
             'panel_id' => $string('panel_id', 26),
             'entry_id' => null,
             'term_id' => null,

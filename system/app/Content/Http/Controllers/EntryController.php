@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Http\Controllers;
 
+use App\Content\Access\ContentScope;
 use App\Content\Conditions\ConditionOptions;
 use App\Content\ContentException;
 use App\Content\Entries\EntryExtensions;
@@ -58,7 +59,9 @@ class EntryController
     {
         Gate::authorize($contentType->capability('view'));
         $user = $this->user($request);
-        $asTree = $contentType->hierarchical && $request->string('view')->toString() === 'tree';
+        // A branch would have holes for somebody who only sees some of it.
+        $hierarchical = $contentType->hierarchical && ! ContentScope::isLimited($user);
+        $asTree = $hierarchical && $request->string('view')->toString() === 'tree';
 
         $filters = [
             'search' => $request->string('search')->trim()->limit(100, '')->toString(),
@@ -79,11 +82,12 @@ class EntryController
                 'key' => $contentType->key,
                 'singular' => $contentType->singular,
                 'plural' => $contentType->plural,
-                'hierarchical' => $contentType->hierarchical,
+                'hierarchical' => $hierarchical,
                 'public' => $contentType->public,
             ],
             'filters' => $filters,
-            'counts' => $list->countByStatus($contentType, $filters['locale']),
+            'savedFilters' => SavedFilterController::of($contentType, $user),
+            'counts' => $list->countByStatus($contentType, $filters['locale'], $user),
             'languages' => $this->locales->isMultilingual() ? $this->locales->options() : [],
             'columns' => array_map(
                 fn (string $key, $field): array => ['key' => $key, 'label' => $field->label],
@@ -103,6 +107,7 @@ class EntryController
                 'publish' => $user->hasCapability($contentType->capability('publish')),
                 'delete' => $user->hasCapability($contentType->capability('delete')),
                 'arrange' => $this->mayArrange($contentType, $user),
+                'share_filters' => $user->hasCapability(SavedFilterController::SHARE),
             ],
         ]);
     }
@@ -356,6 +361,11 @@ class EntryController
         $search = $request->string('q')->trim()->limit(100, '')->toString();
         $query = Entry::query()->whereIn('type', $types)->whereNot('status', EntryStatus::Trash);
 
+        // The palette opens what it finds in the editor; a link may point to anything.
+        if ($request->boolean('own')) {
+            app(ContentScope::class)->restrict($query, $user);
+        }
+
         if ($search !== '') {
             $list->search($query, $search);
         }
@@ -445,7 +455,7 @@ class EntryController
      */
     private function page(EntryList $list, ContentType $type, array $filters, User $user): array
     {
-        $page = $list->paginate($type, $filters);
+        $page = $list->paginate($type, $filters, $user);
         /** @var list<string> $ids */
         $ids = array_column($page->items(), 'id');
         $values = $list->indexedValues($type, $ids);
@@ -517,6 +527,7 @@ class EntryController
     {
         // Moving a page changes the address of everything below it.
         return $type->hierarchical
+            && ! ContentScope::isLimited($user)
             && $user->hasCapability($type->capability('edit_others'))
             && $user->hasCapability($type->capability('publish'));
     }

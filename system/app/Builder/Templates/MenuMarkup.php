@@ -90,7 +90,8 @@ final readonly class MenuMarkup
             // A section made in the builder; where it has no room (a phone), the list under the item is shown, if there is one.
             $panel = is_string($item['panel']) ? $item['panel'] : null;
             $opens = $children !== [] || $panel !== null;
-            $classes = 'b-menu-item'.($opens ? ' has-children' : '').($panel === null ? '' : ' has-panel').(self::within($children, $path) ? ' is-current-parent' : '');
+            $classes = 'b-menu-item'.($opens ? ' has-children' : '').($panel === null ? '' : ' has-panel').(self::within($children, $path) ? ' is-current-parent' : '')
+                .(in_array($item['shown_on'], ['phone', 'desktop'], true) ? " only-{$item['shown_on']}" : '');
             $extra = trim((string) $item['class']);
             $label = Html::escape((string) $item['label']);
             $html .= '<li class="'.$classes.($extra === '' ? '' : ' '.Html::escape($extra)).'">';

@@ -46,7 +46,13 @@ final class AccountAlerts
         }
     }
 
-    /** @param  'created'|'promoted'|'email'|'password'  $what */
+    /** Somebody got a right by themselves that reaches other accounts, the database or personal data (D-181). */
+    public function granted(User $user): void
+    {
+        $this->tell('granted', $user);
+    }
+
+    /** @param  'created'|'granted'|'promoted'|'email'|'password'  $what */
     private function tell(string $what, User $user, ?string $alsoTo = null): void
     {
         $by = Auth::user();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Http\Controllers;
 
+use App\Content\Access\ContentScope;
 use App\Core\Models\User;
 use App\Shop\Import\ProductExport;
 use App\Shop\Import\ProductImport;
@@ -28,6 +29,8 @@ final class ImportController
 
     public function store(Request $request, ProductImport $imports): RedirectResponse
     {
+        // A file reaches every product (D-181).
+        abort_if($request->user() instanceof User && ContentScope::isLimited($request->user()), 403);
         $request->validate([
             'file' => ['required', 'file', 'max:'.(ProductImport::MAX_BYTES / 1024), 'mimetypes:text/plain,text/csv,application/csv,text/x-csv,application/vnd.ms-excel'],
             'gross' => ['required', 'boolean'],

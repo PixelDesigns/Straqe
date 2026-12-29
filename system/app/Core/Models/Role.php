@@ -58,18 +58,17 @@ class Role extends Model
 
     public function allows(string $capability): bool
     {
-        return $this->isDeveloper() || array_any(
-            $this->capabilities,
+        return $this->isDeveloper() || self::has($this->capabilities, $capability);
+    }
+
+    /** @param  list<string>  $capabilities */
+    public static function has(array $capabilities, string $capability): bool
+    {
+        return array_any(
+            $capabilities,
             // "entries.*" also covers the content types that come later.
             fn (string $own): bool => $own === $capability || (str_ends_with($own, '.*') && str_starts_with($capability, substr($own, 0, -1))),
         );
-    }
-
-    /** Whether someone with this role may hand out or manage the other role. */
-    public function covers(self $other): bool
-    {
-        return $this->isDeveloper()
-            || (! $other->isDeveloper() && array_all($other->capabilities, $this->allows(...)));
     }
 
     /** Developers and administrators always need it (spec 7.3). */

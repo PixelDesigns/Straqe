@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Access;
 
+use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Models\UserStatus;
 use App\Core\Modules\Modules;
@@ -68,10 +69,15 @@ final readonly class AccessCheck
         // One for each thing in the way: with the first alone the page would still be closed.
         $advice = [];
         $isActive = $user->isActive();
-        $steps[] = $isActive ? self::step(true, 'active') : self::step(false, $user->status === UserStatus::Invited ? 'invited' : 'disabled');
+        $closed = match (true) {
+            $user->status === UserStatus::Invited => 'invited',
+            $user->status === UserStatus::Disabled => 'disabled',
+            default => 'ended',
+        };
+        $steps[] = $isActive ? self::step(true, 'active') : self::step(false, $closed, ['day' => (string) $user->access_until]);
 
         if (! $isActive) {
-            $advice[] = $user->status === UserStatus::Invited ? 'invited' : 'disabled';
+            $advice[] = $closed;
         }
 
         if ($isActive && $user->mustSetUpTwoFactor()) {
@@ -83,7 +89,11 @@ final readonly class AccessCheck
         $steps[] = $right;
 
         if (! $right['ok']) {
-            $advice[] = $capability !== null && $this->capabilities->isDeveloperOnly($capability) ? 'developer_only' : 'role';
+            $advice[] = match (true) {
+                $capability !== null && $this->capabilities->isDeveloperOnly($capability) => 'developer_only',
+                $capability !== null && $user->role->allows($capability) => 'person',
+                default => 'role',
+            };
         }
 
         return [
@@ -107,6 +117,9 @@ final readonly class AccessCheck
 
         return match (true) {
             $user->role->isDeveloper() => self::step(true, 'developer', $words),
+            Role::has($user->denied(), $capability) => self::step(false, 'taken', $words),
+            Role::has($user->granted(), $capability) && $user->hasCapability($capability) => self::step(true, 'given', $words),
+            $user->content_scope !== null && $this->capabilities->isSiteWide($capability) => self::step(false, 'limited', $words),
             in_array($capability, $user->role->capabilities, true) => self::step(true, 'has_right', $words),
             $user->hasCapability($capability) => self::step(true, 'has_group', $words),
             $this->capabilities->isDeveloperOnly($capability) => self::step(false, 'developer_only', $words),

@@ -9,8 +9,10 @@ use App\Content\Http\Controllers\ModuleController;
 use App\Content\Http\Controllers\PinController;
 use App\Content\Http\Controllers\ReplaceController;
 use App\Content\Http\Controllers\RevisionController;
+use App\Content\Http\Controllers\SavedFilterController;
 use App\Content\Http\Controllers\SchemaController;
 use App\Content\Http\Controllers\TermController;
+use App\Content\Http\Controllers\UserRightsController;
 use Illuminate\Support\Facades\Route;
 
 // Prefixed with config('cms.admin_path') in bootstrap/app.php. The controllers
@@ -25,8 +27,14 @@ Route::middleware('auth')->group(function (): void {
         Route::post('content-replace/search', 'search')->name('content.replace.search');
         Route::post('content-replace', 'replace')->name('content.replace.run');
     });
+    Route::get('users/{user}/rights', [UserRightsController::class, 'show'])->name('users.rights');
+    Route::put('users/{user}/rights', [UserRightsController::class, 'update'])->name('users.rights.update');
+
     Route::get('content-pins', [PinController::class, 'index'])->name('content.pins');
     Route::post('content/{contentType}/{entry}/pin', [PinController::class, 'toggle'])->name('content.pin');
+
+    Route::post('content/{contentType}/filters', [SavedFilterController::class, 'store'])->name('content.filters.store');
+    Route::delete('content/{contentType}/filters/{filter}', [SavedFilterController::class, 'destroy'])->name('content.filters.destroy');
 
     Route::controller(EntryController::class)->prefix('content/{contentType}')->name('content.')->group(function (): void {
         Route::get('/', 'index')->name('index');

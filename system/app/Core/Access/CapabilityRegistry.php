@@ -17,6 +17,14 @@ final class CapabilityRegistry
     /** Rights that reach other people's accounts, the whole database or personal data. */
     public const array POWERFUL = ['users.invite', 'users.edit', 'users.delete', 'settings.system', 'settings.mail', 'backups.manage', 'privacy.manage'];
 
+    /**
+     * Rights that reach every content or every account at once: of no use to
+     * somebody who may only change certain contents (D-181).
+     *
+     * @var list<string>
+     */
+    private array $siteWide = ['users.invite', 'users.edit', 'users.delete'];
+
     /** @var array<string, array{group: string, developerOnly: bool, label: (Closure(): string)|null}> */
     private array $capabilities = [];
 
@@ -51,6 +59,17 @@ final class CapabilityRegistry
         $label = $this->groupLabels[$group] ?? null;
 
         return $label === null ? __("capabilities.groups.{$group}") : $label();
+    }
+
+    /** @param  list<string>  $keys */
+    public function markSiteWide(array $keys): void
+    {
+        $this->siteWide = [...$this->siteWide, ...$keys];
+    }
+
+    public function isSiteWide(string $key): bool
+    {
+        return in_array($key, $this->siteWide, true);
     }
 
     public function has(string $key): bool
@@ -97,5 +116,11 @@ final class CapabilityRegistry
     public function grantableKeys(): array
     {
         return array_merge(...array_values($this->grantable()) ?: [[]]);
+    }
+
+    /** @return list<string> those that can be given to or taken from one person: single rights, no groups */
+    public function singleKeys(): array
+    {
+        return array_values(array_filter($this->grantableKeys(), fn (string $key): bool => ! str_ends_with($key, '.*')));
     }
 }
