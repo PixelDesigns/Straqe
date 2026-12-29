@@ -119,8 +119,9 @@ final readonly class ProductMarkup
     /**
      * @param  list<Entry>  $entries
      * @param  callable(Entry): (Offer|null)  $offers
+     * @param  callable(Entry): string  $rating
      */
-    public function cards(array $entries, callable $offers): string
+    public function cards(array $entries, callable $offers, callable $rating): string
     {
         $first = fn (Entry $entry): ?string => ReferenceField::ids($entry->fields[self::IMAGES] ?? null)[0] ?? null;
         $html = '';
@@ -132,7 +133,7 @@ final readonly class ProductMarkup
 
             $html .= '<li class="b-product-card"><a href="'.e((string) $this->urls->entry($entry)).'"><span class="b-product-card-image">'
                 .($picture === null ? '' : $this->image($picture, '', '(min-width: 1024px) 25vw, 50vw', lazy: true)).'</span><span class="b-product-card-title">'.e($entry->title).'</span></a>'
-                .($offer === null ? '' : '<span class="b-product-card-price">'.e($offer->price()).'</span>')
+                .$rating($entry).($offer === null ? '' : '<span class="b-product-card-price">'.e($offer->price()).'</span>')
                 .($offer === null || $offer->isAvailable() ? '' : '<span class="b-product-stock" data-state="out">'.e(__('shop_public.out')).'</span>').'</li>';
         }
 
@@ -140,12 +141,12 @@ final readonly class ProductMarkup
     }
 
     /** The whole top of a product's page without a template. */
-    public function page(Entry $entry, ?Offer $offer): string
+    public function page(Entry $entry, ?Offer $offer, string $rating): string
     {
         $summary = $entry->fields[self::SUMMARY] ?? null;
         $gallery = $this->gallery($entry);
 
-        return '<style>'.self::css().'</style><div class="b-product-page"'.($gallery === '' ? ' data-plain' : '').'>'.$gallery.'<div class="b-product-info"><h1>'.e($entry->title).'</h1>'
+        return '<style>'.self::css().'</style><div class="b-product-page"'.($gallery === '' ? ' data-plain' : '').'>'.$gallery.'<div class="b-product-info"><h1>'.e($entry->title).'</h1>'.$rating
             .($offer === null ? '' : '<p class="b-product-price">'.$this->price($offer).'</p>')
             .(is_string($summary) && $summary !== '' ? '<p>'.nl2br(e($summary)).'</p>' : '')
             .($offer === null ? '' : $this->buy($offer).'<p class="b-product-withdrawal">'.$this->withdrawal->link().'</p>').'</div></div>';
@@ -156,7 +157,7 @@ final readonly class ProductMarkup
     {
         $css = '';
 
-        foreach (['product-price', 'product-gallery', 'product-buy', 'product-filter'] as $element) {
+        foreach (['product-price', 'product-gallery', 'product-buy', 'product-filter', 'product-rating'] as $element) {
             $css .= trim((string) file_get_contents(resource_path("builder/elements/{$element}/style.css")));
         }
 

@@ -35,7 +35,7 @@ final readonly class BlockRenderer
     private const string PANEL = '/<!--panel:([0-9a-z]{26})-->/';
 
     /** Data named inside a text; the keys are those of DynamicData::KEY. */
-    private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|event|row)\.[a-z][a-z0-9_]{0,39})\}/';
+    private const string TOKEN = '/\{((?:title|url|published_at|excerpt|author|description)|(?:fields|terms|shop|event|document|row)\.[a-z][a-z0-9_]{0,39})\}/';
 
     public function __construct(private ElementRegistry $elements, private TemplateRenderer $templates) {}
 

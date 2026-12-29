@@ -22,10 +22,48 @@ final class SignedIn
     /** @var array<string, Closure(Request): bool> */
     private array $accounts = [];
 
-    /** @param  Closure(Request): bool  $isSignedIn  $kind stands beside the roles in a condition ("customer") */
-    public function register(string $kind, Closure $isSignedIn): void
+    /** @var array<string, Closure(Request): ?Person> */
+    private array $people = [];
+
+    /** @var array<string, Closure(): string> */
+    private array $doors = [];
+
+    /**
+     * @param  string  $kind  stands beside the roles in a condition ("customer")
+     * @param  Closure(Request): bool  $isSignedIn
+     * @param  (Closure(Request): ?Person)|null  $who
+     * @param  (Closure(): string)|null  $door  the address of the page where they sign in
+     */
+    public function register(string $kind, Closure $isSignedIn, ?Closure $who = null, ?Closure $door = null): void
     {
         $this->accounts[$kind] = $isSignedIn;
+
+        if ($who !== null) {
+            $this->people[$kind] = $who;
+        }
+
+        if ($door !== null) {
+            $this->doors[$kind] = $door;
+        }
+    }
+
+    /** @return list<Person> who the visitor is, by each account they are signed in with; the user of the admin first */
+    public function people(Request $request): array
+    {
+        $user = $this->user($request);
+
+        return array_values(array_filter([
+            $user === null ? null : new Person('user', (string) $user->id, $user->name, $user->email),
+            ...array_map(fn (Closure $who): ?Person => $who($request), array_values($this->people)),
+        ]));
+    }
+
+    /** Where a visitor can sign in, or null when no module has accounts. */
+    public function door(): ?string
+    {
+        $door = array_first($this->doors);
+
+        return $door === null ? null : $door();
     }
 
     /** @return list<string> */

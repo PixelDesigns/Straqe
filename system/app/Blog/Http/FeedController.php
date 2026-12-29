@@ -7,6 +7,7 @@ namespace App\Blog\Http;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
+use App\Content\Placeholders;
 use App\Content\PublicUrls;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Settings\Settings;
@@ -63,7 +64,7 @@ final readonly class FeedController
             .'<atom:link href="'.$xml($base.$urls->archive($type, $locale).'/feed').'" rel="self" type="application/rss+xml"/>'
             ."\n".$items.'</channel></rss>'."\n";
 
-        return response($body)
+        return response(app(Placeholders::class)->html($body))
             ->header('Content-Type', 'application/rss+xml; charset=UTF-8')
             ->header('Cache-Control', 'public, max-age=1800');
     }

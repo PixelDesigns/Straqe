@@ -9,6 +9,7 @@ use App\Core\Money\Price;
 use App\Core\Settings\Settings;
 use App\Shop\Models\Product;
 use App\Shop\Products\ProductService;
+use App\Shop\Reviews\ReviewSettings;
 use App\Shop\ShopSettings;
 use App\Shop\Tax\Countries;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,7 @@ use Inertia\Response;
 /** Termékek → Bolt beállításai. Access is checked by the "can" middleware of the routes. */
 final readonly class ShopSettingsController
 {
-    public function show(ShopSettings $shop, Settings $settings): Response
+    public function show(ShopSettings $shop, Settings $settings, ReviewSettings $reviews): Response
     {
         $used = Product::query()->toBase()->whereNotNull('vat')->groupBy('vat')->selectRaw('vat, count(*) as aggregate')->pluck('aggregate', 'vat');
 
@@ -35,6 +36,7 @@ final readonly class ShopSettingsController
                 'download_count' => $shop->downloads()['count'],
                 'show_net' => $settings->get('shop.show_net') === true,
                 'reminders' => $shop->reminds(),
+                'reviews' => $reviews->all(),
                 'country' => $shop->country(),
                 'countries' => array_values(array_diff($shop->countries(), [$shop->country()])),
                 'vat_destination' => $shop->chargesDestinationVat(),
@@ -58,6 +60,13 @@ final readonly class ShopSettingsController
             'vat_exempt' => ['required', 'boolean'],
             'show_net' => ['required', 'boolean'],
             'reminders' => ['boolean'],
+            'reviews' => ['array:enabled,everyone,photos,publish_verified,invite,invite_days'],
+            'reviews.enabled' => ['required_with:reviews', 'boolean'],
+            'reviews.everyone' => ['required_with:reviews', 'boolean'],
+            'reviews.photos' => ['required_with:reviews', 'boolean'],
+            'reviews.publish_verified' => ['required_with:reviews', 'boolean'],
+            'reviews.invite' => ['required_with:reviews', 'boolean'],
+            'reviews.invite_days' => ['required_with:reviews', 'integer', 'between:0,365'],
             'low_stock' => ['required', 'integer', 'between:0,100000'],
             'download_days' => ['nullable', 'integer', 'between:1,3650'],
             'download_count' => ['nullable', 'integer', 'between:1,1000'],
@@ -95,6 +104,10 @@ final readonly class ShopSettingsController
             'shop.downloads' => ['days' => $request->integer('download_days') ?: $shop->downloads()['days'], 'count' => $request->integer('download_count') ?: $shop->downloads()['count']],
             'shop.show_net' => $request->boolean('show_net'),
             'shop.reminders' => $request->boolean('reminders'),
+            ...($request->has('reviews') ? [ReviewSettings::KEY => [
+                ...array_map(fn (string $key): bool => $request->boolean("reviews.{$key}"), ['enabled' => 'enabled', 'everyone' => 'everyone', 'photos' => 'photos', 'publish_verified' => 'publish_verified', 'invite' => 'invite']),
+                'invite_days' => $request->integer('reviews.invite_days'),
+            ]] : []),
             'shop.vat_rates' => $rates,
             'shop.country' => $input['country'],
             'shop.countries' => array_values(array_diff($input['countries'], [$input['country']])),

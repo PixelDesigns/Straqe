@@ -385,6 +385,11 @@ final readonly class PageController
     private function keptFrom(Entry $entry, Request $request): Response|RedirectResponse|null
     {
         if ($this->access->allows($entry, new Visitor($request))) {
+            // Drawn for some only: the next visitor must not get it from the store.
+            if ($entry->gated) {
+                $request->attributes->set(PageRenderer::PERSONAL, true);
+            }
+
             return null;
         }
 

@@ -816,7 +816,8 @@
             "site": "Custom elements",
             "shop": "Web shop",
             "events": "Events",
-            "booking": "Booking"
+            "booking": "Booking",
+            "documents": "Documents"
         },
         "elements": {
             "section": "Section",
@@ -895,7 +896,16 @@
             "map-place": "Place",
             "podcast": "Podcast",
             "price-switch": "Price switch (monthly/yearly)",
-            "drawn-line": "Drawn line"
+            "drawn-line": "Drawn line",
+            "documents": "Documents",
+            "document": "One document",
+            "document-box": "Download of the document",
+            "document-history": "Earlier versions of the document",
+            "product-rating": "Star rating",
+            "product-reviews": "Product reviews",
+            "price-list": "Price list",
+            "comparison": "Comparison table",
+            "comparison-row": "Table row"
         },
         "defaults": {
             "heading": "Heading",
@@ -1726,7 +1736,13 @@
             "reader": "Names for screen readers",
             "second_price": "Second price for the Price switch",
             "kicker": "Small line above the heading",
-            "highlight": "Highlighted and changing words"
+            "highlight": "Highlighted and changing words",
+            "column_1": "Column 1",
+            "column_2": "Column 2",
+            "column_3": "Column 3",
+            "column_4": "Column 4",
+            "column_5": "Column 5",
+            "labels": "Names for screen readers"
         },
         "box": {
             "layout": "Layout",
@@ -3091,6 +3107,212 @@
                 "color": {
                     "name": "Color of the line"
                 }
+            },
+            "documents": {
+                "list": {
+                    "name": "Which documents"
+                },
+                "layout": {
+                    "list": "List",
+                    "cards": "Cards",
+                    "table": "Table"
+                },
+                "order": {
+                    "name": "Order",
+                    "title": "By name",
+                    "new": "Newest first"
+                },
+                "limit": {
+                    "name": "Shown at first",
+                    "all": "All",
+                    "5": "5",
+                    "10": "10",
+                    "20": "20",
+                    "50": "50"
+                },
+                "search": {
+                    "name": "Search"
+                },
+                "filters": {
+                    "name": "Filters and order"
+                },
+                "grouped": {
+                    "name": "Grouped by category"
+                },
+                "pick": {
+                    "name": "Download several in a ZIP"
+                },
+                "view": {
+                    "name": "\"Open\" button for a PDF"
+                },
+                "summary": {
+                    "name": "Short description"
+                }
+            },
+            "document": {
+                "document": {
+                    "name": "Which document"
+                },
+                "view": {
+                    "name": "\"Open\" button for a PDF"
+                }
+            },
+            "document-box": {
+                "view": {
+                    "name": "\"Open\" button for a PDF"
+                }
+            },
+            "price-list": {
+                "list": {
+                    "name": "Which prices"
+                },
+                "look": {
+                    "name": "Look",
+                    "dots": "Dotted",
+                    "lines": "Lines",
+                    "cards": "Cards"
+                },
+                "headings": {
+                    "name": "Names of the groups shown"
+                },
+                "notes": {
+                    "name": "Notes"
+                },
+                "part": {
+                    "heading": "Name of the group",
+                    "row": "Row",
+                    "name": "Name",
+                    "price": "Price",
+                    "note": "Note"
+                }
+            },
+            "comparison": {
+                "columns": {
+                    "name": "Number of columns"
+                },
+                "look": {
+                    "name": "Look",
+                    "lines": "Lines",
+                    "stripes": "Stripes",
+                    "boxes": "Grid"
+                },
+                "highlight": {
+                    "name": "Highlighted column"
+                },
+                "badge": {
+                    "name": "Label of the highlight"
+                },
+                "accent": {
+                    "name": "Color of the ticks and the highlight"
+                },
+                "title": {
+                    "name": "Name of the table (for screen readers)"
+                },
+                "corner": {
+                    "name": "Text in the top left corner"
+                },
+                "yes_label": {
+                    "name": "What the tick means (for screen readers)"
+                },
+                "no_label": {
+                    "name": "What the dash means (for screen readers)"
+                },
+                "name_1": {
+                    "name": "Name"
+                },
+                "name_2": {
+                    "name": "Name"
+                },
+                "name_3": {
+                    "name": "Name"
+                },
+                "name_4": {
+                    "name": "Name"
+                },
+                "name_5": {
+                    "name": "Name"
+                },
+                "price_1": {
+                    "name": "Price"
+                },
+                "price_2": {
+                    "name": "Price"
+                },
+                "price_3": {
+                    "name": "Price"
+                },
+                "price_4": {
+                    "name": "Price"
+                },
+                "price_5": {
+                    "name": "Price"
+                },
+                "button_1": {
+                    "name": "Text of the button"
+                },
+                "button_2": {
+                    "name": "Text of the button"
+                },
+                "button_3": {
+                    "name": "Text of the button"
+                },
+                "button_4": {
+                    "name": "Text of the button"
+                },
+                "button_5": {
+                    "name": "Text of the button"
+                },
+                "link_1": {
+                    "name": "Link of the button"
+                },
+                "link_2": {
+                    "name": "Link of the button"
+                },
+                "link_3": {
+                    "name": "Link of the button"
+                },
+                "link_4": {
+                    "name": "Link of the button"
+                },
+                "link_5": {
+                    "name": "Link of the button"
+                },
+                "part": {
+                    "head": "Header",
+                    "plan": "Name of the column",
+                    "price": "Price",
+                    "button": "Button",
+                    "feature": "Feature",
+                    "cell": "Cell"
+                }
+            },
+            "comparison-row": {
+                "kind": {
+                    "name": "What this row is",
+                    "row": "Feature",
+                    "heading": "Title of a group"
+                },
+                "text": {
+                    "name": "Text"
+                },
+                "hint": {
+                    "name": "Short explanation"
+                },
+                "cell_1": {
+                    "name": "Column 1 (+ tick, - none, or a text)"
+                },
+                "cell_2": {
+                    "name": "Column 2 (+ tick, - none, or a text)"
+                },
+                "cell_3": {
+                    "name": "Column 3 (+ tick, - none, or a text)"
+                },
+                "cell_4": {
+                    "name": "Column 4 (+ tick, - none, or a text)"
+                },
+                "cell_5": {
+                    "name": "Column 5 (+ tick, - none, or a text)"
+                }
             }
         },
         "slides": {
@@ -3333,7 +3555,9 @@
         "element_help": {
             "slider": "Empty slides that can hold any element. For ready layouts and entries use Content slides.",
             "content-slides": "Ready layouts with a picture, title, text and link, from entries too. For slides of your own making use the Free slider.",
-            "drawn-line": "A line that draws itself on scrolling, for example between the steps of a process. It can stand behind the content too."
+            "drawn-line": "A line that draws itself on scrolling, for example between the steps of a process. It can stand behind the content too.",
+            "price-list": "The prices given under Price list. What changes there changes here.",
+            "comparison": "Plans or products side by side, a feature in each row."
         },
         "scene": {
             "steps": "Order of the elements",
@@ -4416,7 +4640,20 @@
             "download_count": "Times it can be downloaded",
             "downloads_help": "These are the defaults; you can change them for each product.",
             "reminders": "Abandoned cart reminder",
-            "reminders_help": "With a checkbox at the checkout customers can ask to be reminded once, 24 hours later, if they do not finish the order. Only those who asked get the letter, and they can unsubscribe in it."
+            "reminders_help": "With a checkbox at the checkout customers can ask to be reminded once, 24 hours later, if they do not finish the order. Only those who asked get the letter, and they can unsubscribe in it.",
+            "reviews": {
+                "enabled": "Product reviews",
+                "enabled_help": "Stars and opinions on the pages of the products, in the lists and in the results of Google.",
+                "everyone": "Anyone can write a review",
+                "everyone_help": "When off, only those who bought the product can: on the page of their order, or with the link in the letter.",
+                "photos": "They can send photos too",
+                "photos_help": "Up to 3 pictures with a review. We remove where they were taken.",
+                "publish_verified": "Reviews of verified purchases are shown at once",
+                "publish_verified_help": "When off, every review waits for your approval.",
+                "invite": "A letter after the purchase",
+                "invite_help": "Customers can ask for it with a checkbox at the checkout. Only they get one letter, after you set the order to “Completed”.",
+                "invite_days": "Days after completion to send it"
+            }
         },
         "orders": {
             "title": "Orders",
@@ -4875,7 +5112,32 @@
                 "failed": "It did not succeed: {problem}",
                 "stale": "The last refresh did not succeed ({problem}), the earlier list is in use."
             }
-        }
+        },
+        "reviews": {
+            "title": "Reviews",
+            "description": "What customers write about the products. Only you see those waiting for approval.",
+            "off": "Reviews are switched off, the pages of the products show none of them. You can switch them on here:",
+            "tabs": {
+                "pending": "Waiting for approval",
+                "approved": "Shown",
+                "spam": "Spam"
+            },
+            "empty": "No reviews here.",
+            "verified": "Verified purchase",
+            "photo": "Photo of the customer",
+            "answer": "Reply of the shop",
+            "approve": "Approve",
+            "hide": "Hide",
+            "reply": "Reply",
+            "edit_reply": "Edit the reply",
+            "reply_placeholder": "The reply is shown under the review. Save it empty to delete it.",
+            "spam": "Spam",
+            "delete_title": "Delete the review?",
+            "delete_text": "It is deleted for good, with its photos."
+        },
+        "price_from": "Price from the price list",
+        "own_price": "Own price",
+        "price_from_help": "With one chosen, the price of the product changes together with the price list."
     },
     "leads": {
         "title": "Lead sources",
@@ -5481,5 +5743,199 @@
             "6": "Saturday",
             "7": "Sunday"
         }
+    },
+    "documents": {
+        "panel": {
+            "title": "Files and versions",
+            "help": "The download link always gives the current version. The earlier files stay when a new one comes out.",
+            "link": "Permanent link",
+            "copied": "The link is on the clipboard.",
+            "none": "No file yet. The document shows in no list until its first version is out.",
+            "new": "New version",
+            "add_language": "Another language for this",
+            "version": "Name of the version",
+            "version_help": "For example 2.1 or January 2027. Empty: it gets a number.",
+            "note": "What changed?",
+            "add_files": "Add files",
+            "file_language": "Language of the file: {name}",
+            "types": "Allowed types: {types}",
+            "remove": "Remove {name}",
+            "publish": "Publish the version",
+            "add": "Add the files to the version",
+            "cancel": "Cancel",
+            "current": "Current",
+            "not_served": "There is a newer one",
+            "make_current": "Make this the current one",
+            "edit": "Name and note",
+            "save": "Save",
+            "delete": "Delete the version",
+            "delete_title": "Delete version {version}?",
+            "delete_text": "Its files are deleted for good. If it is the current one, the version before takes its place.",
+            "rules": "Access and validity",
+            "access": "Who can download it",
+            "emails": "E-mail addresses",
+            "emails_help": "One in a line. Seen by those who sign in with this address, to their customer account or to the admin.",
+            "teaser": "Everybody sees its title in the lists",
+            "history": "The earlier versions can be downloaded too",
+            "acknowledge": "Ask for an \"I have read it\" confirmation",
+            "valid_until": "Valid until",
+            "stats": "{total} downloads in all, {month} in the last 30 days, opened {views} times",
+            "unpublished": "There are uploaded files that you have not published yet.",
+            "failed": "It did not work. Try again.",
+            "published": "The new version is out.",
+            "links": "Expiring links",
+            "links_help": "For a partner without an account. Whoever gets the link can open it, so keep it short.",
+            "link_new": "New link",
+            "link_note": "Who it is for",
+            "link_email": "E-mail address (optional)",
+            "link_email_help": "If you give one, the link is sent there.",
+            "link_days": "Valid for how many days",
+            "link_make": "Make the link",
+            "link_made": "The link is ready.",
+            "link_copy": "Copy the link",
+            "link_revoke": "Withdraw",
+            "link_until": "until {date}, {uses} downloads",
+            "link_over": "Run out or withdrawn",
+            "readers": "Who has read it",
+            "readers_none": "Nobody has confirmed yet.",
+            "readers_export": "Download the list (CSV)",
+            "missing": "Not read yet: {emails}"
+        },
+        "access": {
+            "all": "Everybody",
+            "signed_in": "Anybody signed in",
+            "people": "Chosen people",
+            "users": "Users of the admin",
+            "link": "Only those I send an expiring link",
+            "buyers": "Buyers"
+        },
+        "products": {
+            "title": "Products",
+            "help": "The document shows on the page of these products and with the orders of the customers. A category counts with everything under it.",
+            "none": "Not tied to a product yet.",
+            "add": "Add a product",
+            "category": "Add a whole category",
+            "category_pick": "Choose a category",
+            "product": "Product",
+            "variant": "Variant",
+            "category_kind": "Category",
+            "excluded": "Exception",
+            "all_variants": "Every variant",
+            "only": "For which variant: {title}",
+            "remove": "Remove {title}",
+            "waiting": "{count} customers asked to hear of new versions and have not been told of this one.",
+            "notify": "Send notice",
+            "notify_title": "Tell the customers?",
+            "notify_text": "{count} e-mails go out about the current version. Nobody gets another one about the same version.",
+            "notified": "{count} notices are on their way.",
+            "documents": "Documents",
+            "documents_help": "They show at the bottom of the product page. You can leave out here what a whole category would give.",
+            "documents_none": "This product has no document yet.",
+            "add_document": "Add a document",
+            "from_category": "From a category",
+            "some_variants": "Only for some variants",
+            "leave_out": "Do not show here",
+            "take_back": "Show it after all",
+            "left_out": "Left out",
+            "qr": "QR code",
+            "qr_product": "QR code for the documents of the product",
+            "qr_help": "An SVG file for a label or a printed manual. It stays the same when a new version comes out."
+        },
+        "gaps": {
+            "title": "Missing documents",
+            "description": "Tell which type of document is required, and see here which published product has none, or only an expired one.",
+            "rules": "What is required",
+            "rules_none": "There is no rule yet.",
+            "type": "Document type",
+            "category": "For which products",
+            "every": "Every product",
+            "add": "Add rule",
+            "remove": "Delete rule: {name}",
+            "no_types": "Add a document type in the Documents menu first.",
+            "product": "Product",
+            "reason": "What is wrong",
+            "missing": "Missing",
+            "expired": "Expired",
+            "export": "Download the list (CSV)",
+            "good": "Every product has what it needs.",
+            "count": "{count} missing",
+            "first": "The first {shown} are shown, the whole list is in the file."
+        },
+        "bulk": {
+            "title": "Bulk upload",
+            "description": "Drop many files at once. Their names tell the title, the language and the version, and you look them over before they are saved.",
+            "example": "For example: User manual_DE_v2.1.pdf",
+            "defaults": "For the new documents",
+            "category": "Category",
+            "type": "Type",
+            "none": "None",
+            "publish_now": "Show them on the site at once",
+            "document": "Title of the document",
+            "where": "Where it goes",
+            "new": "New document",
+            "release": "New version of: {title}",
+            "version": "Name of the version",
+            "product": "Tie to this product: {title}",
+            "start": "Save ({count} documents)",
+            "saving": "Saving: {done} / {count}",
+            "done": "Done",
+            "failed": "{count} documents could not be saved. Look at the error and try again.",
+            "all_done": "Every document is saved.",
+            "open": "Open",
+            "same_language": "Two files have the same language. Change one, or give another title."
+        }
+    },
+    "prices": {
+        "title": "Price list",
+        "description": "Prices in one place. Type them here and put them into texts with the “Insert price” button: a change here is a change everywhere.",
+        "unsaved": "Unsaved changes",
+        "save": "Save draft",
+        "save_first": "Save the draft first",
+        "changes": "What changes",
+        "changes_help": "Visitors still see the old prices. Publishing changes every page and product at once.",
+        "discard": "Discard draft",
+        "discard_text": "The live price list stays, the changes not published are lost.",
+        "publish": "Publish",
+        "publish_title": "Publish the new price list?",
+        "publish_text": "The new prices appear at once on every page and product. The present list is kept among the earlier ones.",
+        "kinds": {
+            "new": "New",
+            "gone": "Deleted",
+            "text": "Text changed"
+        },
+        "only_order": "Only the order, the names of the groups or the currency changed.",
+        "places": "Stands on:",
+        "language": "Language",
+        "currency": "Currency",
+        "empty": "No prices yet. Begin with a group, such as “Websites” or “Treatments”.",
+        "group": "Name of the group",
+        "up": "Up",
+        "down": "Down",
+        "remove": "Delete item",
+        "remove_title": "Delete this price?",
+        "remove_used": "It stands in {count} places. Once published, nothing shows there.",
+        "remove_group": "Delete group",
+        "remove_group_text": "Every price of the group is deleted. Once published, nothing shows where they stood.",
+        "name": "Name",
+        "amount": "Price ({currency})",
+        "from": "“From” price",
+        "unit": "Unit",
+        "unit_example": "/ month",
+        "more": "Note, words instead of a price",
+        "copy": "Copy the sign of the price",
+        "copied": "The sign is on the clipboard. Paste it into any text.",
+        "copy_failed": "The browser did not allow the copy.",
+        "used": "Stands in {count} places",
+        "unused": "Not used yet",
+        "note": "Note (shown in the Price list element)",
+        "instead": "Words instead of a price",
+        "instead_example": "Custom quote",
+        "add": "New item",
+        "add_group": "New group",
+        "history": "Earlier price lists",
+        "count": "{count} items",
+        "take_back": "Take back as a draft",
+        "take_back_text": "It replaces the present draft.",
+        "insert": "Insert price from the price list"
     }
 }

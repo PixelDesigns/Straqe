@@ -32,7 +32,7 @@ use App\Core\Users\Avatars;
  */
 final readonly class DynamicData
 {
-    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop|event|row)\.[a-z][a-z0-9_]{0,39})$/';
+    public const string KEY = '/^(title|url|published_at|excerpt|author|description|(fields|terms|shop|event|document|row)\.[a-z][a-z0-9_]{0,39})$/';
 
     private const array TEXT_FIELDS = ['text', 'textarea', 'email', 'number', 'select', 'toggle', 'color', 'date', 'datetime', 'time', 'relation', 'terms', 'content_types'];
 

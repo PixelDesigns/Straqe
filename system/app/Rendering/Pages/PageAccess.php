@@ -7,6 +7,7 @@ namespace App\Rendering\Pages;
 use App\Builder\Templates\DynamicData;
 use App\Content\Conditions\Conditions;
 use App\Content\Conditions\Facts;
+use App\Content\Conditions\Guards;
 use App\Content\Conditions\Visitor;
 use App\Content\Locales;
 use App\Content\Models\Entry;
@@ -27,10 +28,16 @@ final readonly class PageAccess
         private ModuleState $modules,
         private PageCache $cache,
         private PublicUrls $urls,
+        private Guards $guards,
     ) {}
 
     public function allows(Entry $entry, Visitor $visitor): bool
     {
+        // A module keeps it for some (a document of the library).
+        if (! $this->guards->admits($entry, $visitor)) {
+            return false;
+        }
+
         $conditions = $entry->page['conditions'] ?? [];
 
         if ($conditions === []) {

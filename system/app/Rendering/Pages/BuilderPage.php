@@ -225,7 +225,7 @@ final readonly class BuilderPage
 
         $media = $this->media->forIds(array_values(array_unique($mediaIds)));
         $menus = app(MenuMarkup::class)->forTree($everything, $path);
-        $embeds = app(EmbedMarkup::class)->forTree($everything, $path);
+        $embeds = app(EmbedMarkup::class)->forTree($everything, $path, $entry?->id);
         $context = new RenderContext($media, classes: $this->classes->names(), sections: $sections, data: $data, queries: $queries, menus: $menus, embeds: $embeds,
             prefix: app(PublicUrls::class)->prefix(), languages: app(LanguageMarkup::class)->render($entry, $list->versions ?? []),
             social: app(SocialMarkup::class)->render(), share: ShareTarget::of($path, $entry?->title),

@@ -12,8 +12,10 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Money\Price;
+use App\Shop\Extensions\ShopExtensions;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
+use App\Shop\Reviews\ReviewService;
 use App\Shop\ShopSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +38,7 @@ final readonly class ProductService
         private SchemaRepository $schema,
         private EntryIndexer $indexer,
         private Locales $locales,
+        private ShopExtensions $extensions,
     ) {}
 
     public static function of(Entry $entry): ?Product
@@ -46,7 +49,7 @@ final readonly class ProductService
     /**
      * Already checked by ProductRequest.
      *
-     * @param  array{kind: string, vat: string, track_stock: bool, no_withdrawal?: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price?: string|null}>, sale_from?: CarbonImmutable|null, sale_until?: CarbonImmutable|null, downloads?: list<string>, download_days?: int|null, download_count?: int|null, fields?: list<array{id: string, type: string, required: bool, label: string}>}  $input
+     * @param  array{kind: string, vat: string, track_stock: bool, no_withdrawal?: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price?: string|null, price_key?: string|null}>, sale_from?: CarbonImmutable|null, sale_until?: CarbonImmutable|null, downloads?: list<string>, download_days?: int|null, download_count?: int|null, fields?: list<array{id: string, type: string, required: bool, label: string}>}  $input
      */
     public function save(Entry $entry, array $input, User $user): void
     {
@@ -79,6 +82,13 @@ final readonly class ProductService
                 $variant = $existing[$row['id'] ?? ''] ?? new Variant;
                 $isNew = ! $variant->exists;
                 $price = $row['price'] === null ? null : Price::parse($row['price']);
+                // One that follows the price list: the list says it, whatever was typed. An import does not tell of it.
+                $key = array_key_exists('price_key', $row) ? $row['price_key'] : $variant->price_key;
+                $listed = $key === null ? null : $this->extensions->priceOf($key);
+
+                if ($listed !== null) {
+                    $price = Price::net($listed, $this->shop->rate($product->vat));
+                }
                 // The difference, not the number: what was sold since the editor opened stays sold.
                 $stock = $isNew ? $row['stock'] : max(0, $variant->stock + $row['stock'] - $row['stock_before']);
 
@@ -87,6 +97,8 @@ final readonly class ProductService
                     'choice' => implode('-', $row['values']),
                     'sku' => $row['sku'],
                     'net_price' => $price,
+                    // With the list switched off it is kept: switched on again it leads on.
+                    'price_key' => $listed !== null || ! $this->extensions->hasPrices() ? $key : null,
                     'sale_price' => ($row['sale_price'] ?? null) === null ? null : Price::parse((string) $row['sale_price']),
                     'stock' => $stock,
                     'weight' => $row['weight'],
@@ -155,11 +167,20 @@ final readonly class ProductService
         $this->index($new);
     }
 
+    /** The name of a product by the group of its pages, in the site's own language when it has a page in it. */
+    public static function titleOf(string $group): ?string
+    {
+        $titles = Entry::query()->where('type', self::TYPE)->where('translation_group', $group)->pluck('title', 'locale');
+
+        return $titles->get(app(Locales::class)->default()) ?? $titles->first();
+    }
+
     /** With the last language version the product goes as well. */
     public function forget(Entry $entry): void
     {
         if (! Entry::query()->where('translation_group', $entry->translation_group)->exists()) {
             Product::query()->where('translation_group', $entry->translation_group)->delete();
+            app(ReviewService::class)->forgetProduct($entry->translation_group);
         }
     }
 
@@ -209,9 +230,35 @@ final readonly class ProductService
         Product::query()->chunkById(200, fn ($products) => $products->each($this->index(...)));
     }
 
+    /** The variants that take their price from a list, once it changed. One whose price is gone keeps the last, as its own. */
+    public function followPrices(): void
+    {
+        $ids = $this->extensions->hasPrices() ? Variant::query()->whereNotNull('price_key')->distinct()->pluck('product_id') : collect();
+
+        foreach ($ids as $id) {
+            DB::transaction(function () use ($id): void {
+                $product = Product::query()->lockForUpdate()->findOrFail((string) $id);
+
+                foreach ($product->variants()->whereNotNull('price_key')->lockForUpdate()->get() as $variant) {
+                    $gross = $this->extensions->priceOf((string) $variant->price_key);
+                    Variant::query()->whereKey($variant->id)->update($gross === null ? ['price_key' => null] : ['net_price' => Price::net($gross, $this->shop->rate($product->vat)), 'updated_at' => now()]);
+                }
+
+                $this->sale($product);
+                $this->index($product);
+            });
+        }
+
+        if ($ids->isNotEmpty()) {
+            event(new PublicContentChanged);
+        }
+    }
+
     /** Another VAT rate or currency is another price for the customer: noted for all. */
     public function repriceAll(): void
     {
+        // What the customer pays stays for these, the net price behind it moves.
+        $this->followPrices();
         $this->indexAll();
         Variant::query()->whereNotNull('net_price')->with('product:id,vat')->select(['id', 'product_id', 'net_price'])->chunkById(500, function ($variants): void {
             DB::table('shop_price_history')->insert($variants->map(

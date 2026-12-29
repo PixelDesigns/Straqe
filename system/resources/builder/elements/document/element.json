@@ -1,0 +1,35 @@
+{
+    "type": "document",
+    "group": "documents",
+    "icon": "file-text",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "settings": [
+        {
+            "key": "document",
+            "type": "embed",
+            "source": "document",
+            "client": true
+        },
+        {
+            "key": "view",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $choice ids of the chosen option values, joined with "-"
  * @property string|null $sku
  * @property int|null $net_price in ten-thousandths (Price); null: cannot be bought
+ * @property string|null $price_key the price of the price list it follows (App\Prices)
  * @property int|null $sale_price in ten-thousandths; counts while the product's sale is on and it is lower
  * @property int|null $sale_reference gross: the lowest of the 30 days before the sale began
  * @property int|null $gross_price what the customer pays, for the lists; kept by ProductService

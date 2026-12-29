@@ -816,7 +816,8 @@
             "site": "Saját elemek",
             "shop": "Webshop",
             "events": "Események",
-            "booking": "Foglalás"
+            "booking": "Foglalás",
+            "documents": "Dokumentumok"
         },
         "elements": {
             "section": "Szekció",
@@ -895,7 +896,16 @@
             "map-place": "Helyszín",
             "podcast": "Podcast",
             "price-switch": "Árváltó (havi/éves)",
-            "drawn-line": "Rajzolódó vonal"
+            "drawn-line": "Rajzolódó vonal",
+            "documents": "Dokumentumok",
+            "document": "Egy dokumentum",
+            "document-box": "Dokumentum letöltése",
+            "document-history": "Dokumentum korábbi verziói",
+            "product-rating": "Csillagok",
+            "product-reviews": "Értékelések",
+            "price-list": "Árlista",
+            "comparison": "Összehasonlító táblázat",
+            "comparison-row": "Táblázatsor"
         },
         "defaults": {
             "heading": "Címsor",
@@ -1726,7 +1736,13 @@
             "reader": "Nevek a felolvasóknak",
             "second_price": "Második ár az Árváltóhoz",
             "kicker": "Kis felirat a cím fölött",
-            "highlight": "Kiemelt és váltakozó szavak"
+            "highlight": "Kiemelt és váltakozó szavak",
+            "column_1": "1. oszlop",
+            "column_2": "2. oszlop",
+            "column_3": "3. oszlop",
+            "column_4": "4. oszlop",
+            "column_5": "5. oszlop",
+            "labels": "Nevek a felolvasóknak"
         },
         "box": {
             "layout": "Elrendezés",
@@ -3091,6 +3107,212 @@
                 "color": {
                     "name": "A vonal színe"
                 }
+            },
+            "documents": {
+                "list": {
+                    "name": "Mely dokumentumok"
+                },
+                "layout": {
+                    "list": "Lista",
+                    "cards": "Kártyák",
+                    "table": "Táblázat"
+                },
+                "order": {
+                    "name": "Sorrend",
+                    "title": "Név szerint",
+                    "new": "Legújabb elöl"
+                },
+                "limit": {
+                    "name": "Ennyi látszik elsőre",
+                    "all": "Mind",
+                    "5": "5",
+                    "10": "10",
+                    "20": "20",
+                    "50": "50"
+                },
+                "search": {
+                    "name": "Kereső"
+                },
+                "filters": {
+                    "name": "Szűrők és rendezés"
+                },
+                "grouped": {
+                    "name": "Kategóriánként csoportosítva"
+                },
+                "pick": {
+                    "name": "Több fájl letöltése ZIP-ben"
+                },
+                "view": {
+                    "name": "„Megnyitás” gomb PDF-nél"
+                },
+                "summary": {
+                    "name": "Rövid leírás"
+                }
+            },
+            "document": {
+                "document": {
+                    "name": "Melyik dokumentum"
+                },
+                "view": {
+                    "name": "„Megnyitás” gomb PDF-nél"
+                }
+            },
+            "document-box": {
+                "view": {
+                    "name": "„Megnyitás” gomb PDF-nél"
+                }
+            },
+            "price-list": {
+                "list": {
+                    "name": "Mely árak"
+                },
+                "look": {
+                    "name": "Kinézet",
+                    "dots": "Pontozott",
+                    "lines": "Vonalas",
+                    "cards": "Kártyák"
+                },
+                "headings": {
+                    "name": "Csoportok neve látszik"
+                },
+                "notes": {
+                    "name": "Megjegyzések"
+                },
+                "part": {
+                    "heading": "Csoport neve",
+                    "row": "Sor",
+                    "name": "Megnevezés",
+                    "price": "Ár",
+                    "note": "Megjegyzés"
+                }
+            },
+            "comparison": {
+                "columns": {
+                    "name": "Oszlopok száma"
+                },
+                "look": {
+                    "name": "Kinézet",
+                    "lines": "Vonalas",
+                    "stripes": "Csíkos",
+                    "boxes": "Rácsos"
+                },
+                "highlight": {
+                    "name": "Kiemelt oszlop"
+                },
+                "badge": {
+                    "name": "A kiemelés címkéje"
+                },
+                "accent": {
+                    "name": "A pipák és a kiemelés színe"
+                },
+                "title": {
+                    "name": "A táblázat neve (felolvasóknak)"
+                },
+                "corner": {
+                    "name": "Szöveg a bal felső sarokban"
+                },
+                "yes_label": {
+                    "name": "A pipa jelentése (felolvasóknak)"
+                },
+                "no_label": {
+                    "name": "A vonal jelentése (felolvasóknak)"
+                },
+                "name_1": {
+                    "name": "Név"
+                },
+                "name_2": {
+                    "name": "Név"
+                },
+                "name_3": {
+                    "name": "Név"
+                },
+                "name_4": {
+                    "name": "Név"
+                },
+                "name_5": {
+                    "name": "Név"
+                },
+                "price_1": {
+                    "name": "Ár"
+                },
+                "price_2": {
+                    "name": "Ár"
+                },
+                "price_3": {
+                    "name": "Ár"
+                },
+                "price_4": {
+                    "name": "Ár"
+                },
+                "price_5": {
+                    "name": "Ár"
+                },
+                "button_1": {
+                    "name": "Gomb felirata"
+                },
+                "button_2": {
+                    "name": "Gomb felirata"
+                },
+                "button_3": {
+                    "name": "Gomb felirata"
+                },
+                "button_4": {
+                    "name": "Gomb felirata"
+                },
+                "button_5": {
+                    "name": "Gomb felirata"
+                },
+                "link_1": {
+                    "name": "Gomb hivatkozása"
+                },
+                "link_2": {
+                    "name": "Gomb hivatkozása"
+                },
+                "link_3": {
+                    "name": "Gomb hivatkozása"
+                },
+                "link_4": {
+                    "name": "Gomb hivatkozása"
+                },
+                "link_5": {
+                    "name": "Gomb hivatkozása"
+                },
+                "part": {
+                    "head": "Fejléc",
+                    "plan": "Oszlop neve",
+                    "price": "Ár",
+                    "button": "Gomb",
+                    "feature": "Tulajdonság",
+                    "cell": "Cella"
+                }
+            },
+            "comparison-row": {
+                "kind": {
+                    "name": "Mi ez a sor",
+                    "row": "Tulajdonság",
+                    "heading": "Csoport címe"
+                },
+                "text": {
+                    "name": "Szöveg"
+                },
+                "hint": {
+                    "name": "Rövid magyarázat"
+                },
+                "cell_1": {
+                    "name": "1. oszlop (+ pipa, - nincs, vagy szöveg)"
+                },
+                "cell_2": {
+                    "name": "2. oszlop (+ pipa, - nincs, vagy szöveg)"
+                },
+                "cell_3": {
+                    "name": "3. oszlop (+ pipa, - nincs, vagy szöveg)"
+                },
+                "cell_4": {
+                    "name": "4. oszlop (+ pipa, - nincs, vagy szöveg)"
+                },
+                "cell_5": {
+                    "name": "5. oszlop (+ pipa, - nincs, vagy szöveg)"
+                }
             }
         },
         "slides": {
@@ -3333,7 +3555,9 @@
         "element_help": {
             "slider": "Üres diák, amelyekbe bármilyen elem tehető. Kész elrendezésekhez és bejegyzésekhez a Tartalomdiák való.",
             "content-slides": "Kész elrendezések képpel, címmel, szöveggel és linkkel, bejegyzésekből is. Saját felépítésű diákhoz a Szabad diavetítő való.",
-            "drawn-line": "Vonal, amely görgetés közben rajzolódik ki, például egy folyamat lépései között. A tartalom mögé is tehető."
+            "drawn-line": "Vonal, amely görgetés közben rajzolódik ki, például egy folyamat lépései között. A tartalom mögé is tehető.",
+            "price-list": "Az Árlista menüpontban megadott árak listája. Ami ott változik, itt is változik.",
+            "comparison": "Csomagok vagy termékek egymás mellett, soronként egy tulajdonsággal."
         },
         "scene": {
             "steps": "Az elemek sorrendje",
@@ -4416,7 +4640,20 @@
             "download_count": "Ennyiszer tölthető le",
             "downloads_help": "Az alapértékek; termékenként átállíthatók.",
             "reminders": "Elhagyott kosár emlékeztető",
-            "reminders_help": "A pénztárban egy jelölőnégyzettel kérheti a vevő, hogy ha nem fejezi be a rendelést, 24 óra múlva egyszer emlékeztessük. Csak neki megy levél, aki ezt kérte, és a levélben le is iratkozhat."
+            "reminders_help": "A pénztárban egy jelölőnégyzettel kérheti a vevő, hogy ha nem fejezi be a rendelést, 24 óra múlva egyszer emlékeztessük. Csak neki megy levél, aki ezt kérte, és a levélben le is iratkozhat.",
+            "reviews": {
+                "enabled": "Termékértékelések",
+                "enabled_help": "Csillagok és vélemények a termékek oldalán, a listákban és a Google találatai között.",
+                "everyone": "Bárki írhat értékelést",
+                "everyone_help": "Kikapcsolva csak az értékelhet, aki megvette a terméket: a rendelése oldalán vagy a levélben kapott linken.",
+                "photos": "Fotót is küldhetnek",
+                "photos_help": "Értékelésenként legfeljebb 3 képet. A képek helyadatait töröljük.",
+                "publish_verified": "Az ellenőrzött vásárlás értékelése azonnal megjelenik",
+                "publish_verified_help": "Kikapcsolva minden értékelés a jóváhagyásodra vár.",
+                "invite": "Levél a vásárlás után",
+                "invite_help": "A pénztárban egy jelölőnégyzettel kérheti a vevő. Csak neki megy egyetlen levél, miután a rendelést „Teljesítve” állapotba tetted.",
+                "invite_days": "Hány nappal a teljesítés után menjen"
+            }
         },
         "orders": {
             "title": "Rendelések",
@@ -4875,7 +5112,32 @@
                 "failed": "Nem sikerült: {problem}",
                 "stale": "A legutóbbi frissítés nem sikerült ({problem}), a korábbi lista él."
             }
-        }
+        },
+        "reviews": {
+            "title": "Értékelések",
+            "description": "Amit a vevők a termékekről írnak. Ami jóváhagyásra vár, azt csak te látod.",
+            "off": "Az értékelések ki vannak kapcsolva, a termékek oldalán semmi nem látszik belőlük. Itt kapcsolhatod be:",
+            "tabs": {
+                "pending": "Jóváhagyásra vár",
+                "approved": "Látszik",
+                "spam": "Spam"
+            },
+            "empty": "Itt nincs értékelés.",
+            "verified": "Ellenőrzött vásárlás",
+            "photo": "A vevő fotója",
+            "answer": "A bolt válasza",
+            "approve": "Jóváhagyás",
+            "hide": "Elrejtés",
+            "reply": "Válasz",
+            "edit_reply": "Válasz módosítása",
+            "reply_placeholder": "A válasz az értékelés alatt jelenik meg. Üresen mentve a válasz törlődik.",
+            "spam": "Spam",
+            "delete_title": "Törlöd az értékelést?",
+            "delete_text": "A fotóival együtt végleg törlődik."
+        },
+        "price_from": "Ár az árlistából",
+        "own_price": "Saját ár",
+        "price_from_help": "Ha itt választasz, a termék ára az árlistával együtt változik."
     },
     "leads": {
         "title": "Lead-források",
@@ -5481,5 +5743,199 @@
             "6": "szombat",
             "7": "vasárnap"
         }
+    },
+    "documents": {
+        "panel": {
+            "title": "Fájlok és verziók",
+            "help": "A letöltési link mindig az aktuális verziót adja. Új verziónál a régi fájl is megmarad.",
+            "link": "Állandó link",
+            "copied": "A link a vágólapon van.",
+            "none": "Még nincs fájl. Az első verzió közzétételéig a dokumentum nem jelenik meg a listákban.",
+            "new": "Új verzió",
+            "add_language": "Újabb nyelv ehhez",
+            "version": "Verzió neve",
+            "version_help": "Például 2.1 vagy 2027. január. Üresen sorszámot kap.",
+            "note": "Mi változott?",
+            "add_files": "Fájlok hozzáadása",
+            "file_language": "A fájl nyelve: {name}",
+            "types": "Engedett típusok: {types}",
+            "remove": "{name} elvétele",
+            "publish": "Verzió közzététele",
+            "add": "Fájlok hozzáadása a verzióhoz",
+            "cancel": "Mégse",
+            "current": "Aktuális",
+            "not_served": "Van újabb",
+            "make_current": "Legyen ez az aktuális",
+            "edit": "Név és megjegyzés",
+            "save": "Mentés",
+            "delete": "Verzió törlése",
+            "delete_title": "Törlöd a(z) {version} verziót?",
+            "delete_text": "A fájljai véglegesen törlődnek. Ha ez az aktuális, az előző verzió lép a helyére.",
+            "rules": "Hozzáférés és érvényesség",
+            "access": "Ki töltheti le",
+            "emails": "E-mail-címek",
+            "emails_help": "Soronként egy. Azok látják, akik ezzel a címmel jelentkeznek be a vevői fiókjukba vagy az adminba.",
+            "teaser": "A címe mindenkinek látszódjon a listákban",
+            "history": "A korábbi verziók is letölthetők",
+            "acknowledge": "Kérjen „Elolvastam” visszaigazolást",
+            "valid_until": "Érvényes eddig",
+            "stats": "{total} letöltés összesen, {month} az elmúlt 30 napban, {views} megnyitás",
+            "unpublished": "Van feltöltött fájl, amelyet még nem tettél közzé.",
+            "failed": "Nem sikerült. Próbáld újra.",
+            "published": "Az új verzió kint van.",
+            "links": "Lejáró linkek",
+            "links_help": "Olyan partnernek, akinek nincs fiókja. A linket bárki megnyithatja, akihez eljut, ezért rövid időre add.",
+            "link_new": "Új link",
+            "link_note": "Kinek készül",
+            "link_email": "E-mail-cím (nem kötelező)",
+            "link_email_help": "Ha megadod, a rendszer elküldi neki a linket.",
+            "link_days": "Hány napig érvényes",
+            "link_make": "Link készítése",
+            "link_made": "Elkészült a link.",
+            "link_copy": "Link másolása",
+            "link_revoke": "Visszavonás",
+            "link_until": "{date}-ig, {uses} letöltés",
+            "link_over": "Lejárt vagy visszavontad",
+            "readers": "Kik olvasták el",
+            "readers_none": "Még senki nem igazolta vissza.",
+            "readers_export": "Lista letöltése (CSV)",
+            "missing": "Még nem olvasták el: {emails}"
+        },
+        "access": {
+            "all": "Mindenki",
+            "signed_in": "Aki be van jelentkezve",
+            "people": "Kiválasztott emberek",
+            "users": "Admin felhasználók",
+            "link": "Csak akinek lejáró linket küldök",
+            "buyers": "Vásárlók"
+        },
+        "products": {
+            "title": "Termékek",
+            "help": "A dokumentum megjelenik ezeknek a termékeknek az oldalán és a vásárlók rendelésénél. A kategória az alkategóriáira is érvényes.",
+            "none": "Még nincs termékhez kötve.",
+            "add": "Termék hozzáadása",
+            "category": "Teljes kategória hozzáadása",
+            "category_pick": "Válassz kategóriát",
+            "product": "Termék",
+            "variant": "Változat",
+            "category_kind": "Kategória",
+            "excluded": "Kivétel",
+            "all_variants": "Minden változat",
+            "only": "Melyik változathoz: {title}",
+            "remove": "{title} elvétele",
+            "waiting": "{count} vásárló kért értesítést az új verziókról, és a mostaniról még nem kapott.",
+            "notify": "Értesítés küldése",
+            "notify_title": "Értesíted a vásárlókat?",
+            "notify_text": "{count} e-mail megy ki az aktuális verzióról. Ugyanarról a verzióról senki nem kap még egyet.",
+            "notified": "{count} értesítés elindult.",
+            "documents": "Dokumentumok",
+            "documents_help": "A termék oldalának alján jelennek meg. A teljes kategóriához adott dokumentumokat itt kiveheted ennél a terméknél.",
+            "documents_none": "Ehhez a termékhez még nincs dokumentum.",
+            "add_document": "Dokumentum hozzáadása",
+            "from_category": "Kategóriából",
+            "some_variants": "Csak egyes változatokhoz",
+            "leave_out": "Itt ne jelenjen meg",
+            "take_back": "Mégis jelenjen meg",
+            "left_out": "Kihagyva",
+            "qr": "QR-kód",
+            "qr_product": "QR-kód a termék dokumentumaihoz",
+            "qr_help": "SVG-fájl címkére vagy nyomtatott útmutatóba. Új verziónál is ugyanaz marad."
+        },
+        "gaps": {
+            "title": "Hiányzó dokumentumok",
+            "description": "Add meg, milyen típusú dokumentum kötelező, és itt látod, melyik közzétett terméknél hiányzik vagy járt le.",
+            "rules": "Mi kötelező",
+            "rules_none": "Még nincs szabály.",
+            "type": "Dokumentumtípus",
+            "category": "Melyik termékekhez",
+            "every": "Minden termék",
+            "add": "Szabály hozzáadása",
+            "remove": "Szabály törlése: {name}",
+            "no_types": "Előbb vegyél fel egy dokumentumtípust a Dokumentumok menüben.",
+            "product": "Termék",
+            "reason": "Mi a gond",
+            "missing": "Hiányzik",
+            "expired": "Lejárt",
+            "export": "Lista letöltése (CSV)",
+            "good": "Minden termékhez megvan, ami kell.",
+            "count": "{count} hiány",
+            "first": "Az első {shown} látszik, a teljes lista a letöltött fájlban van."
+        },
+        "bulk": {
+            "title": "Tömeges feltöltés",
+            "description": "Húzz be egyszerre sok fájlt. A nevükből kitaláljuk a címet, a nyelvet és a verziót, te pedig közzététel előtt átnézed.",
+            "example": "Például: Kezelési útmutató_DE_v2.1.pdf",
+            "defaults": "Az új dokumentumoknál",
+            "category": "Kategória",
+            "type": "Típus",
+            "none": "Nincs",
+            "publish_now": "Azonnal jelenjenek meg az oldalon",
+            "document": "Dokumentum címe",
+            "where": "Hová kerüljön",
+            "new": "Új dokumentum",
+            "release": "Új verzió ehhez: {title}",
+            "version": "Verzió neve",
+            "product": "Kösse ehhez a termékhez: {title}",
+            "start": "Mentés ({count} dokumentum)",
+            "saving": "Mentés: {done} / {count}",
+            "done": "Kész",
+            "failed": "{count} dokumentum nem készült el. Nézd meg a hibát, és próbáld újra.",
+            "all_done": "Minden dokumentum elkészült.",
+            "open": "Megnyitás",
+            "same_language": "Két fájlnak ugyanaz a nyelve. Állítsd át az egyiket, vagy írj más címet."
+        }
+    },
+    "prices": {
+        "title": "Árlista",
+        "description": "Az árak egy helyen. Írd be őket ide, a szövegekbe pedig az „Ár beszúrása” gombbal tedd: ha itt változik, mindenhol változik.",
+        "unsaved": "Nem mentett változások",
+        "save": "Piszkozat mentése",
+        "save_first": "Előbb mentsd el a piszkozatot",
+        "changes": "Mi változik",
+        "changes_help": "A látogatók még a régi árakat látják. Az élesítéssel minden oldal és termék egyszerre vált.",
+        "discard": "Piszkozat elvetése",
+        "discard_text": "Az élő árlista marad, a nem élesített változások elvesznek.",
+        "publish": "Élesítés",
+        "publish_title": "Élesíted az új árlistát?",
+        "publish_text": "Az új árak azonnal megjelennek minden oldalon és terméken. A mostani árlista a korábbiak között megmarad.",
+        "kinds": {
+            "new": "Új",
+            "gone": "Törölve",
+            "text": "Szöveg változott"
+        },
+        "only_order": "Csak a sorrend, a csoportok neve vagy a pénznem változott.",
+        "places": "Itt szerepel:",
+        "language": "Nyelv",
+        "currency": "Pénznem",
+        "empty": "Még nincs ár. Kezdd egy csoporttal, például „Weboldalak” vagy „Kezelések”.",
+        "group": "Csoport neve",
+        "up": "Feljebb",
+        "down": "Lejjebb",
+        "remove": "Tétel törlése",
+        "remove_title": "Törlöd ezt az árat?",
+        "remove_used": "{count} helyen szerepel. Élesítés után ott nem jelenik meg semmi.",
+        "remove_group": "Csoport törlése",
+        "remove_group_text": "A csoport minden ára törlődik. Ahol szerepeltek, élesítés után ott nem jelenik meg semmi.",
+        "name": "Megnevezés",
+        "amount": "Ár ({currency})",
+        "from": "„-tól” ár",
+        "unit": "Egység",
+        "unit_example": "/ hó",
+        "more": "Megjegyzés, szöveg ár helyett",
+        "copy": "Az ár jelének másolása",
+        "copied": "A jel a vágólapon van. Bármelyik szövegbe beillesztheted.",
+        "copy_failed": "A böngésző nem engedte a másolást.",
+        "used": "{count} helyen szerepel",
+        "unused": "Még sehol nem szerepel",
+        "note": "Megjegyzés (az Árlista elemben látszik)",
+        "instead": "Szöveg ár helyett",
+        "instead_example": "Egyedi ajánlat",
+        "add": "Új tétel",
+        "add_group": "Új csoport",
+        "history": "Korábbi árlisták",
+        "count": "{count} tétel",
+        "take_back": "Visszaállítás piszkozatként",
+        "take_back_text": "A mostani piszkozat helyére kerül.",
+        "insert": "Ár beszúrása az árlistából"
     }
 }

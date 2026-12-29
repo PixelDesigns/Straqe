@@ -1,0 +1,18 @@
+{
+    "key": "document_category",
+    "label": {
+        "singular": {
+            "hu": "Dokumentumkategória",
+            "en": "Document category"
+        },
+        "plural": {
+            "hu": "Dokumentumkategóriák",
+            "en": "Document categories"
+        }
+    },
+    "hierarchical": true,
+    "public": true,
+    "url": {
+        "prefix": "/dokumentum-kategoria"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "type": "product-rating",
+    "group": "shop",
+    "icon": "star",
+    "styles": "text",
+    "nestable": false,
+    "tags": ["div", "p", "span"],
+    "defaultTag": "div",
+    "settings": [
+        { "key": "rating", "type": "module", "source": "shop.rating", "client": false }
+    ]
+}

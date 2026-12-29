@@ -97,6 +97,7 @@ return [
         'sku' => 'SKU',
         'stock' => 'Stock',
         'price_box' => 'Product price',
+        'rating' => 'Stars',
         'gallery' => 'Product images',
         'buy' => 'Add to cart button',
         'filter' => 'Product filter',
@@ -128,6 +129,22 @@ return [
         'courier_phone' => 'The phone number has to be in international form without spaces: +36301234567.',
         'invoice_rate' => 'Billingo does not know this VAT rate: :rate. This invoice has to be issued in Billingo.',
         'rate_used' => 'You are deleting a VAT rate that a product still uses.',
+    ],
+    'reviews' => [
+        'privacy' => 'Product reviews',
+        'mail' => [
+            'subject' => 'New review: :product',
+            'text' => ':name gave :rating stars to :product',
+            'waits' => 'The review waits for your approval.',
+            'shown' => 'It is a verified purchase, so it is on the page already.',
+        ],
+        'done' => [
+            'approved' => 'The review is shown on the page.',
+            'pending' => 'The review is not shown on the page.',
+            'spam' => 'Marked as spam.',
+            'replied' => 'The reply is saved.',
+            'deleted' => 'The review is deleted.',
+        ],
     ],
     'coupons' => [
         'saved' => 'The coupon was saved.',

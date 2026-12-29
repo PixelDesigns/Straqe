@@ -19,6 +19,7 @@ return [
         'comments' => 'Comments',
         'api' => 'API',
         'booking' => 'Booking',
+        'prices' => 'Price list',
         'shop' => 'Web shop',
         'developer' => 'Developer',
     ],
@@ -68,6 +69,9 @@ return [
     ],
     'comments' => [
         'moderate' => 'Approve, answer and delete comments',
+    ],
+    'prices' => [
+        'manage' => 'Edit and publish the price list',
     ],
     'privacy' => [
         'manage' => 'Find, hand over and delete personal data (GDPR)',

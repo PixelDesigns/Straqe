@@ -5,6 +5,9 @@
         @foreach (['' => 'orders', 'cimek' => 'addresses', 'adatok' => 'details'] as $path => $name)
             <a href="{{ $link($path) }}" @if ($page === $path) aria-current="page" @endif>{{ __("shop_public.account.tabs.{$name}") }}</a>
         @endforeach
+        @foreach ($more as $path => $name)
+            <a href="{{ $link($path) }}" @if ($page === $path) aria-current="page" @endif>{{ $name }}</a>
+        @endforeach
         <form action="{{ $link('kilepes') }}" method="post"><button type="submit" class="shop-link">{{ __('shop_public.account.logout') }}</button></form>
     </nav>
     @if ($done)
@@ -27,6 +30,8 @@
                 </tbody>
             </table>
         @endif
+    @elseif (isset($more[$page]))
+        {!! $content !!}
     @elseif ($page === 'cimek')
         <p>{{ __('shop_public.account.addresses_intro') }}</p>
         @foreach ($addresses as $address)

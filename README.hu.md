@@ -99,6 +99,7 @@ Kattints egy témára a részletekért.
 - Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
 - Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya havi/éves váltóval, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
+- Összehasonlító táblázat és árlista, telefonon is olvashatóan
 - Hanglejátszó leirattal, podcast a Spotifyról, az Apple Podcastsról és a YouTube-ról, kép kattintható pontokkal, YouTube-, Facebook- és Instagram-videók, YouTube-lejátszási listák, kirajzolódó ikonok
 - Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
 
@@ -139,6 +140,7 @@ Kattints egy témára a részletekért.
 <br>
 
 - Termékek változatokkal (lista, gombok vagy színminta) és készlettel, letölthető termék, szolgáltatás, a vevő által megadott szöveg vagy fájl
+- Termékértékelések csillagokkal és fotókkal: jóváhagyás, válasz, „Ellenőrzött vásárlás” jelzés, egyetlen meghívó levél a teljesített rendelés után
 - Időzíthető akciós ár az előző 30 nap legalacsonyabb árával, kuponok (akár az akciós termékek kizárásával), elhagyott kosár levél
 - Magyar, EU-s (OSS, VIES-ellenőrzés) és nemzetközi ÁFA; tíz pénznem, boltonként egy
 - Fizetés: Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, átutalás, utánvét; visszatérítés az adminból
@@ -159,6 +161,8 @@ Kattints egy témára a részletekért.
 - Teljes ár, előleg vagy fizetés nélkül; visszaigazoló és emlékeztető levelek
 - Titkos naptárcím a Google Naptárhoz vagy a telefonhoz
 - Események előadókkal, kategóriákkal és párhuzamos szekciós programmal; folyamatok lépésekben
+- Egy árlista az egész webhelyhez: az oldalak, a szolgáltatások és a termékek onnan veszik az árat, piszkozattal, a változások előnézetével és korábbi állapotokkal
+- Dokumentumtár verziókkal, nyelvenkénti fájlokkal és állandó linkkel; mindenkinek, kiválasztott embereknek vagy egy termék vásárlóinak, lejáró linkkel, „Elolvastam” visszaigazolással és lejárati figyelmeztetéssel
 - Ismétlődő események, egyenként lemondható alkalmakkal
 - Lista, havi naptár, „most zajlik”; letölthető és követhető naptárfájl
 - A program CSV-fájlból beolvasható és abba menthető

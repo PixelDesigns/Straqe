@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Providers;
 
+use App\Content\Conditions\Guards;
 use App\Content\Embeds\Embeds;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Entries\EntryService;
@@ -62,6 +63,7 @@ class ContentServiceProvider extends ServiceProvider
         $this->app->singleton(MenuPanels::class);
         $this->app->singleton(TypeViews::class);
         $this->app->singleton(ModulePages::class);
+        $this->app->singleton(Guards::class);
         $this->app->singleton(Locales::class);
         $this->app->singleton(PublicUrls::class);
         $this->app->singleton(SchemaFolders::class);

@@ -1,0 +1,12 @@
+{
+    "type": "product-reviews",
+    "group": "shop",
+    "icon": "message-square-text",
+    "styles": "text",
+    "nestable": false,
+    "tags": ["section", "div"],
+    "defaultTag": "section",
+    "settings": [
+        { "key": "reviews", "type": "embed", "source": "product-reviews", "default": "page", "client": false }
+    ]
+}

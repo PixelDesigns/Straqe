@@ -1,0 +1,18 @@
+{
+    "key": "document_type",
+    "label": {
+        "singular": {
+            "hu": "Dokumentumtípus",
+            "en": "Document type"
+        },
+        "plural": {
+            "hu": "Dokumentumtípusok",
+            "en": "Document types"
+        }
+    },
+    "hierarchical": false,
+    "public": true,
+    "url": {
+        "prefix": "/dokumentum-tipus"
+    }
+}

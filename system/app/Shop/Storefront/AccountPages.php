@@ -12,6 +12,7 @@ use App\Core\Http\SameOrigin;
 use App\Shop\Customers\Customer;
 use App\Shop\Customers\CustomerAddress;
 use App\Shop\Customers\CustomerService;
+use App\Shop\Extensions\ShopExtensions;
 use App\Shop\ShopSettings;
 use App\Shop\Tax\Countries;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +42,7 @@ final readonly class AccountPages
         private PublicUrls $urls,
         private Locales $locales,
         private ShopSettings $shop,
+        private ShopExtensions $extensions,
     ) {}
 
     public function show(Request $request, string $rest): ModulePage|Response|null
@@ -51,7 +53,7 @@ final readonly class AccountPages
             return $this->link($request, $page, $token);
         }
 
-        if (! in_array($page, self::PAGES, true) || $token !== '') {
+        if ((! in_array($page, self::PAGES, true) && ! isset($this->extensions->accountPages()[$page])) || $token !== '') {
             return null;
         }
 
@@ -227,6 +229,8 @@ final readonly class AccountPages
 
         return $this->page('account', [
             'page' => $page,
+            'more' => $this->extensions->accountPages(),
+            'content' => $this->extensions->accountPage($page, $customer),
             'customer' => $customer,
             'orders' => $page === '' ? $customer->orders()->get() : collect(),
             'addresses' => $customer->addresses()->get(),

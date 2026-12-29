@@ -12,6 +12,7 @@ use App\Shop\Http\Controllers\InvoicingSettingsController;
 use App\Shop\Http\Controllers\OrderController;
 use App\Shop\Http\Controllers\ParcelController;
 use App\Shop\Http\Controllers\ProductController;
+use App\Shop\Http\Controllers\ReviewController;
 use App\Shop\Http\Controllers\ShopPagesController;
 use App\Shop\Http\Controllers\ShopSettingsController;
 use App\Shop\Http\Controllers\WithdrawalController;
@@ -77,6 +78,14 @@ Route::middleware('auth')->prefix('shop')->name('shop.')->group(function (): voi
         Route::post('import', 'store')->middleware('throttle:10,1')->name('import.store');
         Route::get('import/export', 'export')->name('import.export');
         Route::get('import/{import}', 'show')->name('import.show');
+    });
+
+    Route::middleware('can:shop.products')->controller(ReviewController::class)->prefix('reviews')->name('reviews.')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('photos/{photo}', 'photo')->name('photo');
+        Route::put('{review}/status', 'status')->name('status');
+        Route::put('{review}/reply', 'reply')->name('reply');
+        Route::delete('{review}', 'destroy')->name('destroy');
     });
 
     Route::middleware('can:shop.products')->controller(CouponController::class)->group(function (): void {

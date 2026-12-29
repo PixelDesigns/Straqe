@@ -22,12 +22,13 @@ final readonly class EmbedMarkup
     /**
      * @param  list<array<string, mixed>>  $tree  every tree of the page, global sections included
      * @param  string  $path  the page's public address: a form is sent there
+     * @param  string|null  $entryId  whose page it is
      * @return array<string, string> by "kind:id"
      */
-    public function forTree(array $tree, string $path = ''): array
+    public function forTree(array $tree, string $path = '', ?string $entryId = null): array
     {
         $markup = [];
-        $this->embeds->at($path);
+        $this->embeds->at($path, $entryId);
 
         foreach (StyleCompiler::flatten($tree) as $node) {
             $definition = $this->elements->find((string) ($node['type'] ?? ''));

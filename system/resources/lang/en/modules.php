@@ -24,6 +24,10 @@ return [
         'name' => 'Booking',
         'description' => 'Online booking with services, staff, free times, payment and reminders; also group sessions, rentals, queue numbers and quote requests.',
     ],
+    'documents' => [
+        'name' => 'Document library',
+        'description' => 'Documents to download, with versions, a file for every language and a link that never changes; a searchable list, PDF preview, access rules and links that expire.',
+    ],
     'events' => [
         'name' => 'Events',
         'description' => 'Events with a program, speakers and recurrence, a calendar view and “Add to calendar” buttons; also step-by-step processes.',
@@ -31,6 +35,10 @@ return [
     'forms' => [
         'name' => 'Forms',
         'description' => 'Contact and quote request forms, submissions, spam protection.',
+    ],
+    'prices' => [
+        'name' => 'Price list',
+        'description' => 'Prices in one place: texts, services and products take them from here, and a change is live everywhere at once.',
     ],
     'projects' => [
         'name' => 'Projects',

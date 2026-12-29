@@ -1,0 +1,87 @@
+{
+    "key": "document",
+    "label": {
+        "singular": {
+            "hu": "Dokumentum",
+            "en": "Document"
+        },
+        "plural": {
+            "hu": "Dokumentumok",
+            "en": "Documents"
+        }
+    },
+    "icon": "file-text",
+    "hierarchical": false,
+    "public": true,
+    "url": {
+        "prefix": "/dokumentumok"
+    },
+    "supports": ["revisions", "scheduling", "builder"],
+    "taxonomies": ["document_category", "document_type"],
+    "fields": [
+        {
+            "key": "code",
+            "type": "text",
+            "label": {
+                "hu": "Azonosító",
+                "en": "Code"
+            },
+            "help": {
+                "hu": "Cikkszám, űrlapszám vagy iktatószám; a kereső is megtalálja.",
+                "en": "A part, form or file number; the search finds it too."
+            },
+            "indexed": true,
+            "max": 60,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "publisher",
+            "type": "text",
+            "label": {
+                "hu": "Kiadó, szerző",
+                "en": "Publisher, author"
+            },
+            "max": 120,
+            "width": "half",
+            "editable_by": "client"
+        },
+        {
+            "key": "summary",
+            "type": "textarea",
+            "label": {
+                "hu": "Rövid leírás",
+                "en": "Short description"
+            },
+            "help": {
+                "hu": "A listákban és a megosztáskor jelenik meg.",
+                "en": "Shown in the lists and when shared."
+            },
+            "max": 400,
+            "editable_by": "client"
+        },
+        {
+            "key": "cover",
+            "type": "media",
+            "label": {
+                "hu": "Borítókép",
+                "en": "Cover image"
+            },
+            "help": {
+                "hu": "Üresen a fájl típusa látszik helyette.",
+                "en": "Empty: the type of the file shows instead."
+            },
+            "accept": ["image"],
+            "editable_by": "client"
+        },
+        {
+            "key": "description",
+            "type": "richtext",
+            "label": {
+                "hu": "Leírás",
+                "en": "Description"
+            },
+            "editable_by": "client"
+        }
+    ]
+}

@@ -13,6 +13,7 @@ use App\Content\Fields\MediaLibrary;
 use App\Content\Fields\TextElements;
 use App\Content\Locales;
 use App\Content\Models\Entry;
+use App\Content\Placeholders;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Views\ModulePage;
@@ -46,6 +47,7 @@ final readonly class PageRenderer
         private PageMedia $media,
         private Settings $settings,
         private MediaLibrary $library,
+        private Placeholders $placeholders,
     ) {}
 
     /**
@@ -152,6 +154,9 @@ final readonly class PageRenderer
             'measure' => ! $tracking && ! $preview && str_contains($page->main, 'data-cms-measure') && app(Tracking::class)->measures(),
             'robots' => implode(', ', $preview ? ['noindex'] : $head->robots),
         ])->render();
+
+        // The prices named in the texts, wherever they stand (App\Prices).
+        $html = $this->placeholders->html($html);
 
         // Every style of the page gets its dark twin, those of the modules and of the custom CSS too.
         return $dark === null ? $html : $darkMode->styles($html);

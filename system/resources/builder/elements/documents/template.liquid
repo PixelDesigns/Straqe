@@ -1,0 +1,11 @@
+<{{ tag }}{{ attrs }} data-cms-documents data-layout="{{ s.layout }}" data-order="{{ s.order }}"
+{%- if s.layout == "cards" %} data-columns="{{ s.columns }}"{% endif -%}
+{%- if s.limit != "all" %} data-limit="{{ s.limit }}"{% endif -%}
+{%- if s.search %} data-search{% endif -%}
+{%- if s.filters %} data-filters{% endif -%}
+{%- if s.grouped %} data-grouped{% endif -%}
+{%- if s.pick %} data-pick{% endif -%}
+{%- unless s.view %} data-no-view{% endunless -%}
+{%- unless s.summary %} data-short{% endunless -%}
+{%- if s.accent != "" %} style="--doc-accent:{{ s.accent }}"{% endif -%}
+>{{ s.list }}</{{ tag }}>

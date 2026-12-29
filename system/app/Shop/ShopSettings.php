@@ -7,6 +7,7 @@ namespace App\Shop;
 use App\Core\Money\Price;
 use App\Core\Settings\Settings;
 use App\Shop\Checkout\Methods;
+use App\Shop\Reviews\ReviewSettings;
 use App\Shop\Tax\Countries;
 
 /** The currency and the VAT rates of the shop (D-109). */
@@ -45,6 +46,7 @@ final readonly class ShopSettings
         $settings->define('shop.downloads', ['days' => 30, 'count' => 5]);
         // A letter about a cart left at the checkout, to who asked for it (M15.10).
         $settings->define('shop.reminders', false);
+        ReviewSettings::define($settings);
     }
 
     public function currency(): string

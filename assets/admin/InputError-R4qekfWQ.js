@@ -1,1 +1,0 @@
-import{$n as e,Gn as t,Xn as n,Yr as r,ar as i,gr as a,jr as o}from"./app-Cw-AKk2c.js";var s={role:`alert`,class:`text-sm text-red-600 dark:text-red-400`},c=i({__name:`InputError`,props:{message:{}},setup(i){return(c,l)=>o((a(),e(`div`,null,[n(`p`,s,r(i.message),1)],512)),[[t,i.message]])}});export{c as t};

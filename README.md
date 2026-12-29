@@ -99,6 +99,7 @@ Open a topic to see the details.
 - Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
 - Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards with a monthly and yearly switch, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
+- Comparison tables and price lists, readable on a phone
 - Audio player with a transcript, podcasts from Spotify, Apple Podcasts and YouTube, pictures with clickable points, videos of YouTube, Facebook and Instagram, YouTube playlists, icons that draw themselves
 - Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
 
@@ -139,6 +140,7 @@ Open a topic to see the details.
 <br>
 
 - Products with variants (as a list, buttons or colour swatches), stock, downloadable products, services, and texts or files given by the customer
+- Product reviews with stars and photos: approval, answers, a verified purchase mark, one invitation after the order is done
 - Sale prices with a schedule and the lowest price of the previous 30 days, coupons (not for items on sale, if you wish), abandoned cart e-mail
 - Hungarian, EU (OSS, VIES check) and international VAT; ten currencies, one per shop
 - Payment: Barion, SimplePay, Stripe, Revolut, PayPal, Mollie, bank transfer, cash on delivery; refunds from the admin
@@ -159,6 +161,8 @@ Open a topic to see the details.
 - Full payment, a deposit, or none; confirmations and reminders by e-mail
 - A secret calendar address for Google Calendar or a phone
 - Events with speakers, categories and a program with parallel tracks; processes described in steps
+- One price list for the whole site: pages, services and products take their prices from it, with a draft, a preview of what changes, and earlier lists
+- Document library with versions, a file per language and a permanent link; for everybody, chosen people or the buyers of a product, with expiring links, read confirmations and expiry warnings
 - Recurring events, with single dates that can be cancelled
 - Lists, a month calendar, what is on now; calendar files to download or subscribe to
 - The program read from and written to a CSV file

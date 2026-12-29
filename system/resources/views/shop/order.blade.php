@@ -16,6 +16,7 @@
             <p class="shop-vat">{{ __('shop_public.download.limits', ['count' => $downloads[0]['max_count'], 'date' => \Carbon\CarbonImmutable::parse($downloads[0]['expires_at'])->format('Y.m.d.')]) }}</p>
         </div>
     @endif
+    {!! $more !!}
     <div class="shop-cols">
         <div>
             @include('shop.lines', [

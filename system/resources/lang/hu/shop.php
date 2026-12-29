@@ -97,6 +97,7 @@ return [
         'sku' => 'Cikkszám',
         'stock' => 'Készlet',
         'price_box' => 'Termék ára',
+        'rating' => 'Csillagok',
         'gallery' => 'Termékképek',
         'buy' => 'Kosárba gomb',
         'filter' => 'Termékszűrő',
@@ -128,6 +129,22 @@ return [
         'courier_phone' => 'A telefonszám nemzetközi alakban legyen, szóköz nélkül: +36301234567.',
         'invoice_rate' => 'A Billingo nem ismeri ezt az ÁFA-kulcsot: :rate. Ezt a számlát a Billingóban kell kiállítani.',
         'rate_used' => 'Olyan ÁFA-kulcsot törölnél, amelyet egy termék még használ.',
+    ],
+    'reviews' => [
+        'privacy' => 'Termékértékelések',
+        'mail' => [
+            'subject' => 'Új értékelés: :product',
+            'text' => ':name :rating csillagot adott erre: :product',
+            'waits' => 'Az értékelés a jóváhagyásodra vár.',
+            'shown' => 'Ellenőrzött vásárlás, ezért már látszik az oldalon.',
+        ],
+        'done' => [
+            'approved' => 'Az értékelés látszik az oldalon.',
+            'pending' => 'Az értékelés nem látszik az oldalon.',
+            'spam' => 'Spamnek jelölve.',
+            'replied' => 'A választ elmentettük.',
+            'deleted' => 'Az értékelést töröltük.',
+        ],
     ],
     'coupons' => [
         'saved' => 'A kupont elmentettük.',

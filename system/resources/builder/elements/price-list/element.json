@@ -1,0 +1,75 @@
+{
+    "type": "price-list",
+    "group": "other",
+    "icon": "price-list",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "parts": [
+        {
+            "key": "heading",
+            "selector": "& .b-pl-heading",
+            "styles": "text"
+        },
+        {
+            "key": "row",
+            "selector": ":where(&) li",
+            "styles": "box"
+        },
+        {
+            "key": "name",
+            "selector": "& .b-pl-name",
+            "styles": "text"
+        },
+        {
+            "key": "price",
+            "selector": "& .b-pl-price",
+            "styles": "text"
+        },
+        {
+            "key": "note",
+            "selector": "& .b-pl-note",
+            "styles": "text"
+        }
+    ],
+    "settings": [
+        {
+            "key": "list",
+            "type": "embed",
+            "source": "price-list",
+            "initial": "all"
+        },
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "dots",
+                "lines",
+                "cards"
+            ],
+            "default": "dots",
+            "client": false
+        },
+        {
+            "key": "headings",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "notes",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        }
+    ]
+}

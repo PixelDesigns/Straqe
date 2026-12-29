@@ -145,6 +145,14 @@
 {{-- Bookings (M16.2): resources/builder/scripts/booking.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('booking') !!}</script>
 @endif
+@if (str_contains($html, 'data-cms-review'))
+{{-- Reviews of the products: resources/builder/scripts/reviews.js. --}}
+<script>(function(){var texts={!! json_encode(['shown' => __('shop_public.reviews.shown')], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('reviews') !!}})()</script>
+@endif
+@if (str_contains($html, 'data-cms-documents'))
+{{-- Documents (M18): resources/builder/scripts/documents.js. --}}
+<script>(function(){var texts={!! json_encode(__('documents_public.script'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('documents') !!}})()</script>
+@endif
 @if (str_contains($html, 'data-cms-events'))
 {{-- Events (M16.1): resources/builder/scripts/events.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('events') !!}</script>

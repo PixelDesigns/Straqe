@@ -24,6 +24,10 @@ return [
         'name' => 'Időpontfoglalás',
         'description' => 'Online foglalás szolgáltatásokkal, munkatársakkal, szabad időpontokkal, fizetéssel és emlékeztetővel; csoportos alkalom, bérlés, sorszám és ajánlatkérés is.',
     ],
+    'documents' => [
+        'name' => 'Dokumentumtár',
+        'description' => 'Letölthető dokumentumok verziókkal, nyelvenként külön fájllal és állandó linkkel; kereshető lista, PDF-előnézet, hozzáférés és lejáró linkek.',
+    ],
     'events' => [
         'name' => 'Események',
         'description' => 'Események programmal, előadókkal és ismétlődéssel, naptárnézet, „Naptárba” gombok; lépésenkénti folyamat is.',
@@ -31,6 +35,10 @@ return [
     'forms' => [
         'name' => 'Űrlapok',
         'description' => 'Kapcsolati és ajánlatkérő űrlapok, beküldések, spamvédelem.',
+    ],
+    'prices' => [
+        'name' => 'Árlista',
+        'description' => 'Az árak egy helyen: a szövegek, a szolgáltatások és a termékek innen veszik, a változás egyszerre él mindenhol.',
     ],
     'projects' => [
         'name' => 'Referenciák',

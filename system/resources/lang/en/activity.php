@@ -25,6 +25,16 @@ return [
             'deleted' => 'User deleted',
             'two_factor_reset' => 'Two-factor authentication reset',
         ],
+        'document' => [
+            'notified' => 'Customers told of a new document version',
+            'released' => 'New release of a document',
+            'files_added' => 'File added to a release',
+            'restored' => 'Earlier release served again',
+            'release_deleted' => 'Release of a document deleted',
+            'access_changed' => 'Access of a document changed',
+            'link_made' => 'Expiring link to a document made',
+            'link_revoked' => 'Expiring link withdrawn',
+        ],
         'entry' => [
             'published' => 'Entry published',
             'unpublished' => 'Entry unpublished',
@@ -78,6 +88,16 @@ return [
             'service_created' => 'Bookable service created',
             'service_updated' => 'Bookable service changed',
             'service_deleted' => 'Bookable service deleted',
+        ],
+        'prices' => [
+            'published' => 'New price list published',
+        ],
+        'review' => [
+            'approved' => 'Product review approved',
+            'pending' => 'Product review hidden',
+            'spam' => 'Product review marked as spam',
+            'replied' => 'Product review answered',
+            'deleted' => 'Product review deleted',
         ],
         'coupon' => [
             'created' => 'Coupon created',

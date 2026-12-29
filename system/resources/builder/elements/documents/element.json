@@ -1,0 +1,118 @@
+{
+    "type": "documents",
+    "group": "documents",
+    "icon": "file-text",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "settings": [
+        {
+            "key": "list",
+            "type": "embed",
+            "source": "documents",
+            "client": false,
+            "initial": "all"
+        },
+        {
+            "key": "layout",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "list",
+                "cards",
+                "table"
+            ],
+            "default": "list",
+            "client": false
+        },
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3",
+            "when": {
+                "key": "layout",
+                "is": [
+                    "cards"
+                ]
+            },
+            "client": false
+        },
+        {
+            "key": "order",
+            "type": "select",
+            "options": [
+                "title",
+                "new"
+            ],
+            "default": "title",
+            "client": false
+        },
+        {
+            "key": "limit",
+            "type": "select",
+            "options": [
+                "all",
+                "5",
+                "10",
+                "20",
+                "50"
+            ],
+            "default": "20",
+            "client": false
+        },
+        {
+            "key": "search",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "filters",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "grouped",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "pick",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "view",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "summary",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        }
+    ]
+}

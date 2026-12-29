@@ -9,6 +9,7 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Shop\Extensions\ShopExtensions;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\ShopSettings;
@@ -16,7 +17,7 @@ use App\Shop\ShopSettings;
 /** What the product panel of the editor and the list of products show. */
 final readonly class ProductForm
 {
-    public function __construct(private ShopSettings $shop, private Locales $locales, private MediaLibrary $media, private SiteTime $time) {}
+    public function __construct(private ShopSettings $shop, private Locales $locales, private MediaLibrary $media, private SiteTime $time, private ShopExtensions $extensions) {}
 
     /** @return array<string, mixed> */
     public function data(Entry $entry): array
@@ -50,6 +51,7 @@ final readonly class ProductForm
                     'values' => $variant->choice === '' ? [] : explode('-', $variant->choice),
                     'sku' => $variant->sku,
                     'price' => $variant->net_price === null ? null : Price::decimal($variant->net_price),
+                    'price_key' => $variant->price_key,
                     'sale_price' => $variant->sale_price === null ? null : Price::decimal($variant->sale_price),
                     'stock' => $variant->stock,
                     'stock_before' => $variant->stock,
@@ -66,6 +68,7 @@ final readonly class ProductForm
             'kinds' => Product::KINDS,
             'rates' => $rates,
             'currency' => $this->shop->currency(),
+            'prices' => $this->extensions->priceChoices(),
             'exempt' => $this->shop->isExempt(),
             'url' => route('shop.products.update', $entry->id, false),
         ];

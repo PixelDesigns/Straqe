@@ -24,7 +24,7 @@ final readonly class DarkCss
     private const string ON_ROOT = '/^(?::where\(\.cms-(?:scrolled|anim|theme)[^)]*\)|\.cms-(?:scrolled|anim|theme)(?![\w-])|:root|html(?![\w-]))/';
 
     /** Of a style attribute: what is written or drawn, not what lies behind it. */
-    private const string INLINE = '/((?:^|;)(?:color|--b-hl(?:-b)?|--b-line|--b-audio-accent|--cn-accent|--ch-[12]):)(#[0-9a-f]{3,8}|rgba?\([^()]*\)|black)(?=;|$)/i';
+    private const string INLINE = '/((?:^|;)(?:color|--b-hl(?:-b)?|--b-line|--b-audio-accent|--cn-accent|--doc-accent|--ev-accent|--ch-[12]):)(#[0-9a-f]{3,8}|rgba?\([^()]*\)|black)(?=;|$)/i';
 
     /**
      * @param  array<string, string>  $colors  of the design, by key

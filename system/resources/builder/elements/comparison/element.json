@@ -1,0 +1,385 @@
+{
+    "type": "comparison",
+    "group": "other",
+    "icon": "comparison",
+    "styles": "widget",
+    "nestable": true,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "starter": [
+        {
+            "type": "comparison-row",
+            "settings": {
+                "text": {
+                    "hu": "Egyedi design",
+                    "en": "Custom design",
+                    "de": "Individuelles Design"
+                },
+                "cell_1": "+",
+                "cell_2": "+",
+                "cell_3": "+"
+            }
+        },
+        {
+            "type": "comparison-row",
+            "settings": {
+                "text": {
+                    "hu": "Oldalak száma",
+                    "en": "Number of pages",
+                    "de": "Anzahl der Seiten"
+                },
+                "cell_1": "1",
+                "cell_2": "5",
+                "cell_3": "15"
+            }
+        },
+        {
+            "type": "comparison-row",
+            "settings": {
+                "text": {
+                    "hu": "Webshop",
+                    "en": "Online shop",
+                    "de": "Onlineshop"
+                },
+                "cell_1": "-",
+                "cell_2": "-",
+                "cell_3": "+"
+            }
+        }
+    ],
+    "item": "comparison-row",
+    "initial": {
+        "name_1": {
+            "hu": "Alap",
+            "en": "Basic",
+            "de": "Basis"
+        },
+        "name_2": {
+            "hu": "Közepes",
+            "en": "Standard",
+            "de": "Standard"
+        },
+        "name_3": {
+            "hu": "Prémium",
+            "en": "Premium",
+            "de": "Premium"
+        }
+    },
+    "a11y": [
+        "labelledby",
+        "describedby"
+    ],
+    "parts": [
+        {
+            "key": "head",
+            "selector": "&>.b-cmp-scroll>table>thead>tr>*",
+            "styles": "text"
+        },
+        {
+            "key": "plan",
+            "selector": "& .b-cmp-plan",
+            "styles": "text"
+        },
+        {
+            "key": "price",
+            "selector": "& .b-cmp-price",
+            "styles": "text"
+        },
+        {
+            "key": "button",
+            "selector": "& .b-cmp-button",
+            "styles": "text"
+        },
+        {
+            "key": "feature",
+            "selector": "&>.b-cmp-scroll>table>tbody>tr>th",
+            "styles": "text"
+        },
+        {
+            "key": "cell",
+            "selector": "&>.b-cmp-scroll>table>tbody>tr>td",
+            "styles": "text"
+        }
+    ],
+    "settings": [
+        {
+            "key": "columns",
+            "type": "select",
+            "options": [
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "default": "3",
+            "client": false
+        },
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "lines",
+                "stripes",
+                "boxes"
+            ],
+            "default": "lines",
+            "client": false
+        },
+        {
+            "key": "highlight",
+            "type": "select",
+            "options": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "default": "none",
+            "client": false
+        },
+        {
+            "key": "badge",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "highlight",
+                "is": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "accent",
+            "type": "color",
+            "client": false
+        },
+        {
+            "key": "title",
+            "type": "text",
+            "default": {
+                "hu": "Összehasonlítás",
+                "en": "Comparison",
+                "de": "Vergleich"
+            }
+        },
+        {
+            "key": "corner",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "name_1",
+            "type": "text",
+            "fold": "column_1"
+        },
+        {
+            "key": "price_1",
+            "type": "text",
+            "fold": "column_1"
+        },
+        {
+            "key": "button_1",
+            "type": "text",
+            "fold": "column_1"
+        },
+        {
+            "key": "link_1",
+            "type": "link",
+            "fold": "column_1"
+        },
+        {
+            "key": "name_2",
+            "type": "text",
+            "fold": "column_2"
+        },
+        {
+            "key": "price_2",
+            "type": "text",
+            "fold": "column_2"
+        },
+        {
+            "key": "button_2",
+            "type": "text",
+            "fold": "column_2"
+        },
+        {
+            "key": "link_2",
+            "type": "link",
+            "fold": "column_2"
+        },
+        {
+            "key": "name_3",
+            "type": "text",
+            "fold": "column_3",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "3",
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "price_3",
+            "type": "text",
+            "fold": "column_3",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "3",
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "button_3",
+            "type": "text",
+            "fold": "column_3",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "3",
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "link_3",
+            "type": "link",
+            "fold": "column_3",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "3",
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "name_4",
+            "type": "text",
+            "fold": "column_4",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "price_4",
+            "type": "text",
+            "fold": "column_4",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "button_4",
+            "type": "text",
+            "fold": "column_4",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "link_4",
+            "type": "link",
+            "fold": "column_4",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "4",
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "name_5",
+            "type": "text",
+            "fold": "column_5",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "price_5",
+            "type": "text",
+            "fold": "column_5",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "button_5",
+            "type": "text",
+            "fold": "column_5",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "link_5",
+            "type": "link",
+            "fold": "column_5",
+            "when": {
+                "key": "columns",
+                "is": [
+                    "5"
+                ]
+            }
+        },
+        {
+            "key": "yes_label",
+            "type": "text",
+            "default": {
+                "hu": "Igen",
+                "en": "Yes",
+                "de": "Ja"
+            },
+            "fold": "labels"
+        },
+        {
+            "key": "no_label",
+            "type": "text",
+            "default": {
+                "hu": "Nem",
+                "en": "No",
+                "de": "Nein"
+            },
+            "fold": "labels"
+        }
+    ]
+}

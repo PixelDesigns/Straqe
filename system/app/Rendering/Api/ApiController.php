@@ -10,6 +10,7 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
+use App\Content\Placeholders;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
@@ -26,7 +27,7 @@ use Illuminate\Http\Request;
  */
 final readonly class ApiController
 {
-    public function __construct(private SchemaRepository $schema, private Locales $locales, private PublicUrls $urls, private EntryPresenter $present) {}
+    public function __construct(private SchemaRepository $schema, private Locales $locales, private PublicUrls $urls, private EntryPresenter $present, private Placeholders $placeholders) {}
 
     public function types(): JsonResponse
     {
@@ -76,7 +77,7 @@ final readonly class ApiController
         $page = $query->paginate((int) ($valid['per_page'] ?? 20))->withQueryString();
 
         return response()->json([
-            'data' => array_map(fn (Entry $entry): array => $this->present->summary($entry), $page->items()),
+            'data' => array_map(fn (Entry $entry): array => $this->placeholders->data($this->present->summary($entry)), $page->items()),
             'meta' => ['page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
             'links' => ['prev' => $page->previousPageUrl(), 'next' => $page->nextPageUrl()],
         ]);
@@ -97,7 +98,7 @@ final readonly class ApiController
             return response()->json(['message' => __('api.not_found')], 404);
         }
 
-        return response()->json(['data' => $this->present->full($entry, $this->publicTypes()[$entry->type])]);
+        return response()->json(['data' => $this->placeholders->data($this->present->full($entry, $this->publicTypes()[$entry->type]))]);
     }
 
     /** An entry by its public address, as the visitor knows it ("/en/about-us"). */
@@ -114,7 +115,7 @@ final readonly class ApiController
 
         app()->setLocale($locale);
 
-        return response()->json(['data' => $this->present->full($found[0], $found[1])]);
+        return response()->json(['data' => $this->placeholders->data($this->present->full($found[0], $found[1]))]);
     }
 
     public function terms(Request $request): JsonResponse

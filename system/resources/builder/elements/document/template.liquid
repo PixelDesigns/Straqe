@@ -1,0 +1,4 @@
+<{{ tag }}{{ attrs }} data-cms-documents
+{%- unless s.view %} data-no-view{% endunless -%}
+{%- if s.accent != "" %} style="--doc-accent:{{ s.accent }}"{% endif -%}
+>{{ s.document }}</{{ tag }}>

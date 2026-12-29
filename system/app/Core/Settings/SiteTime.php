@@ -14,6 +14,11 @@ final readonly class SiteTime
 
     public function __construct(private Settings $settings) {}
 
+    public function zone(): string
+    {
+        return $this->settings->string('site.timezone');
+    }
+
     public function fromInput(string $value): CarbonImmutable
     {
         return CarbonImmutable::parse($value, $this->settings->string('site.timezone'))->utc();

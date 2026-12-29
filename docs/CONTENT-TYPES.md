@@ -130,6 +130,8 @@ Két modul, amely alapból ki van kapcsolva (Kezdőlap vagy Rendszer → Modulok
 
 Az **Események** modul két típusa: `event` (`/esemenyek`, `event_category` kategóriákkal) és `speaker` (előadók).
 
+A **Dokumentumtár** modul típusa: `document` (`/dokumentumok`, `document_category` kategóriákkal és `document_type` típusokkal); a fájljai nem mezők, hanem verziók (`docs/DOCUMENTS.md`).
+
 ## Kikapcsolás
 
 Egy típus a Rendszer → Modulok oldalon kikapcsolható, a fájl törlése nélkül. Kikapcsolva eltűnik a menüből, a címei 404-et adnak, de a bejegyzései megmaradnak. A Bejegyzés a Blog modulhoz tartozik, az Oldal a rendszeré, ezek ott nem szerepelnek típusként.

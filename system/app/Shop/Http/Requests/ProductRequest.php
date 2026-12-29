@@ -46,6 +46,7 @@ class ProductRequest extends FormRequest
             'variants.*.sale_price' => ['nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,4})?$/'],
             'sale_from' => ['nullable', 'date_format:'.SiteTime::INPUT_FORMAT],
             'sale_until' => ['nullable', 'date_format:'.SiteTime::INPUT_FORMAT, 'after:sale_from'],
+            'variants.*.price_key' => ['nullable', 'string', 'regex:/^[a-z][a-z0-9_]{0,39}$/'],
             'variants.*.stock' => ['required', 'integer', 'between:0,10000000'],
             'variants.*.stock_before' => ['required', 'integer', 'between:-10000000,10000000'],
             'variants.*.weight' => ['present', 'nullable', 'integer', 'between:0,10000000'],
@@ -99,7 +100,7 @@ class ProductRequest extends FormRequest
         return ['variants.*.price.regex' => (string) __('shop.errors.price')];
     }
 
-    /** @return array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
+    /** @return array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null, price_key: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
     public function product(): array
     {
         $data = $this->validated();
@@ -118,6 +119,7 @@ class ProductRequest extends FormRequest
             $data['variants'][$index] = [
                 ...$variant,
                 'sale_price' => $variant['sale_price'] ?? null,
+                'price_key' => $variant['price_key'] ?? null,
                 'stock' => (int) $variant['stock'],
                 'stock_before' => (int) $variant['stock_before'],
                 'weight' => $variant['weight'] === null ? null : (int) $variant['weight'],
@@ -125,7 +127,7 @@ class ProductRequest extends FormRequest
             ];
         }
 
-        /** @var array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
+        /** @var array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null, price_key: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
         return $data;
     }
 

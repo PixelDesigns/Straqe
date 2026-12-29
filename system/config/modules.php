@@ -7,10 +7,12 @@ use App\Booking\Providers\BookingServiceProvider;
 use App\Builder\Providers\BuilderServiceProvider;
 use App\Comments\Providers\CommentsServiceProvider;
 use App\DarkMode\Providers\DarkModeServiceProvider;
+use App\Documents\Providers\DocumentsServiceProvider;
 use App\Events\Providers\EventsServiceProvider;
 use App\Forms\Providers\FormsServiceProvider;
 use App\Languages\Providers\LanguagesServiceProvider;
 use App\Popups\Providers\PopupsServiceProvider;
+use App\Prices\Providers\PricesServiceProvider;
 use App\Shop\Providers\ShopServiceProvider;
 use App\Showcase\Providers\ProjectsServiceProvider;
 use App\Showcase\Providers\ServicesServiceProvider;
@@ -69,6 +71,14 @@ return [
         'optional' => true,
     ],
 
+    'documents' => [
+        'provider' => DocumentsServiceProvider::class,
+        'icon' => 'file-text',
+        'requires' => [],
+        'optional' => true,
+        'address' => '/dokumentumok',
+    ],
+
     'events' => [
         'provider' => EventsServiceProvider::class,
         'icon' => 'calendar',
@@ -104,6 +114,14 @@ return [
         'icon' => 'app-window',
         'requires' => ['builder'],
         'stays_on_dashboard' => true,
+    ],
+
+    // Prices in one place, taken from there by the texts and the shop.
+    'prices' => [
+        'provider' => PricesServiceProvider::class,
+        'icon' => 'tag',
+        'requires' => [],
+        'optional' => true,
     ],
 
     'projects' => [

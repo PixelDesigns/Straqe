@@ -23,8 +23,8 @@ final readonly class TextBlocks implements TextElementSource
     public const array TYPES = [
         'accordion', 'testimonials', 'button',
         'image', 'hotspots', 'gallery', 'video', 'video-gallery', 'audio', 'podcast', 'content-slides', 'map',
-        'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table',
-        'form', 'booking-form', 'event-list', 'global-section',
+        'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table', 'price-list', 'comparison',
+        'form', 'booking-form', 'event-list', 'documents', 'document', 'global-section',
     ];
 
     /** What the opened part of an item can hold. */

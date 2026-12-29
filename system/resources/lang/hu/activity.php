@@ -25,6 +25,16 @@ return [
             'deleted' => 'Felhasználó törlése',
             'two_factor_reset' => 'Kétlépcsős azonosítás visszaállítása',
         ],
+        'document' => [
+            'notified' => 'Vásárlók értesítve az új dokumentumverzióról',
+            'released' => 'Dokumentum új verziója',
+            'files_added' => 'Fájl hozzáadása egy verzióhoz',
+            'restored' => 'Korábbi verzió kiadása',
+            'release_deleted' => 'Dokumentum verziójának törlése',
+            'access_changed' => 'Dokumentum hozzáférésének módosítása',
+            'link_made' => 'Lejáró link készítése dokumentumhoz',
+            'link_revoked' => 'Lejáró link visszavonása',
+        ],
         'entry' => [
             'published' => 'Bejegyzés közzététele',
             'unpublished' => 'Bejegyzés visszavonása',
@@ -78,6 +88,16 @@ return [
             'service_created' => 'Foglalható szolgáltatás létrehozása',
             'service_updated' => 'Foglalható szolgáltatás módosítása',
             'service_deleted' => 'Foglalható szolgáltatás törlése',
+        ],
+        'prices' => [
+            'published' => 'Új árlista élesítése',
+        ],
+        'review' => [
+            'approved' => 'Termékértékelés jóváhagyása',
+            'pending' => 'Termékértékelés elrejtése',
+            'spam' => 'Termékértékelés spamnek jelölése',
+            'replied' => 'Válasz termékértékelésre',
+            'deleted' => 'Termékértékelés törlése',
         ],
         'coupon' => [
             'created' => 'Kupon létrehozása',

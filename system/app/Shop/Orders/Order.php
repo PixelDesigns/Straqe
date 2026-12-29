@@ -6,6 +6,8 @@ namespace App\Shop\Orders;
 
 use App\Core\Money\Price;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -72,6 +74,22 @@ class Order extends Model
     public function price(int $amount, ?string $locale = null): string
     {
         return Price::format($amount, $this->currency, $locale ?? $this->locale);
+    }
+
+    /**
+     * Paid, or sent to be paid at the door: an order somebody only placed is not a purchase.
+     *
+     * @param  Builder<Order>  $orders
+     */
+    #[Scope]
+    protected function bought(Builder $orders): void
+    {
+        $orders->where('status', '!=', 'cancelled')->where(fn (Builder $some) => $some->where('payment_status', 'paid')->orWhere(fn (Builder $sent) => $sent->where('payment_status', 'pending')->whereIn('status', ['shipped', 'completed'])));
+    }
+
+    public function isBought(): bool
+    {
+        return $this->status !== 'cancelled' && ($this->payment_status === 'paid' || ($this->payment_status === 'pending' && in_array($this->status, ['shipped', 'completed'], true)));
     }
 
     /** @return array<string, string> */

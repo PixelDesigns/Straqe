@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Models;
 
 use App\Content\Conditions\Conditions;
+use App\Content\Conditions\Guards;
 use App\Content\Policies\EntryPolicy;
 use App\Core\Models\User;
 use Carbon\CarbonImmutable;
@@ -103,7 +104,7 @@ class Entry extends Model
             $entry->noindex = ($entry->seo['noindex'] ?? false) === true;
             // Read without them (a list's columns), they did not change.
             if (array_key_exists('page', $entry->getAttributes())) {
-                $entry->gated = Conditions::has($entry->page['conditions'] ?? null, Conditions::ACCOUNT);
+                $entry->gated = Conditions::has($entry->page['conditions'] ?? null, Conditions::ACCOUNT) || app(Guards::class)->closes($entry);
             }
         });
     }

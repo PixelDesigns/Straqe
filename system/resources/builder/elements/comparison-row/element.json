@@ -1,0 +1,131 @@
+{
+    "type": "comparison-row",
+    "group": "other",
+    "icon": "comparison-row",
+    "styles": "text",
+    "nestable": false,
+    "hidden": true,
+    "tags": [
+        "tr"
+    ],
+    "defaultTag": "tr",
+    "initial": {
+        "text": {
+            "hu": "Új sor",
+            "en": "New row",
+            "de": "Neue Zeile"
+        }
+    },
+    "settings": [
+        {
+            "key": "kind",
+            "type": "select",
+            "options": [
+                "row",
+                "heading"
+            ],
+            "default": "row",
+            "client": false
+        },
+        {
+            "key": "text",
+            "type": "text"
+        },
+        {
+            "key": "hint",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "row"
+                ]
+            }
+        },
+        {
+            "key": "cell_1",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "row"
+                ]
+            }
+        },
+        {
+            "key": "cell_2",
+            "type": "text",
+            "default": "",
+            "when": {
+                "key": "kind",
+                "is": [
+                    "row"
+                ]
+            }
+        },
+        {
+            "key": "cell_3",
+            "type": "text",
+            "default": "",
+            "when": [
+                {
+                    "key": "kind",
+                    "is": [
+                        "row"
+                    ]
+                },
+                {
+                    "key": "columns",
+                    "is": [
+                        "3",
+                        "4",
+                        "5"
+                    ],
+                    "parent": true
+                }
+            ]
+        },
+        {
+            "key": "cell_4",
+            "type": "text",
+            "default": "",
+            "when": [
+                {
+                    "key": "kind",
+                    "is": [
+                        "row"
+                    ]
+                },
+                {
+                    "key": "columns",
+                    "is": [
+                        "4",
+                        "5"
+                    ],
+                    "parent": true
+                }
+            ]
+        },
+        {
+            "key": "cell_5",
+            "type": "text",
+            "default": "",
+            "when": [
+                {
+                    "key": "kind",
+                    "is": [
+                        "row"
+                    ]
+                },
+                {
+                    "key": "columns",
+                    "is": [
+                        "5"
+                    ],
+                    "parent": true
+                }
+            ]
+        }
+    ]
+}

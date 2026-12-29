@@ -19,6 +19,7 @@ return [
         'comments' => 'Hozzászólások',
         'api' => 'API',
         'booking' => 'Foglalás',
+        'prices' => 'Árlista',
         'shop' => 'Webshop',
         'developer' => 'Fejlesztő',
     ],
@@ -68,6 +69,9 @@ return [
     ],
     'comments' => [
         'moderate' => 'Hozzászólások jóváhagyása, megválaszolása és törlése',
+    ],
+    'prices' => [
+        'manage' => 'Az árlista szerkesztése és élesítése',
     ],
     'privacy' => [
         'manage' => 'Személyes adatok keresése, kiadása és törlése (GDPR)',

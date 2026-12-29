@@ -46,6 +46,17 @@
             "editable_by": "client"
         },
         {
+            "key": "price",
+            "type": "text",
+            "label": {
+                "hu": "Hasonló munka ára",
+                "en": "Price of similar work"
+            },
+            "max": 120,
+            "editable_by": "client",
+            "width": "half"
+        },
+        {
             "key": "website",
             "type": "link",
             "label": { "hu": "Weboldal", "en": "Website" },

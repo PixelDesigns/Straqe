@@ -1,0 +1,25 @@
+{
+    "type": "document-history",
+    "group": "documents",
+    "icon": "file-text",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby",
+        "role"
+    ],
+    "settings": [
+        {
+            "key": "content",
+            "type": "module",
+            "source": "document.history",
+            "client": false
+        }
+    ]
+}

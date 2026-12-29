@@ -36,6 +36,12 @@ final class Visitor
         return new self(null);
     }
 
+    /** What was asked, for a module that knows its own visitors; an empty one for nobody. */
+    public function request(): Request
+    {
+        return $this->request ?? new Request;
+    }
+
     public function agent(): UserAgent
     {
         return $this->agent ??= new UserAgent((string) $this->request?->userAgent(), $this->request?->cookies->get(self::TABLET_COOKIE) === '1');

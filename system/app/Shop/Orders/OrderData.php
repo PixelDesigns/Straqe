@@ -13,6 +13,7 @@ use App\Shop\Shipping\Parcels;
 use App\Shop\Withdrawals\Withdrawal;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -127,6 +128,8 @@ final readonly class OrderData implements PersonalDataSource
             $this->custom->forgetOrder($order->id);
             // The parcels, and their labels with the address.
             app(Parcels::class)->forget($order->id);
+            // No letter about it any more; the reviews have their own rule (ReviewData).
+            DB::table('shop_review_invitations')->where('order_id', $order->id)->delete();
             $order->lines()->whereNotNull('custom')->update(['custom' => null]);
             // Where the customer came from (the click id of an ad) goes too.
             app(LeadSources::class)->forget('order', [$order->id]);

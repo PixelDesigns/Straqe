@@ -32,6 +32,9 @@
                 @if ($quote->basket->hasDownloads())
                     <p><label class="shop-check"><input type="checkbox" name="waiver" value="1" required> <span>{{ __('shop_public.summary.waiver') }}</span></label></p>
                 @endif
+                @foreach ($consents as $name => $label)
+                    <p><label class="shop-check"><input type="checkbox" name="agree[]" value="{{ $name }}"> <span>{{ $label }}</span></label></p>
+                @endforeach
                 @if ($terms || $privacy)
                     <p class="shop-vat">
                         @if ($terms)<a href="{{ $terms }}" target="_blank" rel="noopener">{{ __('shop_public.summary.terms') }}</a>@endif

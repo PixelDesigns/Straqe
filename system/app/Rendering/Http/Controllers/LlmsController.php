@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Rendering\Http\Controllers;
 
 use App\Content\Models\Entry;
+use App\Content\Placeholders;
 use App\Core\Settings\Settings;
 use App\Rendering\Pages\IndexableEntries;
 use App\Rendering\Pages\SeoHead;
@@ -44,7 +45,7 @@ final readonly class LlmsController
             }
         }
 
-        return response($text)
+        return response(app(Placeholders::class)->text($text))
             ->header('Content-Type', 'text/plain; charset=UTF-8')
             ->header('Cache-Control', 'public, max-age=3600');
     }

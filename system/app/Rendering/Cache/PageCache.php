@@ -43,7 +43,7 @@ final readonly class PageCache
 
         $this->prepare();
         $file = $this->pages().rtrim($path, '/').'/index.html';
-        File::ensureDirectoryExists(dirname($file));
+        self::folder(dirname($file));
         // Written next to it, then renamed: a visitor never gets half a page.
         $temporary = $file.'.'.bin2hex(random_bytes(4)).'.tmp';
         File::put($temporary, $html);
@@ -66,7 +66,7 @@ final readonly class PageCache
         $current = is_file($file) ? trim((string) file_get_contents($file)) : '';
 
         if ($current === '' || strcmp($siteTime, $current) < 0) {
-            File::ensureDirectoryExists($this->folder);
+            self::folder($this->folder);
             File::put($file, $siteTime);
         }
     }
@@ -93,7 +93,7 @@ final readonly class PageCache
      */
     public function clear(): void
     {
-        File::ensureDirectoryExists($this->folder);
+        self::folder($this->folder);
         File::put("{$this->folder}/generation", bin2hex(random_bytes(8)));
         $moved = [];
 
@@ -131,7 +131,7 @@ final readonly class PageCache
 
         if (! is_file($file)) {
             $this->prepare();
-            File::ensureDirectoryExists(dirname($file));
+            self::folder(dirname($file));
             $temporary = $file.'.'.bin2hex(random_bytes(4)).'.tmp';
             File::put($temporary, $css);
             rename($temporary, $file);
@@ -174,8 +174,14 @@ final readonly class PageCache
                 HTACCESS);
 
         if (! is_file($file) || file_get_contents($file) !== $rules) {
-            File::ensureDirectoryExists($this->folder);
+            self::folder($this->folder);
             File::put($file, $rules);
         }
+    }
+
+    /** Two first visitors make it at the same moment: whoever is second has nothing to complain about. */
+    private static function folder(string $path): void
+    {
+        File::makeDirectory($path, 0755, recursive: true, force: true);
     }
 }

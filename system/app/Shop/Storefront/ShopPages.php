@@ -30,6 +30,7 @@ use App\Shop\Custom\CustomData;
 use App\Shop\Customers\CustomerAddress;
 use App\Shop\Customers\CustomerService;
 use App\Shop\Downloads\Downloads;
+use App\Shop\Extensions\ShopExtensions;
 use App\Shop\Invoicing\Invoice;
 use App\Shop\Invoicing\InvoiceException;
 use App\Shop\Invoicing\Invoices;
@@ -125,6 +126,7 @@ final readonly class ShopPages
         private Reminders $reminders,
         private LeadSources $leads,
         private Downloads $downloads,
+        private ShopExtensions $extensions,
         private OrderAccess $access,
     ) {}
 
@@ -220,6 +222,7 @@ final readonly class ShopPages
                     ->map(fn (Invoice $invoice): array => ['number' => (string) $invoice->number, 'storno' => $invoice->kind === Invoice::STORNO, 'url' => $this->urls->to('/'.self::ORDER."/{$order->token}/".self::INVOICE."/{$invoice->id}").$carry])->all(),
                 'invoiceError' => $request->query(self::INVOICE) === 'hiba',
                 'downloads' => $order->payment_status === 'paid' ? $this->downloads->links($order) : [],
+                'more' => $this->extensions->orderSections($order, $carry),
             ]),
             private: true,
             embed: ShopPageEmbed::key('order'),
@@ -563,6 +566,7 @@ final readonly class ShopPages
 
         return new ModulePage((string) __('shop_public.summary.title'), $this->view('summary', [
             'quote' => $quote,
+            'consents' => $this->extensions->consents(array_values(array_filter(array_map(fn (Line $line): ?string => $line->variantId, $quote->basket->lines)))),
             'typed' => $cart->checkout,
             'notes' => [...$notes, ...$quote->basket->notes],
             'error' => $error,
@@ -649,6 +653,10 @@ final readonly class ShopPages
         try {
             $customer = $this->customers->current($request);
             $order = $this->orders->place($cart, is_string($seen) && preg_match('/^\d{1,17}$/', $seen) === 1 ? (int) $seen : -1, $customer?->id);
+
+            if ($order->wasRecentlyCreated) {
+                $this->extensions->agreed(array_values(array_filter($request->array('agree'), is_string(...))), $order);
+            }
 
             if ($customer !== null && $order->wasRecentlyCreated) {
                 $this->customers->remember($customer, $order->billing);
@@ -801,12 +809,12 @@ final readonly class ShopPages
             ]),
             'summary' => $this->view('summary', [
                 'quote' => $quote = new Quote($basket, $shipping, $payment, $tax), 'typed' => $typed, 'notes' => [], 'error' => null, 'vat' => $this->vat($quote), 'about' => [],
-                'countries' => $countries, 'foreign' => false, 'withdrawal' => $this->withdrawal->link(), 'statement' => '', 'terms' => null, 'privacy' => null,
+                'consents' => [], 'countries' => $countries, 'foreign' => false, 'withdrawal' => $this->withdrawal->link(), 'statement' => '', 'terms' => null, 'privacy' => null,
             ]),
             'order' => $this->view('order', [
                 'order' => $this->sampleOrder($basket, $shipping, $payment, $typed), 'measured' => null, 'parcels' => [], 'isNew' => true, 'withdrawal' => $this->withdrawal->link(), 'countries' => $countries,
                 'instructions' => (string) __('shop_public.sample.instructions'), 'payment' => null, 'canPay' => false, 'back' => null, 'statement' => '', 'payUrl' => '#',
-                'invoices' => [], 'invoiceError' => false, 'downloads' => [],
+                'invoices' => [], 'invoiceError' => false, 'downloads' => [], 'more' => '',
             ]),
             default => '',
         };

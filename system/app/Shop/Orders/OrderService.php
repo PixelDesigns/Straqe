@@ -83,6 +83,7 @@ final readonly class OrderService
             }
 
             $order = $this->write($cart, $quote, $customerId);
+            event(new OrderPlaced($order));
             $cart->items()->delete();
             $cart->forceFill(['order_id' => $order->id, 'checkout' => null])->save();
 

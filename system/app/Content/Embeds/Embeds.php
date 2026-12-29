@@ -32,9 +32,18 @@ final class Embeds
     /** The public address of the page being drawn: a form is sent there, also from the preview. */
     private string $page = '';
 
-    public function at(string $path): void
+    /** The entry whose page is drawn; null on a list, and among what the builder offers. */
+    private ?string $entry = null;
+
+    public function at(string $path, ?string $entryId = null): void
     {
         $this->page = $path;
+        $this->entry = $entryId;
+    }
+
+    public function entry(): ?string
+    {
+        return $this->entry;
     }
 
     public function page(): string
