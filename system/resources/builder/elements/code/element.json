@@ -18,6 +18,32 @@
         {
             "key": "html",
             "type": "code"
+        },
+        {
+            "key": "css",
+            "type": "css"
+        },
+        {
+            "key": "js",
+            "type": "js"
+        },
+        {
+            "key": "run",
+            "type": "select",
+            "options": [
+                "necessary",
+                "statistics",
+                "marketing"
+            ],
+            "default": "necessary",
+            "when": {
+                "key": "js"
+            }
+        },
+        {
+            "key": "bare",
+            "type": "toggle",
+            "default": false
         }
     ],
     "developerOnly": true

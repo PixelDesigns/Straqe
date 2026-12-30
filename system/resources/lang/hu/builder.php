@@ -16,6 +16,8 @@ return [
         'bad_css_id' => '„:element”: a CSS-azonosító betűvel kezdődjön, és csak betűt, számot, kötőjelet és aláhúzást tartalmazzon.',
         'bad_attribute' => '„:element”: a(z) „:name” tulajdonság nem adható meg (eseménykezelő és a rendszer saját tulajdonságai tiltottak).',
         'bad_css' => '„:element”: az egyéni CSS külső fájlt tölt be vagy tiltott részt tartalmaz. Képet csak a médiatárból (/media/…) lehet használni.',
+        'bad_script' => '„:element”: a JavaScript mezőbe csak maga a kód kerüljön, <script> címke nélkül. Külső fájlt az Oldalbeállítások → Egyéni kód részben tölthetsz be.',
+        'script_right' => 'JavaScriptet csak az írhat vagy módosíthat, akinek joga van az egyéni kódhoz.',
     ],
     'open' => 'Builder',
     'edit' => 'Builderrel',

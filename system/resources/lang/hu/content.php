@@ -51,6 +51,13 @@ return [
     'unpinned' => 'Levéve a kezdőlapról.',
     'bulk_noindex' => 'Elrejtettük a keresők elől.',
     'bulk_index' => 'Újra megjelenhet a keresőkben.',
+    'collections' => [
+        'home' => 'Főoldal',
+        'legal' => 'Jogi oldalak',
+    ],
+    'collection_name' => 'kollekció neve',
+    'bulk_collect' => 'A kollekcióba tettük.',
+    'bulk_uncollect' => 'Kivettük a kollekcióból.',
     'bulk_trash' => 'A lomtárba tettük.',
     'bulk_restore' => 'Visszaállítottuk, piszkozatként.',
     'bulk_delete' => 'Véglegesen töröltük.',

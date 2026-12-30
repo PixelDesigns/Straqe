@@ -25,10 +25,10 @@ final readonly class EntryList
     /** Too common for MariaDB to index, so a full-text search never finds them. */
     private const array STOP_WORDS = ['about', 'and', 'are', 'com', 'for', 'from', 'how', 'that', 'the', 'this', 'und', 'was', 'what', 'when', 'where', 'who', 'will', 'with', 'www'];
 
-    public function __construct(private SiteTime $time, private ContentScope $scope) {}
+    public function __construct(private SiteTime $time, private ContentScope $scope, private Collections $collections) {}
 
     /**
-     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string}  $filters
+     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string, collection: string}  $filters
      * @return LengthAwarePaginator<int, Entry>
      */
     public function paginate(ContentType $type, array $filters, User $user): LengthAwarePaginator
@@ -40,7 +40,7 @@ final readonly class EntryList
             ->where('locale', $filters['locale']);
 
         $this->scope->restrict($query, $user);
-        $this->filter($query, $filters);
+        $this->filter($query, $type, $filters);
         $this->sort($query, $type, $filters['sort'], $filters['direction'] === 'asc' ? 'asc' : 'desc');
 
         return $query->paginate(self::PER_PAGE)->withQueryString();
@@ -139,9 +139,9 @@ final readonly class EntryList
 
     /**
      * @param  Builder<Entry>  $query
-     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string}  $filters
+     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string, collection: string}  $filters
      */
-    private function filter(Builder $query, array $filters): void
+    private function filter(Builder $query, ContentType $type, array $filters): void
     {
         $status = EntryStatus::tryFrom($filters['status']);
 
@@ -169,6 +169,10 @@ final readonly class EntryList
 
         if ($filters['to'] !== '') {
             $query->where('published_at', '<', $this->time->fromInput($filters['to'].'T00:00')->addDay());
+        }
+
+        if ($filters['collection'] !== '') {
+            $this->collections->restrict($query, $type, $filters['collection']);
         }
 
         // The smart filters of M11.2.

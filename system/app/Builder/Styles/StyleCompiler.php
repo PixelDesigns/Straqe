@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Styles;
 
+use App\Builder\Blocks\ElementCode;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Rendering\BlockRenderer;
 
@@ -80,6 +81,11 @@ final readonly class StyleCompiler
         foreach ($this->valid($tree, $sections) as $node) {
             $targets[] = ['selector' => '.e-'.$node['id'], 'style' => $node['style'] ?? [], 'css' => $node['css'] ?? null];
             array_push($targets, ...$this->partTargets('.e-'.$node['id'], (string) ($node['type'] ?? ''), $node['style'] ?? []));
+
+            // The CSS typed beside its HTML (D-194).
+            if (($node['type'] ?? null) === ElementCode::TYPE && is_array($node['settings'] ?? null) && isset($node['settings']['css'])) {
+                $targets[] = ['selector' => '.e-'.$node['id'], 'style' => [], 'css' => $node['settings']['css']];
+            }
         }
 
         return implode("\n", $this->compileTargets($targets, $media));

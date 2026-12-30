@@ -7,6 +7,7 @@ namespace App\Rendering\Pages;
 use App\Builder\Blocks\BlockTree;
 use App\Builder\Blocks\BuilderMedia;
 use App\Builder\Blocks\BuilderSections;
+use App\Builder\Blocks\ElementCode;
 use App\Builder\Blocks\TextBlocks;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Design\StyleClasses;
@@ -124,7 +125,7 @@ final readonly class BuilderPage
             $main = $template->blocks ?? [];
 
             // Its name, for a title bound in the template and for the breadcrumbs.
-            return $this->compose('page', $path, $main, null, ['title' => ['kind' => 'text', 'value' => $module->title]], null, $visitor, false, $fallback, settings: self::withoutScripts($template->page ?? []));
+            return $this->compose('page', $path, $main, null, ['title' => ['kind' => 'text', 'value' => $module->title]], null, $visitor, false, $fallback, settings: $template->page ?? []);
         } finally {
             $pages->show(null);
         }
@@ -258,23 +259,8 @@ final readonly class BuilderPage
             designCss: $this->design->css(),
             pageCss: $this->styles->compileElements($all, $media, $sections),
             schema: FaqSchema::from([...$main, ...$inText]),
-            extras: PageExtras::of($settings, $entry->page ?? [], $nav, $kinds),
+            extras: PageExtras::of($settings, $entry->page ?? [], $nav, $kinds, ElementCode::scripts($everything)),
         );
-    }
-
-    /**
-     * The address of a module's page may be a secret (an order): no code of
-     * others runs there (D-146), only the template's CSS stays.
-     *
-     * @param  array<string, mixed>  $settings
-     * @return array<string, mixed>
-     */
-    private static function withoutScripts(array $settings): array
-    {
-        $css = $settings['code']['css'] ?? null;
-        unset($settings['code']);
-
-        return is_string($css) ? [...$settings, 'code' => ['css' => $css]] : $settings;
     }
 
     /** @return array<string, array{kind: string, value: string}> for the conditions of a page drawn without a template */

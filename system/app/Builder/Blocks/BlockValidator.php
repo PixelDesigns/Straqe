@@ -46,7 +46,25 @@ final class BlockValidator
 
     private const int MAX_DEPTH = 30;
 
-    private const array LIMITS = ['text' => 2000, 'textarea' => 20000, 'richtext' => 200000, 'code' => 100000];
+    private const array LIMITS = ['text' => 2000, 'textarea' => 20000, 'richtext' => 200000, 'code' => 100000, 'css' => 20000, 'js' => 100000];
+
+    /** Form controls in the HTML of the Code element, and their attributes. */
+    private const array CONTROLS = [
+        'form' => ['autocomplete', 'novalidate'],
+        'label' => ['for'],
+        'button' => ['type', 'name', 'value', 'disabled'],
+        'input' => ['type', 'name', 'value', 'placeholder', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'checked', 'disabled', 'readonly', 'required', 'autocomplete', 'inputmode'],
+        'select' => ['name', 'multiple', 'disabled', 'required'],
+        'optgroup' => ['label', 'disabled'],
+        'option' => ['value', 'label', 'selected', 'disabled'],
+        'textarea' => ['name', 'rows', 'cols', 'placeholder', 'maxlength', 'disabled', 'readonly', 'required'],
+        'fieldset' => ['disabled'],
+        'legend' => [],
+        'output' => ['for', 'name'],
+        'progress' => ['value', 'max'],
+        'meter' => ['value', 'min', 'max', 'low', 'high', 'optimum'],
+        'dialog' => [],
+    ];
 
     /** @var list<string> */
     private array $problems = [];
@@ -59,8 +77,6 @@ final class BlockValidator
 
     /** @var list<string> the global classes that exist, unknown ones are dropped */
     private array $classIds = [];
-
-    private ?HtmlSanitizer $codeSanitizer = null;
 
     public function __construct(
         private readonly ElementRegistry $elements,
@@ -230,6 +246,8 @@ final class BlockValidator
                 'text', 'textarea' => $value,
                 'richtext' => $this->cleaner->clean((string) $value),
                 'code' => $this->code((string) $value),
+                'css' => $this->css((string) $value, $name),
+                'js' => $this->script((string) $value, $name),
                 'list' => is_array($value) ? array_slice(array_values(array_map(fn (mixed $item): string => mb_substr((string) $item, 0, 2000), array_filter($value, is_string(...)))), 0, 200) : null,
                 'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : null,
                 'toggle' => is_bool($value) ? $value : null,
@@ -385,17 +403,43 @@ final class BlockValidator
     /** HTML of the developer, without anything that could run (spec 10). */
     private function code(string $html): string
     {
-        $this->codeSanitizer ??= new HtmlSanitizer(
-            (new HtmlSanitizerConfig)
-                ->allowSafeElements()
-                ->allowAttribute('class', '*')
-                ->allowAttribute('id', '*')
-                ->allowRelativeLinks()
-                ->allowRelativeMedias()
-                ->withMaxInputLength(-1),
-        );
+        // The names a script looks for; those the system's own scripts and the builder read are not for others.
+        preg_match_all('/\s((?:data|aria)-[a-z0-9_-]{1,60})(?=[\s=>\/])/i', $html, $names);
+        $names = array_filter(array_unique(array_map(strtolower(...), $names[1])), fn (string $name): bool => preg_match('/^data-(?:cms|bid)/', $name) !== 1);
+        $config = (new HtmlSanitizerConfig)->allowSafeElements();
 
-        return trim($this->codeSanitizer->sanitize($html));
+        // What a calculator or a small game is made of: harmless without a script, and a form without an address goes nowhere else.
+        foreach (self::CONTROLS as $element => $attributes) {
+            $config = $config->allowElement($element, $attributes);
+        }
+
+        foreach (['class', 'id', 'tabindex', 'hidden', ...$names] as $attribute) {
+            $config = $config->allowAttribute($attribute, '*');
+        }
+
+        return trim((new HtmlSanitizer($config->allowRelativeLinks()->allowRelativeMedias()->withMaxInputLength(-1)))->sanitize($html));
+    }
+
+    private function css(string $css, string $name): ?string
+    {
+        if (StyleValue::isSafeCss($css)) {
+            return trim($css);
+        }
+
+        $this->problems[] = __('builder.errors.bad_css', ['element' => $name]);
+
+        return null;
+    }
+
+    private function script(string $script, string $name): ?string
+    {
+        $clean = ElementCode::clean($script);
+
+        if ($clean === null) {
+            $this->problems[] = __('builder.errors.bad_script', ['element' => $name]);
+        }
+
+        return $clean;
     }
 
     /**

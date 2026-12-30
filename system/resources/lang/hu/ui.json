@@ -470,6 +470,35 @@
             "delete_title": "Törlöd a szűrőt?",
             "delete_text": "A(z) „{name}” szűrő eltűnik a lista fölül. A tartalmak nem változnak.",
             "delete_shared": "A(z) „{name}” szűrő mindenkinél eltűnik a lista fölül. A tartalmak nem változnak."
+        },
+        "collections": {
+            "title": "Kollekciók",
+            "manage": "Kollekciók szerkesztése",
+            "help": "Csoportok, hogy hosszabb listában is gyorsan megtaláld, amit keresel. Egy tartalom egy kollekcióban lehet. A látogatók ebből semmit nem látnak.",
+            "none": "Kollekció nélkül",
+            "name": "A kollekció neve",
+            "example": "Például: Szolgáltatások",
+            "color": "Szín",
+            "add": "Új kollekció",
+            "remove": "„{name}” törlése",
+            "removed": "Mentéskor törlődik: {names}. A benne lévő tartalmak ({count}) megmaradnak, kollekció nélkül.",
+            "column": "Kollekció",
+            "put": "Kollekcióba",
+            "take": "Kivétel a kollekcióból",
+            "colors": {
+                "gray": "Szürke",
+                "red": "Piros",
+                "orange": "Narancs",
+                "yellow": "Sárga",
+                "green": "Zöld",
+                "teal": "Türkiz",
+                "blue": "Kék",
+                "pink": "Rózsaszín"
+            },
+            "rules": {
+                "home": "Magától ide kerül a beállított kezdőlap, minden nyelven.",
+                "legal": "Magától ide kerül az ÁSZF, az adatkezelési és süti tájékoztató, az impresszum és a hasonló oldalak."
+            }
         }
     },
     "editor": {
@@ -519,7 +548,10 @@
         "expires_at_help": "Ekkor magától piszkozatba kerül. Üresen hagyva nem jár le.",
         "expiry_redirect": "Lejárat után ide vigyen a címe",
         "expiry_redirect_help": "Útvonal vagy teljes webcím. Üresen hagyva a régi cím „Nem található” lesz.",
-        "new": "Új, még nincs elmentve"
+        "new": "Új, még nincs elmentve",
+        "create": "Új",
+        "create_unsaved": "Az itteni módosításaid nincsenek elmentve. Ha most újat hozol létre, elvesznek.",
+        "collection_help": "Csak itt, az adminban rendez. Rögtön mentődik."
     },
     "fields": {
         "optional_label": "Felirat",
@@ -1332,7 +1364,9 @@
             "of": "Mit mérjen?",
             "thickness": "Vastagság (px)",
             "track": "A sáv háttere",
-            "image_dark": "Kép sötét módban"
+            "image_dark": "Kép sötét módban",
+            "css": "CSS",
+            "js": "JavaScript"
         },
         "options": {
             "lazy": "Késleltetve (ajánlott)",
@@ -1617,7 +1651,8 @@
             "padding": "Belső térköz",
             "margin": "Külső térköz",
             "inset": "Eltolás",
-            "cells_vertical": "Cellák függőleges igazítása"
+            "cells_vertical": "Cellák függőleges igazítása",
+            "icon_gap": "Az ikon és a szöveg között"
         },
         "template": {
             "sample": "Minta ({type}):",
@@ -3067,6 +3102,18 @@
                     "name": "Telefonon",
                     "auto": "Tartalomhoz igazodik",
                     "full": "Teljes szélesség"
+                },
+                "kind": {
+                    "name": "Fajta",
+                    "default": "Alapértelmezett",
+                    "primary": "Elsődleges",
+                    "secondary": "Másodlagos"
+                },
+                "part": {
+                    "name": "Melyik gomb?",
+                    "whole": "Alapértelmezett",
+                    "primary": "Elsődleges",
+                    "secondary": "Másodlagos"
                 }
             },
             "divider": {
@@ -3626,6 +3673,17 @@
                 "cell_5": {
                     "name": "5. oszlop (+ pipa, - nincs, vagy szöveg)"
                 }
+            },
+            "code": {
+                "run": {
+                    "name": "Mikor fusson a JavaScript",
+                    "necessary": "Mindig (az oldal működéséhez kell)",
+                    "statistics": "Statisztikai hozzájárulás után",
+                    "marketing": "Marketing-hozzájárulás után"
+                },
+                "bare": {
+                    "name": "Megjelenítés burkolóelem nélkül (a vásznon megmarad, hogy ki tudd jelölni)"
+                }
             }
         },
         "slides": {
@@ -3690,7 +3748,12 @@
             "muted_help": "Kikapcsolva hanggomb jelenik meg. A böngészők többnyire csak a látogató kattintása után engednek hangot.",
             "controls": "Videóvezérlők",
             "controls_help": "Lejátszás, hang és keresősáv a doboz sarkában. Kikapcsolva is marad egy kis szünet gomb, mert ezt az akadálymentesség megköveteli.",
-            "youtube_help": "A YouTube csak akkor töltődik be, ha a látogató elfogadta a marketing sütiket, vagy a lejátszás gombra kattint (GDPR). Addig a kép látszik, ezért adj meg egyet. A vásznon nem indul el."
+            "youtube_help": "A YouTube csak akkor töltődik be, ha a látogató elfogadta a marketing sütiket, vagy a lejátszás gombra kattint (GDPR). Addig a kép látszik, ezért adj meg egyet. A vásznon nem indul el.",
+            "text": "A szöveg színe",
+            "text_help": "A dobozban lévő szövegek és ikonok színe, ha nekik nincs saját színük.",
+            "text_lost": "Ezen a háttéren a szöveg nem olvasható.",
+            "text_rescue": "Legyen olvasható",
+            "text_auto": "A szöveg színe magától a háttérhez igazodott. Átírhatod."
         },
         "gradient": {
             "kind": "Színátmenet fajtája",
@@ -3900,6 +3963,7 @@
             "place_help": "Húzd a pontot a képen, itt vagy a vásznon. Billentyűzettel a nyilak mozgatják, a Shift nagyobbat lép."
         },
         "button_own": "Egyedi, a jobb oldali Stílus panelen beállítva.",
+        "button_kind": "A fajta kinézetét követi, amelyet a Design oldalon adtál meg.",
         "icon_open": "Ikon választása",
         "icon_none": "Ikon törlése",
         "marks": {
@@ -3937,6 +4001,12 @@
             },
             "step_of": "Egy jelenet része, az indulását a jelenet adja.",
             "open": "Jelenet megnyitása"
+        },
+        "code_fields": {
+            "css": "Csak ezen az oldalon érvényes, a vásznon azonnal látszik. A %root% magát az elemet jelenti (burkolóelem nélkül nem használható). Kép csak a médiatárból (/media/…) jöhet.",
+            "code": "HTML. A bejegyzés adatai kapcsos zárójelben is beírhatók, például {title} vagy {fields.ar}.",
+            "js": "A <script> címke nem kell köré. A vásznon nem fut, az élő oldalon próbáld ki. Kosár, pénztár és más moduloldal biztonsági okból nem futtatja.",
+            "no_right": "JavaScriptet az írhat, akinek joga van az egyéni kódhoz."
         }
     },
     "modules": {
@@ -4183,7 +4253,9 @@
                 "other": "--radius: 8px;\n--shadow: 0 2px 8px rgb(0 0 0 / 0.15);\nmax-width = 1280px",
                 "classes": ".card {\n  padding: 24px;\n  background-color: var(--color-light);\n}\n.card:hover { opacity: 0.9; }"
             }
-        }
+        },
+        "form_parts": "Űrlapmezők",
+        "kinds_help": "Az alapértelmezett minden gombra érvényes, a bolt és az űrlapok gombjaira is. Az elsődleges és a másodlagos ebből indul: amit ott nem állítasz be, azt innen veszi át. A builderben a gomb bal paneljén választod ki, melyik fajta legyen."
     },
     "cache": {
         "title": "Gyorsítótár",

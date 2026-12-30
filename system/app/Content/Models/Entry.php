@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $noindex kept from seo.noindex, for the lists' filter
  * @property bool $gated kept from its conditions: only some of those signed in see it, so it is in no list
  * @property int $sort_order
+ * @property string|null $collection_id its group in the lists of the admin (Collections)
+ * @property bool $collection_auto a rule may put it into one (CollectionRules)
  * @property bool $is_new opened with "New" and never saved (EntryService::start)
  * @property array<string, mixed> $fields
  * @property list<mixed>|null $blocks
@@ -69,7 +71,7 @@ class Entry extends Model
     protected $hidden = ['password'];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['fields' => '{}', 'search_text' => '', 'sort_order' => 0];
+    protected $attributes = ['fields' => '{}', 'search_text' => '', 'sort_order' => 0, 'collection_auto' => true];
 
     /** @return BelongsTo<self, $this> */
     public function parent(): BelongsTo
@@ -182,6 +184,7 @@ class Entry extends Model
             'page' => 'array',
             'gated' => 'boolean',
             'noindex' => 'boolean',
+            'collection_auto' => 'boolean',
             'is_new' => 'boolean',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',

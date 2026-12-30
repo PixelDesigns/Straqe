@@ -100,6 +100,7 @@ Kattints egy témára a részletekért.
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
 - Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya havi/éves váltóval, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
 - Táblázat, amely úgy szerkeszthető, mint egy kis Excel: beilleszthető, CSV-ből, bejegyzésekből vagy ismétlődő mezőből is töltődik, rendezhető, kereshető, keskeny helyen kártyákká alakul
+- Kód elem saját HTML-hez, CSS-hez és JavaScripthez, ha kell, süti-hozzájárulásig visszatartva
 - Összehasonlító táblázat és árlista, telefonon is olvashatóan
 - Hanglejátszó leirattal, podcast a Spotifyról, az Apple Podcastsról és a YouTube-ról, kép kattintható pontokkal, YouTube-, Facebook- és Instagram-videók, YouTube-lejátszási listák, kirajzolódó ikonok
 - Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
@@ -136,7 +137,7 @@ Kattints egy témára a részletekért.
 - Táblázat, kiemelt doboz és tartalomjegyzék a formázott szövegben; a tartalomjegyzék minden bejegyzésbe magától is bekerülhet
 - Másolás, tömeges műveletek, keresés és csere az egész oldalon, előnézettel
 - Médiatár mappákkal, képméretekkel, WebP- és AVIF-változatokkal, védett mappákkal, „hol használják” nézettel és a lecserélt fájlok korábbi változataival
-- Mentett szűrők a listák fölött
+- Mentett szűrők a listák fölött, és színes kollekciók az oldalakhoz: a kezdőlap és a jogi oldalak maguktól a helyükre kerülnek
 
 </details>
 

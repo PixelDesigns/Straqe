@@ -16,6 +16,8 @@ return [
         'bad_css_id' => '“:element”: the CSS ID has to start with a letter and may only contain letters, digits, hyphens and underscores.',
         'bad_attribute' => '“:element”: the attribute “:name” cannot be set (event handlers and the attributes of the system are not allowed).',
         'bad_css' => '“:element”: the custom CSS loads an outside file or contains something not allowed. Images can only come from the media library (/media/…).',
+        'bad_script' => '“:element”: the JavaScript field takes only the code itself, without a <script> tag. An outside file can be loaded in Page settings → Custom code.',
+        'script_right' => 'Only somebody with the right to custom code may write or change JavaScript.',
     ],
     'open' => 'Builder',
     'edit' => 'Builder',

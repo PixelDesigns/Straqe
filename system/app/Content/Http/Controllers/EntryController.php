@@ -7,6 +7,7 @@ namespace App\Content\Http\Controllers;
 use App\Content\Access\ContentScope;
 use App\Content\Conditions\ConditionOptions;
 use App\Content\ContentException;
+use App\Content\Entries\Collections;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Entries\EntryForm;
 use App\Content\Entries\EntryList;
@@ -53,6 +54,7 @@ class EntryController
         private readonly Revisions $revisions,
         private readonly Locales $locales,
         private readonly EntryExtensions $extensions,
+        private readonly Collections $collections,
     ) {}
 
     public function index(Request $request, ContentType $contentType, EntryList $list, EntryTree $tree, EntryForm $form): Response
@@ -63,6 +65,10 @@ class EntryController
         $hierarchical = $contentType->hierarchical && ! ContentScope::isLimited($user);
         $asTree = $hierarchical && $request->string('view')->toString() === 'tree';
 
+        // Pages are looked for by their names, everything else by what is new.
+        $order = $contentType->hierarchical ? ['sort' => 'title', 'direction' => 'asc'] : ['sort' => 'updated_at', 'direction' => 'desc'];
+        $collection = strtolower($request->string('collection')->toString());
+
         $filters = [
             'search' => $request->string('search')->trim()->limit(100, '')->toString(),
             'status' => $request->string('status')->toString(),
@@ -70,9 +76,11 @@ class EntryController
             'author' => $request->integer('author'),
             'from' => $this->date($request, 'from'),
             'to' => $this->date($request, 'to'),
-            'sort' => $request->string('sort', 'updated_at')->toString(),
-            'direction' => $request->string('direction', 'desc')->toString(),
+            'sort' => $request->string('sort', $order['sort'])->toString(),
+            'direction' => $request->string('direction', $order['direction'])->toString(),
             'show' => in_array($request->query('show'), ['not_in_menu', 'noindex'], true) ? (string) $request->query('show') : '',
+            // One that was deleted since (in a kept filter) filters nothing.
+            'collection' => $collection === Collections::NONE || $this->collections->has($contentType, $collection) ? $collection : '',
             // Each language on its own (MULTILINGUAL.md 3.): the default one first.
             'locale' => $this->locale($request),
         ];
@@ -86,6 +94,10 @@ class EntryController
                 'public' => $contentType->public,
             ],
             'filters' => $filters,
+            'order' => $order,
+            'collections' => $this->collections->of($contentType),
+            'automaticCollections' => $this->collections->automatic($contentType),
+            'collectionCounts' => (object) $this->collections->counts($contentType, $filters['locale'], $user),
             'savedFilters' => SavedFilterController::of($contentType, $user),
             'counts' => $list->countByStatus($contentType, $filters['locale'], $user),
             'languages' => $this->locales->isMultilingual() ? $this->locales->options() : [],
@@ -101,12 +113,13 @@ class EntryController
                 ? User::query()->whereIn('id', Entry::query()->where('type', $contentType->key)->distinct()->select('author_id'))->orderBy('name')->get(['id', 'name'])
                 : [],
             'entries' => $asTree ? null : $this->page($list, $contentType, $filters, $user),
-            'tree' => $asTree ? array_map(fn (array $row): array => [...$this->row($contentType, $row['entry'], $user), 'parent_id' => $row['entry']->parent_id, 'depth' => $row['depth']], $tree->of($contentType->key, locale: $filters['locale'])) : null,
+            'tree' => $asTree ? $this->tree($tree, $contentType, $filters['locale'], $user) : null,
             'can' => [
                 'create' => $user->hasCapability($contentType->capability('create')),
                 'publish' => $user->hasCapability($contentType->capability('publish')),
                 'delete' => $user->hasCapability($contentType->capability('delete')),
                 'arrange' => $this->mayArrange($contentType, $user),
+                'manage_collections' => Collections::mayManage($contentType, $user),
                 'share_filters' => $user->hasCapability(SavedFilterController::SHARE),
             ],
         ]);
@@ -117,6 +130,12 @@ class EntryController
         Gate::authorize($contentType->capability('create'));
         // Straight into the editor: the title is asked there.
         $entry = $this->entries->start($contentType, $this->user($request), $this->locale($request));
+        $collection = strtolower($request->string('collection')->toString());
+
+        // Started while one collection is shown: it goes into that.
+        if ($this->collections->has($contentType, $collection)) {
+            $this->collections->assign([$entry->id], $collection);
+        }
 
         return redirect()->route('content.edit', [$contentType->key, $entry]);
     }
@@ -214,6 +233,8 @@ class EntryController
             // The language versions (MULTILINGUAL.md 3.); empty on a one-language site.
             'translations' => $this->translations($entry, $user->hasCapability($contentType->capability('create'))),
             'isNew' => $entry->is_new,
+            'collections' => $this->collections->of($contentType),
+            'collection' => $this->collections->around($contentType, [$entry->id])[$entry->id] ?? null,
             'pinned' => DB::table('entry_pins')->where('user_id', $user->id)->where('entry_id', $entry->id)->exists(),
             'can' => [
                 'publish' => $user->can('publish', $entry),
@@ -299,10 +320,11 @@ class EntryController
     public function bulk(Request $request, ContentType $contentType): RedirectResponse
     {
         $input = $request->validate([
-            'action' => ['required', Rule::in(['publish', 'draft', 'trash', 'restore', 'delete', 'noindex', 'index'])],
+            'action' => ['required', Rule::in(['publish', 'draft', 'trash', 'restore', 'delete', 'noindex', 'index', 'collect'])],
             'ids' => ['required', 'array', 'max:100'],
             'ids.*' => ['ulid'],
         ]);
+        $collection = $input['action'] === 'collect' ? CollectionController::chosen($request, $contentType) : null;
         $user = $this->user($request);
         $entries = Entry::query()
             ->where('type', $contentType->key)
@@ -312,12 +334,18 @@ class EntryController
             ->sortByDesc(fn (Entry $entry): int => substr_count((string) $entry->path, '/'));
         $ability = match ($input['action']) {
             'publish', 'draft' => 'publish',
-            'noindex', 'index' => 'update',
+            'noindex', 'index', 'collect' => 'update',
             default => 'delete',
         };
 
         foreach ($entries as $entry) {
             Gate::authorize($ability, $entry);
+        }
+
+        if ($input['action'] === 'collect') {
+            $this->collections->assign(array_values($entries->pluck('id')->all()), $collection);
+
+            return $this->done($collection === null ? 'content.bulk_uncollect' : 'content.bulk_collect');
         }
 
         $this->attempt(function () use ($entries, $input, $user, $contentType): void {
@@ -450,7 +478,7 @@ class EntryController
     }
 
     /**
-     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string}  $filters
+     * @param  array{search: string, status: string, term: string, author: int, from: string, to: string, sort: string, direction: string, locale: string, show: string, collection: string}  $filters
      * @return array<string, mixed>
      */
     private function page(EntryList $list, ContentType $type, array $filters, User $user): array
@@ -459,6 +487,7 @@ class EntryController
         /** @var list<string> $ids */
         $ids = array_column($page->items(), 'id');
         $values = $list->indexedValues($type, $ids);
+        $collections = $this->collections->around($type, $ids);
         $ofModules = $this->extensions->listValues($type->key, array_values($page->items()));
         $translations = $this->locales->isMultilingual() ? $list->translations(array_values(array_unique(array_map(fn (Entry $entry): string => $entry->translation_group, $page->items())))) : [];
 
@@ -466,6 +495,7 @@ class EntryController
             ...$page->toArray(),
             'data' => array_map(fn (Entry $entry): array => [
                 ...$this->row($type, $entry, $user),
+                'collection' => $collections[$entry->id] ?? null,
                 'author' => $entry->author?->name,
                 'editor' => $entry->editor?->name,
                 'noindex' => $entry->noindex,
@@ -477,6 +507,20 @@ class EntryController
                 'translations' => (object) array_diff_key($translations[$entry->translation_group] ?? [], [$filters['locale'] => true]),
             ], $page->items()),
         ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function tree(EntryTree $tree, ContentType $type, string $locale, User $user): array
+    {
+        $rows = $tree->of($type->key, locale: $locale);
+        $collections = $this->collections->around($type, array_map(fn (array $row): string => $row['entry']->id, $rows));
+
+        return array_map(fn (array $row): array => [
+            ...$this->row($type, $row['entry'], $user),
+            'collection' => $collections[$row['entry']->id] ?? null,
+            'parent_id' => $row['entry']->parent_id,
+            'depth' => $row['depth'],
+        ], $rows);
     }
 
     /** @return list<array{id: string, name: string, contains: bool, items: list<array{id: string, label: string, depth: int}>}> */

@@ -1,0 +1,1 @@
+var e=`none`,t={gray:`#8b8f94`,red:`#e5484d`,orange:`#f0772b`,yellow:`#d9a514`,green:`#3fa35b`,teal:`#1f9e94`,blue:`#3e84e0`,pink:`#d9559b`},n=({name:e,color:t})=>({name:e,color:t});function r(e,t){return e.find(e=>e.id===t&&!e.rule)?.id}function i(e){let n=Object.keys(t);return n.slice(1).find(t=>!e.includes(t))??n[1+e.length%(n.length-1)]??`gray`}export{n as a,i,e as n,r,t};

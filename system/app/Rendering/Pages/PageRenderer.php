@@ -116,7 +116,7 @@ final readonly class PageRenderer
                 ?? app(BuilderPage::class)->renderList($list->template, $list->frameType, [], self::context($list), new Visitor(request()), false, $fallback)
             : new RenderedPage(main: $fallback());
 
-        return $this->layout($page, $this->seo->forModule($module->title), tracking: ! $module->private);
+        return $this->layout($page->withoutScripts(), $this->seo->forModule($module->title), tracking: ! $module->private);
     }
 
     private static function context(ListPage $list): ListContext

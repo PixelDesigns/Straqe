@@ -351,7 +351,7 @@ final readonly class BlockRenderer
             $raw = $settings[$setting['key']] ?? null;
             $value = self::dynamic($raw, $setting['type'], $context);
             // A text typed here may name data in braces ("From {fields.price}"); what comes from the entry itself is left alone.
-            $value = is_string($raw) ? self::tokens($raw, $context, escaped: $setting['type'] === 'richtext') : $value;
+            $value = is_string($raw) ? self::tokens($raw, $context, escaped: in_array($setting['type'], ['richtext', 'code'], true)) : $value;
             $default = $setting['default'] ?? null;
             // A built-in text ("Menu", "Close") in the language of the page.
             $default = is_array($default) && $setting['type'] === 'text' ? LocalizedText::of($default, $context->locale) : $default;

@@ -36,8 +36,9 @@ final readonly class PageExtras
      * @param  array<string, mixed>  $template  the settings of the template it is drawn with
      * @param  array<string, mixed>  $page  its own
      * @param  list<string>  $kinds  of the conditions on the page
+     * @param  list<array<string, string>>  $scripts  of the Code elements (ElementCode), after what the page loads for them
      */
-    public static function of(array $template, array $page, string $nav = '', array $kinds = []): self
+    public static function of(array $template, array $page, string $nav = '', array $kinds = [], array $scripts = []): self
     {
         $css = '';
         $code = [];
@@ -57,7 +58,7 @@ final readonly class PageExtras
             }
         }
 
-        return new self($css, $code, $nav, array_intersect($kinds, Conditions::PERSONAL) !== [], in_array('system', $kinds, true), in_array('consent', $kinds, true), is_string($theme = $page['theme'] ?? $template['theme'] ?? null) ? $theme : '');
+        return new self($css, [...$code, ...$scripts], $nav, array_intersect($kinds, Conditions::PERSONAL) !== [], in_array('system', $kinds, true), in_array('consent', $kinds, true), is_string($theme = $page['theme'] ?? $template['theme'] ?? null) ? $theme : '');
     }
 
     /**
@@ -74,6 +75,12 @@ final readonly class PageExtras
         }
 
         return array_values(array_unique(array_filter($waits, fn (string $run): bool => $run !== 'necessary')));
+    }
+
+    /** The address of a module's page may be a secret (an order): no code of others runs there (D-146). */
+    public function withoutScripts(): self
+    {
+        return new self($this->css, [], $this->nav, $this->isPersonal, $this->asksTablet, $this->asksConsent, $this->theme);
     }
 
     public static function navCss(): string

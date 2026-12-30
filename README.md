@@ -100,6 +100,7 @@ Open a topic to see the details.
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
 - Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards with a monthly and yearly switch, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
 - Tables edited like a small spreadsheet, pasted from Excel or read from CSV, entries or a repeater field; sortable and searchable, and turning into cards in a narrow place
+- A code element for your own HTML, CSS and JavaScript, held back until consent where it needs one
 - Comparison tables and price lists, readable on a phone
 - Audio player with a transcript, podcasts from Spotify, Apple Podcasts and YouTube, pictures with clickable points, videos of YouTube, Facebook and Instagram, YouTube playlists, icons that draw themselves
 - Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
@@ -136,7 +137,7 @@ Open a topic to see the details.
 - Tables, callouts and a table of contents in rich text; the table of contents can go into every post by itself
 - Duplicating, bulk actions, search and replace across the whole site with a preview
 - Media library with folders, image sizes, WebP and AVIF, protected folders, "where is it used", and the earlier versions of a replaced file
-- Saved filters above the lists
+- Saved filters above the lists, and colored collections for the pages: the home page and the legal pages find theirs by themselves
 
 </details>
 

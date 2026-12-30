@@ -7,6 +7,7 @@ namespace App\Rendering\Providers;
 use App\Api\Http\RequireApiKey;
 use App\Builder\Models\StyleClass;
 use App\Content\Conditions\Visitor;
+use App\Content\Entries\CollectionRules;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Events\EntryExpired;
 use App\Content\Events\ListPrefixChanged;
@@ -84,6 +85,7 @@ final class RenderingServiceProvider extends ServiceProvider
             return SecurityReview::check('privacy_page', $missing, $missing ? (string) __('system.values.missing') : (string) __('system.values.set'));
         }));
         // What these put into a visitor's browser, for the privacy notice (Disclosures).
+        $this->callAfterResolving(CollectionRules::class, fn (CollectionRules $rules) => $rules->addLegalPages('consent.privacy_page'));
         $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(function (): array {
             $tracking = $this->app->make(Tracking::class);
             // What single pages ask consent for (D-166): a YouTube video behind a box, their own scripts.

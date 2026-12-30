@@ -6,6 +6,7 @@ namespace App\Content\Providers;
 
 use App\Content\Conditions\Guards;
 use App\Content\Embeds\Embeds;
+use App\Content\Entries\CollectionRules;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Entries\EntryService;
 use App\Content\Fields\FieldSet;
@@ -64,6 +65,7 @@ class ContentServiceProvider extends ServiceProvider
         $this->app->singleton(TypeViews::class);
         $this->app->singleton(ModulePages::class);
         $this->app->singleton(Guards::class);
+        $this->app->singleton(CollectionRules::class);
         $this->app->singleton(Locales::class);
         $this->app->singleton(PublicUrls::class);
         $this->app->singleton(SchemaFolders::class);

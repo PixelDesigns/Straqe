@@ -77,6 +77,33 @@
             "type": "text",
             "default": "",
             "client": false
+        },
+        {
+            "key": "kind",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "default",
+                "primary",
+                "secondary"
+            ],
+            "default": "default",
+            "client": false,
+            "panel": "look"
+        }
+    ],
+    "parts": [
+        {
+            "key": "primary",
+            "selector": "&:where([data-kind=primary])",
+            "styles": "button",
+            "design": true
+        },
+        {
+            "key": "secondary",
+            "selector": "&:where([data-kind=secondary])",
+            "styles": "button",
+            "design": true
         }
     ]
 }

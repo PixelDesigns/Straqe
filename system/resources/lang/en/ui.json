@@ -470,6 +470,35 @@
             "delete_title": "Delete the filter?",
             "delete_text": "The filter “{name}” goes from above the list. The contents do not change.",
             "delete_shared": "The filter “{name}” goes from above the list for everybody. The contents do not change."
+        },
+        "collections": {
+            "title": "Collections",
+            "manage": "Edit collections",
+            "help": "Groups to find things quickly in a longer list. An entry can be in one collection. Visitors see nothing of this.",
+            "none": "In no collection",
+            "name": "Name of the collection",
+            "example": "For example: Services",
+            "color": "Colour",
+            "add": "New collection",
+            "remove": "Delete “{name}”",
+            "removed": "Deleted when you save: {names}. The contents in it ({count}) stay, in no collection.",
+            "column": "Collection",
+            "put": "Into a collection",
+            "take": "Take out of its collection",
+            "colors": {
+                "gray": "Grey",
+                "red": "Red",
+                "orange": "Orange",
+                "yellow": "Yellow",
+                "green": "Green",
+                "teal": "Teal",
+                "blue": "Blue",
+                "pink": "Pink"
+            },
+            "rules": {
+                "home": "The chosen home page gets here by itself, in every language.",
+                "legal": "Terms, privacy and cookie notices, the imprint and the like get here by themselves."
+            }
         }
     },
     "editor": {
@@ -519,7 +548,10 @@
         "expires_at_help": "It turns into a draft by itself then. Left empty it does not expire.",
         "expiry_redirect": "Where its address leads after that",
         "expiry_redirect_help": "A path or a full address. Left empty, the old address becomes “Not found”.",
-        "new": "New, not saved yet"
+        "new": "New, not saved yet",
+        "create": "New",
+        "create_unsaved": "Your changes here are not saved. If you create a new one now, they are lost.",
+        "collection_help": "Only for order here in the admin. Saved at once."
     },
     "fields": {
         "optional_label": "Label",
@@ -1332,7 +1364,9 @@
             "of": "What should it measure?",
             "thickness": "Thickness (px)",
             "track": "Behind the bar",
-            "image_dark": "Picture in dark mode"
+            "image_dark": "Picture in dark mode",
+            "css": "CSS",
+            "js": "JavaScript"
         },
         "options": {
             "lazy": "Delayed (recommended)",
@@ -1617,7 +1651,8 @@
             "padding": "Padding",
             "margin": "Margin",
             "inset": "Offset",
-            "cells_vertical": "Align cells vertically"
+            "cells_vertical": "Align cells vertically",
+            "icon_gap": "Between the icon and the text"
         },
         "template": {
             "sample": "Sample ({type}):",
@@ -3067,6 +3102,18 @@
                     "name": "On phones",
                     "auto": "As wide as its text",
                     "full": "Full width"
+                },
+                "kind": {
+                    "name": "Kind",
+                    "default": "Default",
+                    "primary": "Primary",
+                    "secondary": "Secondary"
+                },
+                "part": {
+                    "name": "Which button?",
+                    "whole": "Default",
+                    "primary": "Primary",
+                    "secondary": "Secondary"
                 }
             },
             "divider": {
@@ -3626,6 +3673,17 @@
                 "cell_5": {
                     "name": "Column 5 (+ tick, - none, or a text)"
                 }
+            },
+            "code": {
+                "run": {
+                    "name": "When the JavaScript runs",
+                    "necessary": "Always (the page needs it)",
+                    "statistics": "After consent to statistics",
+                    "marketing": "After consent to marketing"
+                },
+                "bare": {
+                    "name": "Without the element around it (it stays on the canvas, so you can select it)"
+                }
             }
         },
         "slides": {
@@ -3690,7 +3748,12 @@
             "muted_help": "Off: a sound button appears. Most browsers allow sound only after the visitor clicked something.",
             "controls": "Video controls",
             "controls_help": "Play, sound and a seek bar in the corner of the box. A small pause button stays even when off: accessibility requires it.",
-            "youtube_help": "YouTube loads only when the visitor accepted marketing cookies or clicks the play button (GDPR). Until then the picture shows, so give one. It does not play on the canvas."
+            "youtube_help": "YouTube loads only when the visitor accepted marketing cookies or clicks the play button (GDPR). Until then the picture shows, so give one. It does not play on the canvas.",
+            "text": "Text colour",
+            "text_help": "The colour of the texts and icons in the box that have none of their own.",
+            "text_lost": "The text cannot be read on this background.",
+            "text_rescue": "Make it readable",
+            "text_auto": "The text colour has followed the background by itself. You can change it."
         },
         "gradient": {
             "kind": "Kind of gradient",
@@ -3900,6 +3963,7 @@
             "place_help": "Pull the point on the picture, here or on the canvas. On the keyboard the arrows move it, Shift takes bigger steps."
         },
         "button_own": "One of its own, set in the Style panel on the right.",
+        "button_kind": "It follows the look of its kind, set on the Design page.",
         "icon_open": "Choose an icon",
         "icon_none": "Remove the icon",
         "marks": {
@@ -3937,6 +4001,12 @@
             },
             "step_of": "Part of a scene, which tells when it starts.",
             "open": "Open the scene"
+        },
+        "code_fields": {
+            "css": "Only for this page, seen on the canvas at once. %root% is the element itself (of no use without the element around it). Images can only come from the media library (/media/…).",
+            "code": "HTML. Data of the entry can be typed in braces, for example {title} or {fields.price}.",
+            "js": "No <script> tag is needed around it. It does not run on the canvas: try it on the live page. The cart, the checkout and other pages of modules do not run it, for safety.",
+            "no_right": "JavaScript can be written by somebody with the right to custom code."
         }
     },
     "modules": {
@@ -4183,7 +4253,9 @@
                 "other": "--radius: 8px;\n--shadow: 0 2px 8px rgb(0 0 0 / 0.15);\nmax-width = 1280px",
                 "classes": ".card {\n  padding: 24px;\n  background-color: var(--color-light);\n}\n.card:hover { opacity: 0.9; }"
             }
-        }
+        },
+        "form_parts": "Form fields",
+        "kinds_help": "The default is for every button, those of the shop and the forms too. The primary and the secondary start from it: what you do not set there comes from here. In the builder you choose the kind on the left panel of the button."
     },
     "cache": {
         "title": "Cache",

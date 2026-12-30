@@ -21,4 +21,9 @@ final readonly class RenderedPage
         public array $preloads = [],
         public PageExtras $extras = new PageExtras,
     ) {}
+
+    public function withoutScripts(): self
+    {
+        return new self($this->header, $this->main, $this->footer, $this->defaultsCss, $this->designCss, $this->pageCss, $this->schema, $this->preloads, $this->extras->withoutScripts());
+    }
 }

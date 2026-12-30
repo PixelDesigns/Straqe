@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Content\Http\Controllers\CollectionController;
 use App\Content\Http\Controllers\ContentSettingsController;
 use App\Content\Http\Controllers\EntryController;
 use App\Content\Http\Controllers\MenuController;
@@ -35,6 +36,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('content/{contentType}/filters', [SavedFilterController::class, 'store'])->name('content.filters.store');
     Route::delete('content/{contentType}/filters/{filter}', [SavedFilterController::class, 'destroy'])->name('content.filters.destroy');
+
+    Route::put('content/{contentType}/collections', [CollectionController::class, 'update'])->name('content.collections.update');
+    Route::put('content/{contentType}/{entry}/collection', [CollectionController::class, 'assign'])->name('content.collection');
 
     Route::controller(EntryController::class)->prefix('content/{contentType}')->name('content.')->group(function (): void {
         Route::get('/', 'index')->name('index');

@@ -154,6 +154,8 @@ final readonly class EntryService
             $entry->parent_id = $source->parent_id;
             $entry->sort_order = $source->sort_order + 1;
             $entry->template = $source->template;
+            $entry->collection_id = $source->collection_id;
+            $entry->collection_auto = $source->collection_auto;
             $entry->fields = $source->fields;
             $entry->blocks = $source->blocks;
             $entry->seo = $source->seo;
@@ -207,6 +209,8 @@ final readonly class EntryService
                 ->where('locale', $locale)->value('id');
             $entry->sort_order = $source->sort_order;
             $entry->template = $source->template;
+            $entry->collection_id = $source->collection_id;
+            $entry->collection_auto = $source->collection_auto;
             $entry->fields = $source->fields;
             $entry->blocks = $source->blocks;
             $entry->seo = $source->seo;

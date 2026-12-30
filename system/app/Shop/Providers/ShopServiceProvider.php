@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Providers;
 
 use App\Content\Embeds\Embeds;
+use App\Content\Entries\CollectionRules;
 use App\Content\Entries\EntryExtensions;
 use App\Content\Events\EntryDuplicated;
 use App\Content\Models\Entry;
@@ -132,6 +133,7 @@ class ShopServiceProvider extends ServiceProvider
         $extra->addConsent('reviews', fn (): ?string => $this->app->make(Invitations::class)->ask(), fn (Order $order) => $this->app->make(Invitations::class)->agree($order));
         // Each page of the shop in a builder template.
         $embeds->add(ShopPageEmbed::KIND, $this->app->make(ShopPageEmbed::class));
+        $this->callAfterResolving(CollectionRules::class, fn (CollectionRules $rules) => $rules->addLegalPages('shop.terms_page', 'shop.privacy_page'));
         $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(function (): array {
             $shop = $this->app->make(ShopSettings::class);
             $payments = $shop->payments();

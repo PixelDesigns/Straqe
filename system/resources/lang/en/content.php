@@ -51,6 +51,13 @@ return [
     'unpinned' => 'Unpinned from the dashboard.',
     'bulk_noindex' => 'Hidden from search engines.',
     'bulk_index' => 'It can appear in search engines again.',
+    'collections' => [
+        'home' => 'Home page',
+        'legal' => 'Legal pages',
+    ],
+    'collection_name' => 'name of the collection',
+    'bulk_collect' => 'Put into the collection.',
+    'bulk_uncollect' => 'Taken out of the collection.',
     'bulk_trash' => 'Moved to the trash.',
     'bulk_restore' => 'Restored, as a draft.',
     'bulk_delete' => 'Permanently deleted.',

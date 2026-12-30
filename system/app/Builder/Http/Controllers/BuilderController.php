@@ -9,6 +9,7 @@ use App\Builder\Blocks\BlockValidator;
 use App\Builder\Blocks\BuilderMedia;
 use App\Builder\Blocks\BuilderSections;
 use App\Builder\Blocks\ClientTree;
+use App\Builder\Blocks\ElementCode;
 use App\Builder\Dark\DarkMode;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Design\StyleClasses;
@@ -164,6 +165,7 @@ class BuilderController
             'frames' => (object) $frameTrees,
             // A client sees the content tab and the templates allowed for clients, nothing else.
             'asDeveloper' => $asDeveloper,
+            'canCode' => $user->hasCapability('developer.code'),
             // The settings of the page itself (D-166); a section or a header has none.
             'settings' => $this->settings($contentType, $entry, $user),
             'conditionOptions' => $asDeveloper ? app(ConditionOptions::class)->all() : null,
@@ -280,7 +282,7 @@ class BuilderController
         $type = $schema->get()->type($input['kind']);
         abort_if($type === null, 404);
         $user = $this->user($request);
-        $blocks = $validator->validate([$input['node']]);
+        $blocks = $this->withRight($validator->validate([$input['node']]), [], $user);
 
         $entry = DB::transaction(function () use ($type, $input, $user, $blocks): Entry {
             $entry = $this->entries->create($type, $input['title'], $user);
@@ -455,17 +457,33 @@ class BuilderController
     {
         $tree = $validator->validate($request->input('blocks'));
 
-        if ($user->hasCapability('developer.builder')) {
-            return $tree;
-        }
-
         /** @var list<array<string, mixed>> $stored */
         $stored = $entry->blocks ?? [];
+
+        if ($user->hasCapability('developer.builder')) {
+            return $this->withRight($tree, $stored, $user);
+        }
 
         /** @var list<array<string, mixed>> $allowed */
         $allowed = $this->clientTemplates()->flatMap(fn (Entry $template): array => $template->blocks ?? [])->values()->all();
 
         return app(ClientTree::class)->merge($stored, $tree, $allowed);
+    }
+
+    /**
+     * A script of the Code element needs its own right, like those of a page.
+     *
+     * @param  list<array<string, mixed>>  $tree
+     * @param  list<array<string, mixed>>  $stored
+     * @return list<array<string, mixed>>
+     */
+    private function withRight(array $tree, array $stored, User $user): array
+    {
+        if (! $user->hasCapability('developer.code') && ! ElementCode::isKnown($tree, $stored)) {
+            throw ValidationException::withMessages(['blocks' => [__('builder.errors.script_right')]]);
+        }
+
+        return $tree;
     }
 
     /** @return Collection<int, Entry> section templates a client may insert */

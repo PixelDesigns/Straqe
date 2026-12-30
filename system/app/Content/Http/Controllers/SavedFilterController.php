@@ -26,7 +26,7 @@ final class SavedFilterController
         $valid = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'shared' => ['boolean'],
-            'filters' => ['required', 'array:search,status,term,author,from,to,sort,direction,show,locale'],
+            'filters' => ['required', 'array:search,status,term,author,from,to,sort,direction,show,locale,collection'],
             'filters.search' => ['string', 'max:100'],
             'filters.status' => ['string', 'in:published,draft,scheduled,private,trash'],
             'filters.term' => ['string', 'max:26'],
@@ -36,6 +36,7 @@ final class SavedFilterController
             'filters.sort' => ['string', 'max:64'],
             'filters.direction' => ['string', 'in:asc,desc'],
             'filters.show' => ['string', 'in:not_in_menu,noindex'],
+            'filters.collection' => ['string', 'max:26'],
             'filters.locale' => ['string', 'max:12'],
         ]);
         $shared = $request->boolean('shared');
