@@ -1478,9 +1478,9 @@
             "align-items": "Igazítás a kereszttengelyen",
             "align-content": "Sorok igazítása",
             "align-self": "Saját igazítás",
-            "gap": "Rés",
-            "row-gap": "Sorköz",
-            "column-gap": "Oszlopköz",
+            "gap": "Térköz az elemek között",
+            "row-gap": "Térköz a sorok között",
+            "column-gap": "Térköz az oszlopok között",
             "flex-grow": "Növekedés",
             "flex-shrink": "Zsugorodás",
             "flex-basis": "Alapméret",
@@ -1583,7 +1583,19 @@
             "open": "Megnyitás"
         },
         "site_problems": "Néhány saját elem nem tölthető be:",
-        "alignment": "Igazítás",
+        "align": {
+            "top": "Fent",
+            "middle": "Középen",
+            "bottom": "Lent",
+            "left": "Balra",
+            "center": "Középen",
+            "right": "Jobbra",
+            "between": "Szétosztva, a két széltől kezdve",
+            "around": "Szétosztva, a széleken fele akkora térközzel",
+            "evenly": "Szétosztva, mindenhol egyforma térközzel",
+            "stretch": "Kitöltés: egyforma méretre nyúlnak",
+            "baseline": "A szövegek alapvonalához"
+        },
         "more_values": "{name}: további értékek",
         "pick_color": "Szín választása",
         "add_element": "Elem hozzáadása",
@@ -1593,10 +1605,19 @@
             "pairs": "Bal és jobb együtt, fent és lent együtt",
             "all": "Mind a négy oldal együtt"
         },
+        "gap": {
+            "columns": "Oszlopok között",
+            "rows": "Sorok között",
+            "link": "Az oszlopok és a sorok között ugyanannyi",
+            "idle_columns": "Itt az elemek egymás alatt állnak, ezért csak a sorok közötti térköz látszik.",
+            "idle_rows": "Itt az elemek egymás mellett, egy sorban állnak, ezért csak az oszlopok közötti térköz látszik."
+        },
         "style_captions": {
+            "gap": "Az elemek között",
             "padding": "Belső térköz",
             "margin": "Külső térköz",
-            "inset": "Eltolás"
+            "inset": "Eltolás",
+            "cells_vertical": "Cellák függőleges igazítása"
         },
         "template": {
             "sample": "Minta ({type}):",

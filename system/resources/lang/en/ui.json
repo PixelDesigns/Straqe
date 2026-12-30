@@ -1478,9 +1478,9 @@
             "align-items": "Align on the cross axis",
             "align-content": "Align the rows",
             "align-self": "Own alignment",
-            "gap": "Gap",
-            "row-gap": "Row gap",
-            "column-gap": "Column gap",
+            "gap": "Space between the items",
+            "row-gap": "Space between the rows",
+            "column-gap": "Space between the columns",
             "flex-grow": "Grow",
             "flex-shrink": "Shrink",
             "flex-basis": "Base size",
@@ -1583,7 +1583,19 @@
             "open": "Open"
         },
         "site_problems": "Some custom elements cannot be loaded:",
-        "alignment": "Alignment",
+        "align": {
+            "top": "Top",
+            "middle": "Middle",
+            "bottom": "Bottom",
+            "left": "Left",
+            "center": "Center",
+            "right": "Right",
+            "between": "Spread out, from edge to edge",
+            "around": "Spread out, with half the space at the edges",
+            "evenly": "Spread out, with the same space everywhere",
+            "stretch": "Fill: stretched to the same size",
+            "baseline": "To the baseline of the texts"
+        },
         "more_values": "{name}: more values",
         "pick_color": "Pick a colour",
         "add_element": "Add element",
@@ -1593,10 +1605,19 @@
             "pairs": "Left with right, top with bottom",
             "all": "All four sides together"
         },
+        "gap": {
+            "columns": "Between columns",
+            "rows": "Between rows",
+            "link": "The same between the columns and the rows",
+            "idle_columns": "The items stand under each other here, so only the space between the rows shows.",
+            "idle_rows": "The items stand beside each other in one line here, so only the space between the columns shows."
+        },
         "style_captions": {
+            "gap": "Between the items",
             "padding": "Padding",
             "margin": "Margin",
-            "inset": "Offset"
+            "inset": "Offset",
+            "cells_vertical": "Align cells vertically"
         },
         "template": {
             "sample": "Sample ({type}):",
