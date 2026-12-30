@@ -1589,6 +1589,10 @@
         "add_element": "Elem hozzáadása",
         "structure_title": "Szerkezet",
         "back_to_settings": "Vissza a beállításokhoz",
+        "side_link": {
+            "pairs": "Bal és jobb együtt, fent és lent együtt",
+            "all": "Mind a négy oldal együtt"
+        },
         "style_captions": {
             "padding": "Belső térköz",
             "margin": "Külső térköz",

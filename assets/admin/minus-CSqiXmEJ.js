@@ -1,1 +1,0 @@
-import{Et as e}from"./app-5ko6SLI7.js";var t=e({name:`minus`,size:24,node:[[`path`,{d:`M5 12h14`,key:`1ays0h`}]]});export{t};

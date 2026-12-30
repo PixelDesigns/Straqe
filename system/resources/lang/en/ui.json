@@ -1589,6 +1589,10 @@
         "add_element": "Add element",
         "structure_title": "Structure",
         "back_to_settings": "Back to the settings",
+        "side_link": {
+            "pairs": "Left with right, top with bottom",
+            "all": "All four sides together"
+        },
         "style_captions": {
             "padding": "Padding",
             "margin": "Margin",

@@ -1,1 +1,0 @@
-import{Ir as e,Sr as t,Zr as n,jt as r,nr as i,sr as a,ti as o,ur as s}from"./app-5ko6SLI7.js";import{t as c}from"./badge-Bpkds_9D.js";var l=s({__name:`StatusBadge`,props:{status:{}},setup(s){return(l,u)=>(t(),i(n(c),{variant:s.status===`published`?`secondary`:`outline`},{default:e(()=>[a(o(n(r)(`content.status_${s.status}`)),1)]),_:1},8,[`variant`]))}});export{l as t};
