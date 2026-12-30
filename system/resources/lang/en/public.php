@@ -84,4 +84,19 @@ return [
     'comments_staff' => 'site team',
     'toc_title' => 'Contents',
     'toc_label' => 'Table of contents',
+    // For the script of the table element.
+    'table' => [
+        'sort' => 'Sort the rows',
+        'original' => 'Original order',
+        'up' => '{name}: ascending',
+        'down' => '{name}: descending',
+        'found' => '{count} found',
+        'none' => 'There is no such row in the table.',
+    ],
+    // The Surprises module, where the site has no words of its own.
+    'surprises' => [
+        'away' => 'Come back 🙂',
+        'cart' => 'Your cart is still waiting 🙂',
+        'found' => 'You found it! 🎉',
+    ],
 ];

@@ -22,6 +22,7 @@ return [
     'open_help' => 'The layout of the page from elements, with styles.',
     'design' => [
         'saved' => 'The design system was saved.',
+        'classes_added' => '{0} None of them is new, nothing changed.|{1} :count class was imported.|[2,*] :count classes were imported.',
         'class_saved' => 'The class was saved.',
         'class_deleted' => 'The class was deleted. It leaves the elements at their next save.',
         'imported' => 'The design system was loaded. Upload the font files again and choose them.',

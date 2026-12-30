@@ -8,6 +8,7 @@ use App\Content\Jobs\ReindexContent;
 use App\Content\Models\Entry;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
+use App\Content\Schema\SchemaFolders;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\Taxonomy;
 use Illuminate\Http\RedirectResponse;
@@ -17,8 +18,14 @@ use Inertia\Response;
 /** What the definition files contain, and what is wrong with them. */
 class SchemaController
 {
-    public function show(SchemaRepository $repository): Response
+    public function show(SchemaRepository $repository, SchemaFolders $folders): Response
     {
+        // Made in the admin, or a type of the files with fields added there.
+        $own = function (string $folder, string $key) use ($repository): ?string {
+            $definition = $repository->ownDefinition($folder, $key);
+
+            return $definition === null ? null : (isset($definition['label']) ? 'all' : 'fields');
+        };
         $schema = $repository->get();
         $counts = Entry::query()->toBase()->groupBy('type')->selectRaw('type, count(*) as total')->pluck('total', 'type');
         $names = fn (array $fields): array => array_map(
@@ -27,17 +34,24 @@ class SchemaController
         );
 
         return Inertia::render('content/Schema', [
+            'editable' => $folders->own() !== null,
             'problems' => $schema->problems,
             'types' => array_values(array_map(fn (ContentType $type): array => [
                 'key' => $type->key,
                 'label' => $type->plural,
                 'prefix' => $type->public ? $type->urlPrefix.'/' : null,
                 'count' => (int) ($counts[$type->key] ?? 0),
+                'icon' => $type->icon,
+                'own' => $own('content-types', $type->key),
+                // Those with a right of their own are the builder's (headers, templates).
+                'editable' => $type->access === null,
                 'fields' => $names($type->fields),
             ], $schema->types)),
             'taxonomies' => array_values(array_map(fn (Taxonomy $taxonomy): array => [
                 'key' => $taxonomy->key,
                 'label' => $taxonomy->plural,
+                'own' => $own('taxonomies', $taxonomy->key),
+                'editable' => true,
                 'fields' => $names($taxonomy->fields),
             ], $schema->taxonomies)),
             // Their file is missing or broken; the content is still there.

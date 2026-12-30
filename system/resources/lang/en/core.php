@@ -43,6 +43,7 @@ return [
         'replace' => 'Search and replace',
         'languages' => 'Languages',
         'consent' => 'Cookies and tracking codes',
+        'surprises' => 'Surprises',
         'analytics' => 'Statistics',
         'social' => 'Social profiles',
         'privacy' => 'Privacy',
@@ -241,5 +242,9 @@ return [
         'new_device_action' => 'Security settings',
         'test_subject' => 'Test letter: :site',
         'test_text' => 'Sending e-mail works.',
+    ],
+    'surprises' => [
+        'word' => 'The secret word can have 4–30 letters or digits, without a space.',
+        'nothing' => 'Choose what should happen: confetti, a popup, or both.',
     ],
 ];

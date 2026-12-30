@@ -128,6 +128,8 @@
             @include('rendering.partials.measure-frame')
         @endif
         @include('rendering.partials.element-scripts')
+        {{-- What the modules put on every page (PageAdditions). --}}
+        {!! $additions !!}
         @if ($prefetch !== null)
             <script type="speculationrules">{!! $prefetch !!}</script>
         @endif

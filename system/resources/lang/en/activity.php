@@ -77,6 +77,11 @@ return [
             'folder_protected' => 'Folder made protected',
             'folder_unprotected' => 'Protection of a folder removed',
         ],
+        'schema' => [
+            'created' => 'Own content type or taxonomy created',
+            'updated' => 'Fields or settings of a content type or taxonomy changed',
+            'deleted' => 'Own content type or taxonomy deleted',
+        ],
         'module' => [
             'enabled' => 'Module turned on',
             'disabled' => 'Module turned off',
@@ -202,5 +207,6 @@ return [
         'list_prefixes' => 'addresses of the lists',
         'languages' => 'languages',
         'consent' => 'cookies and tracking codes',
+        'surprises' => 'surprises',
     ],
 ];

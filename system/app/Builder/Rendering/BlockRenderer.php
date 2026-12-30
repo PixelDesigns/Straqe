@@ -527,6 +527,15 @@ final readonly class BlockRenderer
             }
         }
 
+        // Its columns are not known to a template (TableMarkup).
+        if ($definition->type === 'table') {
+            $prepared['drawn'] = TableMarkup::draw($prepared, $id, $settings, $context, fn (string $text, bool $links): string => str_replace(
+                "\n",
+                '<br>',
+                self::tokens(InlineMarks::html(Html::escape($text), $links ? TableData::MARKS : array_values(array_diff(TableData::MARKS, ['link']))), $context, escaped: true),
+            ));
+        }
+
         if ($definition->type === 'countdown') {
             $prepared['clock'] = CounterMarkup::countdown($prepared, $context->editor);
         }

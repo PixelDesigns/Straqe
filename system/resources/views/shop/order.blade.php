@@ -1,5 +1,5 @@
 <style>{!! $css !!}</style>
-<div class="shop">
+<div class="shop"@if ($measured !== null && ($isNew || $back === '1')) data-cms-done @endif>
     <h1>{{ __('shop_public.order.title', ['number' => $order->number]) }}</h1>
     @if ($isNew)
         <p class="shop-thanks" role="status">{!! \App\Content\Views\ModuleText::mark('message', __('shop_public.order.thanks', ['email' => $order->email])) !!}</p>

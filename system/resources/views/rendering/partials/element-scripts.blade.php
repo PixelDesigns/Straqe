@@ -127,7 +127,7 @@
 @endif
 @if (str_contains($html, 'data-cms-toc'))
 {{-- Table of contents (M17.4): the headings of the page's own content (heading elements and those of a text; not the titles inside a card, a list or a slider); a heading without an id gets one from its text. Stays hidden where there is no heading. --}}
-<script>document.querySelectorAll('[data-cms-toc]').forEach(function(nav){var list=nav.querySelector('.b-toc-list'),deep=nav.getAttribute('data-cms-toc')==='h2-h3',scope=document.getElementById('cms-main')||document.body,used={},last=null,count=0;scope.querySelectorAll(deep?'h2,h3':'h2').forEach(function(h){if(h.closest('[data-cms-toc],nav,[hidden],dialog,.b-popup,.b-query-loop,.b-repeater,.b-slider,.b-marquee')||(!h.classList.contains('b-heading')&&/(^|\s)b-/.test(h.className)))return;var c=h.cloneNode(true);c.querySelectorAll('.b-heading-kicker').forEach(function(k){k.remove()});var text=c.textContent.trim();if(!text)return;if(!h.id){var base=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'resz',id=base,n=2;while(document.getElementById(id)||used[id])id=base+'-'+n++;h.id=id}used[h.id]=1;var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=text;li.appendChild(a);count++;if(h.tagName==='H3'&&last){var sub=last.querySelector('ol');if(!sub){sub=document.createElement('ol');last.appendChild(sub)}sub.appendChild(li)}else{list.appendChild(li);last=li}});if(count)nav.hidden=false})</script>
+<script>document.querySelectorAll('[data-cms-toc]').forEach(function(nav){var list=nav.querySelector('.b-toc-list'),deep=nav.getAttribute('data-cms-toc')==='h2-h3',scope=document.getElementById('cms-main')||document.body,used={},last=null,count=0;scope.querySelectorAll(deep?'h2,h3':'h2').forEach(function(h){if(h.closest('[data-cms-toc],nav,[hidden],dialog,.b-popup,.b-query-loop,.b-repeater,.b-slider,.b-marquee')||(!h.classList.contains('b-heading')&&/(^|\s)b-/.test(h.className)))return;var c=h.cloneNode(true);c.querySelectorAll('.b-heading-kicker').forEach(function(k){k.remove()});var text=c.textContent.trim();if(!text)return;if(!h.id){var base=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'resz',id=base,n=2;while(document.getElementById(id)||used[id])id=base+'-'+n++;h.id=id}used[h.id]=1;var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=text;li.appendChild(a);count++;if(h.tagName==='H3'&&last){var sub=last.querySelector('ol');if(!sub){sub=document.createElement('ol');last.appendChild(sub)}sub.appendChild(li)}else{list.appendChild(li);if(h.tagName==='H2')last=li}});if(count)nav.hidden=false})</script>
 @endif
 @if (str_contains($html, 'data-cms-filter'))
 {{-- The product filter starts closed on a phone, unless something is already filtered. --}}
@@ -152,6 +152,10 @@
 @if (str_contains($html, 'data-cms-documents'))
 {{-- Documents (M18): resources/builder/scripts/documents.js. --}}
 <script>(function(){var texts={!! json_encode(__('documents_public.script'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('documents') !!}})()</script>
+@endif
+@if (str_contains($html, 'data-cms-table'))
+{{-- Tables (D-183): resources/builder/scripts/table.js. --}}
+<script>(function(){var texts={!! json_encode(__('public.table'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('table') !!}})()</script>
 @endif
 @if (str_contains($html, 'data-cms-events'))
 {{-- Events (M16.1): resources/builder/scripts/events.js. --}}

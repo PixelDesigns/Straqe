@@ -23,7 +23,7 @@ final readonly class TextBlocks implements TextElementSource
     public const array TYPES = [
         'accordion', 'testimonials', 'button',
         'image', 'hotspots', 'gallery', 'video', 'video-gallery', 'audio', 'podcast', 'content-slides', 'map',
-        'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table', 'price-list', 'comparison',
+        'table', 'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table', 'price-list', 'comparison',
         'form', 'booking-form', 'event-list', 'documents', 'document', 'global-section',
     ];
 

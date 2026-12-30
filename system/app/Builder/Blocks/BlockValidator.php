@@ -15,6 +15,7 @@ use App\Builder\Rendering\Conditions;
 use App\Builder\Rendering\Html;
 use App\Builder\Rendering\Logos;
 use App\Builder\Rendering\SlideData;
+use App\Builder\Rendering\TableData;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleValue;
 use App\Builder\Templates\DynamicData;
@@ -246,6 +247,8 @@ final class BlockValidator
                 'logos' => $this->logos($value),
                 // The rows of a chart, with the pictures before them.
                 'points' => $this->points($value),
+                'table' => TableData::store($value),
+                'fields' => TableData::storeFields($value),
                 'entry' => is_string($value) && preg_match('/^[0-9a-hjkmnp-tv-z]{26}$/', $value) === 1 ? $this->rememberEntry($value, $setting['to'] ?? []) : null,
                 // What fills in a part of a slide: a key of the data, or nothing.
                 'slot' => is_string($value) && ($value === SlideData::NONE || $value === 'image' || preg_match(DynamicData::KEY, $value) === 1) ? $value : null,

@@ -632,7 +632,167 @@
         "orphans_text": "Ezeknek a típusoknak hiányzik vagy hibás a fájljuk. A tartalmuk megvan, de addig nem látszik.",
         "reindex_title": "Kereső és webcímek újraépítése",
         "reindex_text": "Akkor kell, ha egy mező indexelt lett, vagy megváltozott egy típus URL-előtagja.",
-        "reindex": "Újraépítés indítása"
+        "reindex": "Újraépítés indítása",
+        "description_editor": "Saját típusokat, taxonómiákat és mezőket vehetsz fel. A rendszerből és a site mappából jövő típusokhoz új mezőket adhatsz.",
+        "made_here": "itt készült",
+        "fields_added": "mezőkkel bővítve",
+        "add_fields": "Mezők hozzáadása",
+        "new_type": "Új tartalomtípus",
+        "new_taxonomy": "Új taxonómia",
+        "open_entries": "Bejegyzések",
+        "extends_type": "Ez a típus a rendszerrel vagy a site mappával érkezik. A beállításai itt nem változtathatók, de új mezőket és taxonómiákat adhatsz hozzá.",
+        "extends_taxonomy": "Ez a taxonómia a rendszerrel vagy a site mappával érkezik. A beállításai itt nem változtathatók, de új mezőket adhatsz hozzá.",
+        "basics": "Alapok",
+        "singular": "Név egyes számban",
+        "plural": "Név többes számban",
+        "examples": {
+            "type_singular": "Esettanulmány",
+            "type_plural": "Esettanulmányok",
+            "taxonomy_singular": "Iparág",
+            "taxonomy_plural": "Iparágak"
+        },
+        "key_help": "Ezen a néven hivatkozik rá a rendszer. Mentés után nem változhat.",
+        "address": "Webcím",
+        "address_help": "Itt lesz a listája, és ez alatt az elemei.",
+        "address_moves": "Ha átírod, a régi címek átirányítanak az újra.",
+        "icon": "Ikon",
+        "icon_change": "Másik ikon",
+        "fields": "Mezők",
+        "fields_help": "Ezeket kell kitölteni egy bejegyzésnél. A címe és a webcíme mindig megvan, azokhoz nem kell mező.",
+        "fields_help_taxonomy": "Ezeket lehet kitölteni a taxonómia egy eleménél. A neve és a webcíme mindig megvan.",
+        "fixed_fields": "Eleve benne lévő mezők: {count}",
+        "no_fields": "Még nincs saját mező.",
+        "add_field": "Mező hozzáadása",
+        "field_count": "{count} mező",
+        "group_fields": "A csoport mezői",
+        "repeater_fields": "Egy sor mezői",
+        "duplicate": "Másolat készítése",
+        "up_named": "Feljebb: {name}",
+        "down_named": "Lejjebb: {name}",
+        "copy_named": "Másolat: {name}",
+        "delete_named": "Törlés: {name}",
+        "remove_title": "Törlöd ezt a mezőt: {name}?",
+        "remove_text": "Ennyi elemnél van kitöltve: {count}. Mentés után nem látszik, és az értéke véglegesen eltűnik, amikor az adott elemet legközelebb elmentik.",
+        "remove_unknown": "Nem sikerült megnézni, van-e benne adat. Mentés után nem látszik, és az értéke véglegesen eltűnik, amikor az adott elemet legközelebb elmentik.",
+        "behaviour": "Működés",
+        "public": "Saját oldala van a weboldalon",
+        "public_help": "Kikapcsolva csak az adminban és a builder listáiban használható, például véleményekhez.",
+        "public_help_taxonomy": "Minden eleméhez külön listaoldal tartozik.",
+        "hierarchical": "Egymás alá rendezhető",
+        "hierarchical_help": "Az elemeinek lehetnek alárendelt elemei.",
+        "features": {
+            "builder": "Bejegyzésenként is szerkeszthető a builderrel",
+            "revisions": "Korábbi változatok megőrzése",
+            "scheduling": "Időzített közzététel",
+            "author": "Szerző választható",
+            "password": "Jelszóval védhető"
+        },
+        "taxonomies_help": "Amivel a bejegyzései csoportosíthatók.",
+        "no_taxonomies": "Még nincs taxonómia.",
+        "belongs_to": "Melyik típusokhoz tartozik?",
+        "belongs_to_help": "Ezeknél a típusoknál lehet majd választani belőle.",
+        "choices": "Választási lehetőségek",
+        "choice_number": "{number}. lehetőség",
+        "new_choice": "Új lehetőség",
+        "choices_help": "Ha törölsz egy lehetőséget, ahol az volt kiválasztva, ott a következő mentéskor újat kell választani.",
+        "problems_of": {
+            "singular": "Add meg a nevét egyes számban.",
+            "plural": "Add meg a nevét többes számban.",
+            "key": "Kisbetűvel kezdődjön, és csak ékezet nélküli kisbetűt, számot, kötőjelet vagy aláhúzást tartalmazzon.",
+            "address": "Csak ékezet nélküli kisbetűt, számot és kötőjelet tartalmazzon, például /munkak."
+        },
+        "field_problems": {
+            "no_label": "Adj nevet a mezőnek.",
+            "no_key": "Az azonosító kisbetűvel kezdődjön, és csak ékezet nélküli kisbetűt, számot vagy aláhúzást tartalmazzon.",
+            "same_key": "Ilyen azonosítójú mező már van. Adj meg másikat.",
+            "no_choices": "Adj meg legalább egy lehetőséget, és egyik se legyen üres.",
+            "no_target": "Válaszd ki, melyik típusból lehessen választani.",
+            "no_taxonomy": "Válaszd ki a taxonómiát.",
+            "no_fields": "Adj hozzá legalább egy mezőt."
+        },
+        "field_groups": {
+            "text": "Szöveg",
+            "values": "Érték és választás",
+            "dates": "Dátum és idő",
+            "links": "Elérhetőség és hivatkozás",
+            "content": "Fájl és kapcsolat",
+            "structure": "Összetett"
+        },
+        "field_types": {
+            "text": "Rövid szöveg",
+            "textarea": "Hosszabb szöveg",
+            "richtext": "Formázott szöveg",
+            "number": "Szám",
+            "select": "Választólista",
+            "toggle": "Igen / nem",
+            "color": "Szín",
+            "date": "Dátum",
+            "datetime": "Dátum és idő",
+            "time": "Időpont",
+            "email": "E-mail-cím",
+            "url": "Webcím",
+            "link": "Hivatkozás",
+            "media": "Kép vagy fájl",
+            "relation": "Kapcsolódó bejegyzés",
+            "terms": "Taxonómia eleme",
+            "content_types": "Tartalomtípus",
+            "group": "Csoport",
+            "repeater": "Ismétlődő sorok"
+        },
+        "settings": {
+            "label": "Felirat",
+            "key": "Azonosító",
+            "key_help": "Ezen a néven éred el a builderben. Mentés után nem változhat.",
+            "key_stored": "Mentés után nem változhat, mert a tartalom ehhez kötődik.",
+            "type": "Típus",
+            "width": "Szélesség az űrlapon",
+            "widths": {
+                "full": "Teljes",
+                "half": "Fél",
+                "third": "Harmad"
+            },
+            "help": "Segítő szöveg a mező alatt",
+            "to": "Melyik típusból lehessen választani?",
+            "taxonomy": "Taxonómia",
+            "taxonomy_help": "Olyat válassz, amely a típusnál nincs külön bepipálva.",
+            "taxonomy_none": "Még nincs taxonómia, előbb hozz létre egyet.",
+            "accept": "Milyen fájl választható?",
+            "accept_help": "Ha egyiket sem jelölöd be, bármilyen fájl választható.",
+            "files": {
+                "image": "Kép",
+                "video": "Videó",
+                "audio": "Hang",
+                "document": "Dokumentum"
+            },
+            "max_length": "Legfeljebb hány karakter",
+            "min": "Legkisebb érték",
+            "max": "Legnagyobb érték",
+            "step": "Lépésköz",
+            "min_items": "Legalább ennyi sor",
+            "max_items": "Legfeljebb ennyi sor",
+            "default": "Kezdőérték",
+            "default_help": "Új bejegyzésnél ez áll benne.",
+            "default_on": "Új bejegyzésnél bekapcsolva",
+            "multiple": "Több is választható",
+            "required": "Kötelező",
+            "required_help": "Nélküle a bejegyzés menthető, de nem tehető közzé.",
+            "indexed": "Látszik a listában",
+            "indexed_help": "Oszlop lesz az admin listájában, és a builder listáiban lehet szűrni és rendezni szerinte.",
+            "developer": "Csak a fejlesztő láthatja"
+        },
+        "delete_title": "Törlöd ezt: {name}?",
+        "delete_whole": "Csak akkor törölhető, ha már nincs benne tartalom. Nem vonható vissza.",
+        "delete_added": "Az itt hozzáadott mezők és taxonómiák kerülnek le erről: {name}. A bennük lévő adat az egyes elemek következő mentésekor véglegesen eltűnik.",
+        "import_title": "Típusok beolvasása",
+        "import_help": "Egy másik webhelyen letöltött fájlból. Amit itt kipipálsz, az kerül be. Csak a típusok és a mezők jönnek át, a tartalom nem.",
+        "import_file": "A letöltött fájl (straqe-types.json)",
+        "import_wrong": "Ez nem típusokat tartalmazó fájl.",
+        "import_new_type": "új tartalomtípus",
+        "import_new_taxonomy": "új taxonómia",
+        "import_replaces": "már van ilyen, a fájl beállításai váltják fel",
+        "import_adds_fields": "új mezők egy meglévőhöz",
+        "import_replaces_fields": "az itt hozzáadott mezőket váltja fel",
+        "import_no_type": "ilyen típus itt nincs, vagy a modulja ki van kapcsolva"
     },
     "content_settings": {
         "title": "Tartalom",
@@ -957,6 +1117,7 @@
             "product-rating": "Csillagok",
             "product-reviews": "Értékelések",
             "price-list": "Árlista",
+            "table": "Táblázat",
             "comparison": "Összehasonlító táblázat",
             "comparison-row": "Táblázatsor"
         },
@@ -2305,6 +2466,80 @@
                     "name": "Minden megjelenéskor újra"
                 }
             },
+            "table": {
+                "source": {
+                    "name": "Honnan jönnek a sorok",
+                    "picked": "Itt megadott cellák",
+                    "query": "Bejegyzések mezői",
+                    "rows": "Ismétlődő mező sorai"
+                },
+                "query": {
+                    "name": "Mely bejegyzések"
+                },
+                "rows": {
+                    "name": "Ismétlődő mező"
+                },
+                "table": {
+                    "name": "Cellák"
+                },
+                "fields": {
+                    "name": "Oszlopok"
+                },
+                "entry_link": {
+                    "name": "Az 1. oszlop a bejegyzésre mutat"
+                },
+                "look": {
+                    "name": "Kinézet",
+                    "lines": "Vonalas",
+                    "stripes": "Csíkos",
+                    "boxes": "Keretes",
+                    "cards": "Kártyás"
+                },
+                "phone": {
+                    "name": "Telefonon",
+                    "auto": "Automatikus",
+                    "cards": "Kártyák",
+                    "scroll": "Görgethető"
+                },
+                "fixed": {
+                    "name": "Görgetésnél az 1. oszlop a helyén marad"
+                },
+                "title": {
+                    "name": "A táblázat címe"
+                },
+                "head": {
+                    "name": "Az oszlopok neve látszik"
+                },
+                "row_head": {
+                    "name": "Az 1. oszlop a sor neve (kiemelve)"
+                },
+                "sort": {
+                    "name": "A látogató rendezheti"
+                },
+                "search": {
+                    "name": "Kereső a táblázat fölött"
+                },
+                "search_label": {
+                    "name": "A kereső felirata"
+                },
+                "name_label": {
+                    "name": "A táblázat neve, ha nincs címe"
+                },
+                "yes_label": {
+                    "name": "A pipa jelentése"
+                },
+                "no_label": {
+                    "name": "A vonal jelentése"
+                },
+                "part": {
+                    "title": "Cím",
+                    "head": "Fejléc",
+                    "first": "1. oszlop",
+                    "cell": "Cella",
+                    "stripe": "Csíkok",
+                    "search": "Kereső"
+                }
+            },
             "counter": {
                 "look": {
                     "name": "Megjelenés",
@@ -3526,6 +3761,54 @@
             "pasted": "{count} sor került a diagramba.",
             "no_rows": "Ebben a fájlban nem találtam számokat. Az első oszlop a név, a második az érték."
         },
+        "table": {
+            "title": "Táblázat szerkesztése",
+            "close": "Táblázatszerkesztő bezárása",
+            "size": "{columns} oszlop, {rows} sor. A vásznon duplán kattintva is megnyílik.",
+            "tools": "A cella, a sor és az oszlop eszközei",
+            "cell": "Cella",
+            "row": "Sor",
+            "column": "Oszlop",
+            "yes": "Pipa a cellába",
+            "no": "Vonal a cellába (nincs)",
+            "row_add": "Új sor ez alá",
+            "row_up": "Sor feljebb",
+            "row_down": "Sor lejjebb",
+            "row_copy": "Sor másolása",
+            "row_remove": "Sor törlése",
+            "column_add": "Új oszlop e mögé",
+            "column_left": "Oszlop balra",
+            "column_right": "Oszlop jobbra",
+            "column_copy": "Oszlop másolása",
+            "column_remove": "Oszlop törlése",
+            "align": "Igazítás",
+            "align_left": "Balra",
+            "align_center": "Középre",
+            "align_right": "Jobbra",
+            "width": "Az oszlop szélessége",
+            "width_auto": "Magától",
+            "width_narrow": "Keskeny",
+            "width_wide": "Széles",
+            "pull_row": "Húzd a sor áthelyezéséhez",
+            "pull_column": "Húzd az oszlop áthelyezéséhez",
+            "column_name": "{number}. oszlop neve",
+            "place": "{row}. sor, {column}. oszlop",
+            "new_row": "Új sor",
+            "file": "CSV-fájl beolvasása",
+            "read": "{rows} sor és {columns} oszlop került a táblázatba.",
+            "pasted": "A cellák bekerültek a táblázatba.",
+            "no_rows": "Ebben a fájlban nem találtam táblázatot. Az 1. sor az oszlopok neve, alatta legalább 1 sor kell.",
+            "help": "Enter: következő sor, Shift + Enter: új sor a cellában. Excelből vagy Google Táblázatokból kimásolt cellákat is beilleszthetsz. A CSV-fájl az egész táblázatot lecseréli.",
+            "empty": "Ez a táblázat még üres.",
+            "start": "Üres táblázat",
+            "fields_none": "Válaszd ki fent, honnan jönnek a sorok, és itt megadhatod, mely mezők legyenek az oszlopok.",
+            "field_of": "{number}. oszlop mezője",
+            "field_up": "{number}. oszlop előrébb",
+            "field_down": "{number}. oszlop hátrébb",
+            "field_remove": "{number}. oszlop törlése",
+            "field_add": "Új oszlop",
+            "field_all": "Oszlopok a mezőkből"
+        },
         "element_actions": "Az elem műveletei",
         "page_settings": {
             "title": "Oldalbeállítások",
@@ -3610,7 +3893,8 @@
             "content-slides": "Kész elrendezések képpel, címmel, szöveggel és linkkel, bejegyzésekből is. Saját felépítésű diákhoz a Szabad diavetítő való.",
             "drawn-line": "Vonal, amely görgetés közben rajzolódik ki, például egy folyamat lépései között. A tartalom mögé is tehető.",
             "price-list": "Az Árlista menüpontban megadott árak listája. Ami ott változik, itt is változik.",
-            "comparison": "Csomagok vagy termékek egymás mellett, soronként egy tulajdonsággal."
+            "comparison": "Csomagok vagy termékek egymás mellett, soronként egy tulajdonsággal.",
+            "table": "Adatok sorokban és oszlopokban: mérettáblázat, műszaki adatok, nyitvatartás. Excelből is beilleszthető, telefonon kártyákká alakul."
         },
         "scene": {
             "steps": "Az elemek sorrendje",
@@ -3667,7 +3951,7 @@
         "base_help": "A HTML-elemek alapértéke minden oldalon: törzsszöveg, címsorok, hivatkozások.",
         "selector": "Elem",
         "classes": "Globális osztályok",
-        "classes_help": "A builderben jönnek létre és ott szerkeszthetők. Itt átnevezhetők és törölhetők.",
+        "classes_help": "A builderben jönnek létre és ott szerkeszthetők, vagy egyszerre többet is betölthetsz szövegből. Itt átnevezhetők és törölhetők.",
         "no_classes": "Még nincs globális osztály.",
         "usage": "{count} oldalon",
         "key": "Kulcs",
@@ -3824,6 +4108,56 @@
             "sample_light": "Világos",
             "sample_dark": "Sötét",
             "sample_text": "Így látszik a szöveg és a design színei."
+        },
+        "categories": {
+            "heading": "Címsorok",
+            "text": "Szövegek",
+            "none": "Egyéb méretek",
+            "new": "Új kategória",
+            "rename": "Kategória átnevezése",
+            "name": "A kategória neve",
+            "help": "Csak a rendezést szolgálja, itt és a builder változóválasztójában. A változó nevét és az értékét nem érinti.",
+            "move": "Áthelyezés másik kategóriába",
+            "add": "Új méret ebbe a kategóriába"
+        },
+        "bulk": {
+            "open": "Tömeges importálás",
+            "variables_title": "Tömeges importálás: {group}",
+            "variables_help": "Másold be a változókat, soronként egyet, vagy olvasd be fájlból. CSS, táblázatból másolt oszlopok és egyszerű lista is jó. A betöltés után a Mentés gombbal lép életbe.",
+            "classes_title": "Osztályok tömeges importálása",
+            "classes_help": "Másolj be CSS-t vagy osztálynevek listáját, vagy olvasd be fájlból. Amit a builder Stílus panelje ismer, ott szerkeszthető lesz, a többi az osztály egyéni CSS-ébe kerül. A betöltött osztályok azonnal mentődnek.",
+            "text": "Szöveg",
+            "file": "Fájl beolvasása",
+            "from_file": "Beolvasva: {name}",
+            "too_big": "A fájl túl nagy, legfeljebb 512 KB lehet.",
+            "nothing": "Ebben a szövegben nincs felismerhető sor.",
+            "submit": "Betöltés ({count})",
+            "done": "{count} változó betöltve. A Mentés gombbal lép életbe.",
+            "overwrite_variables": "A már meglévő, azonos nevű változók értékét is frissítse",
+            "overwrite_classes": "A már meglévő, azonos nevű osztályokat is cserélje le (minden oldalon megváltoznak, nem visszavonható)",
+            "goes_to": "ide kerül: {group}",
+            "settings": "{count} beállítás",
+            "own_css": "egyéni CSS",
+            "empty_class": "üres osztály",
+            "states": {
+                "new": "új",
+                "changed": "frissül",
+                "same": "ugyanaz",
+                "kept": "marad",
+                "bad": "kimarad"
+            },
+            "problems": {
+                "name": "A név kisbetűvel kezdődjön, legfeljebb 40 betű, szám és kötőjel lehet.",
+                "value": "Nem használható érték: {value}",
+                "color": "Színt a Színek fülön vegyél fel.",
+                "css": "Nem osztály, vagy nem engedélyezett CSS."
+            },
+            "examples": {
+                "spacing": "--space-80-40: clamp(2.5rem, 1.46rem + 4.42vw, 5rem);\nspace-m: 24px\nspace-l: 48/32\nspace-120-80",
+                "size": "# Címsorok\n--heading-xl: 4rem; /* Főcím */\nheading-48-32\n# Szövegek\ntext-m: 18/16",
+                "other": "--radius: 8px;\n--shadow: 0 2px 8px rgb(0 0 0 / 0.15);\nmax-width = 1280px",
+                "classes": ".card {\n  padding: 24px;\n  background-color: var(--color-light);\n}\n.card:hover { opacity: 0.9; }"
+            }
         }
     },
     "cache": {
@@ -5997,5 +6331,46 @@
         "take_back": "Visszaállítás piszkozatként",
         "take_back_text": "A mostani piszkozat helyére kerül.",
         "insert": "Ár beszúrása az árlistából"
+    },
+    "surprises": {
+        "title": "Meglepetések",
+        "description": "Apró easter eggek a látogatóknak. Mindegyik külön kapcsolható, semmit nem tárolnak a böngészőben, és nem küldenek adatot sehová.",
+        "tab": {
+            "title": "Üzenet az elhagyott fülön",
+            "help": "Ha a látogató átlép egy másik fülre, az oldalad fülén ez a szöveg áll. Visszatéréskor azonnal visszaáll az eredeti cím.",
+            "when": "Mikor jelenjen meg",
+            "always": "Mindig",
+            "cart": "Csak ha van valami a kosárban",
+            "away_text": "Szöveg",
+            "cart_text": "Szöveg, ha van valami a kosárban"
+        },
+        "source": {
+            "title": "Üzenet a forráskódban",
+            "help": "Annak, aki megnézi az oldal kódját: a legtetején áll.",
+            "text": "Üzenet",
+            "example": "Kíváncsi vagy? Mi is. Írj nekünk!",
+            "note": "Betűkből kirakott logó is lehet. Bárki elolvashatja, ezért belső információ ne kerüljön bele."
+        },
+        "secret": {
+            "title": "Titkos szó vagy billentyűsor",
+            "help": "Ha a látogató begépeli az oldalon, történik valami. Játéknak is jó: rejtsd el a szót valahol a weboldalon.",
+            "by": "Mi nyitja meg",
+            "by_word": "Egy szó",
+            "by_arrows": "Billentyűsor: ↑ ↑ ↓ ↓ ← → ← → B A",
+            "word": "A titkos szó",
+            "word_help": "Bárhol begépelhető az oldalon, a kis- és nagybetű, valamint az ékezet nem számít. Telefonon a weboldal keresőmezőjébe írva működik.",
+            "arrows_help": "Régi videojátékok híres kódja. Csak billentyűzettel működik, telefonon nem.",
+            "confetti": "Hulljon konfetti",
+            "popup": "Nyíljon meg egy felugró ablak",
+            "no_popup": "Nem nyílik ablak",
+            "popup_help": "Csak azokon az oldalakon nyílik meg, amelyeket a felugró ablaknál megadtál. Ha kuponkód van benne, azt az oldal kódjában is meg lehet találni.",
+            "popup_draft": "Ez az ablak még nincs közzétéve, addig nem nyílik meg.",
+            "popup_itself": "Ez az ablak magától is megnyílik. Ha csak a titokra nyíljon, állítsd be nála: Csak gombról vagy hivatkozásról.",
+            "text": "Szöveg a konfetti mellé"
+        },
+        "done": {
+            "title": "Konfetti sikeres rendelés vagy űrlapküldés után",
+            "help": "Rövid és egyszeri: rendelés, foglalás és elküldött űrlap után. Fizetésnél csak a sikeres fizetés után. Annál, aki a gépén kevesebb mozgást kért, nem jelenik meg."
+        }
     }
 }

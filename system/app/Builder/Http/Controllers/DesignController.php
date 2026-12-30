@@ -64,6 +64,28 @@ class DesignController
         return $this->done('builder.design.saved');
     }
 
+    /** Many classes at once (D-186): the ones that exist change only when it was asked for. */
+    public function storeClasses(Request $request): RedirectResponse
+    {
+        $request->validate(['classes' => ['required', 'array', 'list', 'max:500'], 'classes.*' => ['array'], 'overwrite' => ['boolean']]);
+        $existing = StyleClass::query()->pluck('id', 'name')->all();
+        $classes = [];
+
+        foreach ($request->array('classes') as $class) {
+            $name = is_array($class) && is_string($class['name'] ?? null) ? trim($class['name']) : '';
+
+            if (! isset($existing[$name]) || $request->boolean('overwrite')) {
+                $classes[] = ['id' => $existing[$name] ?? strtolower((string) Str::ulid()), 'name' => $name, 'style' => $class['style'] ?? [], 'css' => $class['css'] ?? null];
+            }
+        }
+
+        $this->classes->save($classes);
+        $this->log->log('settings.updated', meta: ['section' => 'design']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('builder.design.classes_added', count($classes), ['count' => count($classes)])]);
+
+        return back();
+    }
+
     public function updateClass(Request $request, StyleClass $class): RedirectResponse
     {
         $this->classes->save([[...$class->toBuilder(), 'style' => $class->style, 'name' => $request->string('name')->trim()->toString()]]);

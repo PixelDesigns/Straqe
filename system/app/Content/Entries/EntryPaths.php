@@ -99,12 +99,16 @@ final readonly class EntryPaths
         }
     }
 
-    private function isTaken(Entry $entry, string $path): bool
+    /** Addresses the system itself uses. */
+    public function isReserved(string $path): bool
     {
         // The language codes too: "/en" is the start of the English pages (D-090).
-        $reserved = [config()->string('cms.admin_path'), 'api', 'assets', 'cache', 'cms-update-runner', 'index', 'install', 'media', 'public', 'site', 'storage', 'system', 'up', ...array_keys(Locales::NATIVE), ...$this->modules->paths()];
+        return in_array(ltrim($path, '/'), [config()->string('cms.admin_path'), 'api', 'assets', 'cache', 'cms-update-runner', 'index', 'install', 'media', 'public', 'site', 'storage', 'system', 'up', ...array_keys(Locales::NATIVE), ...$this->modules->paths()], true);
+    }
 
-        return in_array(ltrim($path, '/'), $reserved, true)
+    private function isTaken(Entry $entry, string $path): bool
+    {
+        return $this->isReserved($path)
             || Entry::query()
                 ->where('locale', $entry->locale)
                 ->where('path', $path)

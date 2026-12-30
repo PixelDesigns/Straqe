@@ -83,4 +83,19 @@ return [
     'comments_staff' => 'a webhely csapata',
     'toc_title' => 'Tartalom',
     'toc_label' => 'Tartalomjegyzék',
+    // For the script of the table element.
+    'table' => [
+        'sort' => 'Sorok rendezése',
+        'original' => 'Eredeti sorrend',
+        'up' => '{name}: növekvő',
+        'down' => '{name}: csökkenő',
+        'found' => '{count} találat',
+        'none' => 'Nincs ilyen sor a táblázatban.',
+    ],
+    // The Surprises module, where the site has no words of its own.
+    'surprises' => [
+        'away' => 'Gyere vissza 🙂',
+        'cart' => 'A kosarad még vár 🙂',
+        'found' => 'Megtaláltad! 🎉',
+    ],
 ];

@@ -14,6 +14,7 @@ Route::middleware(['auth', 'can:developer.builder'])->controller(DesignControlle
     Route::put('/', 'update')->name('.update');
     Route::get('export', 'export')->name('.export');
     Route::post('import', 'import')->name('.import');
+    Route::post('classes', 'storeClasses')->name('.classes.store');
     Route::put('classes/{class}', 'updateClass')->name('.classes.update');
     Route::delete('classes/{class}', 'destroyClass')->name('.classes.destroy');
 });

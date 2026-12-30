@@ -64,4 +64,12 @@ return [
         'name' => 'Többnyelvűség',
         'description' => 'Több nyelvű tartalom: fordítások, nyelvi címek, nyelvváltó.',
     ],
+    'surprises' => [
+        'name' => 'Meglepetések',
+        'description' => 'Apró easter eggek a látogatóknak: üzenet az elhagyott fülön és a forráskódban, titkos szó, konfetti rendelés vagy űrlapküldés után.',
+    ],
+    'type-editor' => [
+        'name' => 'Típusszerkesztő',
+        'description' => 'Saját tartalomtípusok, taxonómiák és mezők az adminból, fájl és kód nélkül. A meglévő típusokhoz is adhatsz mezőket.',
+    ],
 ];

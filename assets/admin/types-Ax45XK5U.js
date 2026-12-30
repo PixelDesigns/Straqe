@@ -1,0 +1,1 @@
+var e=[`select`,`radio`,`checkboxes`];function t(e,t){let n=e.normalize(`NFD`).replace(/[̀-ͯ]/g,``).toLowerCase().replace(/[^a-z0-9]+/g,`_`).replace(/^_+|_+$/g,``).replace(/^[^a-z]+/,``).slice(0,36)||`mezo`,r=n,i=2;for(;t.includes(r);)r=`${n}_${i++}`;return r}export{t as n,e as t};

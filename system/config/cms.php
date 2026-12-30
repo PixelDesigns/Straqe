@@ -101,6 +101,11 @@ return [
         ? Layout::path((string) env('CMS_MODULES_FILE'))
         : storage_path('app/private/modules.json'),
 
+    // The content types made in the admin (the type editor module), beside those in the files of the site.
+    'own_types_path' => is_string(env('CMS_OWN_TYPES_PATH')) && env('CMS_OWN_TYPES_PATH') !== ''
+        ? Layout::path((string) env('CMS_OWN_TYPES_PATH'))
+        : storage_path('app/private/content-types'),
+
     /*
     |--------------------------------------------------------------------------
     | Installation Files

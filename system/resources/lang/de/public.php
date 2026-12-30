@@ -78,4 +78,19 @@ return [
     'comments_staff' => 'Team der Website',
     'toc_title' => 'Inhalt',
     'toc_label' => 'Inhaltsverzeichnis',
+    // For the script of the table element.
+    'table' => [
+        'sort' => 'Zeilen sortieren',
+        'original' => 'Ursprüngliche Reihenfolge',
+        'up' => '{name}: aufsteigend',
+        'down' => '{name}: absteigend',
+        'found' => '{count} Treffer',
+        'none' => 'Keine passende Zeile in der Tabelle.',
+    ],
+    // The Surprises module, where the site has no words of its own.
+    'surprises' => [
+        'away' => 'Komm zurück 🙂',
+        'cart' => 'Dein Warenkorb wartet noch 🙂',
+        'found' => 'Gefunden! 🎉',
+    ],
 ];

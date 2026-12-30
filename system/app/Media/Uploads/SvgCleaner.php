@@ -59,6 +59,10 @@ final class SvgCleaner
     /** Returns the cleaned SVG, or null when it is not an SVG at all. */
     public function clean(string $svg): ?string
     {
+        // Drawing programs (Affinity, Illustrator) begin the file with the standard document type. It is
+        // taken out, never read; one with declarations of its own ([ … ]) stays, and is refused below.
+        $svg = (string) preg_replace('/\A([^<]*(?:<\?xml[^<>]*\?>)?[^<]*)<!DOCTYPE\s+svg(?:\s+(?:PUBLIC\s+"[^"<>\[\]]*"|SYSTEM)\s+"[^"<>\[\]]*")?\s*>/i', '$1', $svg, 1);
+
         // Entities can blow up in memory or read local files.
         if (preg_match('/<!DOCTYPE|<!ENTITY/i', $svg) === 1) {
             return null;

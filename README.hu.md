@@ -99,14 +99,18 @@ Kattints egy témára a részletekért.
 - Tartalomdiák tizenhat elrendezésben, kézi tételekből, bejegyzésekből, ismétlődő mezőből vagy egy képmappából
 - Diagramok tíz fajtában, beírt vagy beillesztett sorokból, CSV-fájlból, bejegyzésekből vagy ismétlődő mezőből; JavaScript nélkül is olvashatók, a felolvasóknak táblázattal
 - Vélemények hét elrendezésben, galéria nagyítóval, előtte–utána kép, árazó kártya havi/éves váltóval, idővonal, számlálók húsz, visszaszámláló hat megjelenésben, logófal, kattintásra betöltődő térkép
+- Táblázat, amely úgy szerkeszthető, mint egy kis Excel: beilleszthető, CSV-ből, bejegyzésekből vagy ismétlődő mezőből is töltődik, rendezhető, kereshető, keskeny helyen kártyákká alakul
 - Összehasonlító táblázat és árlista, telefonon is olvashatóan
 - Hanglejátszó leirattal, podcast a Spotifyról, az Apple Podcastsról és a YouTube-ról, kép kattintható pontokkal, YouTube-, Facebook- és Instagram-videók, YouTube-lejátszási listák, kirajzolódó ikonok
 - Oldalanként változó logó, olvasási idő és folyamatjelző, tartalomjegyzék, morzsamenü, szerző doboza
 
 **Design rendszer**
 
-- Színek, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok; a builder mindenhol felkínálja őket
+- Színek, folyékony térköz- és betűméret-skála, elemstílusok, globális osztályok; a builder mindenhol felkínálja őket; a betűméretek kategóriákban
+- Változók és osztályok tömeges importálása: beillesztett CSS, egyszerű lista, táblázat oszlopai vagy szövegfájl, előnézettel
 - Sötét mód a weboldalon: a sötét színek a tieidből számolódnak, egyenként átírhatók, a látogató kapcsolóval válthat
+- Saját tartalomtípusok, taxonómiák és mezők az adminból, kód nélkül: csoportok, ismétlődő sorok, kapcsolatok, és fájl, amellyel a következő webhelyre átvihetők
+- Apró meglepetések a látogatóknak, külön kapcsolhatók: üzenet az elhagyott fülön (a váró kosárról is), üzenet a forráskódban, titkos szó, konfetti rendelés vagy űrlapküldés után
 - Saját szerverre feltöltött betűtípusok, vagy a két beépített (Straqe Sans, Straqe Text)
 - Üveghatás, szűrők, keverési módok, kivágás, valamint kép, videó és színátmenet a háttérben, CSS írása nélkül
 - Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, jelenetek egymás után mozgó elemekkel, görgetésre oldalra haladó sorok és kirajzolódó vonalak, az egeret követő kártyák, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll

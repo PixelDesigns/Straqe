@@ -104,7 +104,8 @@ final readonly class TableOfContents
         $at = match ($this->settings->string('content.toc_at')) {
             'start' => 0,
             'paragraph' => self::afterParagraph($html, max(1, $this->settings->integer('content.toc_after'))),
-            default => (int) strpos($html, '<h2>'),
+            // A text with smaller headings only gets it before the first of those.
+            default => (int) (strpos($html, '<h2>') ?: strpos($html, '<h3>')),
         };
 
         return substr($html, 0, $at).self::MARK.substr($html, $at);
@@ -139,10 +140,11 @@ final readonly class TableOfContents
     {
         $list = '';
         $open = false;
+        $under = false;
 
-        foreach ($items as $index => [$level, $link]) {
+        foreach ($items as [$level, $link]) {
             // An h3 under the h2 before it; one with none before stands on its own.
-            if ($level === 'h3' && $index > 0) {
+            if ($level === 'h3' && $under) {
                 $list = $open ? $list : substr($list, 0, -5).'<ol>';
                 $open = true;
                 $list .= "<li>{$link}</li>";
@@ -152,6 +154,7 @@ final readonly class TableOfContents
 
             $list .= ($open ? '</ol></li>' : '')."<li>{$link}</li>";
             $open = false;
+            $under = $under || $level === 'h2';
         }
 
         return '<nav class="b-toc cms-toc" aria-label="'.e(__('public.toc_label')).'"><p class="b-toc-title">'.e(__('public.toc_title')).'</p><ol class="b-toc-list">'.$list.($open ? '</ol></li>' : '').'</ol></nav>';

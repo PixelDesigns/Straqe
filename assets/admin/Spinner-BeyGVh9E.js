@@ -1,0 +1,1 @@
+import{Pt as e,Qr as t,Sr as n,Zr as r,jt as i,nr as a,ot as o,ur as s}from"./app-5ko6SLI7.js";var c=s({__name:`Spinner`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(s){let c=s;return(s,l)=>(n(),a(r(o),{role:`status`,"aria-label":r(i)(`common.loading`),class:t(r(e)(`size-4 animate-spin`,c.class))},null,8,[`aria-label`,`class`]))}});export{c as t};

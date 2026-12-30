@@ -1,6 +1,24 @@
 # Tartalomtípusok és mezők
 
-Egy új tartalomtípushoz elég egy JSON-fájl, kódot nem kell írni. A fájl mentése után a típus azonnal megjelenik az adminban.
+Új tartalomtípust kétféleképpen lehet felvenni, kódot egyikhez sem kell írni:
+
+- **az adminból**, a Típusszerkesztő modullal (lásd lent);
+- **JSON-fájllal**, ha a típus a webhely fájljaival együtt utazik. A fájl mentése után a típus azonnal megjelenik az adminban.
+
+## Az adminból: a Típusszerkesztő (D-185)
+
+Kikapcsolva érkező modul (Kezdőlap vagy Rendszer → Modulok). Bekapcsolva a **Tartalomtípusok** oldalon jelenik meg, a `developer.schema` joggal.
+
+- **Új tartalomtípus, új taxonómia:** név, azonosító, webcím, ikon, működés, mezők. A csoport és az ismétlődő mező almezőket kap.
+- **Meglévő típus** (a rendszeré, egy modulé vagy a `site/` mappáé): csak új mező és taxonómia adható hozzá, a többi beállítása nem írható át. A builder saját típusai (fejléc, sablonok) nem szerkeszthetők.
+- **Mentés után kötött:** a típus és a mezők azonosítója, és a mező típusa. Kivétel: rövid és hosszabb szöveg között lehet váltani.
+- **Webcím változása:** a bejegyzések új címet kapnak, a régiek átirányítanak. Nem lehet a rendszer, egy másik lista vagy egy oldal címe.
+- **Törlés:** mezőnél megmondja, hány elemnél van kitöltve. Típus csak tartalom nélkül törölhető, és ha más mező nem hivatkozik rá.
+- **Átvitel:** a Letöltés `straqe-types.json` fájlt ad (csak a típusok és a mezők, tartalom nélkül), a Beolvasás a kijelölteket veszi át: vagy mindet, vagy hiba esetén egyiket sem.
+
+A definíciók a `storage/app/private/content-types` mappában vannak, ugyanabban a formában, mint a lenti fájlok. A mentésbe bekerülnek. A sorrend: rendszer, modulok, `site/`, végül ezek.
+
+## Fájlból
 
 ```
 site/schema/

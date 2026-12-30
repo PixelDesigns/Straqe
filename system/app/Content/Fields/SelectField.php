@@ -55,7 +55,8 @@ class SelectField extends FieldType
 
     public function toForm(mixed $value, FieldDefinition $field): mixed
     {
-        return $field->isMultiple() ? $this->values($value) : $value;
+        // It may have been a list before its definition changed.
+        return $field->isMultiple() ? $this->values($value) : (is_array($value) ? $this->values($value)[0] ?? null : $value);
     }
 
     public function searchText(mixed $value, FieldDefinition $field): string

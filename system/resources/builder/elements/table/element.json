@@ -1,0 +1,347 @@
+{
+    "type": "table",
+    "group": "other",
+    "icon": "table",
+    "styles": "widget",
+    "feeds": true,
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "initial": {
+        "table": {
+            "hu": {
+                "columns": [
+                    {
+                        "label": "Szolgáltatás"
+                    },
+                    {
+                        "label": "Mit tartalmaz?"
+                    },
+                    {
+                        "label": "Határidő",
+                        "align": "right"
+                    },
+                    {
+                        "label": "Támogatás",
+                        "align": "center"
+                    }
+                ],
+                "rows": [
+                    [
+                        "Landing oldal",
+                        "1 oldal, űrlappal",
+                        "5 munkanap",
+                        "+"
+                    ],
+                    [
+                        "Céges weboldal",
+                        "5–10 oldal, bloggal",
+                        "15 munkanap",
+                        "+"
+                    ],
+                    [
+                        "Webshop",
+                        "Termékek, kosár, fizetés",
+                        "30 munkanap",
+                        "-"
+                    ]
+                ]
+            },
+            "en": {
+                "columns": [
+                    {
+                        "label": "Service"
+                    },
+                    {
+                        "label": "What is included?"
+                    },
+                    {
+                        "label": "Delivery",
+                        "align": "right"
+                    },
+                    {
+                        "label": "Support",
+                        "align": "center"
+                    }
+                ],
+                "rows": [
+                    [
+                        "Landing page",
+                        "1 page with a form",
+                        "5 days",
+                        "+"
+                    ],
+                    [
+                        "Business website",
+                        "5–10 pages with a blog",
+                        "15 days",
+                        "+"
+                    ],
+                    [
+                        "Web shop",
+                        "Products, cart, payment",
+                        "30 days",
+                        "-"
+                    ]
+                ]
+            },
+            "de": {
+                "columns": [
+                    {
+                        "label": "Leistung"
+                    },
+                    {
+                        "label": "Was ist enthalten?"
+                    },
+                    {
+                        "label": "Lieferzeit",
+                        "align": "right"
+                    },
+                    {
+                        "label": "Support",
+                        "align": "center"
+                    }
+                ],
+                "rows": [
+                    [
+                        "Landingpage",
+                        "1 Seite mit Formular",
+                        "5 Tage",
+                        "+"
+                    ],
+                    [
+                        "Firmenwebsite",
+                        "5–10 Seiten mit Blog",
+                        "15 Tage",
+                        "+"
+                    ],
+                    [
+                        "Onlineshop",
+                        "Produkte, Warenkorb, Zahlung",
+                        "30 Tage",
+                        "-"
+                    ]
+                ]
+            }
+        }
+    },
+    "a11y": [
+        "labelledby",
+        "describedby"
+    ],
+    "parts": [
+        {
+            "key": "title",
+            "selector": "& .b-tb-title",
+            "styles": "text"
+        },
+        {
+            "key": "head",
+            "selector": "& thead th",
+            "styles": "text"
+        },
+        {
+            "key": "first",
+            "selector": "& tbody th",
+            "styles": "text"
+        },
+        {
+            "key": "cell",
+            "selector": "& tbody td",
+            "styles": "text"
+        },
+        {
+            "key": "stripe",
+            "selector": "& tbody tr:nth-child(odd)>*",
+            "styles": "box",
+            "when": {
+                "key": "look",
+                "is": [
+                    "stripes"
+                ]
+            }
+        },
+        {
+            "key": "search",
+            "selector": "& .b-tb-search",
+            "styles": "text",
+            "when": "search"
+        }
+    ],
+    "settings": [
+        {
+            "key": "source",
+            "type": "select",
+            "options": [
+                "picked",
+                "query",
+                "rows"
+            ],
+            "default": "picked"
+        },
+        {
+            "key": "query",
+            "type": "query",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            }
+        },
+        {
+            "key": "rows",
+            "type": "rows",
+            "when": {
+                "key": "source",
+                "is": [
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "table",
+            "type": "table",
+            "when": {
+                "key": "source",
+                "is": [
+                    "picked"
+                ]
+            }
+        },
+        {
+            "key": "fields",
+            "type": "fields",
+            "when": {
+                "key": "source",
+                "is": [
+                    "query",
+                    "rows"
+                ]
+            }
+        },
+        {
+            "key": "entry_link",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "source",
+                "is": [
+                    "query"
+                ]
+            }
+        },
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "lines",
+                "stripes",
+                "boxes",
+                "cards"
+            ],
+            "default": "lines",
+            "client": false
+        },
+        {
+            "key": "phone",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "auto",
+                "cards",
+                "scroll"
+            ],
+            "default": "auto",
+            "client": false
+        },
+        {
+            "key": "fixed",
+            "type": "toggle",
+            "default": true,
+            "client": false,
+            "when": {
+                "key": "phone",
+                "is": [
+                    "auto",
+                    "scroll"
+                ]
+            }
+        },
+        {
+            "key": "title",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "head",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "row_head",
+            "type": "toggle",
+            "default": true,
+            "client": false
+        },
+        {
+            "key": "sort",
+            "type": "toggle",
+            "default": false,
+            "client": false,
+            "when": "head"
+        },
+        {
+            "key": "search",
+            "type": "toggle",
+            "default": false,
+            "client": false
+        },
+        {
+            "key": "search_label",
+            "type": "text",
+            "default": {
+                "hu": "Keresés a táblázatban",
+                "en": "Search the table",
+                "de": "Tabelle durchsuchen"
+            },
+            "when": "search"
+        },
+        {
+            "key": "name_label",
+            "type": "text",
+            "default": {
+                "hu": "Táblázat",
+                "en": "Table",
+                "de": "Tabelle"
+            },
+            "fold": "labels"
+        },
+        {
+            "key": "yes_label",
+            "type": "text",
+            "default": {
+                "hu": "Igen",
+                "en": "Yes",
+                "de": "Ja"
+            },
+            "fold": "labels"
+        },
+        {
+            "key": "no_label",
+            "type": "text",
+            "default": {
+                "hu": "Nem",
+                "en": "No",
+                "de": "Nein"
+            },
+            "fold": "labels"
+        }
+    ]
+}

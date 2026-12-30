@@ -64,4 +64,12 @@ return [
         'name' => 'Multiple languages',
         'description' => 'Content in several languages: translations, addresses by language, language switcher.',
     ],
+    'surprises' => [
+        'name' => 'Surprises',
+        'description' => 'Small easter eggs for the visitors: a message on the tab they left and in the source code, a secret word, confetti after an order or a sent form.',
+    ],
+    'type-editor' => [
+        'name' => 'Type editor',
+        'description' => 'Your own content types, taxonomies and fields, made in the admin without files or code. Existing types can get more fields too.',
+    ],
 ];

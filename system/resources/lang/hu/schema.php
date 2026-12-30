@@ -32,4 +32,23 @@ return [
     'unknown_relation_target' => ':at: nincs ilyen (vagy hibás) tartalomtípus: „:key”.',
     'unknown_terms_target' => ':at: nincs ilyen (vagy hibás) taxonómia: „:key”.',
     'taxonomy_twice' => ':at: a(z) „:key” taxonómia a típus taxonomies listájában is szerepel. Csak az egyik helyen legyen.',
+    // Types made in the admin (D-185).
+    'own' => [
+        'key' => 'azonosító',
+        'saved' => 'Mentve.',
+        'deleted' => 'Törölve.',
+        'imported' => 'A kijelölt típusok és mezők bekerültek.',
+        'key_taken' => 'Ez az azonosító már foglalt: „:key”. Adj meg másikat.',
+        'nothing_to_extend' => 'Ezen a webhelyen nincs „:key” típus, ezért nincs mihez hozzáadni a mezőket. Lehet, hogy a modulja ki van kapcsolva.',
+        'too_long' => 'Túl sok beállítás van ebben: „:key”.',
+        'field_taken' => 'Ilyen azonosítójú mező már van ennél a típusnál: „:key”. Adj meg másikat.',
+        'field_type' => 'A már elmentett mező típusa nem változhat: „:key”. Vegyél fel helyette új mezőt.',
+        'no_address' => 'Add meg a lista webcímét.',
+        'address_reserved' => 'Ezt a webcímet a rendszer használja: :address. Adj meg másikat.',
+        'address_taken' => 'Ezen a webcímen már van lista: :address (:name). Adj meg másikat.',
+        'address_page' => 'Ezen a webcímen már van oldal: :address (:name). Adj meg másikat, vagy nevezd át az oldalt.',
+        'has_entries' => 'Még van benne tartalom (:count, a lomtárral együtt), ezért nem törölhető. Előbb töröld a tartalmát véglegesen, vagy kapcsold ki a típust a Modulok oldalon.',
+        'has_terms' => 'Még vannak benne elemek (:count), ezért nem törölhető. Előbb töröld őket.',
+        'in_use' => 'Nem törölhető, mert még hivatkozik rá: :names.',
+    ],
 ];

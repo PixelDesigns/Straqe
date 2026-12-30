@@ -43,6 +43,7 @@ return [
         'replace' => 'Keresés és csere',
         'languages' => 'Nyelvek',
         'consent' => 'Sütik és mérőkódok',
+        'surprises' => 'Meglepetések',
         'analytics' => 'Statisztika',
         'social' => 'Közösségi profilok',
         'privacy' => 'Adatvédelem',
@@ -241,5 +242,9 @@ return [
         'new_device_action' => 'Biztonsági beállítások',
         'test_subject' => 'Próbalevél: :site',
         'test_text' => 'Az e-mail-küldés működik.',
+    ],
+    'surprises' => [
+        'word' => 'A titkos szó 4–30 betűből vagy számból állhat, szóköz nélkül.',
+        'nothing' => 'Válaszd ki, mi történjen: konfetti, felugró ablak vagy mindkettő.',
     ],
 ];

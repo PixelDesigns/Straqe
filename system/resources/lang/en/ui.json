@@ -632,7 +632,167 @@
         "orphans_text": "The files of these types are missing or faulty. Their content is still there, but it is not shown until they are fixed.",
         "reindex_title": "Rebuild search and addresses",
         "reindex_text": "Needed when a field becomes indexed or the URL prefix of a type changes.",
-        "reindex": "Start rebuilding"
+        "reindex": "Start rebuilding",
+        "description_editor": "Make content types, taxonomies and fields of your own. Types that come with the system or from the site folder can get new fields.",
+        "made_here": "made here",
+        "fields_added": "fields added",
+        "add_fields": "Add fields",
+        "new_type": "New content type",
+        "new_taxonomy": "New taxonomy",
+        "open_entries": "Entries",
+        "extends_type": "This type comes with the system or from the site folder. Its settings cannot be changed here, but you can add new fields and taxonomies to it.",
+        "extends_taxonomy": "This taxonomy comes with the system or from the site folder. Its settings cannot be changed here, but you can add new fields to it.",
+        "basics": "Basics",
+        "singular": "Name, singular",
+        "plural": "Name, plural",
+        "examples": {
+            "type_singular": "Case study",
+            "type_plural": "Case studies",
+            "taxonomy_singular": "Industry",
+            "taxonomy_plural": "Industries"
+        },
+        "key_help": "The system refers to it by this name. It cannot change once saved.",
+        "address": "Web address",
+        "address_help": "Its list is here, and its items below it.",
+        "address_moves": "If you change it, the old addresses lead to the new ones.",
+        "icon": "Icon",
+        "icon_change": "Another icon",
+        "fields": "Fields",
+        "fields_help": "What is filled in for an entry. It always has a title and an address, those need no field.",
+        "fields_help_taxonomy": "What can be filled in for an item of the taxonomy. It always has a name and an address.",
+        "fixed_fields": "Fields it comes with: {count}",
+        "no_fields": "No fields of your own yet.",
+        "add_field": "Add a field",
+        "field_count": "{count} fields",
+        "group_fields": "The fields of the group",
+        "repeater_fields": "The fields of a row",
+        "duplicate": "Make a copy",
+        "up_named": "Move up: {name}",
+        "down_named": "Move down: {name}",
+        "copy_named": "Copy: {name}",
+        "delete_named": "Delete: {name}",
+        "remove_title": "Delete this field: {name}?",
+        "remove_text": "Items that have it filled in: {count}. It disappears once you save, and its value is gone for good when the item itself is next saved.",
+        "remove_unknown": "It was not possible to see whether it holds anything. It disappears once you save, and its value is gone for good when the item itself is next saved.",
+        "behaviour": "Behaviour",
+        "public": "Has its own pages on the website",
+        "public_help": "When off, it is only used in the admin and in the lists of the builder, for example for testimonials.",
+        "public_help_taxonomy": "Each of its items has a list page.",
+        "hierarchical": "Can be nested",
+        "hierarchical_help": "Its items can have items below them.",
+        "features": {
+            "builder": "Each entry can be edited with the builder",
+            "revisions": "Keep earlier versions",
+            "scheduling": "Scheduled publishing",
+            "author": "An author can be chosen",
+            "password": "Can be protected with a password"
+        },
+        "taxonomies_help": "What its entries can be grouped by.",
+        "no_taxonomies": "No taxonomies yet.",
+        "belongs_to": "Which types does it belong to?",
+        "belongs_to_help": "These types can choose from it.",
+        "choices": "Choices",
+        "choice_number": "Choice {number}",
+        "new_choice": "New choice",
+        "choices_help": "If you delete a choice, entries that had it need another one the next time they are saved.",
+        "problems_of": {
+            "singular": "Enter its name in the singular.",
+            "plural": "Enter its name in the plural.",
+            "key": "Begin with a lower case letter, and use only lower case letters, digits, hyphens and underscores.",
+            "address": "Use only lower case letters, digits and hyphens, for example /work."
+        },
+        "field_problems": {
+            "no_label": "Give the field a name.",
+            "no_key": "The key has to begin with a lower case letter, and can only have lower case letters, digits and underscores.",
+            "same_key": "There is a field with this key already. Choose another one.",
+            "no_choices": "Give at least one choice, and leave none of them empty.",
+            "no_target": "Choose which types it can choose from.",
+            "no_taxonomy": "Choose the taxonomy.",
+            "no_fields": "Add at least one field."
+        },
+        "field_groups": {
+            "text": "Text",
+            "values": "Values and choices",
+            "dates": "Date and time",
+            "links": "Contact and links",
+            "content": "Files and connections",
+            "structure": "Compound"
+        },
+        "field_types": {
+            "text": "Short text",
+            "textarea": "Longer text",
+            "richtext": "Formatted text",
+            "number": "Number",
+            "select": "Choice",
+            "toggle": "Yes / no",
+            "color": "Color",
+            "date": "Date",
+            "datetime": "Date and time",
+            "time": "Time",
+            "email": "Email address",
+            "url": "Web address",
+            "link": "Link",
+            "media": "Image or file",
+            "relation": "Related entry",
+            "terms": "Item of a taxonomy",
+            "content_types": "Content type",
+            "group": "Group",
+            "repeater": "Repeating rows"
+        },
+        "settings": {
+            "label": "Label",
+            "key": "Key",
+            "key_help": "You find it in the builder by this name. It cannot change once saved.",
+            "key_stored": "It cannot change once saved, because the content is tied to it.",
+            "type": "Type",
+            "width": "Width in the form",
+            "widths": {
+                "full": "Full",
+                "half": "Half",
+                "third": "Third"
+            },
+            "help": "Help text below the field",
+            "to": "Which types can it choose from?",
+            "taxonomy": "Taxonomy",
+            "taxonomy_help": "Choose one that is not ticked at the type itself.",
+            "taxonomy_none": "There is no taxonomy yet, make one first.",
+            "accept": "Which files can be chosen?",
+            "accept_help": "If you tick none, any file can be chosen.",
+            "files": {
+                "image": "Image",
+                "video": "Video",
+                "audio": "Audio",
+                "document": "Document"
+            },
+            "max_length": "Characters at most",
+            "min": "Smallest value",
+            "max": "Largest value",
+            "step": "Step",
+            "min_items": "Rows at least",
+            "max_items": "Rows at most",
+            "default": "Initial value",
+            "default_help": "A new entry begins with this.",
+            "default_on": "On in a new entry",
+            "multiple": "More than one can be chosen",
+            "required": "Required",
+            "required_help": "An entry can be saved without it, but not published.",
+            "indexed": "Shown in the list",
+            "indexed_help": "It becomes a column in the admin's list, and the lists of the builder can filter and sort by it.",
+            "developer": "Only the developer can see it"
+        },
+        "delete_title": "Delete this: {name}?",
+        "delete_whole": "It can only be deleted when it has no content any more. This cannot be undone.",
+        "delete_added": "The fields and taxonomies added here are taken off {name}. What they hold is gone for good when each item is next saved.",
+        "import_title": "Read in types",
+        "import_help": "From a file downloaded on another site. What you tick here comes in. Only the types and fields come over, not the content.",
+        "import_file": "The downloaded file (straqe-types.json)",
+        "import_wrong": "This file does not hold types.",
+        "import_new_type": "new content type",
+        "import_new_taxonomy": "new taxonomy",
+        "import_replaces": "already here, the settings of the file replace it",
+        "import_adds_fields": "new fields for one that is here",
+        "import_replaces_fields": "replaces the fields added here",
+        "import_no_type": "there is no such type here, or its module is off"
     },
     "content_settings": {
         "title": "Content",
@@ -957,6 +1117,7 @@
             "product-rating": "Star rating",
             "product-reviews": "Product reviews",
             "price-list": "Price list",
+            "table": "Table",
             "comparison": "Comparison table",
             "comparison-row": "Table row"
         },
@@ -2305,6 +2466,80 @@
                     "name": "Again every time it appears"
                 }
             },
+            "table": {
+                "source": {
+                    "name": "Where the rows come from",
+                    "picked": "Cells typed here",
+                    "query": "Fields of entries",
+                    "rows": "Rows of a repeater"
+                },
+                "query": {
+                    "name": "Which entries"
+                },
+                "rows": {
+                    "name": "Repeater field"
+                },
+                "table": {
+                    "name": "Cells"
+                },
+                "fields": {
+                    "name": "Columns"
+                },
+                "entry_link": {
+                    "name": "Column 1 links to the entry"
+                },
+                "look": {
+                    "name": "Look",
+                    "lines": "Lines",
+                    "stripes": "Stripes",
+                    "boxes": "Boxed",
+                    "cards": "Cards"
+                },
+                "phone": {
+                    "name": "On phones",
+                    "auto": "Automatic",
+                    "cards": "Cards",
+                    "scroll": "Scrolling"
+                },
+                "fixed": {
+                    "name": "Column 1 stays in place while scrolling"
+                },
+                "title": {
+                    "name": "Title of the table"
+                },
+                "head": {
+                    "name": "Show the names of the columns"
+                },
+                "row_head": {
+                    "name": "Column 1 names the row (emphasized)"
+                },
+                "sort": {
+                    "name": "Visitors can sort it"
+                },
+                "search": {
+                    "name": "Search field above the table"
+                },
+                "search_label": {
+                    "name": "Label of the search field"
+                },
+                "name_label": {
+                    "name": "Name of the table when it has no title"
+                },
+                "yes_label": {
+                    "name": "What the check mark means"
+                },
+                "no_label": {
+                    "name": "What the dash means"
+                },
+                "part": {
+                    "title": "Title",
+                    "head": "Head",
+                    "first": "Column 1",
+                    "cell": "Cell",
+                    "stripe": "Stripes",
+                    "search": "Search"
+                }
+            },
             "counter": {
                 "look": {
                     "name": "Look",
@@ -3526,6 +3761,54 @@
             "pasted": "{count} rows are now in the chart.",
             "no_rows": "No numbers were found in this file. The first column is the name, the second is the value."
         },
+        "table": {
+            "title": "Edit the table",
+            "close": "Close the table editor",
+            "size": "{columns} columns, {rows} rows. A double click on the canvas opens it too.",
+            "tools": "Tools of the cell, the row and the column",
+            "cell": "Cell",
+            "row": "Row",
+            "column": "Column",
+            "yes": "Check mark in the cell",
+            "no": "Dash in the cell (none)",
+            "row_add": "New row below",
+            "row_up": "Move the row up",
+            "row_down": "Move the row down",
+            "row_copy": "Copy the row",
+            "row_remove": "Delete the row",
+            "column_add": "New column after this",
+            "column_left": "Move the column left",
+            "column_right": "Move the column right",
+            "column_copy": "Copy the column",
+            "column_remove": "Delete the column",
+            "align": "Alignment",
+            "align_left": "Left",
+            "align_center": "Center",
+            "align_right": "Right",
+            "width": "Width of the column",
+            "width_auto": "Automatic",
+            "width_narrow": "Narrow",
+            "width_wide": "Wide",
+            "pull_row": "Drag to move the row",
+            "pull_column": "Drag to move the column",
+            "column_name": "Name of column {number}",
+            "place": "Row {row}, column {column}",
+            "new_row": "New row",
+            "file": "Read a CSV file",
+            "read": "{rows} rows and {columns} columns are in the table.",
+            "pasted": "The cells are in the table.",
+            "no_rows": "No table was found in this file. Its first row names the columns, with at least 1 row below.",
+            "help": "Enter: next row, Shift + Enter: new line in the cell. Cells copied from Excel or Google Sheets can be pasted. A CSV file replaces the whole table.",
+            "empty": "This table is still empty.",
+            "start": "Empty table",
+            "fields_none": "Choose above where the rows come from, then pick the fields for the columns here.",
+            "field_of": "Field of column {number}",
+            "field_up": "Move column {number} forward",
+            "field_down": "Move column {number} back",
+            "field_remove": "Delete column {number}",
+            "field_add": "New column",
+            "field_all": "Columns from the fields"
+        },
         "element_actions": "Actions of the element",
         "page_settings": {
             "title": "Page settings",
@@ -3610,7 +3893,8 @@
             "content-slides": "Ready layouts with a picture, title, text and link, from entries too. For slides of your own making use the Free slider.",
             "drawn-line": "A line that draws itself on scrolling, for example between the steps of a process. It can stand behind the content too.",
             "price-list": "The prices given under Price list. What changes there changes here.",
-            "comparison": "Plans or products side by side, a feature in each row."
+            "comparison": "Plans or products side by side, a feature in each row.",
+            "table": "Data in rows and columns: sizes, technical data, opening hours. Can be pasted from Excel, and turns into cards on phones."
         },
         "scene": {
             "steps": "Order of the elements",
@@ -3667,7 +3951,7 @@
         "base_help": "The starting style of the HTML elements on every page: body text, headings, links.",
         "selector": "Element",
         "classes": "Global classes",
-        "classes_help": "They are created and edited in the builder. Here you can rename and delete them.",
+        "classes_help": "They are created and edited in the builder, or you can load many at once from text. Here you can rename and delete them.",
         "no_classes": "No global classes yet.",
         "usage": "on {count} pages",
         "key": "Key",
@@ -3824,6 +4108,56 @@
             "sample_light": "Light",
             "sample_dark": "Dark",
             "sample_text": "This is how the text and the colors of the design look."
+        },
+        "categories": {
+            "heading": "Headings",
+            "text": "Texts",
+            "none": "Other sizes",
+            "new": "New category",
+            "rename": "Rename the category",
+            "name": "Name of the category",
+            "help": "It only keeps things in order, here and in the variable picker of the builder. The names and values of the variables stay the same.",
+            "move": "Move to another category",
+            "add": "New size in this category"
+        },
+        "bulk": {
+            "open": "Bulk import",
+            "variables_title": "Bulk import: {group}",
+            "variables_help": "Paste the variables, one a line, or read them from a file. CSS, columns copied from a spreadsheet and a plain list all work. They take effect with the Save button.",
+            "classes_title": "Bulk import of classes",
+            "classes_help": "Paste CSS or a list of class names, or read them from a file. What the Style panel of the builder knows can be edited there, the rest goes into the class's own CSS. Imported classes are saved right away.",
+            "text": "Text",
+            "file": "Read a file",
+            "from_file": "Read from: {name}",
+            "too_big": "The file is too big, it can be 512 KB at most.",
+            "nothing": "No line of this text could be recognised.",
+            "submit": "Import ({count})",
+            "done": "Variables imported: {count}. They take effect with the Save button.",
+            "overwrite_variables": "Also update the variables that exist already with the same name",
+            "overwrite_classes": "Also replace the classes that exist already with the same name (they change on every page, and it cannot be undone)",
+            "goes_to": "goes to: {group}",
+            "settings": "settings: {count}",
+            "own_css": "own CSS",
+            "empty_class": "empty class",
+            "states": {
+                "new": "new",
+                "changed": "updated",
+                "same": "the same",
+                "kept": "kept",
+                "bad": "left out"
+            },
+            "problems": {
+                "name": "The name has to start with a small letter, and can have 40 letters, numbers and dashes at most.",
+                "value": "Not a usable value: {value}",
+                "color": "Add colors on the Colors tab.",
+                "css": "Not a class, or CSS that is not allowed."
+            },
+            "examples": {
+                "spacing": "--space-80-40: clamp(2.5rem, 1.46rem + 4.42vw, 5rem);\nspace-m: 24px\nspace-l: 48/32\nspace-120-80",
+                "size": "# Headings\n--heading-xl: 4rem; /* Main title */\nheading-48-32\n# Texts\ntext-m: 18/16",
+                "other": "--radius: 8px;\n--shadow: 0 2px 8px rgb(0 0 0 / 0.15);\nmax-width = 1280px",
+                "classes": ".card {\n  padding: 24px;\n  background-color: var(--color-light);\n}\n.card:hover { opacity: 0.9; }"
+            }
         }
     },
     "cache": {
@@ -5997,5 +6331,46 @@
         "take_back": "Take back as a draft",
         "take_back_text": "It replaces the present draft.",
         "insert": "Insert price from the price list"
+    },
+    "surprises": {
+        "title": "Surprises",
+        "description": "Small easter eggs for the visitors. Each is switched on by itself, keeps nothing in the browser and sends no data anywhere.",
+        "tab": {
+            "title": "Message on the tab left behind",
+            "help": "When a visitor goes to another tab, yours shows this text. The title is back as soon as they return.",
+            "when": "When to show it",
+            "always": "Always",
+            "cart": "Only with something in the cart",
+            "away_text": "Text",
+            "cart_text": "Text with something in the cart"
+        },
+        "source": {
+            "title": "Message in the source code",
+            "help": "For those who look at the code of the page: it stands at the very top.",
+            "text": "Message",
+            "example": "Curious? So are we. Drop us a line!",
+            "note": "It can be a logo made of letters too. Anybody can read it, so keep internal information out of it."
+        },
+        "secret": {
+            "title": "Secret word or keys",
+            "help": "When a visitor types it on the page, something happens. Good for a game too: hide the word somewhere on the site.",
+            "by": "What opens it",
+            "by_word": "A word",
+            "by_arrows": "Keys: ↑ ↑ ↓ ↓ ← → ← → B A",
+            "word": "The secret word",
+            "word_help": "It can be typed anywhere on the page; capitals and accents do not matter. On a phone it works in the search field of the site.",
+            "arrows_help": "The famous code of old video games. It works with a keyboard only, not on a phone.",
+            "confetti": "Drop confetti",
+            "popup": "Open a popup",
+            "no_popup": "No popup",
+            "popup_help": "It opens only on the pages you set for the popup. A coupon code in it can be found in the code of the page too.",
+            "popup_draft": "This popup is not published yet; until then it does not open.",
+            "popup_itself": "This popup opens by itself too. If only the secret should open it, set it to: Only from a button or link.",
+            "text": "Text beside the confetti"
+        },
+        "done": {
+            "title": "Confetti after an order or a sent form",
+            "help": "Short and only once: after an order, a booking or a sent form. Where there is a payment, only after it succeeded. Not shown to those who asked their device for less motion."
+        }
     }
 }

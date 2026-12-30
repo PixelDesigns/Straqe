@@ -158,7 +158,12 @@ final readonly class DesignSystem
                         $dark = '';
                     }
 
-                    $clean[$list][] = ['key' => $key, 'label' => $label, 'value' => $value, ...($list === 'variables' ? ['group' => in_array($group, self::GROUPS, true) ? $group : self::groupOf($key)] : []), ...($dark === '' ? [] : ['dark' => $dark])];
+                    $group = $list === 'variables' ? (in_array($group, self::GROUPS, true) ? $group : self::groupOf($key)) : null;
+                    // Of a font size: "heading", "text", "none" or a name of its own; without one the name of the variable tells it.
+                    $category = $group === 'size' && is_string($row['category'] ?? null)
+                        ? trim(mb_substr(trim((string) preg_replace('/[\p{C}<>]+/u', '', $row['category'])), 0, 40)) : null;
+
+                    $clean[$list][] = ['key' => $key, 'label' => $label, 'value' => $value, ...($group === null ? [] : ['group' => $group]), ...((string) $category === '' ? [] : ['category' => $category]), ...($dark === '' ? [] : ['dark' => $dark])];
                     $keys[] = $key;
                 }
             }

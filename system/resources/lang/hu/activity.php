@@ -77,6 +77,11 @@ return [
             'folder_protected' => 'Mappa védetté tétele',
             'folder_unprotected' => 'Mappa védelmének megszüntetése',
         ],
+        'schema' => [
+            'created' => 'Saját tartalomtípus vagy taxonómia létrehozása',
+            'updated' => 'Tartalomtípus vagy taxonómia mezőinek, beállításainak módosítása',
+            'deleted' => 'Saját tartalomtípus vagy taxonómia törlése',
+        ],
         'module' => [
             'enabled' => 'Modul bekapcsolása',
             'disabled' => 'Modul kikapcsolása',
@@ -202,5 +207,6 @@ return [
         'list_prefixes' => 'listák címe',
         'languages' => 'nyelvek',
         'consent' => 'sütik és mérőkódok',
+        'surprises' => 'meglepetések',
     ],
 ];

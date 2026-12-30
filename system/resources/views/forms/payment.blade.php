@@ -1,6 +1,6 @@
 {{-- The page of a form's payment (FormPayments::show). --}}
 <style>{!! trim((string) file_get_contents(resource_path('payments/pay.css'))) !!}</style>
-<div class="pay">
+<div class="pay"@if ($measured !== null && $back === '1') data-cms-done @endif>
     <h1>{{ $title }}</h1>
     @if ($status === 'paid')
         <p class="pay-pre">{{ $success }}</p>

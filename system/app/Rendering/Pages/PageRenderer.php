@@ -18,6 +18,7 @@ use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Views\ModulePage;
 use App\Content\Views\ModulePages;
+use App\Content\Views\PageAdditions;
 use App\Content\Views\TypeViews;
 use App\Core\Modules\ModuleState;
 use App\Core\Settings\Settings;
@@ -48,6 +49,7 @@ final readonly class PageRenderer
         private Settings $settings,
         private MediaLibrary $library,
         private Placeholders $placeholders,
+        private PageAdditions $additions,
     ) {}
 
     /**
@@ -146,6 +148,7 @@ final readonly class PageRenderer
             'prefetch' => $preview ? null : $this->prefetchRules(),
             'baseCss' => BaseCss::for($page->header.$page->main.$page->footer),
             'preview' => $preview,
+            'additions' => $this->additions->end($page->header.$page->main.$page->footer),
             'extras' => $page->extras,
             // Beside the site's own codes, what the page's wait for (the cookie banner).
             'waits' => $page->extras->waitsFor($page->header.$page->main.$page->footer),
@@ -159,7 +162,10 @@ final readonly class PageRenderer
         $html = $this->placeholders->html($html);
 
         // Every style of the page gets its dark twin, those of the modules and of the custom CSS too.
-        return $dark === null ? $html : $darkMode->styles($html);
+        $html = $dark === null ? $html : $darkMode->styles($html);
+
+        // Last of all: nothing may work on the words in the source.
+        return $this->additions->signed($html);
     }
 
     /** @return array{url: string, png: bool} the icon of the browser tab; without one the browser is told not to look for it */

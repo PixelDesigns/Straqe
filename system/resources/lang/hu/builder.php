@@ -22,6 +22,7 @@ return [
     'open_help' => 'Az oldal elrendezése elemekből, stílusokkal.',
     'design' => [
         'saved' => 'A design rendszert elmentettük.',
+        'classes_added' => '{0} Egy új osztály sincs köztük, nem változott semmi.|{1} :count osztály betöltve.|[2,*] :count osztály betöltve.',
         'class_saved' => 'Az osztályt elmentettük.',
         'class_deleted' => 'Az osztályt töröltük. Az elemekről a következő mentéskor tűnik el.',
         'imported' => 'A design rendszert betöltöttük. A betűtípusfájlokat töltsd fel újra, és válaszd ki őket.',

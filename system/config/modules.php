@@ -16,6 +16,8 @@ use App\Prices\Providers\PricesServiceProvider;
 use App\Shop\Providers\ShopServiceProvider;
 use App\Showcase\Providers\ProjectsServiceProvider;
 use App\Showcase\Providers\ServicesServiceProvider;
+use App\Surprises\Providers\SurprisesServiceProvider;
+use App\TypeEditor\Providers\TypeEditorServiceProvider;
 
 /*
 |--------------------------------------------------------------------------
@@ -143,6 +145,22 @@ return [
     'shop' => [
         'provider' => ShopServiceProvider::class,
         'icon' => 'shopping-bag',
+        'requires' => [],
+        'optional' => true,
+    ],
+
+    // Easter eggs for the visitors, each switched on by itself.
+    'surprises' => [
+        'provider' => SurprisesServiceProvider::class,
+        'icon' => 'sparkles',
+        'requires' => [],
+        'optional' => true,
+    ],
+
+    // Content types, taxonomies and fields made in the admin, without a file.
+    'type-editor' => [
+        'provider' => TypeEditorServiceProvider::class,
+        'icon' => 'blocks',
         'requires' => [],
         'optional' => true,
     ],

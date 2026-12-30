@@ -1,0 +1,1 @@
+import{Un as e}from"./app-5ko6SLI7.js";import{n as t,t as n}from"./dates-PuLQwmhZ.js";function r(){let r=e();return{date:e=>n(e,r.props.formats),dateTime:e=>t(e,r.props.formats)}}export{r as t};

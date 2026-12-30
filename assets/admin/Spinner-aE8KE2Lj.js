@@ -1,1 +1,0 @@
-import{At as e,Dt as t,Kr as n,Qn as r,_r as i,or as a,qr as o,rt as s}from"./app-BCFzx5fd.js";var c=a({__name:`Spinner`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(a){let c=a;return(a,l)=>(i(),r(n(s),{role:`status`,"aria-label":n(t)(`common.loading`),class:o(n(e)(`size-4 animate-spin`,c.class))},null,8,[`aria-label`,`class`]))}});export{c as t};

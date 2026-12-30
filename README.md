@@ -99,14 +99,18 @@ Open a topic to see the details.
 - Content slides in sixteen layouts, from typed items, entries, a repeater field or a folder of pictures
 - Charts in ten kinds, from typed or pasted rows, a CSV file, entries or a repeater field; readable without JavaScript, with a data table for screen readers
 - Testimonials in seven layouts, galleries with a lightbox, before-and-after pictures, pricing cards with a monthly and yearly switch, timeline, counters in twenty looks, countdowns in six, logo wall, a map that loads only on a click
+- Tables edited like a small spreadsheet, pasted from Excel or read from CSV, entries or a repeater field; sortable and searchable, and turning into cards in a narrow place
 - Comparison tables and price lists, readable on a phone
 - Audio player with a transcript, podcasts from Spotify, Apple Podcasts and YouTube, pictures with clickable points, videos of YouTube, Facebook and Instagram, YouTube playlists, icons that draw themselves
 - Logo that can change by page, reading time and progress, table of contents, breadcrumbs, author box
 
 **Design system**
 
-- Colors, fluid spacing and type scales, element styles, global classes, all offered by the pickers of the builder
+- Colors, fluid spacing and type scales, element styles, global classes, all offered by the pickers of the builder; type sizes in categories
+- Variables and classes imported in bulk: pasted CSS, a plain list, spreadsheet columns or a text file, with a preview
 - Dark mode of the site: the dark colors are worked out from yours and can be changed one by one, with a switch for the visitors
+- Your own content types, taxonomies and fields, made in the admin without code: groups, repeating rows, relations, and a file to take them to the next site
+- Small surprises for the visitors, each optional: a message on the tab they left (also about a waiting cart), words in the source code, a secret word, confetti after an order or a sent form
 - Fonts uploaded to your own server, or the two that come with it (Straqe Sans, Straqe Text)
 - Frosted glass, filters, blend modes, clip shapes, picture, video and gradient backgrounds without writing CSS
 - Motion without a library: text by line, word or letter, scenes whose pieces follow each other, rows that move sideways and lines that draw themselves on scrolling, cards that follow the pointer, page transitions; it stands still for visitors who prefer less motion

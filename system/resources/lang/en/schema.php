@@ -32,4 +32,23 @@ return [
     'unknown_relation_target' => ':at: there is no such content type (or it is faulty): “:key”.',
     'unknown_terms_target' => ':at: there is no such taxonomy (or it is faulty): “:key”.',
     'taxonomy_twice' => ':at: the taxonomy “:key” is also in the taxonomies list of the type. Keep it in one of the two places only.',
+    // Types made in the admin (D-185).
+    'own' => [
+        'key' => 'key',
+        'saved' => 'Saved.',
+        'deleted' => 'Deleted.',
+        'imported' => 'The chosen types and fields are in.',
+        'key_taken' => 'This key is taken: “:key”. Choose another one.',
+        'nothing_to_extend' => 'This site has no “:key” type, so there is nothing to add the fields to. Its module may be switched off.',
+        'too_long' => 'There are too many settings in “:key”.',
+        'field_taken' => 'This type already has a field with the key “:key”. Choose another one.',
+        'field_type' => 'The kind of a saved field cannot change: “:key”. Add a new field instead.',
+        'no_address' => 'Enter the web address of the list.',
+        'address_reserved' => 'The system uses this address: :address. Choose another one.',
+        'address_taken' => 'There is a list at this address already: :address (:name). Choose another one.',
+        'address_page' => 'There is a page at this address already: :address (:name). Choose another one, or rename the page.',
+        'has_entries' => 'It still has content (:count, with the trash), so it cannot be deleted. Delete its content for good first, or switch the type off on the Modules page.',
+        'has_terms' => 'There are still items in it (:count), so it cannot be deleted. Delete them first.',
+        'in_use' => 'It cannot be deleted, because this still points to it: :names.',
+    ],
 ];

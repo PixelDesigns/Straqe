@@ -1,6 +1,6 @@
 {{-- The page of one booking (BookingPages::booking). --}}
 <style>{!! trim((string) file_get_contents(resource_path('payments/pay.css'))) !!}{!! \App\Booking\BookingMarkup::css('booking-form') !!}</style>
-<div class="pay">
+<div class="pay"@if ($measured !== null && $isNew) data-cms-done @endif>
     <h1>{{ $isNew ? __("booking_public.thanks.{$booking->status}") : __('booking_public.page_title') }}</h1>
     <p class="pay-{{ ['confirmed' => 'done', 'completed' => 'done', 'cancelled' => 'error'][$booking->status] ?? 'note' }}" role="status">{{ __("booking_public.states.{$booking->status}") }}</p>
     <dl class="b-bk-details">

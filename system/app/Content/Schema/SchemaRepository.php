@@ -48,7 +48,7 @@ final class SchemaRepository
     /** Where a type comes from: "core", "module" or "site". */
     public function origin(string $typeKey): string
     {
-        foreach ([[$this->builtInPath()], $this->folders->all(), [$this->sitePath.'/schema']] as $index => $roots) {
+        foreach ([[$this->builtInPath()], $this->folders->all(), [$this->sitePath.'/schema', ...array_filter([$this->folders->own()])]] as $index => $roots) {
             foreach ($roots as $root) {
                 if (is_file("{$root}/content-types/{$typeKey}.json")) {
                     return ['core', 'module', 'site'][$index];
@@ -57,6 +57,35 @@ final class SchemaRepository
         }
 
         return 'site';
+    }
+
+    /**
+     * What was made in the admin, as it is stored: a whole definition, or only
+     * the fields and taxonomies added to one that comes from elsewhere.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function ownDefinition(string $folder, string $key): ?array
+    {
+        $file = "{$this->folders->own()}/{$folder}/{$key}.json";
+        $data = $this->folders->own() !== null && is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        /** @var array<string, mixed>|null */
+        return is_array($data) ? $data : null;
+    }
+
+    /**
+     * What would be wrong if the definitions made in the admin were these:
+     * only what is not wrong already.
+     *
+     * @param  array<string, array<string, array<string, mixed>|null>>  $changes  by folder and key; null for one that goes away
+     * @return list<array{file: string, message: string}>
+     */
+    public function problemsWith(array $changes): array
+    {
+        $before = $this->load()->problems;
+
+        return array_values(array_filter($this->read($changes)['problems'], fn (array $problem): bool => ! in_array($problem, $before, true)));
     }
 
     /** The type of the site that is on and lives at this address. */
@@ -165,12 +194,15 @@ final class SchemaRepository
         return $schema;
     }
 
-    /** @return array{types: array<string, array<string, mixed>>, taxonomies: array<string, array<string, mixed>>, problems: list<array{file: string, message: string}>} */
-    private function read(): array
+    /**
+     * @param  array<string, array<string, array<string, mixed>|null>>  $changes  see problemsWith()
+     * @return array{types: array<string, array<string, mixed>>, taxonomies: array<string, array<string, mixed>>, problems: list<array{file: string, message: string}>}
+     */
+    private function read(array $changes = []): array
     {
         $problems = [];
-        $types = $this->readFolder('content-types', $this->validator->contentType(...), $problems);
-        $taxonomies = $this->readFolder('taxonomies', $this->validator->taxonomy(...), $problems);
+        $types = $this->readFolder('content-types', $this->validator->contentType(...), $problems, $changes['content-types'] ?? []);
+        $taxonomies = $this->readFolder('taxonomies', $this->validator->taxonomy(...), $problems, $changes['taxonomies'] ?? []);
 
         foreach ($types as $key => $type) {
             // These are reported too, but the rest of the type stays usable.
@@ -203,21 +235,30 @@ final class SchemaRepository
     /**
      * @param  callable(array<mixed>, string): list<string>  $validate
      * @param  list<array{file: string, message: string}>  $problems
+     * @param  array<string, array<string, mixed>|null>  $changes
      * @return array<string, array<string, mixed>>
      */
-    private function readFolder(string $folder, callable $validate, array &$problems): array
+    private function readFolder(string $folder, callable $validate, array &$problems, array $changes): array
     {
         $definitions = [];
 
         foreach ($this->roots() as $root) {
-            foreach ($this->files("{$root}/{$folder}") as $file) {
-                $name = basename($file, '.json');
+            $isOwn = $root === $this->folders->own();
+            $names = array_map(fn (string $file): string => basename($file, '.json'), $this->files("{$root}/{$folder}"));
 
+            foreach ($isOwn ? array_unique([...$names, ...array_map(strval(...), array_keys($changes))]) : $names as $name) {
                 try {
-                    $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+                    $data = $isOwn && array_key_exists($name, $changes)
+                        ? $changes[$name]
+                        : json_decode((string) file_get_contents("{$root}/{$folder}/{$name}.json"), true, flags: JSON_THROW_ON_ERROR);
                 } catch (JsonException $exception) {
                     $problems[] = ['file' => "{$folder}/{$name}.json", 'message' => (string) __('schema.bad_json', ['reason' => $exception->getMessage()])];
 
+                    continue;
+                }
+
+                // Taken away, or fields for a type whose module is off now: they wait for it.
+                if ($isOwn && ($data === null || (is_array($data) && ! isset($data['label']) && ! isset($definitions[$name])))) {
                     continue;
                 }
 
@@ -228,6 +269,10 @@ final class SchemaRepository
                 }
 
                 if (isset($definitions[$name])) {
+                    if ($isOwn && is_array($data['taxonomies'] ?? null) && is_array($definitions[$name]['taxonomies'] ?? null)) {
+                        $data['taxonomies'] = array_values(array_unique([...$definitions[$name]['taxonomies'], ...$data['taxonomies']]));
+                    }
+
                     $data = $this->extend($definitions[$name], $data);
                 }
 
@@ -353,7 +398,7 @@ final class SchemaRepository
     /** @return list<string> */
     private function roots(): array
     {
-        return [$this->builtInPath(), ...$this->folders->all(), $this->sitePath.'/schema'];
+        return [$this->builtInPath(), ...$this->folders->all(), $this->sitePath.'/schema', ...array_filter([$this->folders->own()])];
     }
 
     private function builtInPath(): string
