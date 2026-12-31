@@ -8,6 +8,21 @@
         "div"
     ],
     "defaultTag": "nav",
+    "parts": [
+        {
+            "key": "arrow",
+            "selector": "& .b-menu-arrow",
+            "styles": "mark",
+            "when": {
+                "key": "arrow",
+                "is": [
+                    "triangle",
+                    "icon",
+                    "image"
+                ]
+            }
+        }
+    ],
     "settings": [
         {
             "key": "menu",
@@ -34,6 +49,45 @@
             ],
             "default": "list",
             "client": false
+        },
+        {
+            "key": "arrow",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "triangle",
+                "icon",
+                "image",
+                "none"
+            ],
+            "default": "triangle",
+            "client": false
+        },
+        {
+            "key": "arrow_icon",
+            "type": "icon",
+            "default": "chevron-down",
+            "client": false,
+            "when": {
+                "key": "arrow",
+                "is": [
+                    "icon"
+                ]
+            }
+        },
+        {
+            "key": "arrow_image",
+            "type": "media",
+            "accept": [
+                "image"
+            ],
+            "client": false,
+            "when": {
+                "key": "arrow",
+                "is": [
+                    "image"
+                ]
+            }
         },
         {
             "key": "mobile",

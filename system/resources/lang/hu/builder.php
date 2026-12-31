@@ -32,6 +32,8 @@ return [
         'bad_key' => 'A(z) „:key” név nem használható: kisbetűvel kezdődjön, és csak kisbetűt, számot, kötőjelet tartalmazzon. Egy név csak egyszer szerepelhet.',
         'bad_color' => '„:key”: a(z) :value nem szín.',
         'bad_variable' => '„:key”: a(z) :value nem használható érték.',
+        'bad_width' => '„:name”: a(z) :value nem használható szélesség. Írj be egy számot mértékegységgel, például 1200px.',
+        'widths' => ['boxed' => 'Keretes', 'narrow' => 'Keskeny', 'wide' => 'Széles', 'edge' => 'Hely a képernyő szélén'],
         'bad_font' => 'A(z) „:key” betűtípus hibás: a családnév csak betűt, számot, szóközt és kötőjelet tartalmazhat.',
         'bad_class' => 'A(z) „:name” osztálynév nem használható: kisbetűvel kezdődjön, és csak kisbetűt, számot, kötőjelet tartalmazzon.',
         'class_taken' => 'Már van „:name” nevű osztály.',

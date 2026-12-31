@@ -17,6 +17,9 @@ use App\Content\Menus\MenuTree;
  */
 final readonly class MenuMarkup
 {
+    /** Tells that something opens under the item; the Menu element draws it (triangle, icon or an own picture). */
+    private const string ARROW = '<span class="b-menu-arrow" aria-hidden="true"></span>';
+
     public function __construct(private ElementRegistry $elements, private MenuTree $menus) {}
 
     /**
@@ -93,7 +96,7 @@ final readonly class MenuMarkup
             $classes = 'b-menu-item'.($opens ? ' has-children' : '').($panel === null ? '' : ' has-panel').(self::within($children, $path) ? ' is-current-parent' : '')
                 .(in_array($item['shown_on'], ['phone', 'desktop'], true) ? " only-{$item['shown_on']}" : '');
             $extra = trim((string) $item['class']);
-            $label = Html::escape((string) $item['label']);
+            $label = Html::escape((string) $item['label']).($opens ? self::ARROW : '');
             $html .= '<li class="'.$classes.($extra === '' ? '' : ' '.Html::escape($extra)).'">';
             // A label over a submenu takes the focus, so the submenu opens from the keyboard too.
             $html .= $url === null

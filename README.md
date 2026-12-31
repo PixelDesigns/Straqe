@@ -120,7 +120,7 @@ Open a topic to see the details.
 
 - Reusable components and sections; templates for headers, footers, content types and shop pages
 - Data of an entry inside any text ("From {fields.price}"), lists filtered and ordered by fields, display conditions for elements, pages and posts by date, time, language, country, browser, system, sign-in, role, field or cookie choice
-- Mega menu, sections of the builder dropping down in the menu, slide-in mobile menu, a header that changes on scrolling
+- Mega menu, sections of the builder dropping down in the menu, slide-in mobile menu, an arrow of your choice beside submenus, a header that changes on scrolling
 - Popups with rules of their own: where, when, how often, on which device and between which dates
 - Accessibility settings where they have an effect: names, descriptions, roles, decoration
 

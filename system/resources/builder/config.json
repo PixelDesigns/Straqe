@@ -300,6 +300,12 @@
             "values": ["auto", "default", "pointer", "text", "not-allowed"]
         }
     ],
+    "widths": {
+        "boxed": "1200px",
+        "narrow": "760px",
+        "wide": "none",
+        "edge": "1.5rem"
+    },
     "motion": {
         "eases": {
             "soft": "cubic-bezier(.16,1,.3,1)",

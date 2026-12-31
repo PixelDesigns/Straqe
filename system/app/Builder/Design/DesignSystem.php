@@ -25,7 +25,7 @@ final readonly class DesignSystem
 {
     public const string SETTING = 'builder.design';
 
-    private const array EMPTY = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => [], 'dark' => []];
+    private const array EMPTY = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'widths' => [], 'motion' => [], 'dark' => []];
 
     /** Spacing, font sizes and the rest: the builder offers each where it fits. */
     public const array GROUPS = ['spacing', 'size', 'other'];
@@ -38,7 +38,7 @@ final readonly class DesignSystem
         private ElementRegistry $elements,
     ) {}
 
-    /** @return array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} */
+    /** @return array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, widths: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} */
     public function get(): array
     {
         $stored = $this->settings->get(self::SETTING);
@@ -49,7 +49,7 @@ final readonly class DesignSystem
             $stored = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
         }
 
-        /** @var array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} $design */
+        /** @var array{colors: list<array<string, mixed>>, variables: list<array<string, mixed>>, fonts: list<array<string, mixed>>, base: array<string, mixed>, elements: array<string, mixed>, widths: array<string, mixed>, motion: array<string, mixed>, dark: array<string, mixed>} $design */
         $design = [...self::EMPTY, ...array_intersect_key(is_array($stored) ? $stored : [], self::EMPTY)];
 
         // Saved before the groups: told by the name (space-80-40, heading-48-32).
@@ -124,7 +124,7 @@ final readonly class DesignSystem
 
     /**
      * @param  array<mixed>  $design
-     * @return array{colors: list<array<string, string>>, variables: list<array<string, string>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, motion: array<string, string>, dark: array<string, int|string>}
+     * @return array{colors: list<array<string, string>>, variables: list<array<string, string>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, widths: array<string, string>, motion: array<string, string>, dark: array<string, int|string>}
      *
      * @throws ValidationException
      */
@@ -132,7 +132,7 @@ final readonly class DesignSystem
     {
         /** @var list<string> $problems */
         $problems = [];
-        $clean = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'motion' => [], 'dark' => []];
+        $clean = ['colors' => [], 'variables' => [], 'fonts' => [], 'base' => [], 'elements' => [], 'widths' => [], 'motion' => [], 'dark' => []];
         $colorKind = ['name' => 'color', 'group' => '', 'kind' => 'color'];
         $textKind = ['name' => 'text', 'group' => '', 'kind' => 'text'];
 
@@ -235,6 +235,16 @@ final readonly class DesignSystem
         /** @var array<string, array<string, array<string, string>>> $elements */
         $elements = $clean['elements'];
         $clean['elements'] = $elements;
+        foreach (DesignCompiler::WIDTHS as $name) {
+            $value = is_array($design['widths'] ?? null) && is_string($design['widths'][$name] ?? null) ? trim($design['widths'][$name]) : '';
+
+            if ($value !== '' && ! DesignCompiler::isWidth($name, $value)) {
+                $problems[] = (string) __('builder.design.bad_width', ['name' => (string) __("builder.design.widths.{$name}"), 'value' => mb_substr($value, 0, 60)]);
+            } elseif ($value !== '') {
+                $clean['widths'][$name] = $value;
+            }
+        }
+
         // Only choices that exist, by their names.
         $motion = is_array($design['motion'] ?? null) ? $design['motion'] : [];
 

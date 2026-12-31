@@ -2025,7 +2025,12 @@
             "height": "Height",
             "several": "This section has several parts, one under the other. Set the layout on the container inside it.",
             "custom": "A layout of its own, set in the grid editor or in the Style panel on the right. Choosing one here takes its place.",
-            "reverse_help": "Only the look is reversed: screen readers and the keyboard follow the original order."
+            "reverse_help": "Only the look is reversed: screen readers and the keyboard follow the original order.",
+            "width_most": "At most {value} wide.",
+            "width_free": "No limit, with {edge} left at both sides.",
+            "width_full": "Runs to the edges of the screen.",
+            "width_own": "A width of its own, set on the Style panel.",
+            "width_set": "Set the sizes"
         },
         "own": {
             "box": {
@@ -3684,6 +3689,24 @@
                 "bare": {
                     "name": "Without the element around it (it stays on the canvas, so you can select it)"
                 }
+            },
+            "menu": {
+                "arrow": {
+                    "name": "Arrow beside submenus",
+                    "triangle": "Triangle",
+                    "icon": "Icon",
+                    "image": "Own picture",
+                    "none": "None"
+                },
+                "arrow_icon": {
+                    "name": "Icon of the arrow"
+                },
+                "arrow_image": {
+                    "name": "Picture of the arrow (SVG or transparent PNG)"
+                },
+                "part": {
+                    "arrow": "Arrow"
+                }
             }
         },
         "slides": {
@@ -3700,7 +3723,8 @@
             ":focus-visible": "Focus",
             ":active": "Pressed"
         },
-        "state_has_values": "{name} (has settings)",
+        "state_set": "set",
+        "state_others": "Set in another state too: {names}",
         "variables": {
             "choose": "Choose a variable",
             "choose_for": "Choose a variable: {name}",
@@ -4093,6 +4117,7 @@
             "colors": "Colours",
             "dark": "Dark mode",
             "typography": "Fonts",
+            "widths": "Widths",
             "spacing": "Spacing",
             "other": "Other variables",
             "base": "Typography styles",
@@ -4255,7 +4280,20 @@
             }
         },
         "form_parts": "Form fields",
-        "kinds_help": "The default is for every button, those of the shop and the forms too. The primary and the secondary start from it: what you do not set there comes from here. In the builder you choose the kind on the left panel of the button."
+        "kinds_help": "The default is for every button, those of the shop and the forms too. The primary and the secondary start from it: what you do not set there comes from here. In the builder you choose the kind on the left panel of the button.",
+        "widths": {
+            "title": "Width of the content",
+            "help": "These are the choices on the left panel of a section or a container in the builder. Change one here and every page that uses it follows.",
+            "boxed": "Boxed",
+            "boxed_help": "The default width, also that of the header and the footer.",
+            "narrow": "Narrow",
+            "narrow_help": "For longer texts, so that the lines stay readable.",
+            "wide": "Wide",
+            "wide_help": "Empty, it fills the whole screen. Give a limit for large monitors, such as 1600 px.",
+            "edge": "Space at the edge of the screen",
+            "edge_help": "Left at both sides of the sections, on phones too. “Edge to edge” leaves it out.",
+            "no_limit": "no limit"
+        }
     },
     "cache": {
         "title": "Cache",

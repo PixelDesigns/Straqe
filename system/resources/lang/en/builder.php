@@ -32,6 +32,8 @@ return [
         'bad_key' => 'The name “:key” cannot be used: it has to start with a lowercase letter and may only contain lowercase letters, digits and hyphens. A name can only be used once.',
         'bad_color' => '“:key”: :value is not a colour.',
         'bad_variable' => '“:key”: the value :value cannot be used.',
+        'bad_width' => '“:name”: :value cannot be used as a width. Type a number with a unit, such as 1200px.',
+        'widths' => ['boxed' => 'Boxed', 'narrow' => 'Narrow', 'wide' => 'Wide', 'edge' => 'Space at the edge of the screen'],
         'bad_font' => 'The font “:key” is wrong: the family name may only contain letters, digits, spaces and hyphens.',
         'bad_class' => 'The class name “:name” cannot be used: it has to start with a lowercase letter and may only contain lowercase letters, digits and hyphens.',
         'class_taken' => 'There is already a class called “:name”.',

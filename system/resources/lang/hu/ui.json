@@ -2025,7 +2025,12 @@
             "height": "Magasság",
             "several": "A szekcióban több rész van egymás alatt. Az elrendezést a bennük lévő konténeren állíthatod.",
             "custom": "Egyedi elrendezés, a rácsszerkesztőben vagy a jobb oldali Stílus panelen beállítva. Ha itt választasz, az veszi át a helyét.",
-            "reverse_help": "Csak a látvány fordul meg: a felolvasó és a billentyűzet az eredeti sorrendet követi."
+            "reverse_help": "Csak a látvány fordul meg: a felolvasó és a billentyűzet az eredeti sorrendet követi.",
+            "width_most": "Legfeljebb {value} széles.",
+            "width_free": "Nincs felső határa, a két szélén {edge} hely marad.",
+            "width_full": "A képernyő széléig ér.",
+            "width_own": "Egyedi szélesség, a Stílus panelen beállítva.",
+            "width_set": "Méretek beállítása"
         },
         "own": {
             "box": {
@@ -3684,6 +3689,24 @@
                 "bare": {
                     "name": "Megjelenítés burkolóelem nélkül (a vásznon megmarad, hogy ki tudd jelölni)"
                 }
+            },
+            "menu": {
+                "arrow": {
+                    "name": "Nyíl az almenük mellett",
+                    "triangle": "Háromszög",
+                    "icon": "Ikon",
+                    "image": "Saját kép",
+                    "none": "Nincs"
+                },
+                "arrow_icon": {
+                    "name": "A nyíl ikonja"
+                },
+                "arrow_image": {
+                    "name": "A nyíl képe (SVG vagy átlátszó PNG)"
+                },
+                "part": {
+                    "arrow": "Nyíl"
+                }
             }
         },
         "slides": {
@@ -3700,7 +3723,8 @@
             ":focus-visible": "Fókusz",
             ":active": "Lenyomva"
         },
-        "state_has_values": "{name} (van benne beállítás)",
+        "state_set": "beállítva",
+        "state_others": "Más állapotban is van beállítás: {names}",
         "variables": {
             "choose": "Változó választása",
             "choose_for": "Változó választása: {name}",
@@ -4093,6 +4117,7 @@
             "colors": "Színek",
             "dark": "Sötét mód",
             "typography": "Betűtípusok",
+            "widths": "Szélességek",
             "spacing": "Térközök",
             "other": "Egyéb változók",
             "base": "Tipográfiai stílusok",
@@ -4255,7 +4280,20 @@
             }
         },
         "form_parts": "Űrlapmezők",
-        "kinds_help": "Az alapértelmezett minden gombra érvényes, a bolt és az űrlapok gombjaira is. Az elsődleges és a másodlagos ebből indul: amit ott nem állítasz be, azt innen veszi át. A builderben a gomb bal paneljén választod ki, melyik fajta legyen."
+        "kinds_help": "Az alapértelmezett minden gombra érvényes, a bolt és az űrlapok gombjaira is. Az elsődleges és a másodlagos ebből indul: amit ott nem állítasz be, azt innen veszi át. A builderben a gomb bal paneljén választod ki, melyik fajta legyen.",
+        "widths": {
+            "title": "A tartalom szélessége",
+            "help": "Ezek közül választasz a builderben a szekció és a konténer bal paneljén. Ha itt átírod, minden oldal követi, ahol ezt választottad.",
+            "boxed": "Keretes",
+            "boxed_help": "Az alapértelmezett szélesség, a fejlécé és a lábléceké is.",
+            "narrow": "Keskeny",
+            "narrow_help": "Hosszabb szövegekhez, hogy a sorok olvashatók maradjanak.",
+            "wide": "Széles",
+            "wide_help": "Üresen a teljes képernyőt kitölti. Nagy monitorokhoz adhatsz meg határt, például 1600 px-et.",
+            "edge": "Hely a képernyő szélén",
+            "edge_help": "Ennyi marad a szekciók bal és jobb szélén, telefonon is. A „Széltől szélig” ezt hagyja el.",
+            "no_limit": "nincs határ"
+        }
     },
     "cache": {
         "title": "Gyorsítótár",

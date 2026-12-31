@@ -28,6 +28,10 @@ final readonly class DesignCompiler
 
     public const string FAMILY = '/^[A-Za-z0-9 -]{1,60}$/';
 
+    public const array WIDTHS = ['boxed', 'narrow', 'wide', 'edge'];
+
+    private const string WIDTH = '/^(?:(?:\d+|\d*\.\d+)(?:px|rem|em|%|vw|ch)|0|var\(--[a-z0-9-]+\)|(?:calc|clamp|min|max)\(.+\))$/iD';
+
     public function __construct(private StyleCompiler $styles, private StyleCatalog $catalog) {}
 
     /**
@@ -163,6 +167,10 @@ final readonly class DesignCompiler
             $declarations[] = "--cms-{$name}:{$value}";
         }
 
+        foreach (self::widths($design['widths'] ?? null) as $name => $value) {
+            $declarations[] = "--cms-{$name}:{$value}";
+        }
+
         return implode(';', $declarations);
     }
 
@@ -184,6 +192,35 @@ final readonly class DesignCompiler
         }
 
         return $css;
+    }
+
+    /**
+     * How wide the content of a page is (D-197), where it is not the built-in
+     * width of base.css: boxed, narrow and wide boxes, and the space a section
+     * keeps at its two sides.
+     *
+     * @return array<string, string>
+     */
+    public static function widths(mixed $chosen): array
+    {
+        $widths = [];
+
+        foreach (self::WIDTHS as $name) {
+            $value = is_array($chosen) && is_string($chosen[$name] ?? null) ? trim($chosen[$name]) : '';
+
+            if (self::isWidth($name, $value)) {
+                $widths[$name] = $value;
+            }
+        }
+
+        return $widths;
+    }
+
+    /** One length; only a wide box may have no limit. */
+    public static function isWidth(string $name, string $value): bool
+    {
+        return ($name === 'wide' && $value === 'none')
+            || (preg_match(self::WIDTH, $value) === 1 && StyleValue::isValid(['name' => $name, 'group' => '', 'kind' => 'length'], $value));
     }
 
     /** A variable may hold a length, a color, a number or a short text (font stack, shadow). */

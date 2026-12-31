@@ -120,7 +120,7 @@ Kattints egy témára a részletekért.
 
 - Újrahasználható komponensek és szekciók; sablon a fejlécnek, a láblécnek, a tartalomtípusoknak és a bolti oldalaknak
 - A bejegyzés adata bármely szövegben („Ár: {fields.ar} Ft-tól”), mező szerint szűrt és rendezett listák, megjelenési feltételek elemre, oldalra és bejegyzésre dátum, idő, nyelv, ország, böngésző, rendszer, belépés, szerepkör, mező vagy süti-választás szerint
-- Megamenü, a menüből lenyíló, builderben készült szekciók, beúszó mobilmenü, görgetésre változó fejléc
+- Megamenü, a menüből lenyíló, builderben készült szekciók, beúszó mobilmenü, cserélhető nyíl az almenük mellett, görgetésre változó fejléc
 - Felugró ablakok saját szabályokkal: hol, mikor, milyen gyakran, melyik eszközön és mettől meddig
 - Akadálymentességi beállítások, ahol van hatásuk: felirat, leírás, szerep, díszítés
 

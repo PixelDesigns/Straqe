@@ -1,1 +1,0 @@
-import{Cr as e,Fr as t,Ft as n,Mt as r,di as i,hr as a,st as o,ui as s}from"./app-CKxMlPgj.js";var c=e({__name:`Spinner`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(e){let c=e;return(e,l)=>(t(),a(s(o),{role:`status`,"aria-label":s(r)(`common.loading`),class:i(s(n)(`size-4 animate-spin`,c.class))},null,8,[`aria-label`,`class`]))}});export{c as t};

@@ -178,7 +178,8 @@ final readonly class MenuService
      */
     private function flatten(array $nodes, ?string $parent, int $depth, array &$rows): void
     {
-        if ($depth > self::MAX_DEPTH) {
+        // Nothing under an item of the last level is not a level too many.
+        if ($nodes !== [] && $depth > self::MAX_DEPTH) {
             throw ValidationException::withMessages(['items' => __('content.menus.too_deep', ['max' => self::MAX_DEPTH])]);
         }
 
