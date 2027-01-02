@@ -13,6 +13,7 @@ use App\Content\Views\ModulePages;
 use App\Content\Views\TypeViews;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
+use App\Core\Http\SiteUrl;
 use App\Core\Models\User;
 use App\Core\Settings\SettingsChanged;
 use App\Core\System\MaintenanceRan;
@@ -78,7 +79,7 @@ class EventsServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(DashboardCards::class, fn (DashboardCards $cards) => $cards->register('events', 'entries.event.view', 25, fn (): ?DashboardCard => $this->app->make(EventsCard::class)->card()));
         $extensions->addEditorPanel('event', fn (ContentType $type, Entry $entry, User $user): ?array => $type->key === Occurrences::TYPE && $user->can('update', $entry)
-            ? ['id' => $entry->id, 'rows' => count(is_array($entry->fields['program'] ?? null) ? $entry->fields['program'] : []), 'feed' => url('/'.EventFiles::PATH.'/'.EventFiles::ALL.'.ics')]
+            ? ['id' => $entry->id, 'rows' => count(is_array($entry->fields['program'] ?? null) ? $entry->fields['program'] : []), 'feed' => SiteUrl::to('/'.EventFiles::PATH.'/'.EventFiles::ALL.'.ics')]
             : null);
 
         Route::bind('event', fn (string $id): Entry => Entry::query()->withoutGlobalScope(Entry::SAVED)->where('type', Occurrences::TYPE)->findOrFail($id));

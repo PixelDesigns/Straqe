@@ -14,6 +14,7 @@ use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\Taxonomy;
 use App\Content\Views\TypeViews;
+use App\Core\System\Value;
 
 /**
  * Which list an address shows: "/referenciak" the archive of a type,
@@ -108,7 +109,7 @@ final readonly class ListPages
         $versions = [];
         $filled = Entry::query()->where('type', $type->key)->where('status', EntryStatus::Published)->distinct()->pluck('locale')->all();
 
-        foreach (array_intersect($this->locales->all(), [...$filled, $this->locales->current()]) as $locale) {
+        foreach (array_intersect($this->locales->all(), [...Value::strings($filled), $this->locales->current()]) as $locale) {
             $versions[$locale] = $this->urls->archive($type, $locale);
         }
 

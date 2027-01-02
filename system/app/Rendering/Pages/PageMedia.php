@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Rendering\Pages;
 
+use App\Core\System\Value;
 use App\Media\Library\MediaPresenter;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
@@ -249,7 +250,7 @@ final readonly class PageMedia
         foreach ([[$body['family'] ?? null, $body['weight'] ?? 400], [$heading['family'], $heading['weight'] ?? 700]] as [$family, $weight]) {
             $files = array_filter($faces, fn (array $face): bool => $face[1] === $family);
             // A variable font has every weight between its two ends.
-            $distance = fn (array $face): int => ($face[4] ?? '') !== '' && $weight >= (int) $face[3] && $weight <= (int) $face[4] ? 0 : abs((int) $face[3] - $weight);
+            $distance = fn (array $face): int => ($face[4] ?? '') !== '' && $weight >= Value::int($face[3]) && $weight <= Value::int($face[4]) ? 0 : abs(Value::int($face[3]) - $weight);
             usort($files, fn (array $a, array $b): int => $distance($a) <=> $distance($b));
 
             if ($files !== []) {

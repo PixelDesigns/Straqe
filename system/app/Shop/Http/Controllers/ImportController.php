@@ -9,6 +9,7 @@ use App\Core\Models\User;
 use App\Shop\Import\ProductExport;
 use App\Shop\Import\ProductImport;
 use App\Shop\Import\ShopImport;
+use App\Shop\Products\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,14 +30,14 @@ final class ImportController
 
     public function store(Request $request, ProductImport $imports): RedirectResponse
     {
-        // A file reaches every product (D-181).
-        abort_if($request->user() instanceof User && ContentScope::isLimited($request->user()), 403);
+        /** @var User $user */
+        $user = $request->user();
+        // A file reaches every product (D-181), and what is in it gets on the site.
+        abort_if(ContentScope::isLimited($user) || ! array_all(['create', 'edit', 'edit_others', 'publish'], fn (string $action): bool => $user->hasCapability('entries.'.ProductService::TYPE.'.'.$action)), 403);
         $request->validate([
             'file' => ['required', 'file', 'max:'.(ProductImport::MAX_BYTES / 1024), 'mimetypes:text/plain,text/csv,application/csv,text/x-csv,application/vnd.ms-excel'],
             'gross' => ['required', 'boolean'],
         ], [], ['file' => __('shop.import.file')]);
-        /** @var User $user */
-        $user = $request->user();
         /** @var UploadedFile $file */
         $file = $request->file('file');
         $result = $imports->start($file, $request->boolean('gross'), $user);

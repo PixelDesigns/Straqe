@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Shipping;
 
+use App\Core\System\Value;
 use App\Shop\Orders\Order;
 use App\Shop\ShopSettings;
 
@@ -51,7 +52,7 @@ final readonly class Tracking
         $made = Parcel::query()->where('order_id', $order->id)->pluck('carrier', 'number');
 
         return array_map(function (array $parcel) use ($page, $made): array {
-            $page = self::CARRIERS[$made->get($parcel['code'])] ?? $page;
+            $page = self::CARRIERS[Value::string($made->get($parcel['code']))] ?? $page;
 
             return [...$parcel, 'url' => $parcel['url'] ?? ($page === null ? null : str_replace('{code}', rawurlencode($parcel['code']), $page))];
         }, $parcels);

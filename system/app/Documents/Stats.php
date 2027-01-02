@@ -6,6 +6,7 @@ namespace App\Documents;
 
 use App\Core\Http\UserAgent;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -40,7 +41,7 @@ final readonly class Stats
     {
         $rows = DB::table('document_stats')->where('document_id', $documentId)->where('day', '>', now()->subDays($days)->format('Y-m-d'))->groupBy('event')->selectRaw('event, sum(hits) as hits')->pluck('hits', 'event');
 
-        return ['download' => (int) ($rows[self::DOWNLOAD] ?? 0), 'view' => (int) ($rows[self::VIEW] ?? 0)];
+        return ['download' => Value::int($rows[self::DOWNLOAD] ?? 0), 'view' => Value::int($rows[self::VIEW] ?? 0)];
     }
 
     public function purge(): void

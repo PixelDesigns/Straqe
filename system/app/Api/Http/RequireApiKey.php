@@ -45,7 +45,10 @@ final class RequireApiKey
             $key->forceFill(['last_used_at' => now()])->save();
         }
 
-        return self::cors($next($request));
+        /** @var Response $response */
+        $response = $next($request);
+
+        return self::cors($response);
     }
 
     private static function cors(Response $response): Response

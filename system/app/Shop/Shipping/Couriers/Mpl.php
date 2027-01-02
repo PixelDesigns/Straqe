@@ -57,7 +57,7 @@ final readonly class Mpl implements ClosesDay
         return $response->successful() ? CourierCall::file($response->json('0.manifest')) ?? throw CourierCall::refused(self::NAME, $response, $this->problem($response)) : throw CourierCall::refused(self::NAME, $response, $this->problem($response));
     }
 
-    /** @param array<mixed> $body */
+    /** @param array<int<0, max>|string, mixed> $body */
     private function call(string $path, array $body): Response
     {
         return CourierCall::send(self::NAME, $this->settings->isTest('mpl') ? 'https://sandbox.api.posta.hu/v2/mplapi/' : 'https://core.api.posta.hu/v2/mplapi/', fn (PendingRequest $http): Response => $http->acceptJson()

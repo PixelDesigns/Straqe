@@ -135,8 +135,10 @@ class SiteSettingsController
 
     public function testMail(Request $request): RedirectResponse
     {
+        $user = $request->user() ?? abort(401);
+
         try {
-            $request->user()->notifyNow(new TestMail);
+            $user->notifyNow(new TestMail);
         } catch (TransportExceptionInterface $exception) {
             report($exception);
 
@@ -145,7 +147,7 @@ class SiteSettingsController
             ])]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('core.test_mail_sent', ['email' => $request->user()->email])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('core.test_mail_sent', ['email' => $user->email])]);
 
         return back();
     }

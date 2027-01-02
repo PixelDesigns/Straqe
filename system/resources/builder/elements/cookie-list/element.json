@@ -1,0 +1,57 @@
+{
+    "type": "cookie-list",
+    "group": "other",
+    "icon": "cookie-list",
+    "styles": "widget",
+    "nestable": false,
+    "tags": [
+        "div",
+        "section"
+    ],
+    "defaultTag": "div",
+    "a11y": [
+        "label",
+        "labelledby"
+    ],
+    "parts": [
+        {
+            "key": "heading",
+            "selector": "& .b-cl-heading",
+            "styles": "text"
+        },
+        {
+            "key": "item",
+            "selector": ":where(&) .b-cl-item",
+            "styles": "box"
+        },
+        {
+            "key": "name",
+            "selector": "& .b-cl-name",
+            "styles": "text"
+        },
+        {
+            "key": "facts",
+            "selector": "& .b-cl-facts",
+            "styles": "text"
+        }
+    ],
+    "settings": [
+        {
+            "key": "list",
+            "type": "embed",
+            "source": "cookie-list",
+            "initial": "all"
+        },
+        {
+            "key": "look",
+            "type": "select",
+            "visual": true,
+            "options": [
+                "lines",
+                "cards"
+            ],
+            "default": "lines",
+            "client": false
+        }
+    ]
+}

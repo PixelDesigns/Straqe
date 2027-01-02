@@ -14,6 +14,8 @@ use App\Content\Placeholders;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
+use App\Core\Http\SiteUrl;
+use App\Core\System\Value;
 use App\Rendering\Pages\PageAccess;
 use App\Rendering\Pages\PageResolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +38,7 @@ final readonly class ApiController
             'name' => $type->plural,
             'singular' => $type->singular,
             'taxonomies' => $type->taxonomies,
-            'url' => ($archive = $this->urls->archive($type, $this->locales->default())) === null ? null : url($archive),
+            'url' => ($archive = $this->urls->archive($type, $this->locales->default())) === null ? null : SiteUrl::to($archive),
         ], $this->publicTypes())), 'languages' => $this->locales->all()]);
     }
 
@@ -64,8 +66,8 @@ final readonly class ApiController
             $query->whereHas('terms', fn (Builder $terms) => $terms->where('taxonomy', $valid['taxonomy'])->where('slug', $valid['term']));
         }
 
-        if (isset($valid['q']) && trim($valid['q']) !== '') {
-            app(EntryList::class)->search($query, $valid['q']);
+        if (isset($valid['q']) && trim(Value::string($valid['q'])) !== '') {
+            app(EntryList::class)->search($query, Value::string($valid['q']));
         }
 
         match ($valid['order'] ?? 'newest') {
@@ -74,7 +76,7 @@ final readonly class ApiController
             default => $query->orderByDesc('published_at')->orderByDesc('id'),
         };
 
-        $page = $query->paginate((int) ($valid['per_page'] ?? 20))->withQueryString();
+        $page = $query->paginate(Value::int($valid['per_page'] ?? 20))->withQueryString();
 
         return response()->json([
             'data' => array_map(fn (Entry $entry): array => $this->placeholders->data($this->present->summary($entry)), $page->items()),
@@ -105,7 +107,7 @@ final readonly class ApiController
     public function path(Request $request): JsonResponse
     {
         $valid = $request->validate(['path' => ['required', 'string', 'max:500']]);
-        [$locale, $path] = $this->urls->split((string) parse_url($valid['path'], PHP_URL_PATH));
+        [$locale, $path] = $this->urls->split((string) parse_url(Value::string($valid['path']), PHP_URL_PATH));
         $this->locales->use($locale);
         $found = app(PageResolver::class)->find($path);
 
@@ -122,7 +124,7 @@ final readonly class ApiController
     {
         $this->language($request);
         $valid = $request->validate(['taxonomy' => ['required', 'string', 'max:40']]);
-        $taxonomy = $this->schema->get()->taxonomies[$valid['taxonomy']] ?? null;
+        $taxonomy = $this->schema->get()->taxonomies[Value::string($valid['taxonomy'])] ?? null;
         $used = array_merge([], ...array_values(array_map(fn (ContentType $type): array => $type->taxonomies, $this->publicTypes())));
 
         if ($taxonomy === null || ! $taxonomy->public || ! in_array($taxonomy->key, $used, true)) {
@@ -139,7 +141,7 @@ final readonly class ApiController
             'parent_id' => $term->parent_id,
             'description' => $term->description,
             'locale' => $term->locale,
-            'url' => ($address = $this->urls->term($taxonomy, $term->slug, $term->locale)) === null ? null : url($address),
+            'url' => ($address = $this->urls->term($taxonomy, $term->slug, $term->locale)) === null ? null : SiteUrl::to($address),
         ])->values()]);
     }
 

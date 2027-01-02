@@ -9,6 +9,7 @@ use App\Booking\Models\Service;
 use App\Booking\Models\Session;
 use App\Core\Leads\LeadSources;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -271,7 +272,7 @@ final readonly class Bookings
     {
         $this->leads->forget('booking', $ids);
 
-        return Booking::query()->whereKey($ids)->delete();
+        return Value::int(Booking::query()->whereKey($ids)->delete());
     }
 
     /** What is paid online of a price. */
@@ -330,7 +331,7 @@ final readonly class Bookings
             $location = $choice->locationId === null ? null : $this->slots->locations($service)->find($choice->locationId);
             $open = $this->slots->open($start, $service, null, $location);
             [$from, $to] = $open === [] ? [$start->startOfDay(), $start->addDay()->startOfDay()] : [Hours::at($start, $open[0][0]), Hours::at($start, $open[count($open) - 1][1])];
-            $last = (int) Booking::query()->where('service_id', $service->id)->where('location_id', $choice->locationId)->where('starts_at', '>=', $start->startOfDay()->utc())->where('starts_at', '<', $start->addDay()->startOfDay()->utc())->max('queue_number');
+            $last = Value::int(Booking::query()->where('service_id', $service->id)->where('location_id', $choice->locationId)->where('starts_at', '>=', $start->startOfDay()->utc())->where('starts_at', '<', $start->addDay()->startOfDay()->utc())->max('queue_number'));
 
             // It takes nobody's time, only a number.
             return [['queue_number' => $last + 1, 'starts_at' => $from->utc(), 'ends_at' => $to->utc()]];
@@ -368,7 +369,7 @@ final readonly class Bookings
 
         $counts = Booking::query()->taking()->whereIn('staff_id', $staff)->where('starts_at', '>=', $day->startOfDay()->utc())->where('starts_at', '<', $day->addDay()->startOfDay()->utc())->toBase()->groupBy('staff_id')->selectRaw('staff_id, count(*) as aggregate')->pluck('aggregate', 'staff_id');
 
-        return collect($staff)->sortBy(fn (?string $id): int => (int) ($counts[$id ?? ''] ?? 0))->first();
+        return collect($staff)->sortBy(fn (?string $id): int => Value::int($counts[$id ?? ''] ?? 0))->first();
     }
 
     /** @return array<string, CarbonImmutable> */

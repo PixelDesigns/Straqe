@@ -127,7 +127,7 @@ final class DatabaseDump
         $tables = [];
 
         foreach ($this->pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") ?: [] as $row) {
-            $tables[] = (string) $row[0];
+            $tables[] = self::cell($row, 0);
         }
 
         return $tables;
@@ -142,7 +142,7 @@ final class DatabaseDump
             throw new RuntimeException("Table [{$table}] cannot be read.");
         }
 
-        return str_replace("\n", ' ', (string) $row[1]);
+        return str_replace("\n", ' ', self::cell($row, 1));
     }
 
     /** @param resource $handle */
@@ -158,7 +158,7 @@ final class DatabaseDump
         $bytes = 0;
 
         foreach ($rows ?: [] as $row) {
-            $value = '('.implode(',', array_map($this->quote(...), $row)).')';
+            $value = '('.implode(',', array_map($this->quote(...), (array) $row)).')';
             $values[] = $value;
             $bytes += strlen($value);
             $count++;
@@ -182,7 +182,7 @@ final class DatabaseDump
         $columns = [];
 
         foreach ($this->pdo->query('SHOW KEYS FROM '.$this->name($table)." WHERE Key_name = 'PRIMARY'") ?: [] as $row) {
-            $columns[] = $this->name((string) $row[4]);
+            $columns[] = $this->name(self::cell($row, 4));
         }
 
         return implode(',', $columns);
@@ -191,7 +191,14 @@ final class DatabaseDump
     /** PDO escapes line breaks too, which keeps every statement on one line. */
     private function quote(mixed $value): string
     {
-        return $value === null ? 'NULL' : (string) $this->pdo->quote((string) $value);
+        return is_scalar($value) ? (string) $this->pdo->quote((string) $value) : 'NULL';
+    }
+
+    private static function cell(mixed $row, int $at): string
+    {
+        $value = is_array($row) ? ($row[$at] ?? null) : null;
+
+        return is_scalar($value) ? (string) $value : '';
     }
 
     private function name(string $identifier): string

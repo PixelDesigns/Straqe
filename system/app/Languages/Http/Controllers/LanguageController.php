@@ -13,6 +13,7 @@ use App\Content\Schema\Taxonomy;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ final readonly class LanguageController
         return Inertia::render('languages/Edit', [
             'default' => ['code' => $this->locales->default(), 'name' => $this->locales->name($this->locales->default())],
             'selected' => array_slice($this->locales->all(), 1),
-            'available' => array_map(fn (string $code): array => ['code' => $code, 'name' => (string) $known[$code], 'entries' => (int) ($counts[$code] ?? 0)],
+            'available' => array_map(fn (string $code): array => ['code' => $code, 'name' => Value::string($known[$code]), 'entries' => Value::int($counts[$code] ?? 0)],
                 array_values(array_diff(array_keys($known), [$this->locales->default()]))),
             // The address part of each list in the further languages (M13.3).
             'lists' => array_map(fn (ContentType|Taxonomy $item): array => [
@@ -66,7 +67,7 @@ final readonly class LanguageController
 
         foreach ($keys as $key) {
             foreach ($others as $locale) {
-                $prefixes[$key][$locale] = trim((string) $request->input("prefixes.{$key}.{$locale}", ''), '/');
+                $prefixes[$key][$locale] = trim(Value::string($request->input("prefixes.{$key}.{$locale}", '')), '/');
             }
         }
 
@@ -104,7 +105,7 @@ final readonly class LanguageController
     {
         $known = array_diff(array_keys((array) trans('locales')), [$this->locales->default()]);
         $request->validate(['others' => ['array', 'max:20'], 'others.*' => ['string', 'in:'.implode(',', $known)]]);
-        $others = array_values(array_unique(array_map(strval(...), (array) $request->input('others', []))));
+        $others = array_values(array_unique(Value::strings($request->input('others'))));
 
         $this->settings->set(['languages.others' => $others]);
         $log->log('settings.updated', meta: ['section' => 'languages']);

@@ -6,6 +6,7 @@ namespace App\Content\Fields;
 
 use App\Content\Schema\FieldDefinition;
 use Closure;
+use Illuminate\Translation\PotentiallyTranslatedString;
 
 class RichtextField extends FieldType
 {
@@ -44,7 +45,9 @@ class RichtextField extends FieldType
             function (string $attribute, mixed $value, Closure $fail) use ($field, $strict): void {
                 // An empty editor still sends "<p></p>".
                 if ($field->required && $strict && is_string($value) && self::isEmpty($value)) {
-                    $fail('validation.required')->translate();
+                    /** @var PotentiallyTranslatedString $problem */
+                    $problem = $fail('validation.required');
+                    $problem->translate();
                 }
 
                 foreach (is_string($value) ? $this->elements->problems($value) : [] as $problem) {

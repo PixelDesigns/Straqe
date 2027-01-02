@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Core\System\Value;
 use Closure;
 
 /**
@@ -56,20 +57,20 @@ final class TableMarkup
         $does = trim(($s['search'] === true ? 'search ' : '').($s['sort'] === true && $head ? 'sort' : ''));
         $labels = array_map(fn (array $column): string => $say($column['label'], false), $columns);
 
-        $root = ' data-look="'.$s['look'].'" data-phone="'.$phone.'"'
+        $root = ' data-look="'.Value::string($s['look']).'" data-phone="'.Value::string($phone).'"'
             .($s['fixed'] === true && $phone === 'scroll' && $count > 2 ? ' data-fixed' : '')
             .($count > 3 ? ' data-many' : '')
             .($count > 6 ? ' data-wide' : '')
             .($does === '' ? '' : ' data-cms-table="'.$does.'"'.($context->editor ? ' data-ready' : ''));
 
-        $body = $s['title'] === '' ? '' : '<p class="b-tb-title">'.$s['title'].'</p>';
+        $body = $s['title'] === '' ? '' : '<p class="b-tb-title">'.Value::string($s['title']).'</p>';
 
         if ($s['search'] === true) {
             // Shown by its script: without that it would find nothing.
-            $body .= '<div class="b-tb-tools"'.($context->editor ? '' : ' hidden').'><input class="b-tb-search" type="search" placeholder="'.$s['search_label'].'" aria-label="'.$s['search_label'].'"></div>';
+            $body .= '<div class="b-tb-tools"'.($context->editor ? '' : ' hidden').'><input class="b-tb-search" type="search" placeholder="'.Value::string($s['search_label']).'" aria-label="'.Value::string($s['search_label']).'"></div>';
         }
 
-        $body .= '<div class="b-tb-scroll" role="region" tabindex="0" aria-label="'.($s['title'] === '' ? $s['name_label'] : $s['title']).'"><table role="table">';
+        $body .= '<div class="b-tb-scroll" role="region" tabindex="0" aria-label="'.Value::string($s['title'] === '' ? $s['name_label'] : $s['title']).'"><table role="table">';
 
         if (implode('', array_column($columns, 'width')) !== '') {
             $body .= '<colgroup>'.implode('', array_map(fn (array $column): string => '<col'.($column['width'] === '' ? '' : ' data-w="'.$column['width'].'"').'>', $columns)).'</colgroup>';
@@ -120,8 +121,8 @@ final class TableMarkup
     private static function cell(string $text, array $s, string $locale, Closure $say): string
     {
         return match ($text) {
-            '+' => self::YES.'<span class="b-tb-sr">'.$s['yes_label'].'</span>',
-            '-', '–' => self::NO.'<span class="b-tb-sr">'.$s['no_label'].'</span>',
+            '+' => self::YES.'<span class="b-tb-sr">'.Value::string($s['yes_label']).'</span>',
+            '-', '–' => self::NO.'<span class="b-tb-sr">'.Value::string($s['no_label']).'</span>',
             default => $say(self::whole($text, $locale), true),
         };
     }

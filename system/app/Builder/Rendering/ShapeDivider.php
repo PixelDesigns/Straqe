@@ -40,7 +40,12 @@ final class ShapeDivider
     /** @return array<string, list<array{d: string, o: int|float}>> */
     private static function shapes(): array
     {
-        /** @var array<string, list<array{d: string, o: int|float}>> */
-        return self::$shapes ??= json_decode((string) file_get_contents(resource_path('builder/shapes.json')), true, flags: JSON_THROW_ON_ERROR);
+        if (self::$shapes === null) {
+            /** @var array<string, list<array{d: string, o: int|float}>> $read */
+            $read = json_decode((string) file_get_contents(resource_path('builder/shapes.json')), true, flags: JSON_THROW_ON_ERROR);
+            self::$shapes = $read;
+        }
+
+        return self::$shapes;
     }
 }

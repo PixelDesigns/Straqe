@@ -55,12 +55,6 @@ final readonly class UserAgent
         $this->system = self::system($header, $isTablet);
     }
 
-    /** Whether it may be an iPad that says it is a Mac: only asking it tells. */
-    public function maybeTablet(): bool
-    {
-        return $this->system === 'desktop.macos' && $this->browser === 'safari';
-    }
-
     private static function system(string $header, bool $isTablet): string
     {
         $isMobile = str_contains($header, 'Mobile');

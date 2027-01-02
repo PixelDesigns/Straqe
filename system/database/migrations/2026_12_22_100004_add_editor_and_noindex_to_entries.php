@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\System\Value;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ return new class extends Migration
 
         DB::table('entries')->whereNotNull('seo')->orderBy('id')->select(['id', 'seo'])->chunk(500, function ($entries): void {
             foreach ($entries as $entry) {
-                $seo = json_decode((string) $entry->seo, true);
+                $seo = json_decode(Value::string($entry->seo), true);
 
                 if (is_array($seo) && ($seo['noindex'] ?? false) === true) {
                     DB::table('entries')->where('id', $entry->id)->update(['noindex' => true]);

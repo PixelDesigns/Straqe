@@ -9,6 +9,7 @@ use App\Core\Actions\ResetUserPassword;
 use App\Core\Http\Responses\LoginResponse;
 use App\Core\Http\Responses\PasswordResetLinkResponse;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         // The link in the mail leads to the site's own address, whatever host the request named.
-        ResetPassword::createUrlUsing(fn (User $user, string $token): string => rtrim(config()->string('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
+        ResetPassword::createUrlUsing(fn (mixed $user, string $token): string => rtrim(config()->string('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $user instanceof User ? $user->getEmailForPasswordReset() : ''], false));
 
         // Invited and disabled users get the same answer as a wrong password.
         Fortify::authenticateUsing(function (Request $request): ?User {
@@ -107,7 +108,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {
-            $account = $request->session()->get('login.id');
+            $account = Value::string($request->session()->get('login.id'));
 
             // Whoever gets here knows the password already: the codes cannot be tried for days on end.
             return [Limit::perMinute(5)->by("minute|{$account}"), Limit::perDay(50)->by("day|{$account}")];

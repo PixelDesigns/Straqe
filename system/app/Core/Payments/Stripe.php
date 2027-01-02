@@ -102,7 +102,7 @@ final readonly class Stripe implements Gateway
 
     public function refund(Payment $payment, int $amount): void
     {
-        $intent = $this->session($payment)['payment_intent']['id'] ?? null;
+        $intent = data_get($this->session($payment), 'payment_intent.id');
 
         if (! is_string($intent)) {
             throw new PaymentException('Stripe: payment_intent');
@@ -172,7 +172,7 @@ final readonly class Stripe implements Gateway
         }
 
         if (! is_array($answer) || ! $response->successful()) {
-            $code = is_array($answer) ? $answer['error']['code'] ?? $answer['error']['type'] ?? null : null;
+            $code = data_get($answer, 'error.code') ?? data_get($answer, 'error.type');
 
             throw new PaymentException('Stripe: '.(is_string($code) ? $code : "HTTP {$response->status()}"));
         }

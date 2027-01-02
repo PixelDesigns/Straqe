@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Tax;
 
+use App\Core\System\Value;
 use App\Shop\ShopSettings;
 
 /** Finds the VAT of a customer from what was typed at the checkout (D-112). */
@@ -85,7 +86,7 @@ final readonly class Taxes
 
         $known = is_array($typed['vat_check'] ?? null) ? $typed['vat_check'] : [];
 
-        if (($known['number'] ?? null) === $number && ($known['status'] ?? null) !== Vies::UNAVAILABLE && (int) ($known['at'] ?? 0) > now()->subDay()->getTimestamp()) {
+        if (($known['number'] ?? null) === $number && ($known['status'] ?? null) !== Vies::UNAVAILABLE && Value::int($known['at'] ?? 0) > now()->subDay()->getTimestamp()) {
             return $typed;
         }
 
@@ -118,7 +119,7 @@ final readonly class Taxes
 
         return is_array($check) && ($check['status'] ?? null) === Vies::VALID && ($check['number'] ?? null) === $this->vatNumber($typed)
             // A little longer than check() keeps it, so it does not turn over while the customer reads.
-            && (int) ($check['at'] ?? 0) > now()->subHours(26)->getTimestamp();
+            && Value::int($check['at'] ?? 0) > now()->subHours(26)->getTimestamp();
     }
 
     private function country(mixed $code): string

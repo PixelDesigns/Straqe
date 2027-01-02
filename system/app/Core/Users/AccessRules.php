@@ -36,10 +36,9 @@ final readonly class AccessRules
         $role = $user->role;
         $before = $user->granted();
         // Rights of a switched-off module are not on the page: what was set about them stays.
-        $unseen = fn (array $keys): array => array_values(array_diff($keys, $known));
         $exceptions = [
-            'granted' => [...$unseen($before), ...array_values(array_filter($known, fn (string $key): bool => in_array($key, $rights, true) && ! $role->allows($key)))],
-            'denied' => [...$unseen($user->denied()), ...array_values(array_filter($known, fn (string $key): bool => ! in_array($key, $rights, true) && $role->allows($key)))],
+            'granted' => [...array_values(array_diff($before, $known)), ...array_values(array_filter($known, fn (string $key): bool => in_array($key, $rights, true) && ! $role->allows($key)))],
+            'denied' => [...array_values(array_diff($user->denied(), $known)), ...array_values(array_filter($known, fn (string $key): bool => ! in_array($key, $rights, true) && $role->allows($key)))],
         ];
         $user->exceptions = $exceptions === ['granted' => [], 'denied' => []] ? null : $exceptions;
         $user->content_scope = $scope;

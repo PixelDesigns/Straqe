@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media\Http\Requests;
 
+use App\Core\System\Value;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,7 +38,7 @@ class MediaUpdateRequest extends FormRequest
 
         if ($this->has('focal')) {
             $focal = $this->input('focal');
-            $changes['focal'] = is_array($focal) ? [round((float) $focal[0], 4), round((float) $focal[1], 4)] : null;
+            $changes['focal'] = is_array($focal) ? [round(Value::float($focal[0]), 4), round(Value::float($focal[1]), 4)] : null;
         }
 
         /** @var array{alt?: string|null, title?: string|null, caption?: string|null, focal?: array{float, float}|null, folder_id?: string|null} */

@@ -11,6 +11,7 @@ use App\Core\Payments\PaymentException;
 use App\Core\Payments\Payments;
 use App\Core\Payments\Subscribes;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -65,17 +66,20 @@ final readonly class PaymentSettingsController
             'gateways.*.enabled' => ['required', 'boolean'],
             'gateways.*.test' => ['required', 'boolean'],
             'secrets' => ['array:'.implode(',', Gateways::SECRETS)],
+            // Where the money of the customers goes: an open browser is not enough for it.
+            'current_password' => ['required', 'string', 'current_password'],
             ...$rules,
         ], [], [
             ...array_map(fn (string $field): string => (string) __("payments.fields.{$field}"), ['gateways.barion.payee' => 'payee', 'gateways.simplepay.merchant' => 'merchant', 'gateways.simplepay.company' => 'company', 'gateways.simplepay.seat' => 'seat', 'gateways.paypal.client' => 'client']),
             ...array_fill_keys(array_map(fn (string $key): string => "secrets.{$key}", Gateways::SECRETS), (string) __('payments.fields.secret')),
         ]);
-        $on = array_filter($input['gateways'], fn (mixed $gateway): bool => is_array($gateway) && $gateway['enabled']);
+        $on = array_filter(array_map(Value::map(...), Value::map($input['gateways'])), fn (array $gateway): bool => (bool) ($gateway['enabled'] ?? false));
+        $keys = Value::texts($input['secrets'] ?? null);
         $values = ['payments.gateways' => array_map(fn (array $gateway): array => array_map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, [...array_diff_key($gateway, ['enabled' => 1]), 'test' => (bool) $gateway['test']]), $on)];
 
         foreach (self::SECRETS as $key => $secrets) {
             foreach ($secrets as $secret) {
-                $typed = trim((string) ($input['secrets'][$secret] ?? ''));
+                $typed = trim($keys[$secret] ?? '');
 
                 // An empty one keeps what is there; a provider switched off gives its keys back.
                 if (! isset($on[$key])) {
@@ -88,7 +92,7 @@ final readonly class PaymentSettingsController
 
         $settings->set($values);
         $log->log('settings.updated', meta: ['section' => 'payments']);
-        $problems = $this->subscribe(array_keys(array_filter($on, fn (array $gateway, string $key): bool => array_any(self::SECRETS[$key], fn (string $secret): bool => trim((string) ($input['secrets'][$secret] ?? '')) !== ''), ARRAY_FILTER_USE_BOTH)));
+        $problems = $this->subscribe(array_values(array_filter(array_keys($on), fn (string $key): bool => array_any(self::SECRETS[$key], fn (string $secret): bool => trim($keys[$secret] ?? '') !== ''))));
         Inertia::flash('toast', $problems === [] ? ['type' => 'success', 'message' => __('payments.saved')] : ['type' => 'error', 'message' => __('payments.not_subscribed', ['problems' => implode(', ', $problems)])]);
 
         return back();

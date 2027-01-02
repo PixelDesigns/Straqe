@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms\Newsletter;
 
+use App\Core\System\Value;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -16,7 +17,7 @@ final class Brevo implements NewsletterProvider
         $response = $this->client($key)->get('contacts/lists', ['limit' => 50, 'offset' => 0]);
         self::check($response);
 
-        return array_values(array_map(fn (array $list): array => ['id' => (string) $list['id'], 'name' => (string) $list['name']], (array) $response->json('lists', [])));
+        return array_map(fn (array $list): array => ['id' => Value::string($list['id']), 'name' => Value::string($list['name'])], Value::rows($response->json('lists')));
     }
 
     public function subscribe(string $key, string $list, Subscriber $subscriber, array $options): void
@@ -51,7 +52,7 @@ final class Brevo implements NewsletterProvider
     private static function check(Response $response): void
     {
         if ($response->failed()) {
-            throw new NewsletterException((string) ($response->json('message') ?? 'HTTP '.$response->status()));
+            throw new NewsletterException(Value::string($response->json('message') ?? 'HTTP '.$response->status()));
         }
     }
 }

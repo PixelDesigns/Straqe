@@ -6,6 +6,7 @@ namespace App\Shop;
 
 use App\Core\Money\Price;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Checkout\Methods;
 use App\Shop\Reviews\ReviewSettings;
 use App\Shop\Tax\Countries;
@@ -134,7 +135,7 @@ final readonly class ShopSettings
     {
         $saved = (array) $this->settings->get('shop.downloads');
 
-        return ['days' => max(1, (int) ($saved['days'] ?? 30)), 'count' => max(1, (int) ($saved['count'] ?? 5))];
+        return ['days' => max(1, Value::int($saved['days'] ?? 30)), 'count' => max(1, Value::int($saved['count'] ?? 5))];
     }
 
     public function notify(): string

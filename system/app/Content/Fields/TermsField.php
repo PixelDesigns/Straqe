@@ -6,6 +6,7 @@ namespace App\Content\Fields;
 
 use App\Content\Models\Term;
 use App\Content\Schema\FieldDefinition;
+use App\Core\System\Value;
 
 class TermsField extends ReferenceField
 {
@@ -32,11 +33,11 @@ class TermsField extends ReferenceField
 
     protected function existing(array $ids, FieldDefinition $field): array
     {
-        return array_values(Term::query()->whereKey($ids)->where('taxonomy', $field->options['taxonomy'])->pluck('id')->all());
+        return Value::strings(Term::query()->whereKey($ids)->where('taxonomy', $field->options['taxonomy'])->pluck('id')->all());
     }
 
     protected function titles(array $ids): array
     {
-        return Term::query()->whereKey($ids)->pluck('name', 'id')->all();
+        return Value::texts(Term::query()->whereKey($ids)->pluck('name', 'id')->all());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Media\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\System\Value;
 use App\Media\Library\FolderService;
 use App\Media\MediaException;
 use App\Media\Models\MediaFolder;
@@ -20,7 +21,7 @@ class MediaFolderController
         $this->validate($request);
 
         return $this->attempt(function () use ($request): void {
-            $this->folders->create($request->string('name')->trim()->toString(), $request->input('parent_id'));
+            $this->folders->create($request->string('name')->trim()->toString(), Value::text($request->input('parent_id')));
         });
     }
 
@@ -29,7 +30,7 @@ class MediaFolderController
         $this->validate($request);
 
         return $this->attempt(function () use ($request, $folder): void {
-            $this->folders->update($folder, $request->string('name')->trim()->toString(), $request->input('parent_id'));
+            $this->folders->update($folder, $request->string('name')->trim()->toString(), Value::text($request->input('parent_id')));
         });
     }
 

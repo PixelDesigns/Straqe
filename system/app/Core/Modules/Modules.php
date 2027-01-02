@@ -11,12 +11,15 @@ use InvalidArgumentException;
 /** The modules of config/modules.php and whether they are on. */
 final readonly class Modules
 {
+    /** The headings of the Modules page, in their order. */
+    public const array GROUPS = ['content', 'sales', 'look', 'tools'];
+
     public function __construct(private ModuleState $state, private ActivityLogger $log) {}
 
-    /** @return array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
+    /** @return array<string, array{provider: string, group: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
     public function all(): array
     {
-        /** @var array<string, array{provider: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
+        /** @var array<string, array{provider: string, group: string, requires: list<string>, icon?: string, optional?: bool, stays_on_dashboard?: bool, address?: string}> */
         return config('modules', []);
     }
 

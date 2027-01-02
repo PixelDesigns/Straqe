@@ -63,7 +63,7 @@ final class SecurityReview
         return count(array_filter($this->checks(), fn (Check $check): bool => $check->status !== CheckStatus::Ok));
     }
 
-    /** @param array<string, mixed> $words */
+    /** @param array<string, string|int> $words */
     public static function check(string $key, bool $warns, string $value, array $words = []): Check
     {
         return new Check($key, $warns ? CheckStatus::Warning : CheckStatus::Ok, $value === '' ? (string) __('system.values.nobody') : $value, (string) __("system.hints.{$key}", $words));

@@ -1151,7 +1151,8 @@
             "price-list": "Árlista",
             "table": "Táblázat",
             "comparison": "Összehasonlító táblázat",
-            "comparison-row": "Táblázatsor"
+            "comparison-row": "Táblázatsor",
+            "cookie-list": "Sütilista"
         },
         "defaults": {
             "heading": "Címsor",
@@ -1791,7 +1792,8 @@
                 "tilt": "A kártya enyhén megdől arra, amerre az egér van. Telefonon mozdulatlan.",
                 "light": "Fényfolt követi az egeret az elemen. Telefonon nem látszik.",
                 "scene": "A doboz elemei a megadott sorrendben, egymásra épülve jelennek meg. Szekcióhoz vagy konténerhez való.",
-                "sideways": "Lefelé görgetve a doboz megáll, és a benne lévő kártyák oldalra haladnak. Legalább 3 kártya kell bele, és el kell férnie egy képernyőn. Telefonon és tableten a kártyák a beállított elrendezésükben maradnak."
+                "sideways": "Lefelé görgetve a doboz megáll, és a benne lévő kártyák oldalra haladnak. Legalább 3 kártya kell bele, és el kell férnie egy képernyőn. Telefonon és tableten a kártyák a beállított elrendezésükben maradnak.",
+                "rim": "A keret ott világít, ahol az egér jár, és a mellette lévő kártyáké is, ha közel vannak. Telefonon nem látszik."
             },
             "options": {
                 "shape": {
@@ -1831,6 +1833,11 @@
                     "two": "2 kártya",
                     "one": "1 kártya",
                     "own": "A kártyák saját szélessége szerint"
+                },
+                "who": {
+                    "name": "Mi világítson?",
+                    "self": "Ennek az elemnek a kerete",
+                    "items": "A benne lévő kártyák kerete"
                 }
             },
             "small": "Telefonon és tableten is",
@@ -1844,7 +1851,9 @@
                 "bounce": "Kis túllendüléssel"
             },
             "set": "Van beállítva mozgás",
-            "at_load": "Az oldal betöltésekor induljon"
+            "at_load": "Az oldal betöltésekor induljon",
+            "rim_color": "A fény színe",
+            "rim_color_help": "Üresen a szöveg színe."
         },
         "poster_from_video": "Kép a videóból",
         "poster_failed": "A szolgáltató nem adott képet ehhez a videóhoz. Válassz egyet a médiatárból.",
@@ -2253,7 +2262,8 @@
                     "tilt": "Megdől az egér alatt",
                     "light": "Fény követi az egeret",
                     "scene": "Jelenet: elemei sorban",
-                    "sideways": "Vízszintesen görgő sor"
+                    "sideways": "Vízszintesen görgő sor",
+                    "rim": "Fényes keret az egérnél"
                 },
                 "shape": {
                     "up": "Alulról felfelé",
@@ -3707,6 +3717,49 @@
                 "part": {
                     "arrow": "Nyíl"
                 }
+            },
+            "lights": {
+                "place": {
+                    "none": "Nincs",
+                    "corner": "Sarokban",
+                    "top": "Felül",
+                    "diagonal": "Átlósan",
+                    "sides": "Két oldalt",
+                    "center": "Középen",
+                    "scattered": "Szétszórva"
+                },
+                "motion": {
+                    "none": "Áll",
+                    "drift": "Lassan úszik",
+                    "scroll": "Görgetésre",
+                    "pointer": "Az egérre"
+                },
+                "lights_size": {
+                    "small": "Kicsi",
+                    "medium": "Közepes",
+                    "large": "Nagy"
+                },
+                "lights_strength": {
+                    "soft": "Halvány",
+                    "medium": "Közepes",
+                    "strong": "Erős"
+                }
+            },
+            "cookie-list": {
+                "list": {
+                    "name": "Mit mutasson"
+                },
+                "look": {
+                    "name": "Kinézet",
+                    "lines": "Vonalas",
+                    "cards": "Kártyák"
+                },
+                "part": {
+                    "heading": "Csoport neve",
+                    "item": "Tétel",
+                    "name": "Süti neve",
+                    "facts": "Meddig, miért"
+                }
             }
         },
         "slides": {
@@ -4007,7 +4060,10 @@
             "drawn-line": "Vonal, amely görgetés közben rajzolódik ki, például egy folyamat lépései között. A tartalom mögé is tehető.",
             "price-list": "Az Árlista menüpontban megadott árak listája. Ami ott változik, itt is változik.",
             "comparison": "Csomagok vagy termékek egymás mellett, soronként egy tulajdonsággal.",
-            "table": "Adatok sorokban és oszlopokban: mérettáblázat, műszaki adatok, nyitvatartás. Excelből is beilleszthető, telefonon kártyákká alakul."
+            "table": "Adatok sorokban és oszlopokban: mérettáblázat, műszaki adatok, nyitvatartás. Excelből is beilleszthető, telefonon kártyákká alakul.",
+            "template-content": "Csak sablonban van értelme: itt jelenik meg az adott bejegyzés saját tartalma, amit a szerkesztőjében írtál vagy a builderrel építettél.",
+            "repeater": "Egy bejegyzés ismétlődő mezőjének (például „Műszaki adatok” vagy „Lépések”) minden soráért megismétli a benne lévő elemeket.",
+            "cookie-list": "Mit tárol az oldal a látogató böngészőjében, és ki kap adatot: a mostani beállításokból készül, magától frissül. Az adatkezelési tájékoztatóba való."
         },
         "scene": {
             "steps": "Az elemek sorrendje",
@@ -4031,12 +4087,30 @@
             "code": "HTML. A bejegyzés adatai kapcsos zárójelben is beírhatók, például {title} vagy {fields.ar}.",
             "js": "A <script> címke nem kell köré. A vásznon nem fut, az élő oldalon próbáld ki. Kosár, pénztár és más moduloldal biztonsági okból nem futtatja.",
             "no_right": "JavaScriptet az írhat, akinek joga van az egyéni kódhoz."
+        },
+        "lights": {
+            "title": "Fényfoltok",
+            "color": "{number}. fény színe",
+            "lights_size": "Méret",
+            "lights_strength": "Erősség",
+            "motion": "Mozgás",
+            "about": {
+                "none": "A fények állnak.",
+                "drift": "Nagyon lassan úsznak. A szekció sarkában egy halvány szünet gomb jelenik meg, mert ezt az akadálymentesség megköveteli.",
+                "scroll": "Görgetéskor kicsit elcsúsznak a tartalom mögött. Régebbi böngészőben állnak.",
+                "pointer": "Finoman követik az egeret, ellentétes irányba. Telefonon állnak. A vásznon nem látszik, csak az oldalon."
+            }
         }
     },
     "modules": {
         "title": "Modulok",
         "description": "A kikapcsolt rész nem töltődik be: nincs menüpontja, címe és kódja, így semmit nem lassít. Az adatai megmaradnak, visszakapcsolás után minden ott lesz.",
-        "builtin": "Beépített modulok",
+        "groups": {
+            "content": "Tartalom",
+            "sales": "Értékesítés és ügyfelek",
+            "look": "Megjelenés",
+            "tools": "Mérés és fejlesztés"
+        },
         "types": "A site tartalomtípusai",
         "types_help": "A site/schema mappában definiált típusok. Az Oldalak a rendszer része, az nem kapcsolható ki.",
         "no_types": "Ennek a site-nak nincsenek saját tartalomtípusai.",
@@ -4061,7 +4135,7 @@
         "variables_help": "Lekerekítések, árnyékok, szélességek és minden más. Használat: var(--kulcs).",
         "fonts": "Betűtípusok",
         "fonts_help": "A rendszer saját betűtípusai (Straqe Sans, Straqe Text) feltöltés nélkül hozzáadhatók; másikat saját woff2-fájlokból tölthetsz fel, a Médiatárba kerülnek. Külső szolgáltató egyiknél sincs (GDPR). Használat: var(--font-kulcs).",
-        "font_missing": "Nincs a listában: :name",
+        "font_missing": "Nincs a listában: {name}",
         "text_font": "Szöveg betűje",
         "heading_font": "Címsorok betűje",
         "role_fonts_help": "A törzsszöveg (body) és a címsorok (h1–h6) alapstílusába kerül, a Tipográfiai stílusok fülön finomítható.",
@@ -4112,7 +4186,8 @@
         "no_variables": "Még nincs ilyen változó.",
         "elements": "Elemstílusok",
         "elements_help": "Amivel minden ilyen elem indul az egész oldalon (például minden gomb háttere, minden szekció belső margója). Amit egy elemnél vagy egy globális osztályban külön beállítasz, az mindig felülírja.",
-        "element": "Elem",
+        "element_groups": "Elemek kategóriái",
+        "element_styled": "Van beállítása",
         "tabs": {
             "colors": "Színek",
             "dark": "Sötét mód",
@@ -4184,7 +4259,14 @@
                 "default": "Nincs",
                 "bottom": "Alul",
                 "both": "Alul és felül"
-            }
+            },
+            "groups": {
+                "enter": "Elemek megjelenése",
+                "enter_help": "Így érkezik meg minden, aminek a builderben megjelenést adsz.",
+                "pages": "Oldalváltás",
+                "edge": "A képernyő széle"
+            },
+            "play_page": "Oldalváltás lejátszása"
         },
         "dark": {
             "title": "Mikor legyen sötét az oldal?",
@@ -4694,6 +4776,12 @@
                 "recaptcha_v2": "Google reCAPTCHA v2 (jelölőnégyzet)",
                 "recaptcha_v3": "Google reCAPTCHA v3 (láthatatlan)"
             }
+        },
+        "customers": {
+            "title": "Hírlevél a webshop regisztrációjánál",
+            "description": "Külön, nem kötelező jelölő a vevői regisztrációnál. A feliratkozás akkor történik meg, amikor a vevő megerősítette az e-mail-címét. Előbb add meg fent a szolgáltató kulcsát.",
+            "none": "Nincs ilyen jelölő",
+            "list": "Lista"
         }
     },
     "languages": {
@@ -4758,7 +4846,36 @@
         "gtm_category": "A Tag Manager ehhez a hozzájáruláshoz kötött",
         "gtm_category_help": "A konténer csak ezután töltődik be. Ha hirdetési címke is van benne, maradjon a marketing.",
         "events": "Vásárlások és elküldött űrlapok jelentése a mérőkódoknak",
-        "events_help": "A GA4 „purchase” és „generate_lead”, a Meta „Purchase” és „Lead” eseményt kap, csak a látogató hozzájárulása után. A vásárlás értéke nettó, szállítás nélkül. Ha a Tag Managerben már van ilyen címkéd, kapcsold ki, különben duplán számolna."
+        "events_help": "A GA4 „purchase” és „generate_lead”, a Meta „Purchase” és „Lead” eseményt kap, csak a látogató hozzájárulása után. A vásárlás értéke nettó, szállítás nélkül. Ha a Tag Managerben már van ilyen címkéd, kapcsold ki, különben duplán számolna.",
+        "services": "További mérőszolgáltatások",
+        "services_help": "Mindegyik csak a hozzá tartozó hozzájárulás után töltődik be, és magától bekerül a sütilistába. A hirdetési szolgáltatásoknál ez mindig a marketing.",
+        "service_id": {
+            "clarity": "Projektazonosító, pl. abcd1234ef",
+            "hotjar": "Hotjar Site ID vagy a Contentsquare-kód azonosítója",
+            "tiktok": "Pixel ID",
+            "linkedin": "Partner ID"
+        },
+        "service_category": "{name}: melyik hozzájárulás kell hozzá",
+        "recorders": "A Clarity és a Hotjar a látogató képernyőjét is rögzíti. A kosár, a pénztár és a fiók oldalain ezért soha nem futnak. Az adatkezelési tájékoztatóban írd le, hogy ilyet használsz.",
+        "rows": "Saját sorok a sütilistában",
+        "rows_help": "Amit a rendszer nem láthat: a Tag Managerben beállított címkék és a saját kód sütijei. A látogató a sütisávban és a „Sütilista” elemben olvassa.",
+        "rows_missing": "Tag Manager vagy saját kód van beállítva, de a sütijeiről még nincs itt semmi. A látogatónak ezeket is fel kell sorolni.",
+        "row_name": "Süti neve",
+        "row_category": "Hozzájárulás",
+        "row_purpose": "Mire való",
+        "row_kept": "Meddig marad meg",
+        "row_add": "Új sor",
+        "row_remove": "Sor törlése: {name}",
+        "necessary": "Szükséges",
+        "log": "Hozzájárulások az elmúlt 30 napban",
+        "log_help": "Név és IP-cím nélkül, {months} hónapig őrizzük: mikor, melyik szövegre, mit választott a látogató. Aki elfogadott valamit, a sütibeállításoknál látja a saját azonosítóját, és azzal kikereshető.",
+        "log_download": "Letöltés (CSV)",
+        "choice": {
+            "all": "Mindent elfogadott",
+            "some": "Egy részét",
+            "refused": "Elutasította",
+            "withdrawn": "Visszavonta"
+        }
     },
     "analytics": {
         "title": "Statisztika",
@@ -4824,7 +4941,7 @@
         "erase_confirm": "Igen, törlöm",
         "newsletter_note": "Ha feliratkozott hírlevélre, azt a hírlevél-szolgáltató felületén is törölni kell.",
         "retention": "Automatikus törlés",
-        "retention_help": "A beállított időnél régebbi tételek éjszaka maguktól törlődnek, a fájlokkal együtt. A tevékenységnapló 2 évig, benne az IP-cím 90 napig marad meg.",
+        "retention_help": "A beállított időnél régebbi tételek éjszaka maguktól törlődnek, a fájlokkal együtt. A tevékenységnapló 2 évig, benne az IP-cím 90 napig marad meg. A vevői fiókoknál a nem használt fiókokat jelenti: a vevő előbb levelet kap, és csak 30 nap múlva törlődik a fiókja, ha addig nem lép be.",
         "forever": "Soha (megmarad)",
         "months": "{count} hónap után",
         "disclosures": "A tájékoztatóhoz: sütik és külső szolgáltatások",
@@ -4835,7 +4952,8 @@
         "disclosure_purpose": "Mire való",
         "disclosure_kept": "Meddig",
         "disclosure_basis": "Mikor kerül oda",
-        "disclosure_none": "Nincs ilyen."
+        "disclosure_none": "Nincs ilyen.",
+        "disclosure_own": "Saját mérés, süti nélkül"
     },
     "comments": {
         "title": "Hozzászólások",
@@ -5444,7 +5562,7 @@
         },
         "customers": {
             "title": "Vevők",
-            "description": "A webshopban regisztrált vevők. A fiókot a vevő maga törölheti, vagy a GDPR-eszközökkel te.",
+            "description": "A webshopban regisztrált vevők. A fiókot a vevő maga törölheti, az adatait le is töltheti. A rég nem használt fiókok figyelmeztető levél után törlődnek (Adatvédelem → Automatikus törlés).",
             "search": "Név vagy e-mail-cím",
             "empty": "Még nincs regisztrált vevő.",
             "name": "Név",
@@ -5686,7 +5804,6 @@
         "medium": "Közeg",
         "campaign": "Kampány",
         "landing": "Érkezési oldal",
-        "count": "Darab",
         "channels_title": "Csatornák",
         "sources_title": "Források és kampányok",
         "landings_title": "Érkezési oldalak",
@@ -5875,7 +5992,8 @@
         "mollie_key": "API-kulcs",
         "mollie_key_help": "A Mollie felületén: Developers → API keys. A test_ kezdetű kulccsal próbálhatod, a live_ kezdetű az éles.",
         "mollie_test": "A kulcs maga mondja meg, hogy teszt vagy éles: a test_ kezdetűvel nem mozog valódi pénz.",
-        "mollie_notify": "Az értesítési címet minden fizetésnél magunk adjuk meg, nincs vele teendő. A vevőnek felkínált fizetési módokat a Mollie felületén kapcsolhatod be."
+        "mollie_notify": "Az értesítési címet minden fizetésnél magunk adjuk meg, nincs vele teendő. A vevőnek felkínált fizetési módokat a Mollie felületén kapcsolhatod be.",
+        "confirm": "A mentéshez add meg a jelszavadat"
     },
     "events": {
         "panel": {
@@ -6278,7 +6396,6 @@
             "title": "Fájlok és verziók",
             "help": "A letöltési link mindig az aktuális verziót adja. Új verziónál a régi fájl is megmarad.",
             "link": "Állandó link",
-            "copied": "A link a vágólapon van.",
             "none": "Még nincs fájl. Az első verzió közzétételéig a dokumentum nem jelenik meg a listákban.",
             "new": "Új verzió",
             "add_language": "Újabb nyelv ehhez",
@@ -6407,7 +6524,6 @@
             "product": "Kösse ehhez a termékhez: {title}",
             "start": "Mentés ({count} dokumentum)",
             "saving": "Mentés: {done} / {count}",
-            "done": "Kész",
             "failed": "{count} dokumentum nem készült el. Nézd meg a hibát, és próbáld újra.",
             "all_done": "Minden dokumentum elkészült.",
             "open": "Megnyitás",
@@ -6507,5 +6623,30 @@
             "title": "Konfetti sikeres rendelés vagy űrlapküldés után",
             "help": "Rövid és egyszeri: rendelés, foglalás és elküldött űrlap után. Fizetésnél csak a sikeres fizetés után. Annál, aki a gépén kevesebb mozgást kért, nem jelenik meg."
         }
+    },
+    "visits": {
+        "title": "Látogatottság",
+        "description": "Saját statisztika süti és látogatói azonosító nélkül: csak napi összesítések készülnek.",
+        "views": "Megtekintések",
+        "visits": "Látogatások",
+        "views_help": "Ahányszor egy oldalt megnyitottak.",
+        "visits_help": "Ahányszor valaki máshonnan érkezett az oldalra. Nem emberek száma: aki kétszer jön, az 2 látogatás.",
+        "chart": "Napi bontás: {what}. A legnagyobb érték {max}.",
+        "chart_date": "{date}: {count}",
+        "pages": "Oldalak",
+        "page": "Oldal",
+        "sources": "Honnan jöttek",
+        "campaigns": "Kampányok",
+        "devices": "Eszközök",
+        "device": {
+            "phone": "Telefon",
+            "tablet": "Tablet",
+            "desktop": "Asztali gép"
+        },
+        "empty": "Ebben az időszakban még nincs adat. A bejelentkezett szerkesztők látogatásait nem számoljuk.",
+        "settings": "Beállítás",
+        "consent": "Csak a statisztikai sütikhez adott hozzájárulás után mérjen",
+        "consent_help": "A mérés semmit nem tárol a látogató böngészőjében, és kikapcsolható. A legszigorúbb értelmezés szerint viszont az ilyen méréshez is hozzájárulás kell. Ha bekapcsolod, csak azokat számolja, akik elfogadják a statisztikát, így a számok kisebbek lesznek.",
+        "kept": "Az adatokat {months} hónapig őrizzük. A látogató a „Sütilista” elem gombjával kapcsolhatja ki a mérést, és a böngésző „ne kövess” jelzését is figyelembe vesszük."
     }
 }

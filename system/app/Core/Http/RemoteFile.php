@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Http;
 
+use App\Core\System\Value;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
@@ -41,31 +42,39 @@ final class RemoteFile
 
             [$host, $port, $ip] = $target;
 
+            $path = (string) tempnam(sys_get_temp_dir(), 'cms-remote');
+
             try {
                 $response = Http::timeout(20)->connectTimeout(5)->withOptions([
                     'allow_redirects' => false,
                     // To the address that was checked, not to a second answer of the name server.
-                    'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],
+                    'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"], CURLOPT_MAXFILESIZE => $maxBytes],
+                    // Straight to a file: an endless answer would fill the memory.
+                    'sink' => $path,
                 ])->withHeaders(['Accept' => 'image/*,*/*;q=0.5'])->get($url);
             } catch (ConnectionException) {
+                @unlink($path);
+
                 return null;
             }
 
             if ($response->redirect()) {
+                @unlink($path);
                 $location = $response->header('Location');
                 $url = $location === '' ? '' : (string) self::absolute($url, $location);
 
                 continue;
             }
 
-            $body = $response->body();
+            clearstatcache(true, $path);
+            $size = (int) filesize($path);
 
-            if (! $response->successful() || $body === '' || strlen($body) > $maxBytes || (int) $response->header('Content-Length') > $maxBytes) {
+            if (! $response->successful() || $size === 0 || $size > $maxBytes || (int) $response->header('Content-Length') > $maxBytes) {
+                @unlink($path);
+
                 return null;
             }
 
-            $path = (string) tempnam(sys_get_temp_dir(), 'cms-remote');
-            file_put_contents($path, $body);
             $name = rawurldecode(basename((string) parse_url($url, PHP_URL_PATH)));
 
             return ['path' => $path, 'name' => $name === '' ? 'kep' : $name];
@@ -106,7 +115,7 @@ final class RemoteFile
 
         $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
 
-        return array_values(array_filter(array_map(fn (array $record): string => (string) ($record['ip'] ?? $record['ipv6'] ?? ''), $records)));
+        return array_values(array_filter(array_map(fn (array $record): string => Value::string($record['ip'] ?? $record['ipv6'] ?? ''), $records)));
     }
 
     private static function absolute(string $base, string $location): string

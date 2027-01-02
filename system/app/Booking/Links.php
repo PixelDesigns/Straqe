@@ -7,6 +7,7 @@ namespace App\Booking;
 use App\Booking\Models\Booking;
 use App\Content\Locales;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 
 /** The secret addresses of a booking: signed, so nothing has to be kept of them. */
 final readonly class Links
@@ -20,7 +21,7 @@ final readonly class Links
     /** The customer's page of it, absolute. */
     public function of(Booking $booking, string $rest = ''): string
     {
-        return url($this->path($booking, $rest));
+        return SiteUrl::to($this->path($booking, $rest));
     }
 
     public function path(Booking $booking, string $rest = ''): string
@@ -31,7 +32,7 @@ final readonly class Links
     /** Where the site accepts or declines it, from the letter. */
     public function decide(Booking $booking): string
     {
-        return url($this->urls->to('/'.self::PATH.'/'.self::DECIDE.'/'.self::token($booking->id, 'decide'), $this->locales->default()));
+        return SiteUrl::to($this->urls->to('/'.self::PATH.'/'.self::DECIDE.'/'.self::token($booking->id, 'decide'), $this->locales->default()));
     }
 
     public function find(string $token, string $for = 'customer'): ?Booking

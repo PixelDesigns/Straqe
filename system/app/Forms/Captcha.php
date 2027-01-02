@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Forms;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -119,6 +120,6 @@ final readonly class Captcha
         }
 
         return $provider !== 'recaptcha_v3'
-            || (float) $response->json('score', 0) >= max(0.1, min(0.9, (float) $this->settings->get('captcha.score')));
+            || Value::float($response->json('score', 0)) >= max(0.1, min(0.9, Value::float($this->settings->get('captcha.score'))));
     }
 }

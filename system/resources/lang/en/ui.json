@@ -1151,7 +1151,8 @@
             "price-list": "Price list",
             "table": "Table",
             "comparison": "Comparison table",
-            "comparison-row": "Table row"
+            "comparison-row": "Table row",
+            "cookie-list": "Cookie list"
         },
         "defaults": {
             "heading": "Heading",
@@ -1791,7 +1792,8 @@
                 "tilt": "The card tilts slightly towards the mouse. Stands still on phones.",
                 "light": "A spot of light follows the mouse on the element. Not visible on phones.",
                 "scene": "The elements of the box appear in the given order, building on each other. For a section or a container.",
-                "sideways": "Scrolling down, the box stops and the cards in it pass by sideways. It needs at least 3 cards and has to fit on one screen. On phones and tablets the cards keep their own layout."
+                "sideways": "Scrolling down, the box stops and the cards in it pass by sideways. It needs at least 3 cards and has to fit on one screen. On phones and tablets the cards keep their own layout.",
+                "rim": "The border lights up where the mouse is, and so do the cards beside it when they are near. Not seen on phones."
             },
             "options": {
                 "shape": {
@@ -1831,6 +1833,11 @@
                     "two": "2 cards",
                     "one": "1 card",
                     "own": "By the width of the cards"
+                },
+                "who": {
+                    "name": "What should light up?",
+                    "self": "The border of this element",
+                    "items": "The borders of the cards in it"
                 }
             },
             "small": "On phones and tablets too",
@@ -1844,7 +1851,9 @@
                 "bounce": "With a small overshoot"
             },
             "set": "A motion is set",
-            "at_load": "Start when the page loads"
+            "at_load": "Start when the page loads",
+            "rim_color": "Color of the light",
+            "rim_color_help": "Empty: the color of the text."
         },
         "poster_from_video": "Image from the video",
         "poster_failed": "The service gave no image for this video. Choose one from the media library.",
@@ -2253,7 +2262,8 @@
                     "tilt": "Tilts under the mouse",
                     "light": "Light follows the mouse",
                     "scene": "Scene: its elements in order",
-                    "sideways": "Row moving sideways"
+                    "sideways": "Row moving sideways",
+                    "rim": "Lit border at the mouse"
                 },
                 "shape": {
                     "up": "From the bottom up",
@@ -3707,6 +3717,49 @@
                 "part": {
                     "arrow": "Arrow"
                 }
+            },
+            "lights": {
+                "place": {
+                    "none": "None",
+                    "corner": "In the corner",
+                    "top": "At the top",
+                    "diagonal": "Diagonal",
+                    "sides": "Both sides",
+                    "center": "Center",
+                    "scattered": "Scattered"
+                },
+                "motion": {
+                    "none": "Still",
+                    "drift": "Floats slowly",
+                    "scroll": "On scrolling",
+                    "pointer": "With the mouse"
+                },
+                "lights_size": {
+                    "small": "Small",
+                    "medium": "Medium",
+                    "large": "Large"
+                },
+                "lights_strength": {
+                    "soft": "Faint",
+                    "medium": "Medium",
+                    "strong": "Strong"
+                }
+            },
+            "cookie-list": {
+                "list": {
+                    "name": "What to show"
+                },
+                "look": {
+                    "name": "Look",
+                    "lines": "Lines",
+                    "cards": "Cards"
+                },
+                "part": {
+                    "heading": "Name of the group",
+                    "item": "Item",
+                    "name": "Name of the cookie",
+                    "facts": "How long, why"
+                }
             }
         },
         "slides": {
@@ -4007,7 +4060,10 @@
             "drawn-line": "A line that draws itself on scrolling, for example between the steps of a process. It can stand behind the content too.",
             "price-list": "The prices given under Price list. What changes there changes here.",
             "comparison": "Plans or products side by side, a feature in each row.",
-            "table": "Data in rows and columns: sizes, technical data, opening hours. Can be pasted from Excel, and turns into cards on phones."
+            "table": "Data in rows and columns: sizes, technical data, opening hours. Can be pasted from Excel, and turns into cards on phones.",
+            "template-content": "Only makes sense in a template: the entry's own content appears here, written in its editor or built with the builder.",
+            "repeater": "Repeats the elements in it for every row of an entry's repeater field (for example \"Specifications\" or \"Steps\").",
+            "cookie-list": "What the page keeps in the visitor's browser and who gets data: made from the present settings, always up to date. Meant for the privacy notice."
         },
         "scene": {
             "steps": "Order of the elements",
@@ -4031,12 +4087,30 @@
             "code": "HTML. Data of the entry can be typed in braces, for example {title} or {fields.price}.",
             "js": "No <script> tag is needed around it. It does not run on the canvas: try it on the live page. The cart, the checkout and other pages of modules do not run it, for safety.",
             "no_right": "JavaScript can be written by somebody with the right to custom code."
+        },
+        "lights": {
+            "title": "Spots of light",
+            "color": "Color of light {number}",
+            "lights_size": "Size",
+            "lights_strength": "Strength",
+            "motion": "Movement",
+            "about": {
+                "none": "The lights stand still.",
+                "drift": "They float very slowly. A faint pause button appears in the corner of the section, because accessibility requires it.",
+                "scroll": "They slide a little behind the content while scrolling. In older browsers they stand still.",
+                "pointer": "They gently follow the mouse, in opposite directions. On phones they stand still. Seen on the page, not on the canvas."
+            }
         }
     },
     "modules": {
         "title": "Modules",
         "description": "A part that is turned off is not loaded: it has no menu item, no address and no code, so it slows nothing down. Its data stays, and everything is there again when you turn it back on.",
-        "builtin": "Built-in modules",
+        "groups": {
+            "content": "Content",
+            "sales": "Sales and customers",
+            "look": "Appearance",
+            "tools": "Measuring and development"
+        },
         "types": "Content types of the site",
         "types_help": "The types defined in the site/schema folder. Pages belong to the system and cannot be turned off.",
         "no_types": "This site has no content types of its own.",
@@ -4061,7 +4135,7 @@
         "variables_help": "Rounded corners, shadows, widths and everything else. To use them: var(--key).",
         "fonts": "Fonts",
         "fonts_help": "The system's own fonts (Straqe Sans, Straqe Text) can be added without uploading; another one comes from your own woff2 files, which go into the media library. Neither uses an outside service (GDPR). To use them: var(--font-key).",
-        "font_missing": "Not in the list: :name",
+        "font_missing": "Not in the list: {name}",
         "text_font": "Font of the text",
         "heading_font": "Font of the headings",
         "role_fonts_help": "It goes into the base style of the body text (body) and the headings (h1–h6); you can refine it on the Typography styles tab.",
@@ -4112,7 +4186,8 @@
         "no_variables": "No such variables yet.",
         "elements": "Element styles",
         "elements_help": "What every such element starts with on the whole site (for example the background of every button, the padding of every section). Whatever you set on an element or in a global class always wins over it.",
-        "element": "Element",
+        "element_groups": "Categories of elements",
+        "element_styled": "Has a style",
         "tabs": {
             "colors": "Colours",
             "dark": "Dark mode",
@@ -4184,7 +4259,14 @@
                 "default": "None",
                 "bottom": "At the bottom",
                 "both": "At the bottom and the top"
-            }
+            },
+            "groups": {
+                "enter": "How elements appear",
+                "enter_help": "Everything you give an entrance in the builder arrives like this.",
+                "pages": "Changing pages",
+                "edge": "Edge of the screen"
+            },
+            "play_page": "Play the page change"
         },
         "dark": {
             "title": "When is the site dark?",
@@ -4694,6 +4776,12 @@
                 "recaptcha_v2": "Google reCAPTCHA v2 (checkbox)",
                 "recaptcha_v3": "Google reCAPTCHA v3 (invisible)"
             }
+        },
+        "customers": {
+            "title": "Newsletter at the registration of the shop",
+            "description": "A separate tick at the registration of the customers, which is not needed. They are signed up when they have confirmed their e-mail address. Enter the key of the service above first.",
+            "none": "No such tick",
+            "list": "List"
         }
     },
     "languages": {
@@ -4758,7 +4846,36 @@
         "gtm_category": "Tag Manager waits for this consent",
         "gtm_category_help": "The container loads only after it. If it holds advertising tags too, keep it on marketing.",
         "events": "Report purchases and sent forms to the tracking codes",
-        "events_help": "GA4 gets “purchase” and “generate_lead”, Meta gets “Purchase” and “Lead”, only after the visitor's consent. The value of a purchase is net, without shipping. If your Tag Manager already has such tags, switch this off, or they count twice."
+        "events_help": "GA4 gets “purchase” and “generate_lead”, Meta gets “Purchase” and “Lead”, only after the visitor's consent. The value of a purchase is net, without shipping. If your Tag Manager already has such tags, switch this off, or they count twice.",
+        "services": "Further measuring services",
+        "services_help": "Each loads only after its own consent, and is in the cookie list by itself. For the advertising ones it is always marketing.",
+        "service_id": {
+            "clarity": "Project ID, e.g. abcd1234ef",
+            "hotjar": "Hotjar Site ID or the ID of the Contentsquare tag",
+            "tiktok": "Pixel ID",
+            "linkedin": "Partner ID"
+        },
+        "service_category": "{name}: which consent it needs",
+        "recorders": "Clarity and Hotjar record the visitor's screen too. So they never run on the pages of the cart, the checkout and the account. Say in the privacy notice that you use them.",
+        "rows": "Your own lines in the cookie list",
+        "rows_help": "What the system can not see: the tags set up in Tag Manager and the cookies of the custom code. The visitor reads them in the cookie banner and in the \"Cookie list\" element.",
+        "rows_missing": "Tag Manager or custom code is set, but there is nothing here about its cookies yet. The visitor has to be told of these too.",
+        "row_name": "Name of the cookie",
+        "row_category": "Consent",
+        "row_purpose": "What it is for",
+        "row_kept": "Kept for",
+        "row_add": "New line",
+        "row_remove": "Delete the line: {name}",
+        "necessary": "Necessary",
+        "log": "Consents in the last 30 days",
+        "log_help": "Without a name or IP address, kept for {months} months: when, to which text and what the visitor chose. Who agreed to something sees their own number in the cookie settings, and can be found by it.",
+        "log_download": "Download (CSV)",
+        "choice": {
+            "all": "Accepted everything",
+            "some": "A part of it",
+            "refused": "Refused",
+            "withdrawn": "Withdrew"
+        }
     },
     "analytics": {
         "title": "Statistics",
@@ -4824,7 +4941,7 @@
         "erase_confirm": "Yes, delete",
         "newsletter_note": "If they subscribed to a newsletter, it has to be deleted at the newsletter service too.",
         "retention": "Automatic deletion",
-        "retention_help": "Items older than the time set are deleted at night by themselves, with their files. The activity log is kept for 2 years, the IP address in it for 90 days.",
+        "retention_help": "Items older than the time set are deleted at night by themselves, with their files. The activity log is kept for 2 years, the IP address in it for 90 days. For the accounts of customers it means the unused ones: the customer gets a letter first, and the account goes only 30 days later if they do not log in.",
         "forever": "Never (kept)",
         "months": "after {count} months",
         "disclosures": "For the notice: cookies and outside services",
@@ -4835,7 +4952,8 @@
         "disclosure_purpose": "What for",
         "disclosure_kept": "How long",
         "disclosure_basis": "When it gets there",
-        "disclosure_none": "None."
+        "disclosure_none": "None.",
+        "disclosure_own": "Own statistics, without cookies"
     },
     "comments": {
         "title": "Comments",
@@ -5444,7 +5562,7 @@
         },
         "customers": {
             "title": "Customers",
-            "description": "The customers registered in the web shop. They can delete their account themselves, or you can with the GDPR tools.",
+            "description": "The customers registered in the web shop. The customer can delete the account and download their data. Accounts not used for long are deleted after a warning letter (Privacy → Automatic deletion).",
             "search": "Name or e-mail address",
             "empty": "No registered customers yet.",
             "name": "Name",
@@ -5686,7 +5804,6 @@
         "medium": "Medium",
         "campaign": "Campaign",
         "landing": "Landing page",
-        "count": "Count",
         "channels_title": "Channels",
         "sources_title": "Sources and campaigns",
         "landings_title": "Landing pages",
@@ -5875,7 +5992,8 @@
         "mollie_key": "API key",
         "mollie_key_help": "In the Mollie dashboard: Developers → API keys. Try it with the key that begins with test_, the one with live_ is the real one.",
         "mollie_test": "The key itself tells whether it is a test: with one that begins with test_ no real money moves.",
-        "mollie_notify": "The notification address is sent with every payment, there is nothing to set. Which payment methods customers can choose from is set in the Mollie dashboard."
+        "mollie_notify": "The notification address is sent with every payment, there is nothing to set. Which payment methods customers can choose from is set in the Mollie dashboard.",
+        "confirm": "Your password, to save this"
     },
     "events": {
         "panel": {
@@ -6278,7 +6396,6 @@
             "title": "Files and versions",
             "help": "The download link always gives the current version. The earlier files stay when a new one comes out.",
             "link": "Permanent link",
-            "copied": "The link is on the clipboard.",
             "none": "No file yet. The document shows in no list until its first version is out.",
             "new": "New version",
             "add_language": "Another language for this",
@@ -6407,7 +6524,6 @@
             "product": "Tie to this product: {title}",
             "start": "Save ({count} documents)",
             "saving": "Saving: {done} / {count}",
-            "done": "Done",
             "failed": "{count} documents could not be saved. Look at the error and try again.",
             "all_done": "Every document is saved.",
             "open": "Open",
@@ -6507,5 +6623,30 @@
             "title": "Confetti after an order or a sent form",
             "help": "Short and only once: after an order, a booking or a sent form. Where there is a payment, only after it succeeded. Not shown to those who asked their device for less motion."
         }
+    },
+    "visits": {
+        "title": "Visits",
+        "description": "Own statistics without cookies or identifiers of the visitors: only daily sums are made.",
+        "views": "Page views",
+        "visits": "Visits",
+        "views_help": "How many times a page was opened.",
+        "visits_help": "How many times somebody arrived from elsewhere. Not the number of people: who comes twice makes 2 visits.",
+        "chart": "By day: {what}. The largest value is {max}.",
+        "chart_date": "{date}: {count}",
+        "pages": "Pages",
+        "page": "Page",
+        "sources": "Where they came from",
+        "campaigns": "Campaigns",
+        "devices": "Devices",
+        "device": {
+            "phone": "Phone",
+            "tablet": "Tablet",
+            "desktop": "Desktop"
+        },
+        "empty": "There is no data in this period yet. The visits of editors who are logged in are not counted.",
+        "settings": "Setting",
+        "consent": "Count only after the consent to statistics cookies",
+        "consent_help": "Counting keeps nothing in the visitor's browser, and can be switched off. In the strictest reading of the rules even this needs consent. If you switch this on, only those are counted who accept the statistics, so the numbers will be smaller.",
+        "kept": "The data is kept for {months} months. The visitor can switch the counting off with the button of the \"Cookie list\" element, and the browser's \"do not track\" signal is respected too."
     }
 }

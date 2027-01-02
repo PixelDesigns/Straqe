@@ -13,6 +13,7 @@ use App\Content\Menus\MenuTree;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\SchemaRepository;
+use App\Core\System\Value;
 use Illuminate\Support\Collection;
 
 /**
@@ -288,10 +289,10 @@ final readonly class BuilderSections
     /** @param list<mixed> $tree */
     public function embeds(array $tree, string $kind, string $id): bool
     {
-        foreach (StyleCompiler::flatten($tree) as $node) {
+        foreach (StyleCompiler::flatten(Value::rows($tree)) as $node) {
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
-            foreach ($this->elements->find((string) ($node['type'] ?? ''))->settings ?? [] as $setting) {
+            foreach ($this->elements->find(Value::string($node['type'] ?? ''))->settings ?? [] as $setting) {
                 if ($setting['type'] === 'embed' && ($setting['source'] ?? '') === $kind && ($settings[$setting['key']] ?? $setting['default'] ?? null) === $id) {
                     return true;
                 }
@@ -330,7 +331,7 @@ final readonly class BuilderSections
                 }
             }
 
-            $embeds = $this->elements->find((string) ($node['type'] ?? ''))?->embeds;
+            $embeds = $this->elements->find(Value::string($node['type'] ?? ''))?->embeds;
             $value = $embeds === null || $embeds === self::CONTENT || ! is_array($node['settings'] ?? null) ? null : ($node['settings'][$embeds] ?? null);
 
             if (is_string($value)) {

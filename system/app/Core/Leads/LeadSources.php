@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Leads;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,8 +17,6 @@ use Illuminate\Support\Facades\DB;
 final readonly class LeadSources
 {
     public const string SETTING = 'leads.enabled';
-
-    public const array CHANNELS = ['paid', 'organic', 'social', 'ai', 'email', 'referral', 'campaign', 'direct'];
 
     /** The field the forms send it in. */
     public const string FIELD = 'cms_lead';
@@ -81,7 +80,7 @@ final readonly class LeadSources
         $landing = $landing !== null && str_starts_with($landing, '/') && ! str_starts_with($landing, '//') ? $landing : null;
 
         [$channel, $guessed] = match (true) {
-            $gclid !== null => ['paid', 'google'],
+            $gclid !== null || $click === 'gclid' => ['paid', 'google'],
             $click === 'msclkid' => ['paid', 'bing'],
             $click === 'ttclid' => ['paid', 'tiktok'],
             $medium !== null && in_array($medium, self::PAID_MEDIUMS, true) => ['paid', null],
@@ -98,7 +97,7 @@ final readonly class LeadSources
         return [
             'channel' => $channel,
             'source' => $source ?? $guessed,
-            'medium' => $medium ?? ($gclid !== null || in_array($click, ['msclkid', 'ttclid'], true) ? 'cpc' : null),
+            'medium' => $medium ?? ($gclid !== null || in_array($click, ['gclid', 'msclkid', 'ttclid'], true) ? 'cpc' : null),
             'campaign' => $text('utm_campaign', 150),
             'content' => $text('utm_content', 150),
             'term' => $text('utm_term', 150),
@@ -135,7 +134,7 @@ final readonly class LeadSources
     {
         $row = DB::table('lead_sources')->where('subject_type', $subjectType)->where('subject_id', $subjectId)->first();
 
-        return $row === null ? null : (array) $row;
+        return $row === null ? null : Value::map((array) $row);
     }
 
     /** For the privacy tools: everything kept of it, in one text; empty without any. */

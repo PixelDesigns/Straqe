@@ -10,6 +10,8 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
+use App\Core\System\Value;
 use App\Documents\DocumentService;
 use App\Documents\Models\Document;
 use App\Documents\Shop\Models\DocumentProduct;
@@ -66,13 +68,13 @@ final readonly class ProductLinks
         $found = $this->products->of([$group])[$group];
         $own = DocumentProduct::query()->where(fn ($some) => $some->where(fn ($q) => $q->where('target', DocumentProduct::PRODUCT)->where('target_id', $group))
             ->orWhere(fn ($q) => $q->where('target', DocumentProduct::VARIANT)->whereIn('target_id', $this->variants($group))))->get();
-        $ids = array_values(array_unique([...array_keys($found), ...$own->pluck('document_id')->all()]));
+        $ids = array_values(array_unique(Value::strings([...array_keys($found), ...$own->pluck('document_id')->all()])));
         $titles = $this->titles(DocumentService::TYPE, $ids);
         $rows = [];
 
         foreach ($ids as $id) {
             $link = $own->where('document_id', $id)->firstWhere('target', DocumentProduct::PRODUCT);
-            $rows[] = ['id' => $id, 'title' => $titles[$id]['title'] ?? '–', 'url' => $titles[$id]['url'] ?? null, 'link' => $link?->id, 'excluded' => $link->excluded ?? false, 'from_category' => $link === null && ($found[$id] ?? null) === [], 'only_variants' => ($found[$id] ?? []) !== []];
+            $rows[] = ['id' => $id, 'title' => $titles[Value::string($id)]['title'] ?? '–', 'url' => $titles[Value::string($id)]['url'] ?? null, 'link' => $link?->id, 'excluded' => $link->excluded ?? false, 'from_category' => $link === null && ($found[Value::string($id)] ?? null) === [], 'only_variants' => ($found[Value::string($id)] ?? []) !== []];
         }
 
         usort($rows, fn (array $a, array $b): int => $a['title'] <=> $b['title']);
@@ -83,7 +85,7 @@ final readonly class ProductLinks
     /** The permanent address of a product's documents. */
     public function address(string $group): string
     {
-        return url($this->urls->to('/'.DocumentPages::PATH.'/'.self::PATH.'/'.$group, $this->locales->default()));
+        return SiteUrl::to($this->urls->to('/'.DocumentPages::PATH.'/'.self::PATH.'/'.$group, $this->locales->default()));
     }
 
     /**

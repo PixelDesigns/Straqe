@@ -20,6 +20,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\Taxonomy;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Modules\ModuleState;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 
@@ -160,8 +161,10 @@ final readonly class Definitions
         foreach ($kind === self::TAXONOMY ? $this->schema->all()->types : [] as $type) {
             $stored = $this->find(self::TYPE, $type->key);
 
-            if (in_array($key, (array) ($stored['taxonomies'] ?? []), true)) {
-                $stored['taxonomies'] = array_values(array_diff((array) $stored['taxonomies'], [$key]));
+            $used = Value::strings($stored['taxonomies'] ?? null);
+
+            if (in_array($key, $used, true)) {
+                $stored['taxonomies'] = array_values(array_diff($used, [$key]));
                 $changes[self::FOLDERS[self::TYPE]][$type->key] = isset($stored['label']) || $stored['taxonomies'] !== [] || ($stored['fields'] ?? []) !== [] ? $stored : null;
             }
         }
@@ -203,7 +206,7 @@ final readonly class Definitions
         $filled = 0;
 
         foreach ($query->toBase()->lazyById(500)->take(self::LOOKED_AT) as $row) {
-            $value = data_get(json_decode((string) $row->fields, true), $path);
+            $value = data_get(json_decode(Value::string($row->fields), true), $path);
             $filled += self::says($value) ? 1 : 0;
         }
 

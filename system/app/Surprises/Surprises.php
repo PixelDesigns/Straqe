@@ -9,6 +9,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Core\Modules\Modules;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /**
  * The small surprises of the site (D-184), each switched on by itself: a
@@ -46,7 +47,7 @@ final readonly class Surprises
         $texts = [];
 
         foreach ($this->locales->all() as $locale) {
-            $own = is_array($value['texts'][$locale] ?? null) ? $value['texts'][$locale] : [];
+            $own = Value::array(Value::array($value['texts'] ?? null)[$locale] ?? null);
             $texts[$locale] = ['away' => self::text($own['away'] ?? null), 'cart' => self::text($own['cart'] ?? null)];
         }
 
@@ -60,7 +61,7 @@ final readonly class Surprises
         $texts = [];
 
         foreach ($this->locales->all() as $locale) {
-            $texts[$locale] = self::text($value['texts'][$locale] ?? null);
+            $texts[$locale] = self::text(Value::array($value['texts'] ?? null)[$locale] ?? null);
         }
 
         return [

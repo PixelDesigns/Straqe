@@ -11,6 +11,7 @@ use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaFolders;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\Taxonomy;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,9 +29,9 @@ class SchemaController
         };
         $schema = $repository->get();
         $counts = Entry::query()->toBase()->groupBy('type')->selectRaw('type, count(*) as total')->pluck('total', 'type');
-        $names = fn (array $fields): array => array_map(
+        $names = fn (FieldDefinition ...$fields): array => array_map(
             fn (FieldDefinition $field): array => ['key' => $field->key, 'type' => $field->type, 'label' => $field->label, 'client' => $field->clientEditable],
-            $fields,
+            array_values($fields),
         );
 
         return Inertia::render('content/Schema', [
@@ -40,22 +41,22 @@ class SchemaController
                 'key' => $type->key,
                 'label' => $type->plural,
                 'prefix' => $type->public ? $type->urlPrefix.'/' : null,
-                'count' => (int) ($counts[$type->key] ?? 0),
+                'count' => Value::int($counts[$type->key] ?? 0),
                 'icon' => $type->icon,
                 'own' => $own('content-types', $type->key),
                 // Those with a right of their own are the builder's (headers, templates).
                 'editable' => $type->access === null,
-                'fields' => $names($type->fields),
+                'fields' => $names(...$type->fields),
             ], $schema->types)),
             'taxonomies' => array_values(array_map(fn (Taxonomy $taxonomy): array => [
                 'key' => $taxonomy->key,
                 'label' => $taxonomy->plural,
                 'own' => $own('taxonomies', $taxonomy->key),
                 'editable' => true,
-                'fields' => $names($taxonomy->fields),
+                'fields' => $names(...$taxonomy->fields),
             ], $schema->taxonomies)),
             // Their file is missing or broken; the content is still there.
-            'orphans' => $counts->except(array_keys($schema->types))->map(fn (mixed $count, string $key): array => ['key' => $key, 'count' => (int) $count])->values(),
+            'orphans' => $counts->except(array_keys($schema->types))->map(fn (mixed $count, string $key): array => ['key' => $key, 'count' => Value::int($count)])->values(),
         ]);
     }
 

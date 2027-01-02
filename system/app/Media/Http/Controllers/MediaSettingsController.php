@@ -6,6 +6,7 @@ namespace App\Media\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Media\Images\ImageProcessor;
 use App\Media\Images\MediaConfig;
 use App\Media\Library\MediaService;
@@ -50,7 +51,7 @@ class MediaSettingsController
             'max_upload_mb' => ['required', 'integer', 'between:1,'.MediaService::MAX_UPLOAD_MB_LIMIT],
         ]);
         $settings->set([
-            'media.allowed_types' => array_values(array_unique($request->array('allowed_types'))),
+            'media.allowed_types' => array_values(array_unique(Value::strings($request->array('allowed_types')))),
             'media.max_upload_mb' => $request->integer('max_upload_mb'),
         ]);
         $log->log('settings.updated', meta: ['section' => 'media']);

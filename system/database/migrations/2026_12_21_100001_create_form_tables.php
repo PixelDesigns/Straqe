@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\System\Value;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -37,8 +38,8 @@ return new class extends Migration
         $grants = ['admin' => ['forms.manage', 'forms.submissions'], 'editor' => ['forms.submissions']];
 
         foreach (DB::table('roles')->whereIn('key', array_keys($grants))->get() as $role) {
-            $capabilities = (array) json_decode((string) $role->capabilities, true);
-            DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_unique([...$capabilities, ...$grants[$role->key]])))]);
+            $capabilities = Value::strings(json_decode(Value::string($role->capabilities), true));
+            DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_unique([...$capabilities, ...$grants[Value::string($role->key)]])))]);
         }
     }
 
@@ -48,7 +49,7 @@ return new class extends Migration
         Schema::dropIfExists('forms');
 
         foreach (DB::table('roles')->get() as $role) {
-            $capabilities = (array) json_decode((string) $role->capabilities, true);
+            $capabilities = Value::strings(json_decode(Value::string($role->capabilities), true));
             DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_diff($capabilities, ['forms.manage', 'forms.submissions'])))]);
         }
     }

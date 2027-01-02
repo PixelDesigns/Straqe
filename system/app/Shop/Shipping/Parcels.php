@@ -6,6 +6,7 @@ namespace App\Shop\Shipping;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Shop\Orders\Order;
 use App\Shop\Orders\OrderService;
 use App\Shop\Shipping\Couriers\ClosesDay;
@@ -67,6 +68,7 @@ final readonly class Parcels
         $lock = Cache::lock("shop-parcel:{$order->id}", 90);
 
         try {
+            /** @var Parcel */
             return $lock->block(5, function () use ($order, $carrier, $grams, $collects, $user): Parcel {
                 $order->refresh();
                 $courier = $this->couriers->get($carrier);
@@ -163,7 +165,7 @@ final readonly class Parcels
     /** @return list<string> the closed lists, the last first */
     public function lists(): array
     {
-        $names = array_filter(array_map(basename(...), File::glob($this->folder().'/*-*.pdf')), fn (string $name): bool => preg_match(self::LIST_NAME, $name) === 1);
+        $names = array_filter(array_map(basename(...), Value::strings(File::glob($this->folder().'/*-*.pdf'))), fn (string $name): bool => preg_match(self::LIST_NAME, $name) === 1);
         // By their time, whichever carrier they are of.
         usort($names, fn (string $a, string $b): int => strstr($b, '-') <=> strstr($a, '-'));
 
@@ -187,7 +189,7 @@ final readonly class Parcels
     /** Every night. */
     public function purge(): void
     {
-        foreach (File::glob($this->folder().'/*') as $file) {
+        foreach (Value::strings(File::glob($this->folder().'/*')) as $file) {
             if (filemtime($file) < now()->subDays(self::KEPT_DAYS)->getTimestamp()) {
                 File::delete($file);
             }

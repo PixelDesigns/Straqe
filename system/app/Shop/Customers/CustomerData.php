@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Customers;
 
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
 use Carbon\CarbonInterface;
 
@@ -19,7 +20,7 @@ final readonly class CustomerData implements PersonalDataSource
 
     public function find(string $email): array
     {
-        $customer = $email === '' ? null : Customer::query()->with('addresses')->where('email', CustomerService::normalize($email))->first();
+        $customer = $email === '' ? null : EmailMatch::on(Customer::query()->with('addresses'), CustomerService::normalize($email))->first();
 
         return $customer === null ? [] : [[
             'id' => $customer->id,
@@ -30,6 +31,7 @@ final readonly class CustomerData implements PersonalDataSource
                 (string) __('shop_public.fields.email') => $customer->email,
                 (string) __('shop_public.fields.phone') => (string) $customer->phone,
                 (string) __('shop.privacy_addresses') => $customer->addresses->map(fn (CustomerAddress $address): string => $address->line())->implode("\n"),
+                (string) __('shop.privacy_choices') => implode("\n", array_map(fn (array $choice): string => $choice['text'].' ('.$choice['at'].')', $customer->choices ?? [])),
                 (string) __('shop.privacy_last_login') => (string) $customer->last_login_at?->format('Y-m-d H:i'),
             ], fn (string $value): bool => $value !== ''),
             'files' => [],
@@ -38,7 +40,7 @@ final readonly class CustomerData implements PersonalDataSource
 
     public function erase(string $email): int
     {
-        $customer = Customer::query()->where('email', CustomerService::normalize($email))->first();
+        $customer = EmailMatch::on(Customer::query(), CustomerService::normalize($email))->first();
 
         if ($customer === null) {
             return 0;
@@ -49,9 +51,9 @@ final readonly class CustomerData implements PersonalDataSource
         return 1;
     }
 
-    /** An account stays until its owner or the shop deletes it; only the unconfirmed ones go by themselves (CustomerService::purge). */
+    /** An unused account goes after a letter and 30 more days; the unconfirmed ones much sooner (CustomerService::purge). */
     public function purge(CarbonInterface $before): int
     {
-        return 0;
+        return $this->customers->purgeUnused($before);
     }
 }

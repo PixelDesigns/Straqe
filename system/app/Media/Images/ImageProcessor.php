@@ -310,7 +310,7 @@ class ImageProcessor
         $media->status = $status;
         $media->variants = $status === MediaStatus::Pending
             ? ['sizes' => [], 'pending' => $this->sizesFor($width, $height)]
-            : ['sizes' => [], 'pending' => [], 'note' => $note];
+            : ['sizes' => [], 'pending' => [], ...($note === null ? [] : ['note' => $note])];
         $media->save();
     }
 

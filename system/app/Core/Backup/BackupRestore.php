@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Backup\Jobs\RunRestore;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ final readonly class BackupRestore
         $json = @file_get_contents(self::stateFile());
         $state = $json === false ? null : json_decode($json, true);
 
-        return is_array($state) ? $state : null;
+        return is_array($state) ? Value::map($state) : null;
     }
 
     /**
@@ -85,7 +86,7 @@ final readonly class BackupRestore
             'file' => $backup->file,
             'by' => $user->name,
             'by_id' => $user->id,
-            'folders' => array_values(array_intersect((array) $checked['manifest']['folders'], array_keys($this->folders->all()))),
+            'folders' => array_values(array_intersect(Value::strings($checked['manifest']['folders']), array_keys($this->folders->all()))),
             'tables' => (array) $checked['manifest']['tables'],
             'entries' => $checked['entries'],
             'started_at' => now()->toIso8601String(),
@@ -130,8 +131,8 @@ final readonly class BackupRestore
         File::deleteDirectory($this->work($state));
 
         foreach ((array) ($state['folders'] ?? []) as $name) {
-            if (isset($this->folders->all()[$name])) {
-                File::deleteDirectory($this->folders->all()[$name].'.restore-'.($state['token'] ?? ''));
+            if (isset($this->folders->all()[Value::string($name)])) {
+                File::deleteDirectory($this->folders->all()[Value::string($name)].'.restore-'.Value::string($state['token'] ?? ''));
             }
         }
 
@@ -148,9 +149,9 @@ final readonly class BackupRestore
         return match ($state['phase'] ?? null) {
             'safety' => 5,
             'check', 'tables' => 30,
-            'database' => 30 + (int) round(40 * (int) ($state['offset'] ?? 0) / max(1, (int) ($state['size'] ?? 1))),
+            'database' => 30 + (int) round(40 * Value::int($state['offset'] ?? 0) / max(1, Value::int($state['size'] ?? 1))),
             'migrate' => 72,
-            'files' => 75 + (int) round(20 * (int) ($state['entry'] ?? 0) / max(1, (int) ($state['entries'] ?? 1))),
+            'files' => 75 + (int) round(20 * Value::int($state['entry'] ?? 0) / max(1, Value::int($state['entries'] ?? 1))),
             'swap', 'finish' => 97,
             default => 100,
         };
@@ -162,7 +163,7 @@ final readonly class BackupRestore
      */
     private function safety(array $state, float $deadline): array
     {
-        $safety = isset($state['safety']) ? Backup::query()->find((string) $state['safety']) : null;
+        $safety = isset($state['safety']) ? Backup::query()->find(Value::string($state['safety'])) : null;
 
         if ($safety === null) {
             $safety = Backup::query()->create(['kind' => Backup::SAFETY, 'status' => 'pending', 'created_by' => $state['by_id'] ?? null]);
@@ -228,7 +229,7 @@ final readonly class BackupRestore
      */
     private function database(array $state, float $deadline): array
     {
-        $next = SqlDump::run($this->work($state).'/database.sql', (int) $state['offset'], $deadline, array_values(array_diff(array_map(strval(...), (array) $state['tables']), BackupRunner::SKIPPED_TABLES)));
+        $next = SqlDump::run($this->work($state).'/database.sql', Value::int($state['offset']), $deadline, array_values(array_diff(Value::strings($state['tables']), BackupRunner::SKIPPED_TABLES)));
 
         return $next === null ? [...$state, 'phase' => 'migrate', 'offset' => $state['size']] : [...$state, 'offset' => $next];
     }
@@ -259,8 +260,8 @@ final readonly class BackupRestore
         $roots = $this->folders->all();
         $done = 0;
 
-        while ((int) $state['entry'] < $zip->numFiles && ($done === 0 || microtime(true) < $deadline)) {
-            $index = (int) $state['entry'];
+        while (Value::int($state['entry']) < $zip->numFiles && ($done === 0 || microtime(true) < $deadline)) {
+            $index = Value::int($state['entry']);
             $state['entry'] = $index + 1;
             $name = (string) $zip->getNameIndex($index);
             $where = BackupArchive::where($name);
@@ -275,7 +276,7 @@ final readonly class BackupRestore
                 continue;
             }
 
-            $target = $roots[$folder].'.restore-'.$state['token'].'/'.$relative;
+            $target = $roots[$folder].'.restore-'.Value::string($state['token']).'/'.$relative;
             File::ensureDirectoryExists(dirname($target));
             $source = $zip->getStream($name);
             $handle = fopen($target, 'w');
@@ -289,7 +290,7 @@ final readonly class BackupRestore
             $done++;
         }
 
-        $finished = (int) $state['entry'] >= $zip->numFiles;
+        $finished = Value::int($state['entry']) >= $zip->numFiles;
         $zip->close();
 
         return $finished ? [...$state, 'phase' => 'swap'] : $state;
@@ -304,10 +305,10 @@ final readonly class BackupRestore
      */
     private function swap(array $state): array
     {
-        foreach ((array) $state['folders'] as $name) {
-            $root = $this->folders->all()[(string) $name];
-            $restored = $root.'.restore-'.$state['token'];
-            $old = $root.'.old-'.$state['token'];
+        foreach (Value::strings($state['folders']) as $name) {
+            $root = $this->folders->all()[$name];
+            $restored = $root.'.restore-'.Value::string($state['token']);
+            $old = $root.'.old-'.Value::string($state['token']);
             File::ensureDirectoryExists($restored);
 
             // The server's rules for the folder are this site's, not the backup's.
@@ -354,7 +355,7 @@ final readonly class BackupRestore
     /** @param  array<string, mixed>  $state */
     private function open(array $state): ZipArchive
     {
-        $backup = Backup::query()->find((string) $state['backup']);
+        $backup = Backup::query()->find(Value::string($state['backup']));
         $zip = new ZipArchive;
 
         if ($backup === null || $zip->open($this->storage->path($backup), ZipArchive::RDONLY) !== true) {
@@ -369,7 +370,7 @@ final readonly class BackupRestore
     /** @param  array<string, mixed>  $state */
     private function work(array $state): string
     {
-        return $this->storage->root().'/restore-'.($state['token'] ?? 'x');
+        return $this->storage->root().'/restore-'.Value::string($state['token'] ?? 'x');
     }
 
     /** @param  array<string, mixed>  $state */

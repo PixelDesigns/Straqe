@@ -13,11 +13,14 @@ use App\Content\Views\ModulePage;
 use App\Core\Calendar\Calendar;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SameOrigin;
+use App\Core\Http\SiteUrl;
 use App\Core\Leads\LeadSources;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
 use App\Core\Payments\PaymentException;
 use App\Core\Payments\Payments;
+use App\Core\Privacy\EmailMatch;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -81,12 +84,12 @@ final readonly class BookingPages
 
     private function send(Request $request): ModulePage|Response
     {
-        $typed = array_map(fn (mixed $value): string => is_string($value) ? mb_substr($value, 0, 2000) : '', $request->only(['name', 'email', 'phone', 'note', 'people', 'weeks', 'wanted_day', 'wanted_part', 'gateway']));
+        $typed = array_map(fn (mixed $value): string => is_string($value) ? mb_substr($value, 0, 2000) : '', Value::map($request->only(['name', 'email', 'phone', 'note', 'people', 'weeks', 'wanted_day', 'wanted_part', 'gateway'])));
         // Which step this belongs to, and what is still free of it.
         $html = $this->wizard->draw($request->query->all());
         $choice = $this->wizard->choice($request);
         $wait = $request->has('join');
-        $fail = fn (array $errors): ModulePage|Response => $this->failed($request, $this->wizard->draw($request->query->all(), $errors, $typed));
+        $fail = fn (array $errors): ModulePage|Response => $this->failed($request, $this->wizard->draw($request->query->all(), Value::texts($errors), $typed));
 
         if (! SameOrigin::passes($request) || $choice === null || ! str_contains($html, 'b-bk-form')) {
             return $this->failed($request, $html);
@@ -115,7 +118,7 @@ final readonly class BookingPages
                 'weeks' => ['nullable', 'integer', 'between:1,'.$choice->service->weeks_max],
                 'wanted_day' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.now($this->settings->zone())->format('Y-m-d')],
             ]),
-        ], [], array_map(fn (string $key): string => (string) __("booking_public.fields.{$key}"), array_combine($keys = ['name', 'email', 'phone', 'note', 'people', 'weeks', 'wanted_day'], $keys)));
+        ], [], array_intersect_key(Value::texts(trans('booking_public.fields')), array_flip(['name', 'email', 'phone', 'note', 'people', 'weeks', 'wanted_day'])));
 
         if ($validator->fails()) {
             return $fail(array_map(fn (array $messages): string => $messages[0], $validator->errors()->messages()));
@@ -250,7 +253,7 @@ final readonly class BookingPages
 
         $query = fn (string $key): ?string => is_string($request->query($key)) ? $request->query($key) : null;
         $day = $this->words->day($query('day') ?? '');
-        $link = fn (array $parts): string => $page.'/modosit?'.http_build_query(array_filter(['month' => $query('month'), 'day' => $query('day'), ...$parts], fn (?string $part): bool => $part !== null));
+        $link = fn (array $parts): string => $page.'/modosit?'.http_build_query(array_filter(['month' => $query('month'), 'day' => $query('day'), ...$parts], fn (mixed $part): bool => $part !== null));
 
         return new ModulePage((string) __('booking_public.move_title'), view('booking.move', [
             'error' => $error,
@@ -299,20 +302,20 @@ final readonly class BookingPages
                 return $this->page('own_title', view('booking.own', ['state' => 'expired'])->render(), true);
             }
 
-            $all = Booking::query()->with(['staff', 'location'])->where('email', $email)->whereIn('status', Booking::OPEN)->where(fn ($some) => $some->whereNull('ends_at')->orWhere('ends_at', '>', now()))->orderByRaw('starts_at is null')->orderBy('starts_at')->limit(50)->get();
+            $all = EmailMatch::on(Booking::query()->with(['staff', 'location']), $email)->whereIn('status', Booking::OPEN)->where(fn ($some) => $some->whereNull('ends_at')->orWhere('ends_at', '>', now()))->orderByRaw('starts_at is null')->orderBy('starts_at')->limit(50)->get();
 
             return $this->page('own_title', view('booking.own', ['state' => 'list', 'bookings' => $all->map(fn (Booking $one): array => ['name' => $one->service_name, 'when' => $this->words->when($one), 'status' => $one->status, 'url' => $this->links->path($one)])->all()])->render(), true);
         }
 
         if ($request->isMethod('POST')) {
-            $email = mb_strtolower(trim($request->string('email')->toString()));
+            $email = mb_strtolower(trim($request->string('email', '', true)->toString()));
 
             if (SameOrigin::passes($request) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
                 && RateLimiter::attempt('booking-own:'.ClientIp::key($request), 6, fn (): bool => true, 3600) && RateLimiter::attempt('booking-own-to:'.sha1($email), 3, fn (): bool => true, 3600)
-                && Booking::query()->where('email', $email)->whereIn('status', Booking::OPEN)->exists()) {
+                && EmailMatch::on(Booking::query(), $email)->whereIn('status', Booking::OPEN)->exists()) {
                 $secret = Str::random(48);
                 Cache::put('booking-own:'.hash('sha256', $secret), $email, now()->addMinutes(self::PORTAL_MINUTES));
-                Mail::to($email)->locale($this->locales->current())->queue(new PortalLetter(url($this->urls->to('/'.Links::PATH.'/'.self::OWN.'/'.$secret))));
+                Mail::to($email)->locale($this->locales->current())->queue(new PortalLetter(SiteUrl::to($this->urls->to('/'.Links::PATH.'/'.self::OWN.'/'.$secret))));
             }
 
             // The same answer either way: nobody finds out who has a booking.

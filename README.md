@@ -114,6 +114,7 @@ Open a topic to see the details.
 - Small surprises for the visitors, each optional: a message on the tab they left (also about a waiting cart), words in the source code, a secret word, confetti after an order or a sent form
 - Fonts uploaded to your own server, or the two that come with it (Straqe Sans, Straqe Text)
 - Frosted glass, filters, blend modes, clip shapes, picture, video and gradient backgrounds without writing CSS
+- Soft lights behind any section or box, still or slowly moving, and borders that light up near the mouse
 - Motion without a library: text by line, word or letter, scenes whose pieces follow each other, rows that move sideways and lines that draw themselves on scrolling, cards that follow the pointer, page transitions; it stands still for visitors who prefer less motion
 
 **Templates and data**
@@ -197,7 +198,8 @@ Open a topic to see the details.
 - SEO title, description, sharing data, AI summary and custom code per page, also from the builder, sitemap, robots.txt, RSS, structured data, optional llms.txt
 - Search in what you choose: pages, posts, products or all of them, for all the words or any
 - Redirects with a log of missing pages and CSV import
-- Google Analytics 4, Tag Manager and Meta Pixel, with purchases and sent forms after consent; visitor statistics on the dashboard
+- Google Analytics 4, Tag Manager, Meta Pixel, Microsoft Clarity, Hotjar, TikTok and LinkedIn, each after its own consent; purchases and sent forms are reported
+- Built-in visitor statistics without cookies or visitor identifiers, on your own server
 - Lead sources: which campaign or site a form submission or an order came from
 
 </details>
@@ -209,7 +211,9 @@ Open a topic to see the details.
 - Cookie banner with Google Consent Mode v2: tracking codes wait for consent
 - YouTube and Vimeo players load only after a click
 - Finding, exporting and deleting the data of a person
-- A list of cookies and processors for the privacy notice, retention limits, encrypted backups
+- A cookie list for visitors that writes itself from the settings, in the banner and as a page element
+- A log of consents without names or IP addresses, retention limits, encrypted backups
+- Customers can download their own data; unused accounts are deleted after a warning letter
 - Finished pages are served from files, compressed, with the cache emptied when something changes
 - Pictures in the right size and format, lazy loading, preloaded fonts, prefetched links
 

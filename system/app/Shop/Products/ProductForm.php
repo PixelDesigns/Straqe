@@ -9,10 +9,12 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Shop\Extensions\ShopExtensions;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\ShopSettings;
+use Illuminate\Database\Eloquent\Collection;
 
 /** What the product panel of the editor and the list of products show. */
 final readonly class ProductForm
@@ -23,7 +25,7 @@ final readonly class ProductForm
     public function data(Entry $entry): array
     {
         $product = ProductService::of($entry);
-        $variants = $product === null ? collect() : $product->variants;
+        $variants = $product === null ? new Collection : $product->variants;
         $rates = $this->shop->rates();
         $media = ProductService::pictures($product);
 
@@ -31,7 +33,7 @@ final readonly class ProductForm
             'values' => [
                 'kind' => $product->kind ?? 'physical',
                 // A deleted rate counts as the first one (ShopSettings::rate).
-                'vat' => in_array($product->vat ?? '', array_column($rates, 'key'), true) ? $product->vat : $rates[0]['key'],
+                'vat' => in_array($product->vat ?? '', array_column($rates, 'key'), true) ? $product?->vat : $rates[0]['key'],
                 'track_stock' => $product->track_stock ?? false,
                 'no_withdrawal' => $product->no_withdrawal ?? false,
                 'downloads' => array_column($product->downloads ?? [], 'media'),
@@ -124,7 +126,7 @@ final readonly class ProductForm
         }
 
         $variants = $product->variants->where('enabled', true);
-        $sum = (int) $variants->sum('stock');
+        $sum = Value::int($variants->sum('stock'));
         $out = $variants->filter(fn (Variant $variant): bool => $variant->stock <= 0)->count();
 
         return match (true) {

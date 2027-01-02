@@ -6,6 +6,7 @@ namespace App\Rendering\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Rendering\Redirects\NotFoundLog;
 use App\Rendering\Redirects\Redirect;
 use App\Rendering\Redirects\RedirectCsv;
@@ -105,7 +106,7 @@ final readonly class RedirectController
             'source' => $source,
             'target' => $target,
             'status' => $status,
-            'rule' => ['source' => $source, 'prefix' => $prefix, 'target' => $target, 'status' => (int) $status],
+            'rule' => ['source' => $source, 'prefix' => $prefix, 'target' => $target, 'status' => Value::int($status)],
         ], [
             'source' => ['required', 'string', 'max:512', 'regex:#^/[^\s?\#]*$#', Rule::unique('redirects', 'source')->ignore($current?->id), Rule::notIn(['/'])],
             'target' => ['required', 'string', 'max:1000', 'regex:#^(/[^\s]*|https?://\S+)$#', 'different:source'],

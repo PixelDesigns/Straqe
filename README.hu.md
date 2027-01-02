@@ -114,6 +114,7 @@ Kattints egy témára a részletekért.
 - Apró meglepetések a látogatóknak, külön kapcsolhatók: üzenet az elhagyott fülön (a váró kosárról is), üzenet a forráskódban, titkos szó, konfetti rendelés vagy űrlapküldés után
 - Saját szerverre feltöltött betűtípusok, vagy a két beépített (Straqe Sans, Straqe Text)
 - Üveghatás, szűrők, keverési módok, kivágás, valamint kép, videó és színátmenet a háttérben, CSS írása nélkül
+- Lágy fényfoltok bármelyik szekció vagy doboz mögött, állva vagy lassan úszva, és keretek, amelyek az egér közelében felfénylenek
 - Mozgások külső könyvtár nélkül: soronként, szavanként vagy betűnként érkező szöveg, jelenetek egymás után mozgó elemekkel, görgetésre oldalra haladó sorok és kirajzolódó vonalak, az egeret követő kártyák, oldalváltás; aki kevesebb mozgást kér, annál minden a helyén áll
 
 **Sablonok és adatok**
@@ -197,7 +198,8 @@ Kattints egy témára a részletekért.
 - SEO-cím, leírás, megosztási adatok, AI-összefoglaló és egyéni kód oldalanként, a builderből is, sitemap, robots.txt, RSS, strukturált adatok, választható llms.txt
 - Keresés abban, amit megadsz: oldalak, bejegyzések, termékek vagy mind, az összes szóra vagy bármelyikre
 - Átirányítások a hiányzó oldalak naplójával és CSV-importtal
-- Google Analytics 4, Tag Manager és Meta Pixel, hozzájárulás után a vásárlásokkal és a beküldött űrlapokkal; látogatottság az admin kezdőlapján
+- Google Analytics 4, Tag Manager, Meta Pixel, Microsoft Clarity, Hotjar, TikTok és LinkedIn, mindegyik a saját hozzájárulása után, a vásárlásokkal és a beküldött űrlapokkal
+- Beépített látogatottsági statisztika süti és látogatói azonosító nélkül, a saját tárhelyeden
 - Lead-források: melyik kampányból vagy oldalról jött egy beküldés vagy rendelés
 
 </details>
@@ -209,7 +211,9 @@ Kattints egy témára a részletekért.
 - Sütisáv Google Consent Mode v2-vel: a mérőkódok megvárják a hozzájárulást
 - A YouTube- és Vimeo-lejátszó csak kattintásra töltődik be
 - Egy személy adatainak keresése, kiadása és törlése
-- Sütik és adatfeldolgozók listája a tájékoztatóhoz, megőrzési idők, titkosított mentés
+- Sütilista a látogatóknak, amely a beállításokból magától készül: a sütisávban és oldalelemként
+- Hozzájárulási napló név és IP-cím nélkül, megőrzési idők, titkosított mentés
+- A vevő letöltheti a saját adatait; a rég nem használt fiók figyelmeztető levél után törlődik
 - A kész oldalak fájlból, tömörítve jönnek; változáskor a gyorsítótár magától ürül
 - Megfelelő méretű és formátumú képek, késleltetett betöltés, előre betöltött betűk és linkek
 

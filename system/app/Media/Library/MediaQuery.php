@@ -8,6 +8,7 @@ use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /** The filtered list of the library and of the picker. */
 final readonly class MediaQuery
@@ -35,7 +36,7 @@ final readonly class MediaQuery
                 }
             })
             // "Not used anywhere" (M11.4): no entry, field or builder element points at it.
-            ->when($unused, fn (Builder $query) => $query->whereNotExists(fn ($usages) => $usages->from('media_usages')->whereColumn('media_usages.media_id', 'media.id')))
+            ->when($unused, fn (Builder $query) => $query->whereNotExists(fn (QueryBuilder $usages) => $usages->from('media_usages')->whereColumn('media_usages.media_id', 'media.id')))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE, page: max(1, $page));

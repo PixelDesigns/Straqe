@@ -11,6 +11,7 @@ use App\Core\Models\User;
 use App\Core\Modules\ModuleOffers;
 use App\Core\Modules\Modules;
 use App\Core\Modules\ModuleState;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,17 +33,20 @@ class ModuleController
         return Inertia::render('system/Modules', [
             'modules' => array_map(fn (string $key, array $module): array => [
                 'key' => $key,
+                'group' => $module['group'],
                 'name' => __("modules.{$key}.name"),
                 'description' => __("modules.{$key}.description"),
                 'enabled' => $this->modules->isEnabled($key),
                 'requires' => array_map(fn (string $other): string => __("modules.{$other}.name"), $module['requires']),
                 'dependents' => array_map(fn (string $other): string => __("modules.{$other}.name"), $this->modules->dependents($key)),
             ], array_keys($this->modules->all()), $this->modules->all()),
+            'groups' => Modules::GROUPS,
             'types' => array_values(array_map(fn (ContentType $type): array => [
                 'key' => $type->key,
                 'name' => $type->plural,
+                'icon' => $type->icon,
                 'enabled' => $this->state->isTypeEnabled($type->key),
-                'entries' => (int) ($counts[$type->key] ?? 0),
+                'entries' => Value::int($counts[$type->key] ?? 0),
             ], array_filter($schema->all()->types, fn (ContentType $type): bool => $schema->origin($type->key) === 'site'))),
         ]);
     }

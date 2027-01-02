@@ -49,6 +49,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -254,6 +255,8 @@ class CoreServiceProvider extends ServiceProvider
 
         if ($proxies !== []) {
             TrustProxies::at($proxies);
+            // The visitor's address and https, nothing else: a host passed on is anybody's word.
+            TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
         }
 
         if (config('session.secure') === null && str_starts_with(config()->string('app.url'), 'https://')) {

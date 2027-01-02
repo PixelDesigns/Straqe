@@ -29,6 +29,7 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         $target = $this->route('user');
+        $own = $this->user()?->access_until;
 
         return [
             ...$this->profileRules($target instanceof User ? $target->id : null),
@@ -40,12 +41,17 @@ class StoreUserRequest extends FormRequest
                 }
             }],
             // The last day (D-181). A developer has none: somebody has to stay.
-            'access_until' => ['nullable', 'date_format:Y-m-d', function (string $attribute, mixed $value, Closure $fail) use ($target): void {
+            'access_until' => [$own === null || ($target instanceof User && $target->access_until === null) ? 'nullable' : 'required', 'date_format:Y-m-d', function (string $attribute, mixed $value, Closure $fail) use ($target, $own): void {
                 $today = now(app(Settings::class)->string('site.timezone'))->toDateString();
 
                 // One that has passed may stay as it is while something else is changed.
                 if ($value < $today && ! ($target instanceof User && $target->access_until === $value)) {
                     $fail(__('core.end_has_passed'));
+                }
+
+                // Nobody lets others in for longer than they have themselves.
+                if ($own !== null && $value > $own && ! ($target instanceof User && $target->access_until === $value)) {
+                    $fail(__('core.end_beyond_own', ['day' => $own]));
                 }
 
                 Role::query()->find($this->integer('role_id'))?->isDeveloper() === true && $fail(__('core.developer_without_end'));

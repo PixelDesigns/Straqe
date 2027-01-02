@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms\Newsletter;
 
+use App\Core\System\Value;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -16,7 +17,7 @@ final class Sender implements NewsletterProvider
         $response = $this->client($key)->get('groups', ['limit' => 100]);
         self::check($response);
 
-        return array_values(array_map(fn (array $group): array => ['id' => (string) $group['id'], 'name' => (string) ($group['title'] ?? $group['name'] ?? $group['id'])], (array) $response->json('data', [])));
+        return array_map(fn (array $group): array => ['id' => Value::string($group['id']), 'name' => Value::string($group['title'] ?? $group['name'] ?? $group['id'])], Value::rows($response->json('data')));
     }
 
     public function subscribe(string $key, string $list, Subscriber $subscriber, array $options): void
@@ -38,7 +39,7 @@ final class Sender implements NewsletterProvider
     private static function check(Response $response): void
     {
         if ($response->failed()) {
-            throw new NewsletterException((string) ($response->json('message') ?? 'HTTP '.$response->status()));
+            throw new NewsletterException(Value::string($response->json('message') ?? 'HTTP '.$response->status()));
         }
     }
 }

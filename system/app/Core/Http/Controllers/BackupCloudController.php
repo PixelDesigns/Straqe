@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Backup\Destinations\CloudDestination;
 use App\Core\Backup\Destinations\DestinationException;
 use App\Core\Backup\Destinations\Destinations;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,13 +32,13 @@ final readonly class BackupCloudController
             'client_id' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9._-]+$/'],
             'client_secret' => ['nullable', 'string', 'max:500'],
         ], attributes: ['client_id' => __('core.backups.fields.client_id'), 'client_secret' => __('core.backups.fields.client_secret')]);
-        $secret = trim((string) ($data['client_secret'] ?? ''));
+        $secret = trim(Value::string($data['client_secret'] ?? ''));
 
         if ($secret === '' && (! $place->hasSecret() || $data['client_id'] !== $place->config()['client_id'])) {
             throw ValidationException::withMessages(['client_secret' => __('core.backups.secret_needed')]);
         }
 
-        $place->configure((bool) $data['enabled'], $data['client_id'], $secret);
+        $place->configure((bool) $data['enabled'], Value::string($data['client_id']), $secret);
         $this->log->log('settings.updated', meta: ['section' => 'backup_destinations']);
 
         return $this->told('success', (string) __('core.settings_saved'));
@@ -61,7 +62,7 @@ final readonly class BackupCloudController
         $state = $request->query('state');
         $code = $request->query('code');
 
-        if (! is_array($expected) || $expected['cloud'] !== $cloud || $expected['until'] < now()->getTimestamp() || ! is_string($state) || ! hash_equals($expected['state'], $state)) {
+        if (! is_array($expected) || $expected['cloud'] !== $cloud || $expected['until'] < now()->getTimestamp() || ! is_string($state) || ! hash_equals(Value::string($expected['state']), $state)) {
             return $this->told('error', (string) __('core.backups.cloud.expired'));
         }
 

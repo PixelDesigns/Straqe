@@ -9,6 +9,7 @@ use App\Core\Models\User;
 use App\Media\MediaException;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
+use App\Media\Uploads\ChunkedUpload;
 
 /** The library as the content fields see it. */
 final readonly class MediaLookup implements MediaLibrary
@@ -33,7 +34,11 @@ final readonly class MediaLookup implements MediaLibrary
 
         try {
             $token = $this->media->startUpload($user, $name, strlen($contents), null, null);
-            $this->media->receive($user, $token, 0, $contents);
+
+            // In the pieces an upload comes in.
+            foreach (str_split($contents, ChunkedUpload::CHUNK_BYTES) as $index => $piece) {
+                $this->media->receive($user, $token, $index * ChunkedUpload::CHUNK_BYTES, $piece);
+            }
 
             return $this->media->finishUpload($user, $token)['media']->id;
         } catch (MediaException) {

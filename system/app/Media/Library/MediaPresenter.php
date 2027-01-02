@@ -8,6 +8,7 @@ use App\Content\Models\EntryStatus;
 use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Media\Images\MediaConfig;
 use App\Media\Models\Media;
 use App\Media\Models\MediaStatus;
@@ -97,21 +98,21 @@ final readonly class MediaPresenter
         $usages = [];
 
         foreach ($rows as $row) {
-            $type = $schema->type((string) $row->type);
-            $usages[$row->id] ??= [
-                'id' => (string) $row->id,
-                'title' => (string) $row->title,
-                'type' => (string) $row->type,
-                'type_label' => $type->singular ?? (string) $row->type,
-                'status' => EntryStatus::from((string) $row->status)->value,
+            $type = $schema->type(Value::string($row->type));
+            $usages[Value::string($row->id)] ??= [
+                'id' => Value::string($row->id),
+                'title' => Value::string($row->title),
+                'type' => Value::string($row->type),
+                'type_label' => $type->singular ?? Value::string($row->type),
+                'status' => EntryStatus::from(Value::string($row->status))->value,
                 'fields' => [],
-                'url' => route('content.edit', [(string) $row->type, (string) $row->id], false),
+                'url' => route('content.edit', [Value::string($row->type), Value::string($row->id)], false),
             ];
-            $usages[$row->id]['fields'][] = match (true) {
+            $usages[Value::string($row->id)]['fields'][] = match (true) {
                 // The elements of the builder, the variants of a product.
-                Lang::has("media.usage_{$row->field_key}") => __("media.usage_{$row->field_key}"),
-                $type === null => (string) $row->field_key,
-                default => self::label($type->fields, explode('.', (string) $row->field_key)),
+                Lang::has('media.usage_'.Value::string($row->field_key)) => __('media.usage_'.Value::string($row->field_key)),
+                $type === null => Value::string($row->field_key),
+                default => self::label($type->fields, explode('.', Value::string($row->field_key))),
             };
         }
 

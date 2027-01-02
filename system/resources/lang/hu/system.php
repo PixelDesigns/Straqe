@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'cards' => [
+        'visits' => 'Látogatottság',
+        'visits_note' => 'megtekintés az elmúlt 7 napban',
         'leads_note' => 'lead az elmúlt 30 napban',
         'security' => 'Biztonsági teendők',
         'security_note' => 'dolgot érdemes átnézni',

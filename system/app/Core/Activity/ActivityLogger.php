@@ -6,6 +6,7 @@ namespace App\Core\Activity;
 
 use App\Core\Models\ActivityLogEntry;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ final class ActivityLogger
             'user_id' => $user?->getKey(),
             'action' => $action,
             'subject_type' => $subject === null ? null : Str::snake(class_basename($subject)),
-            'subject_id' => $subject === null ? null : (string) $subject->getKey(),
+            'subject_id' => $subject === null ? null : Value::string($subject->getKey()),
             'meta' => $meta,
             'ip' => app()->runningInConsole() && ! app()->runningUnitTests() ? null : request()->ip(),
         ]);

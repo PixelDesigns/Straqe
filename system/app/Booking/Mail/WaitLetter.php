@@ -10,6 +10,7 @@ use App\Booking\Models\Service;
 use App\Booking\Models\Wait;
 use App\Content\PublicUrls;
 use App\Core\Calendar\Moments;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\PlainText;
 use App\Core\Mail\QueuedMail;
 use Carbon\CarbonImmutable;
@@ -36,7 +37,7 @@ class WaitLetter extends QueuedMail
             'text' => PlainText::html(strtr((string) __('booking_public.mail.wait.body'), ['{name}' => $wait->name])),
             'message_of_site' => '',
             'details' => [(string) __('booking_public.fields.service') => $service->name($wait->locale), (string) __('booking_public.fields.day') => Moments::day($day, $wait->locale)],
-            'buttons' => [['url' => url(app(PublicUrls::class)->to('/'.Links::PATH, $wait->locale)).'?'.http_build_query(array_filter(['service' => $service->id, 'place' => $wait->location_id, 'who' => $wait->staff_id, 'day' => $day->format('Y-m-d')])), 'text' => (string) __('booking_public.open')]],
+            'buttons' => [['url' => SiteUrl::to(app(PublicUrls::class)->to('/'.Links::PATH, $wait->locale)).'?'.http_build_query(array_filter(['service' => $service->id, 'place' => $wait->location_id, 'who' => $wait->staff_id, 'day' => $day->format('Y-m-d')])), 'text' => (string) __('booking_public.open')]],
             'google' => null,
         ]);
     }

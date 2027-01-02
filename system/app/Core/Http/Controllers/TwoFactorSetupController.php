@@ -13,7 +13,7 @@ class TwoFactorSetupController
 {
     public function __invoke(Request $request, Cron $cron): Response
     {
-        $user = $request->user();
+        $user = $request->user() ?? abort(401);
 
         return Inertia::render('auth/TwoFactorSetup', [
             'started' => $user->two_factor_secret !== null,

@@ -3,8 +3,8 @@
 
 {{ __("shop_public.account.mail.{$kind}.text") }}
 
-@if ($url)
-<x-mail::button :url="$url">
+@if ($link)
+<x-mail::button :url="$link">
 {{ __("shop_public.account.mail.{$kind}.button") }}
 </x-mail::button>
 

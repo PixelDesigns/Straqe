@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Shipping\Couriers;
 
+use App\Core\System\Value;
 use App\Shop\Shipping\CourierSettings;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -29,11 +30,11 @@ final readonly class Foxpost implements LabelledLater
                 : ['recipientCountry' => $consignment->country, 'recipientZip' => $consignment->zip, 'recipientCity' => mb_substr($consignment->city, 0, 25), 'recipientAddress' => mb_substr($consignment->address, 0, 150)]),
         ]]));
         $parcel = $response->json('parcels.0');
-        $problem = is_array($parcel) ? $parcel['errors'][0] ?? null : null;
+        $problem = data_get($parcel, 'errors.0');
         $number = is_array($parcel) ? $parcel['clFoxId'] ?? $parcel['barcode'] ?? null : null;
 
         if (! $response->successful() || $response->json('valid') === false || ! is_string($number) || $number === '') {
-            throw CourierCall::refused(self::NAME, $response, is_array($problem) ? ($problem['field'] ?? '').' '.($problem['message'] ?? '') : $response->json('error'));
+            throw CourierCall::refused(self::NAME, $response, is_array($problem) ? Value::string($problem['field'] ?? '').' '.Value::string($problem['message'] ?? '') : $response->json('error'));
         }
 
         return new Sent($number);

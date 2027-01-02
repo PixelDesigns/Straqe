@@ -10,6 +10,7 @@ use App\Content\Fields\HtmlCleaner;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -39,43 +40,39 @@ final readonly class ContentReplace
         $total = 0;
         $more = false;
 
-        $this->query($types, $locale)->chunkById(50, function ($chunk) use ($search, $parts, &$found, &$total, &$more): bool {
-            foreach ($chunk as $entry) {
-                $places = [];
-                $count = 0;
-                $this->targets->walk($entry, $parts, function (array $where, string $text) use ($search, &$places, &$count): string {
-                    if ($search->found($text)) {
-                        $count += $search->count($text);
-                        $places[] = ['where' => $where, 'snippets' => $search->snippets($text)];
-                    }
-
-                    return $text;
-                });
-
-                if ($count === 0) {
-                    continue;
+        foreach ($this->query($types, $locale)->lazyById(50) as $entry) {
+            $places = [];
+            $count = 0;
+            $this->targets->walk($entry, $parts, function (array $where, string $text) use ($search, &$places, &$count): string {
+                if ($search->found($text)) {
+                    $count += $search->count($text);
+                    $places[] = ['where' => Value::texts($where), 'snippets' => $search->snippets($text)];
                 }
 
-                if (count($found) >= self::MAX_ENTRIES) {
-                    $more = true;
+                return $text;
+            });
 
-                    return false;
-                }
-
-                $total += $count;
-                $found[] = [
-                    'id' => $entry->id,
-                    'type' => $entry->type,
-                    'title' => $entry->title,
-                    'locale' => $entry->locale,
-                    'status' => $entry->status->value,
-                    'count' => $count,
-                    'places' => $places,
-                ];
+            if ($count === 0) {
+                continue;
             }
 
-            return true;
-        });
+            if (count($found) >= self::MAX_ENTRIES) {
+                $more = true;
+
+                break;
+            }
+
+            $total += $count;
+            $found[] = [
+                'id' => $entry->id,
+                'type' => $entry->type,
+                'title' => $entry->title,
+                'locale' => $entry->locale,
+                'status' => $entry->status->value,
+                'count' => $count,
+                'places' => $places,
+            ];
+        }
 
         return ['entries' => $found, 'total' => $total, 'more' => $more];
     }

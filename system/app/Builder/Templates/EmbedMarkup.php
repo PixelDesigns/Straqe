@@ -8,6 +8,7 @@ use App\Builder\Elements\ElementRegistry;
 use App\Builder\Styles\StyleCompiler;
 use App\Content\Embeds\Embeds;
 use App\Content\Embeds\PreviewableEmbed;
+use App\Core\System\Value;
 use Throwable;
 
 /**
@@ -31,7 +32,7 @@ final readonly class EmbedMarkup
         $this->embeds->at($path, $entryId);
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($node['type'] ?? ''));
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
             foreach ($definition === null ? [] : $definition->settings as $setting) {
@@ -59,7 +60,11 @@ final readonly class EmbedMarkup
         foreach ($this->embeds->kinds() as $kind) {
             $source = $this->embeds->source($kind);
 
-            foreach ($source === null ? [] : $source->options() as $option) {
+            if ($source === null) {
+                continue;
+            }
+
+            foreach ($source->options() as $option) {
                 // One that shows only on its own page (the cart) comes with sample data; a broken sample never stops the builder.
                 try {
                     $html = $source instanceof PreviewableEmbed ? $source->preview($option['id']) : $source->render($option['id']);

@@ -12,6 +12,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Content\TableOfContents;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -64,7 +65,7 @@ class ContentSettingsController
             'content.home' => $request->string('home')->toString(),
             'content.not_found' => $request->string('not_found')->toString(),
             ...($request->has('toc_types') ? [
-                'content.toc_types' => array_values(array_unique($request->array('toc_types'))),
+                'content.toc_types' => array_values(array_unique(Value::strings($request->array('toc_types')))),
                 'content.toc_at' => $request->string('toc_at', 'heading')->toString(),
                 'content.toc_after' => $request->integer('toc_after', 1),
                 'content.toc_min' => $request->integer('toc_min', 3),

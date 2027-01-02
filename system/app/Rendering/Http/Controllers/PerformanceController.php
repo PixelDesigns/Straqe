@@ -9,6 +9,7 @@ use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
+use App\Core\System\Value;
 use App\Rendering\Performance\MeasureToken;
 use App\Rendering\Performance\PerformanceCheck;
 use Closure;
@@ -98,7 +99,7 @@ final class PerformanceController
     private function path(Request $request): string
     {
         $request->validate(['path' => ['required', 'string', 'max:300', 'regex:~^/(?!/)[^\s?#\\\\]*$~', function (string $attribute, mixed $value, Closure $fail): void {
-            $first = explode('/', trim((string) $value, '/'))[0];
+            $first = explode('/', trim(Value::string($value), '/'))[0];
 
             if (in_array($first, [trim(config()->string('cms.admin_path'), '/'), 'install'], true)) {
                 $fail((string) __('system.performance_not_public'));

@@ -7,6 +7,7 @@ namespace App\Documents\Shop\Http;
 use App\Content\Models\Entry;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Documents\DocumentService;
 use App\Documents\Files\QrCode;
 use App\Documents\Shop\Models\DocumentProduct;
@@ -30,9 +31,9 @@ final readonly class ProductLinkController
     {
         Gate::authorize('update', $document);
         $input = $request->validate(['target' => ['required', Rule::in(DocumentProduct::TARGETS)], 'id' => ['required', 'string', 'size:26'], 'excluded' => ['boolean']]);
-        $target = (string) $input['target'];
+        $target = Value::string($input['target']);
         // The picker knows the pages, the library the product behind its translations.
-        $id = $target === DocumentProduct::PRODUCT ? self::group(ProductService::TYPE, (string) $input['id']) : (string) $input['id'];
+        $id = $target === DocumentProduct::PRODUCT ? self::group(ProductService::TYPE, Value::string($input['id'])) : Value::string($input['id']);
         abort_unless($id !== null && $this->links->exists($target, $id), 422);
         $this->links->add(DocumentService::idOf($document), $target, $id, $target === DocumentProduct::PRODUCT && $request->boolean('excluded'));
 
@@ -64,7 +65,7 @@ final readonly class ProductLinkController
     {
         $this->authorizeProduct($product);
         $input = $request->validate(['id' => ['required', 'string', 'size:26'], 'excluded' => ['boolean']]);
-        $id = self::group(DocumentService::TYPE, (string) $input['id']);
+        $id = self::group(DocumentService::TYPE, Value::string($input['id']));
         abort_unless($id !== null, 422);
         $this->links->add($id, DocumentProduct::PRODUCT, $product->translation_group, $request->boolean('excluded'));
 
@@ -97,6 +98,6 @@ final readonly class ProductLinkController
     /** By the id of a page of it, or of all its translations. */
     private static function group(string $type, string $id): ?string
     {
-        return Entry::query()->where('type', $type)->where(fn ($some) => $some->whereKey($id)->orWhere('translation_group', $id))->value('translation_group');
+        return Entry::query()->where('type', $type)->where(fn ($some) => $some->whereKey($id)->orWhere('translation_group', $id))->first('translation_group')?->translation_group;
     }
 }

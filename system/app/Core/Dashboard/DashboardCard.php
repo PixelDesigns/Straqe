@@ -28,6 +28,6 @@ final readonly class DashboardCard implements JsonSerializable
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        return get_object_vars($this);
+        return ['title' => $this->title, 'icon' => $this->icon, 'value' => $this->value, 'note' => $this->note, 'url' => $this->url, 'lines' => $this->lines];
     }
 }

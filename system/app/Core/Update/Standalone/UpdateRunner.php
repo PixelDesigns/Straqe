@@ -51,7 +51,7 @@ final class UpdateRunner
             return;
         }
 
-        $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $path = parse_url($this->sent('REQUEST_URI', '/'), PHP_URL_PATH);
 
         if ($path === self::PATH && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $this->answer();
@@ -59,8 +59,8 @@ final class UpdateRunner
 
         // A rollback is driven by every visitor, the rest only by the browser
         // of the developer, unless that has been silent for too long.
-        $isRollback = str_starts_with((string) $this->state['phase'], 'restore_');
-        $isAbandoned = time() - (int) $this->state['updated_at'] > self::ABANDONED_AFTER_SECONDS;
+        $isRollback = str_starts_with($this->text('phase'), 'restore_');
+        $isAbandoned = time() - $this->number('updated_at') > self::ABANDONED_AFTER_SECONDS;
 
         for ($i = 0; $i < 4 && ! $this->isFinal() && ($isRollback || $isAbandoned); $i++) {
             $this->step(abandoned: true);
@@ -88,7 +88,7 @@ final class UpdateRunner
         ignore_user_abort(true);
 
         if ($this->load() && ! $this->isFinal()) {
-            $phase = (string) $this->state['phase'];
+            $phase = $this->text('phase');
             $crashed = $this->state['running'] === $phase && ! in_array($phase, self::REPEATABLE, true);
 
             if ($crashed) {
@@ -126,7 +126,7 @@ final class UpdateRunner
                 // Nothing to fall back to: try again, and say so after a while.
                 $this->save([
                     'running' => null,
-                    'restore_failures' => (int) $this->state['restore_failures'] + 1,
+                    'restore_failures' => $this->number('restore_failures') + 1,
                     'restore' => 0,
                     'error' => $exception->getMessage(),
                 ]);
@@ -173,7 +173,7 @@ final class UpdateRunner
     {
         $app = $this->startNewVersion();
         $response = $app->make(\Illuminate\Contracts\Http\Kernel::class)
-            ->handle(Request::create((string) $this->state['check_url']));
+            ->handle(Request::create($this->text('check_url')));
 
         if ($response->getStatusCode() !== 200) {
             // Only Laravel's own response classes carry the exception.
@@ -206,7 +206,7 @@ final class UpdateRunner
     private function restoreDatabase(): void
     {
         // A crash in the middle starts again from the beginning.
-        $offset = $this->state['restoring'] === true ? 0 : (int) $this->state['restore'];
+        $offset = $this->state['restoring'] === true ? 0 : $this->number('restore');
         $this->save(['restoring' => true]);
         $next = $this->dump()->restore($offset, microtime(true) + self::SLICE_SECONDS);
 
@@ -243,12 +243,13 @@ final class UpdateRunner
     /** @return Application */
     private function startNewVersion()
     {
-        $base = (string) $this->state['base'];
+        $base = $this->text('base');
 
         require $base.'/vendor/autoload.php';
 
+        /** @var Application $app */
         $app = require $base.'/bootstrap/app.php';
-        $app->usePublicPath((string) $this->state['public']);
+        $app->usePublicPath($this->text('public'));
 
         return $app;
     }
@@ -256,7 +257,7 @@ final class UpdateRunner
     /** Compiled templates and cached settings may not fit the other version. */
     private function forgetOldCode(): void
     {
-        $storage = (string) $this->state['storage'];
+        $storage = $this->text('storage');
 
         foreach (glob($storage.'/framework/views/*.php') ?: [] as $view) {
             @unlink($view);
@@ -275,8 +276,8 @@ final class UpdateRunner
     private function files(): FileSwap
     {
         return new FileSwap(
-            (string) $this->state['base'],
-            (string) $this->state['public'],
+            $this->text('base'),
+            $this->text('public'),
             $this->directory.'/staging',
             $this->directory.'/files',
             $this->directory.'/journal',
@@ -293,12 +294,12 @@ final class UpdateRunner
 
     private function answer(): never
     {
-        $token = (string) ($_SERVER['HTTP_X_UPDATE_TOKEN'] ?? '');
+        $token = $this->sent('HTTP_X_UPDATE_TOKEN');
 
         header('Content-Type: application/json');
         header('Cache-Control: no-store');
 
-        if ($token === '' || ! hash_equals((string) $this->state['token'], $token)) {
+        if ($token === '' || ! hash_equals($this->text('token'), $token)) {
             http_response_code(403);
             exit('{}');
         }
@@ -337,11 +338,33 @@ final class UpdateRunner
     private function status(bool $busy = false): array
     {
         return [
-            'phase' => (string) $this->state['phase'],
+            'phase' => $this->text('phase'),
             'busy' => $busy,
-            'stuck' => (int) $this->state['restore_failures'] >= 5,
+            'stuck' => $this->number('restore_failures') >= 5,
             'error' => is_string($this->state['error']) ? $this->state['error'] : null,
         ];
+    }
+
+    /** A text of the state; nothing may stop the updater on a strange value. */
+    private function text(string $key): string
+    {
+        $value = $this->state[$key] ?? null;
+
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    private function number(string $key): int
+    {
+        $value = $this->state[$key] ?? null;
+
+        return is_scalar($value) ? (int) $value : 0;
+    }
+
+    private function sent(string $key, string $default = ''): string
+    {
+        $value = $_SERVER[$key] ?? null;
+
+        return is_string($value) ? $value : $default;
     }
 
     private function isFinal(): bool
@@ -357,7 +380,7 @@ final class UpdateRunner
             return false;
         }
 
-        $this->state = $state;
+        $this->state = array_filter($state, is_string(...), ARRAY_FILTER_USE_KEY);
 
         return true;
     }

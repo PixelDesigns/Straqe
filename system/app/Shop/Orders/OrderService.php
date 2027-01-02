@@ -8,6 +8,7 @@ use App\Content\Events\PublicContentChanged;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
 use App\Shop\Cart\Line;
@@ -41,11 +42,11 @@ final readonly class OrderService
         $basket = $this->carts->basket($cart, $tax);
         $applied = $this->coupons->forCart($cart->coupon_code, $basket, is_string($typed['email'] ?? null) ? $typed['email'] : null);
         $discount = $applied instanceof Discount ? $applied : null;
-        $shipping = $this->methods->shipping($basket, $tax, $this->taxes->destination($typed), $discount)[$typed['shipping_method'] ?? ''] ?? null;
-        $payment = $this->methods->payments($basket, $tax)[$typed['payment_method'] ?? ''] ?? null;
+        $shipping = $this->methods->shipping($basket, $tax, $this->taxes->destination($typed), $discount)[Value::string($typed['shipping_method'] ?? '')] ?? null;
+        $payment = $this->methods->payments($basket, $tax)[Value::string($typed['payment_method'] ?? '')] ?? null;
 
         // A pickup point has to be chosen, of the carrier of the method.
-        $point = $shipping !== null && in_array($shipping->kind, PickupPoints::CARRIERS, true) && ($typed['point']['carrier'] ?? null) !== $shipping->kind;
+        $point = $shipping !== null && in_array($shipping->kind, PickupPoints::CARRIERS, true) && data_get($typed, 'point.carrier') !== $shipping->kind;
 
         return $basket->lines === [] || $payment === null || $point || ($basket->needsShipping && $shipping === null) ? null : new Quote($basket, $shipping, $payment, $tax, $discount, is_string($applied) ? $applied : null);
     }
@@ -296,7 +297,7 @@ final readonly class OrderService
         $year = now()->year;
         $name = "order-{$year}";
         DB::table('shop_counters')->insertOrIgnore(['name' => $name, 'value' => 0]);
-        $value = (int) DB::table('shop_counters')->where('name', $name)->lockForUpdate()->value('value') + 1;
+        $value = Value::int(DB::table('shop_counters')->where('name', $name)->lockForUpdate()->value('value')) + 1;
         DB::table('shop_counters')->where('name', $name)->update(['value' => $value]);
 
         return $year.'-'.str_pad((string) $value, 5, '0', STR_PAD_LEFT);

@@ -6,6 +6,7 @@ namespace App\Core\Http\Controllers;
 
 use App\Core\Http\Requests\ProfileUpdateRequest;
 use App\Core\Language\AdminLanguage;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,13 +34,14 @@ class ProfileController
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->safe()->except('current_password', 'language'));
-        $request->user()->locale = $request->safe()->string('language', $request->user()->locale)->toString();
+        $user = $request->user() ?? abort(401);
+        $user->fill(Value::map($request->safe()->except('current_password', 'language')));
+        $user->locale = $request->safe()->string('language', $user->locale)->toString();
 
-        $request->user()->save();
+        $user->save();
 
         // The answer is already in the new language; the next page loads its texts (HandleInertiaRequests::version).
-        app()->setLocale($request->user()->preferredLocale());
+        app()->setLocale($user->preferredLocale());
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.profile_updated')]);
 
         return to_route('profile.edit');

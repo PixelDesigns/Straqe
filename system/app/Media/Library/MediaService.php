@@ -7,6 +7,7 @@ namespace App\Media\Library;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Media\Images\ImageProcessor;
 use App\Media\Images\ImageSize;
 use App\Media\Images\MediaConfig;
@@ -48,7 +49,7 @@ final readonly class MediaService
     public function allowedExtensions(User $user): array
     {
         $allowed = $this->settings->get('media.allowed_types');
-        $allowed = array_values(array_intersect(FileTypes::extensions(), is_array($allowed) ? $allowed : FileTypes::DEFAULT_ALLOWED));
+        $allowed = array_values(array_intersect(FileTypes::extensions(), is_array($allowed) ? Value::strings($allowed) : FileTypes::DEFAULT_ALLOWED));
 
         // SVG can hold scripts: only developers, and only cleaned (spec 10). Fonts are theirs too.
         return $user->hasCapability('media.svg') ? $allowed : array_values(array_diff($allowed, FileTypes::DEVELOPER_ONLY));
@@ -108,7 +109,7 @@ final readonly class MediaService
         $path = $this->uploads->complete($token, $user->id);
 
         try {
-            $file = $this->inspector->inspect($path, (string) $meta['extension']);
+            $file = $this->inspector->inspect($path, Value::string($meta['extension']));
             $checksum = (string) hash_file('sha256', $path);
             $replacing = is_string($meta['replace'] ?? null) ? Media::query()->find($meta['replace']) : null;
 
@@ -130,7 +131,7 @@ final readonly class MediaService
                 $media->protected = ProtectedFiles::folderIsProtected($media->folder_id);
             }
 
-            $this->put($media, $path, (string) $meta['name'], $file, $checksum, $user, $replacing === null ? 'media.uploaded' : 'media.replaced');
+            $this->put($media, $path, Value::string($meta['name']), $file, $checksum, $user, $replacing === null ? 'media.uploaded' : 'media.replaced');
 
             if ($replacing !== null) {
                 $this->versions->prune($media);
@@ -186,7 +187,7 @@ final readonly class MediaService
     {
         foreach (['alt', 'title', 'caption'] as $attribute) {
             if (array_key_exists($attribute, $changes)) {
-                $values = [...$media->getAttribute($attribute), $locale => trim((string) $changes[$attribute])];
+                $values = [...Value::texts($media->getAttribute($attribute)), $locale => trim((string) $changes[$attribute])];
                 $media->setAttribute($attribute, array_filter($values, fn (string $value): bool => $value !== ''));
             }
         }
@@ -276,7 +277,7 @@ final readonly class MediaService
         $rows = [];
 
         foreach ($references as $key => $ids) {
-            foreach (array_intersect($ids, $existing) as $id) {
+            foreach (array_intersect($ids, Value::strings($existing)) as $id) {
                 $rows[] = ['media_id' => $id, 'entry_id' => $entryId, 'field_key' => mb_substr($key, 0, 191)];
             }
         }
@@ -392,10 +393,10 @@ final readonly class MediaService
         // Browsers keep it for 30 days (MediaStorage::HTACCESS): another file must not take over its address.
         Cache::put(self::goneKey($path), true, now()->addDays(31));
 
-        foreach (($variants['sizes'] ?? []) as $size) {
-            foreach (is_array($size) ? ($size['files'] ?? []) : [] as $file) {
-                $this->storage->delete((string) $file);
-                $this->protected->delete((string) $file);
+        foreach (Value::array($variants['sizes'] ?? null) as $size) {
+            foreach (is_array($size) ? Value::array($size['files'] ?? null) : [] as $file) {
+                $this->storage->delete(Value::string($file));
+                $this->protected->delete(Value::string($file));
             }
         }
     }

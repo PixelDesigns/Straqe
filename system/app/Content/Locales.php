@@ -67,6 +67,27 @@ final class Locales
         }
     }
 
+    /**
+     * The same for a visitor's request that has no page (the cookie banner's),
+     * in the language of the page it came from.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $draw
+     * @return T
+     */
+    public function during(string $locale, Closure $draw): mixed
+    {
+        $before = $this->current;
+        $this->use($locale);
+
+        try {
+            return $this->drawing($draw);
+        } finally {
+            $this->current = $before;
+        }
+    }
+
     public function nativeName(string $locale): string
     {
         return self::NATIVE[$locale] ?? $this->name($locale);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Backup;
 
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use PDO;
 use Pdo\Mysql;
@@ -53,10 +54,10 @@ final class SqlDump
 
             if ($position['row'] === 0) {
                 $create = (array) DB::selectOne('SHOW CREATE TABLE '.$name);
-                fwrite($handle, "DROP TABLE IF EXISTS {$name};\n".str_replace(["\r", "\n"], ' ', (string) end($create)).";\n");
+                fwrite($handle, "DROP TABLE IF EXISTS {$name};\n".str_replace(["\r", "\n"], ' ', Value::string(end($create))).";\n");
             }
 
-            $key = array_map(fn (object $row): string => self::name((string) ((array) $row)['Column_name']), DB::select('SHOW KEYS FROM '.$name." WHERE Key_name = 'PRIMARY'"));
+            $key = array_map(fn (mixed $row): string => self::name(Value::string(data_get($row, 'Column_name'))), DB::select('SHOW KEYS FROM '.$name." WHERE Key_name = 'PRIMARY'"));
             $rows = $pdo->query("SELECT * FROM {$name}".($key === [] ? '' : ' ORDER BY '.implode(',', $key)).' LIMIT '.self::ROWS.' OFFSET '.$position['row'], PDO::FETCH_NUM);
             $values = [];
             $bytes = 0;
@@ -64,7 +65,7 @@ final class SqlDump
 
             foreach ($rows ?: [] as $row) {
                 /** @var list<mixed> $row */
-                $value = '('.implode(',', array_map(fn (mixed $cell): string => $cell === null ? 'NULL' : (string) $pdo->quote((string) $cell), $row)).')';
+                $value = '('.implode(',', array_map(fn (mixed $cell): string => $cell === null ? 'NULL' : (string) $pdo->quote(Value::string($cell)), $row)).')';
                 $values[] = $value;
                 $bytes += strlen($value);
                 $count++;

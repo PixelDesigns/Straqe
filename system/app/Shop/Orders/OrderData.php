@@ -6,7 +6,9 @@ namespace App\Shop\Orders;
 
 use App\Core\Leads\LeadSources;
 use App\Core\Payments\Payments;
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
+use App\Core\System\Value;
 use App\Shop\Cart\Cart;
 use App\Shop\Custom\CustomData;
 use App\Shop\Shipping\Parcels;
@@ -38,7 +40,7 @@ final readonly class OrderData implements PersonalDataSource
             return [];
         }
 
-        $orders = Order::query()->with('lines')->where('email', $email)->latest('created_at')->get()->map(fn (Order $order): array => [
+        $orders = EmailMatch::on(Order::query()->with('lines'), $email)->latest('created_at')->get()->map(fn (Order $order): array => [
             'id' => $order->id,
             'title' => (string) __('shop.privacy_order', ['number' => $order->number]),
             'date' => $order->created_at->format('Y-m-d H:i'),
@@ -57,7 +59,7 @@ final readonly class OrderData implements PersonalDataSource
             ], fn (string $value): bool => $value !== ''),
             'files' => [],
         ]);
-        $withdrawals = Withdrawal::query()->where('email', $email)->latest('created_at')->get()->map(fn (Withdrawal $withdrawal): array => [
+        $withdrawals = EmailMatch::on(Withdrawal::query(), $email)->latest('created_at')->get()->map(fn (Withdrawal $withdrawal): array => [
             'id' => $withdrawal->id,
             'title' => (string) __('shop.privacy_withdrawal', ['number' => $withdrawal->order_number]),
             'date' => $withdrawal->created_at->format('Y-m-d H:i'),
@@ -75,7 +77,7 @@ final readonly class OrderData implements PersonalDataSource
         Cart::query()->whereNotNull('checkout')->eachById(function (Cart $cart) use ($email, &$carts): void {
             $typed = $cart->checkout ?? [];
 
-            if (mb_strtolower((string) ($typed['email'] ?? '')) === $email) {
+            if (mb_strtolower(Value::string($typed['email'] ?? '')) === $email) {
                 $carts[] = [
                     'id' => (string) $cart->id,
                     'title' => (string) __('shop.privacy_cart'),
@@ -97,12 +99,12 @@ final readonly class OrderData implements PersonalDataSource
 
         // What was typed at a checkout is encrypted: each has to be opened (they live for 30 days).
         Cart::query()->whereNotNull('checkout')->eachById(function (Cart $cart) use ($email): void {
-            if (mb_strtolower((string) ($cart->checkout['email'] ?? '')) === $email) {
+            if (mb_strtolower(Value::string($cart->checkout['email'] ?? '')) === $email) {
                 $cart->delete();
             }
         });
 
-        return $this->reduce(Order::query()->where('email', $email)) + Withdrawal::query()->where('email', $email)->delete();
+        return $this->reduce(EmailMatch::on(Order::query(), $email)) + Value::int(EmailMatch::on(Withdrawal::query(), $email)->delete());
     }
 
     /** The years the law asks an invoice's data for are over: such an order goes, whatever the site keeps. */
@@ -113,7 +115,7 @@ final readonly class OrderData implements PersonalDataSource
 
     public function purge(CarbonInterface $before): int
     {
-        return $this->reduce(Order::query()->where('created_at', '<', $before)) + Withdrawal::query()->where('created_at', '<', $before)->delete();
+        return $this->reduce(Order::query()->where('created_at', '<', $before)) + Value::int(Withdrawal::query()->where('created_at', '<', $before)->delete());
     }
 
     /** @param Builder<Order> $orders */

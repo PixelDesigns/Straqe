@@ -23,6 +23,7 @@ use App\Builder\Templates\QueryRunner;
 use App\Content\Fields\HtmlCleaner;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
+use App\Core\System\Value;
 use App\Media\Models\Media;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
@@ -94,7 +95,7 @@ final class BlockValidator
         $this->problems = [];
         $this->ids = [];
         $this->mediaIds = [];
-        $this->classIds = array_values(array_map(strval(...), StyleClass::query()->pluck('id')->all()));
+        $this->classIds = Value::strings(StyleClass::query()->pluck('id')->all());
 
         $nodes = $this->nodes(is_array($tree) ? $tree : [], 0);
 
@@ -152,7 +153,7 @@ final class BlockValidator
         }
 
         if ($definition === null) {
-            $this->problems[] = __('builder.errors.unknown_type', ['type' => (string) ($node['type'] ?? '')]);
+            $this->problems[] = __('builder.errors.unknown_type', ['type' => Value::string($node['type'] ?? '')]);
 
             return null;
         }
@@ -244,10 +245,10 @@ final class BlockValidator
 
             $normalized = match ($setting['type']) {
                 'text', 'textarea' => $value,
-                'richtext' => $this->cleaner->clean((string) $value),
-                'code' => $this->code((string) $value),
-                'css' => $this->css((string) $value, $name),
-                'js' => $this->script((string) $value, $name),
+                'richtext' => $this->cleaner->clean(Value::string($value)),
+                'code' => $this->code(Value::string($value)),
+                'css' => $this->css(Value::string($value), $name),
+                'js' => $this->script(Value::string($value), $name),
                 'list' => is_array($value) ? array_slice(array_values(array_map(fn (mixed $item): string => mb_substr((string) $item, 0, 2000), array_filter($value, is_string(...)))), 0, 200) : null,
                 'select' => is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : null,
                 'toggle' => is_bool($value) ? $value : null,
@@ -321,7 +322,7 @@ final class BlockValidator
                     $this->rememberMedia(substr($value, 6));
                 }
 
-                $clean[$key][$property] = $value;
+                $clean[$key][(string) $property] = $value;
             }
         }
 
@@ -558,7 +559,7 @@ final class BlockValidator
             /** @var array<string, mixed> $settings */
             $settings = (array) $node['settings'];
 
-            $definition = $this->elements->find((string) $node['type']);
+            $definition = $this->elements->find(Value::string($node['type']));
 
             foreach ($definition === null ? [] : $definition->settings as $setting) {
                 $value = $settings[$setting['key']] ?? null;

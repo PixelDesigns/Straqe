@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Payments;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response as Answer;
@@ -85,10 +86,10 @@ final readonly class Barion implements Gateway
         $own = $this->own($payment, $transactions);
         // Barion's "Total" goes down with the refunds: the transaction keeps what was paid.
         $refunds = array_filter($transactions, fn (array $row): bool => $own !== null && ($row['RelatedId'] ?? null) === $own['TransactionId']
-            && str_starts_with((string) ($row['TransactionType'] ?? ''), 'Refund') && ($row['Status'] ?? null) === 'Succeeded');
+            && str_starts_with(Value::string($row['TransactionType'] ?? ''), 'Refund') && ($row['Status'] ?? null) === 'Succeeded');
 
         return new State(
-            self::STATES[$answer['Status'] ?? ''] ?? Payment::PROCESSING,
+            self::STATES[Value::string($answer['Status'] ?? '')] ?? Payment::PROCESSING,
             is_string($answer['PaymentRequestId'] ?? null) ? $answer['PaymentRequestId'] : '',
             $this->amount($own['Total'] ?? $answer['Total'] ?? 0),
             is_string($answer['Currency'] ?? null) ? $answer['Currency'] : '',
@@ -114,7 +115,7 @@ final readonly class Barion implements Gateway
             'PaymentId' => $payment->provider_id,
             'TransactionsToRefund' => [['TransactionId' => $own['TransactionId'], 'POSTransactionId' => $payment->ref, 'AmountToRefund' => $this->number($amount)]],
         ]));
-        $done = $answer['RefundedTransactions'][0]['Status'] ?? null;
+        $done = data_get($answer, 'RefundedTransactions.0.Status');
 
         if ($done !== 'Succeeded') {
             throw new PaymentException('Barion: '.(is_string($done) ? $done : 'Refund'));
@@ -154,7 +155,7 @@ final readonly class Barion implements Gateway
             throw new PaymentException('Barion: '.class_basename($error), previous: $error);
         }
 
-        $problem = is_array($answer) ? ($answer['Errors'][0] ?? null) : null;
+        $problem = data_get($answer, 'Errors.0');
 
         if (! is_array($answer) || $problem !== null || ! $response->successful()) {
             throw new PaymentException('Barion: '.(is_array($problem) && is_string($problem['ErrorCode'] ?? null) ? $problem['ErrorCode'] : "HTTP {$response->status()}"));
@@ -169,7 +170,7 @@ final readonly class Barion implements Gateway
      */
     private function transactions(array $answer): array
     {
-        return array_values(array_filter((array) ($answer['Transactions'] ?? []), is_array(...)));
+        return Value::rows($answer['Transactions'] ?? null);
     }
 
     /**

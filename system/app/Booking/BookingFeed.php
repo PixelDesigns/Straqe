@@ -8,6 +8,7 @@ use App\Booking\Models\Booking;
 use App\Content\PublicUrls;
 use App\Core\Calendar\Calendar;
 use App\Core\Calendar\CalendarItem;
+use App\Core\Http\SiteUrl;
 use App\Core\Settings\Settings;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,7 @@ final readonly class BookingFeed
     {
         $secret = $this->settings->string('booking.feed');
 
-        return $secret === '' ? null : url($this->urls->to('/'.Links::PATH.'/'.$secret.'.ics'));
+        return $secret === '' ? null : SiteUrl::to($this->urls->to('/'.Links::PATH.'/'.$secret.'.ics'));
     }
 
     /** A new address; the one before stops working. */

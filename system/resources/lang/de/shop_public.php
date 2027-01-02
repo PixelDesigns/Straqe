@@ -97,6 +97,7 @@ return [
         'password' => 'Passwort',
         'password_confirmation' => 'Passwort wiederholen',
         'current_password' => 'Aktuelles Passwort',
+        'download_password' => 'Passwort',
     ],
     'payments' => [
         'cod' => 'Nachnahme',
@@ -131,7 +132,10 @@ return [
         'forgot' => 'Passwort vergessen?',
         'no_account' => 'Noch kein Konto?',
         'register_intro' => 'Mit einem Konto sehen Sie Ihre Bestellungen an einem Ort und müssen Ihre Adresse nicht bei jedem Kauf neu eingeben. Sie können auch ohne Konto kaufen.',
-        'accept' => 'Ich habe die Datenschutzerklärung gelesen und bin einverstanden, dass der Shop die Daten meines Kontos speichert.',
+        'privacy_note' => 'Wir verwenden die Daten Ihres Kontos, um es zu führen und Ihre Bestellungen zu bearbeiten.',
+        'newsletter' => 'Ich möchte den Newsletter des Shops mit Angeboten und Neuigkeiten per E-Mail erhalten. Ich kann mich jederzeit abmelden.',
+        'download' => 'Meine Daten herunterladen',
+        'download_help' => 'Sie erhalten in einer ZIP-Datei, was wir zu Ihrer E-Mail-Adresse speichern: Konto, Adressen, Bestellungen und Nachrichten, lesbar und als JSON. Geben Sie dafür Ihr Passwort noch einmal ein.',
         'forgot_intro' => 'Geben Sie die E-Mail-Adresse Ihres Kontos ein, und wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.',
         'send_link' => 'Link senden',
         'save_password' => 'Passwort speichern',
@@ -172,6 +176,12 @@ return [
                 'text' => 'Jemand (hoffentlich Sie) hat ein neues Passwort für Ihr Konto angefordert.',
                 'button' => 'Neues Passwort festlegen',
                 'after' => 'Der Link ist eine Stunde gültig. Wenn Sie es nicht waren, ignorieren Sie diese E-Mail: Ihr Passwort ändert sich nicht.',
+            ],
+            'inactive' => [
+                'subject' => 'Sie haben Ihr Konto lange nicht benutzt',
+                'text' => 'Sie haben sich lange nicht in Ihrem Konto angemeldet. Wenn Sie es nicht brauchen, müssen Sie nichts tun: In 30 Tagen löschen wir es samt Ihren gespeicherten Daten. Wenn Sie es behalten möchten, melden Sie sich mit dem Button an.',
+                'button' => 'Anmelden und behalten',
+                'after' => 'Die Daten Ihrer Bestellungen müssen wir wegen der Rechnungen so lange aufbewahren, wie es gesetzlich vorgeschrieben ist.',
             ],
             'exists' => [
                 'subject' => 'Sie haben bereits ein Konto',

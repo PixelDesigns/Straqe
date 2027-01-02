@@ -8,6 +8,7 @@ use App\Booking\Hours;
 use App\Booking\Models\Service;
 use App\Content\Locales;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -38,27 +39,27 @@ class ServiceRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return [...array_map(strval(...), (array) trans('booking.fields')), 'names.'.app(Locales::class)->default() => (string) __('booking.fields.names')];
+        return [...Value::texts(trans('booking.fields')), 'names.'.app(Locales::class)->default() => (string) __('booking.fields.names')];
     }
 
     /** @return array<string, mixed> */
     public function service(): array
     {
         $input = $this->validated();
-        $texts = fn (string $key): array => array_filter(array_map(fn (?string $text): string => trim((string) $text), array_intersect_key($input[$key] ?? [], array_flip(app(Locales::class)->all()))), fn (string $text): bool => $text !== '');
+        $texts = fn (string $key): array => array_filter(array_map(trim(...), array_intersect_key(Value::texts($input[$key] ?? null), array_flip(app(Locales::class)->all()))), fn (string $text): bool => $text !== '');
         $kind = $input['kind'];
         $payment = $kind === 'request' ? 'none' : $input['payment'];
 
         return [
-            'names' => $texts('names'), 'texts' => $texts('texts'), 'kind' => $kind, 'minutes' => (int) $input['minutes'],
-            'units_min' => in_array($kind, ['time', 'days'], true) ? (int) $input['units_min'] : 1, 'units_max' => in_array($kind, ['time', 'days'], true) ? (int) $input['units_max'] : 1,
-            'step' => isset($input['step']) ? (int) $input['step'] : null, 'buffer_before' => (int) $input['buffer_before'], 'buffer_after' => (int) $input['buffer_after'],
-            'price' => isset($input['price']) ? Price::parse($input['price']) : null, 'payment' => $payment, 'deposit' => match ($payment) {
-                'percent' => (int) $input['deposit'], 'fixed' => Price::parse($input['deposit']), default => null
+            'names' => $texts('names'), 'texts' => $texts('texts'), 'kind' => $kind, 'minutes' => Value::int($input['minutes']),
+            'units_min' => in_array($kind, ['time', 'days'], true) ? Value::int($input['units_min']) : 1, 'units_max' => in_array($kind, ['time', 'days'], true) ? Value::int($input['units_max']) : 1,
+            'step' => isset($input['step']) ? Value::int($input['step']) : null, 'buffer_before' => Value::int($input['buffer_before']), 'buffer_after' => Value::int($input['buffer_after']),
+            'price' => isset($input['price']) ? Price::parse(Value::string($input['price'])) : null, 'payment' => $payment, 'deposit' => match ($payment) {
+                'percent' => Value::int($input['deposit']), 'fixed' => Price::parse(Value::string($input['deposit'])), default => null
             },
-            'notice_hours' => (int) $input['notice_hours'], 'horizon_days' => (int) $input['horizon_days'], 'approval' => $this->boolean('approval'), 'holds' => $this->boolean('holds'), 'capacity' => (int) $input['capacity'],
-            'weeks_max' => $kind === 'time' ? (int) $input['weeks_max'] : 1, 'hours' => is_array($input['hours'] ?? null) ? Hours::clean($input['hours']) : null,
-            'staff' => ($input['staff'] ?? null) ?: null, 'locations' => ($input['locations'] ?? null) ?: null, 'color' => strtolower((string) ($input['color'] ?? '')), 'enabled' => $this->boolean('enabled'),
+            'notice_hours' => Value::int($input['notice_hours']), 'horizon_days' => Value::int($input['horizon_days']), 'approval' => $this->boolean('approval'), 'holds' => $this->boolean('holds'), 'capacity' => Value::int($input['capacity']),
+            'weeks_max' => $kind === 'time' ? Value::int($input['weeks_max']) : 1, 'hours' => is_array($input['hours'] ?? null) ? Hours::clean($input['hours']) : null,
+            'staff' => ($input['staff'] ?? null) ?: null, 'locations' => ($input['locations'] ?? null) ?: null, 'color' => strtolower(Value::string($input['color'] ?? '')), 'enabled' => $this->boolean('enabled'),
         ];
     }
 }

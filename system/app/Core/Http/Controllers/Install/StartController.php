@@ -7,6 +7,7 @@ namespace App\Core\Http\Controllers\Install;
 use App\Core\Http\Middleware\EnsureInstallerIsUnlocked;
 use App\Core\Install\InstallCode;
 use App\Core\System\ServerRequirements;
+use App\Core\System\Value;
 use App\Core\System\WebExposure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class StartController
     {
         $input = $request->validate(['code' => ['required', 'string', 'max:20']]);
 
-        if (! $code->matches($input['code'])) {
+        if (! $code->matches(Value::string($input['code']))) {
             throw ValidationException::withMessages(['code' => __('install.wrong_code')]);
         }
 

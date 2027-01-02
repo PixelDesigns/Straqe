@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'cards' => [
+        'visits' => 'Visits',
+        'visits_note' => 'page views in the last 7 days',
         'leads_note' => 'leads in the last 30 days',
         'security' => 'Security tasks',
         'security_note' => 'things worth checking',

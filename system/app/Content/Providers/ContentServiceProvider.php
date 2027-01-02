@@ -43,6 +43,7 @@ use App\Core\System\CheckStatus;
 use App\Core\System\Layout;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\SystemHealth;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Routing\Route as CurrentRoute;
 use Illuminate\Support\Facades\Cache;
@@ -114,18 +115,18 @@ class ContentServiceProvider extends ServiceProvider
         $navigation->register('system', 'replace', 'content.replace', 'replace', 'replace.run', 218, section: 'tools');
         $this->callAfterResolving(ReplaceTargets::class, function (ReplaceTargets $targets): void {
             $targets->add('title', function (Entry $entry, Closure $visit): void {
-                $entry->title = $visit(['part' => 'title'], $entry->title, false);
+                $entry->title = Value::string($visit(['part' => 'title'], $entry->title, false));
             });
             $targets->add('fields', function (Entry $entry, Closure $visit): void {
                 $type = $this->app->make(SchemaRepository::class)->get()->type($entry->type);
-                $entry->fields = $type === null ? $entry->fields : $this->app->make(FieldSet::class)->replaceText($type->fields, $entry->fields, $visit);
+                $entry->fields = $type === null ? $entry->fields : Value::map($this->app->make(FieldSet::class)->replaceText($type->fields, $entry->fields, $visit));
             });
             $targets->add('seo', function (Entry $entry, Closure $visit): void {
                 $seo = $entry->seo;
 
                 foreach (['title', 'description'] as $key) {
                     if (is_array($seo) && is_string($seo[$key] ?? null)) {
-                        $seo[$key] = $visit(['part' => 'seo', 'setting' => $key], $seo[$key], false);
+                        $seo[$key] = Value::string($visit(['part' => 'seo', 'setting' => $key], $seo[$key], false));
                     }
                 }
 

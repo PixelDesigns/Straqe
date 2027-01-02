@@ -41,21 +41,21 @@ final readonly class CommentController
 
     public function approve(Request $request, Comment $comment): RedirectResponse
     {
-        $this->comments->approve($comment, $request->user());
+        $this->comments->approve($comment, $request->user() ?? abort(401));
 
         return $this->done('approved');
     }
 
     public function hold(Request $request, Comment $comment): RedirectResponse
     {
-        $this->comments->hold($comment, $request->user());
+        $this->comments->hold($comment, $request->user() ?? abort(401));
 
         return $this->done('held');
     }
 
     public function spam(Request $request, Comment $comment): RedirectResponse
     {
-        $this->comments->spam($comment, $request->user());
+        $this->comments->spam($comment, $request->user() ?? abort(401));
 
         return $this->done('spammed');
     }
@@ -67,17 +67,17 @@ final readonly class CommentController
 
         // Answering a waiting comment approves it: the answer would hang in the air otherwise.
         if ($comment->status !== Comment::APPROVED) {
-            $this->comments->approve($comment, $request->user());
+            $this->comments->approve($comment, $request->user() ?? abort(401));
         }
 
-        $this->comments->reply($comment->refresh(), trim(str_replace("\r\n", "\n", $valid['body'])), $request->user());
+        $this->comments->reply($comment->refresh(), trim(str_replace("\r\n", "\n", $valid['body'])), $request->user() ?? abort(401));
 
         return $this->done('replied');
     }
 
     public function destroy(Request $request, Comment $comment): RedirectResponse
     {
-        $this->comments->delete($comment, $request->user());
+        $this->comments->delete($comment, $request->user() ?? abort(401));
 
         return $this->done('deleted');
     }

@@ -6,7 +6,9 @@ namespace App\Booking;
 
 use App\Booking\Models\Booking;
 use App\Booking\Models\Wait;
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
+use App\Core\System\Value;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -29,14 +31,14 @@ final readonly class BookingData implements PersonalDataSource
         }
 
         return [
-            ...array_values(Booking::query()->with(['staff', 'location'])->where('email', $email)->latest()->get()->map(fn (Booking $one): array => [
+            ...array_values(EmailMatch::on(Booking::query()->with(['staff', 'location']), $email)->latest()->get()->map(fn (Booking $one): array => [
                 'id' => $one->id,
                 'title' => $one->service_name,
                 'date' => $one->created_at->format('Y-m-d H:i'),
                 'fields' => [...$this->words->details($one), ...array_filter([(string) __('booking_public.fields.name') => $one->name, (string) __('booking_public.fields.email') => $one->email, (string) __('booking_public.fields.phone') => $one->phone, (string) __('booking_public.fields.note') => (string) $one->note, (string) __('booking.admin_note') => (string) $one->admin_note])],
                 'files' => [],
             ])->all()),
-            ...array_values(Wait::query()->where('email', $email)->latest()->get()->map(fn (Wait $one): array => [
+            ...array_values(EmailMatch::on(Wait::query(), $email)->latest()->get()->map(fn (Wait $one): array => [
                 'id' => $one->id,
                 'title' => (string) __('booking.wait'),
                 'date' => $one->created_at->format('Y-m-d H:i'),
@@ -50,7 +52,7 @@ final readonly class BookingData implements PersonalDataSource
     {
         $email = mb_strtolower(trim($email));
 
-        return $email === '' ? 0 : $this->delete(Booking::query()->where('email', $email)) + Wait::query()->where('email', $email)->delete();
+        return $email === '' ? 0 : $this->delete(EmailMatch::on(Booking::query(), $email)) + Value::int(EmailMatch::on(Wait::query(), $email)->delete());
     }
 
     /** What is still to come stays, however long ago it was made. */

@@ -6,7 +6,9 @@ namespace App\Documents\Http\Controllers;
 
 use App\Content\Models\Entry;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Documents\DocumentAccess;
 use App\Documents\DocumentException;
 use App\Documents\DocumentPanel;
@@ -34,7 +36,7 @@ final readonly class DocumentController
         Gate::authorize('update', $document);
         $input = $request->validate(['name' => ['required', 'string', 'max:255'], 'size' => ['required', 'integer', 'min:0']]);
 
-        return $this->attempt(fn (): array => ['token' => $this->documents->startUpload(self::user($request), (string) $input['name'], (int) $input['size'])]);
+        return $this->attempt(fn (): array => ['token' => $this->documents->startUpload(self::user($request), Value::string($input['name']), Value::int($input['size']))]);
     }
 
     public function chunk(Request $request, Entry $document, string $token): JsonResponse
@@ -69,10 +71,10 @@ final readonly class DocumentController
         ]);
         $release = is_string($input['release'] ?? null) ? Release::query()->find($input['release']) : null;
         /** @var list<array{token: string, language: string}> $files */
-        $files = array_values($input['files']);
+        $files = Value::rows($input['files']);
 
         return $this->attempt(function () use ($document, $request, $input, $files, $release): array {
-            $this->documents->publish($document, self::user($request), (string) ($input['label'] ?? ''), (string) ($input['note'] ?? ''), $files, $release);
+            $this->documents->publish($document, self::user($request), Value::string($input['label'] ?? ''), Value::string($input['note'] ?? ''), $files, $release);
 
             return $this->panel->data($document);
         });
@@ -82,7 +84,7 @@ final readonly class DocumentController
     {
         $this->own($document, $release);
         $input = $request->validate(['label' => ['nullable', 'string', 'max:60'], 'note' => ['nullable', 'string', 'max:5000']]);
-        $this->documents->describe($document, $release, (string) ($input['label'] ?? ''), (string) ($input['note'] ?? ''));
+        $this->documents->describe($document, $release, Value::string($input['label'] ?? ''), Value::string($input['note'] ?? ''));
 
         return response()->json($this->panel->data($document));
     }
@@ -132,7 +134,7 @@ final readonly class DocumentController
     {
         Gate::authorize('update', $document);
 
-        return QrCode::download(url($urls->to('/'.DocumentPages::PATH.'/'.DocumentService::idOf($document), $document->locale)), $document->title);
+        return QrCode::download(SiteUrl::to($urls->to('/'.DocumentPages::PATH.'/'.DocumentService::idOf($document), $document->locale)), $document->title);
     }
 
     private function own(Entry $document, Release $release): void

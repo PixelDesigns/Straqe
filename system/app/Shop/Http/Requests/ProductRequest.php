@@ -8,6 +8,7 @@ use App\Content\Fields\MediaLibrary;
 use App\Content\Models\Entry;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\Products\ProductService;
@@ -106,26 +107,24 @@ class ProductRequest extends FormRequest
         $data = $this->validated();
         $data['track_stock'] = (bool) $data['track_stock'];
         $data['no_withdrawal'] = (bool) ($data['no_withdrawal'] ?? false);
-        $data['downloads'] = array_values($data['downloads'] ?? []);
-        $data['download_days'] = isset($data['download_days']) ? (int) $data['download_days'] : null;
-        $data['download_count'] = isset($data['download_count']) ? (int) $data['download_count'] : null;
-        $data['fields'] = array_map(fn (array $field): array => ['id' => $field['id'], 'type' => $field['type'], 'required' => (bool) $field['required'], 'label' => trim($field['label'])], $data['fields'] ?? []);
+        $data['downloads'] = Value::strings($data['downloads'] ?? null);
+        $data['download_days'] = isset($data['download_days']) ? Value::int($data['download_days']) : null;
+        $data['download_count'] = isset($data['download_count']) ? Value::int($data['download_count']) : null;
+        $data['fields'] = array_map(fn (array $field): array => ['id' => $field['id'], 'type' => $field['type'], 'required' => (bool) $field['required'], 'label' => trim(Value::string($field['label']))], Value::rows($data['fields'] ?? null));
 
         $time = app(SiteTime::class);
-        $data['sale_from'] = isset($data['sale_from']) ? $time->fromInput($data['sale_from']) : null;
-        $data['sale_until'] = isset($data['sale_until']) ? $time->fromInput($data['sale_until']) : null;
+        $data['sale_from'] = isset($data['sale_from']) ? $time->fromInput(Value::string($data['sale_from'])) : null;
+        $data['sale_until'] = isset($data['sale_until']) ? $time->fromInput(Value::string($data['sale_until'])) : null;
 
-        foreach ($data['variants'] as $index => $variant) {
-            $data['variants'][$index] = [
-                ...$variant,
-                'sale_price' => $variant['sale_price'] ?? null,
-                'price_key' => $variant['price_key'] ?? null,
-                'stock' => (int) $variant['stock'],
-                'stock_before' => (int) $variant['stock_before'],
-                'weight' => $variant['weight'] === null ? null : (int) $variant['weight'],
-                'enabled' => (bool) $variant['enabled'],
-            ];
-        }
+        $data['variants'] = array_map(fn (array $variant): array => [
+            ...$variant,
+            'sale_price' => $variant['sale_price'] ?? null,
+            'price_key' => $variant['price_key'] ?? null,
+            'stock' => Value::int($variant['stock']),
+            'stock_before' => Value::int($variant['stock_before']),
+            'weight' => $variant['weight'] === null ? null : Value::int($variant['weight']),
+            'enabled' => (bool) $variant['enabled'],
+        ], Value::rows($data['variants']));
 
         /** @var array{kind: string, vat: string, track_stock: bool, no_withdrawal: bool, options: list<array{id: string, name: string, look?: string, values: list<array{id: string, name: string, color?: string|null, image?: string|null}>}>, variants: list<array{id: string|null, values: list<string>, sku: string|null, price: string|null, stock: int, stock_before: int, weight: int|null, media: string|null, enabled: bool, sale_price: string|null, price_key: string|null}>, sale_from: CarbonImmutable|null, sale_until: CarbonImmutable|null, downloads: list<string>, download_days: int|null, download_count: int|null, fields: list<array{id: string, type: string, required: bool, label: string}>} */
         return $data;
@@ -141,7 +140,7 @@ class ProductRequest extends FormRequest
         $own = $product === null ? [] : $product->variants->pluck('id')->all();
         $allowed = array_map(fn (array $option): array => array_column($option['values'], 'id'), $input['options']);
         $skus = array_filter(array_column($input['variants'], 'sku'), fn (?string $sku): bool => $sku !== null);
-        $taken = Variant::query()->whereIn('sku', $skus)->whereKeyNot($own)->pluck('sku')->map(fn (mixed $sku): string => mb_strtolower((string) $sku))->all();
+        $taken = Variant::query()->whereIn('sku', $skus)->whereKeyNot($own)->pluck('sku')->map(fn (mixed $sku): string => mb_strtolower(Value::string($sku)))->all();
         $images = app(MediaLibrary::class)->existing(array_values(array_filter(array_column($input['variants'], 'media'))), ['image']);
         $seen = [];
 

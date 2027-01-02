@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Media\Images;
 
+use App\Core\System\Value;
+
 /**
  * The sizes and formats of the images, from site/config/media.json. Missing
  * or wrong values fall back to the defaults, and problems() tells about them.
@@ -50,7 +52,7 @@ final class MediaConfig
     {
         $formats = $this->get('formats');
 
-        return is_array($formats) ? array_values(array_intersect(['webp', 'avif'], $formats)) : self::DEFAULTS['formats'];
+        return is_array($formats) ? array_values(array_intersect(['webp', 'avif'], Value::strings($formats))) : self::DEFAULTS['formats'];
     }
 
     public function quality(string $format): int
@@ -103,7 +105,7 @@ final class MediaConfig
                 $json = json_decode((string) file_get_contents($this->file), true);
 
                 if (is_array($json)) {
-                    $this->loaded = [...self::DEFAULTS, ...$json];
+                    $this->loaded = [...self::DEFAULTS, ...Value::map($json)];
                 } else {
                     $this->problems[] = 'site/config/media.json: '.json_last_error_msg();
                 }

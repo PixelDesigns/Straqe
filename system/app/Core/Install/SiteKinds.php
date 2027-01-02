@@ -18,11 +18,11 @@ final readonly class SiteKinds
 
     /** @var array<string, array{icon: string, modules: list<string>}> */
     private const array ALL = [
-        'blog' => ['icon' => 'newspaper', 'modules' => ['blog', 'comments', 'forms']],
-        'landing' => ['icon' => 'app-window', 'modules' => ['forms', 'popups']],
-        'business' => ['icon' => 'briefcase', 'modules' => ['services', 'projects', 'blog', 'forms']],
-        'portfolio' => ['icon' => 'image', 'modules' => ['projects', 'forms']],
-        'shop' => ['icon' => 'shopping-bag', 'modules' => ['shop', 'blog', 'forms', 'popups']],
+        'blog' => ['icon' => 'newspaper', 'modules' => ['blog', 'comments', 'forms', 'statistics']],
+        'landing' => ['icon' => 'app-window', 'modules' => ['forms', 'popups', 'statistics']],
+        'business' => ['icon' => 'briefcase', 'modules' => ['services', 'projects', 'blog', 'forms', 'statistics']],
+        'portfolio' => ['icon' => 'image', 'modules' => ['projects', 'forms', 'statistics']],
+        'shop' => ['icon' => 'shopping-bag', 'modules' => ['shop', 'blog', 'forms', 'popups', 'statistics']],
     ];
 
     public function __construct(private Modules $modules) {}

@@ -8,6 +8,7 @@ use App\Content\Embeds\EmbedResult;
 use App\Content\Locales;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
+use App\Core\System\Value;
 use App\Forms\Logic\FormLogic;
 use App\Forms\Models\Form;
 
@@ -56,7 +57,7 @@ final readonly class FormMarkup
 
         foreach ($form->fields as $field) {
             if ($field['type'] === 'step') {
-                $title = (string) $field['label'];
+                $title = Value::string($field['label']);
                 $html .= ($open ? '</div>' : '').'<div class="b-form-step" data-title="'.self::e($title).'">'
                     .($title !== '' ? '<p class="b-form-step-title">'.self::e($title).'</p>' : '');
                 $open = true;
@@ -64,7 +65,7 @@ final readonly class FormMarkup
                 continue;
             }
 
-            $html .= $this->field($form->id, $field, $errors[(string) $field['key']] ?? null, $old[(string) $field['key']] ?? null);
+            $html .= $this->field($form->id, $field, $errors[Value::string($field['key'])] ?? null, $old[Value::string($field['key'])] ?? null);
         }
 
         $html .= $open ? '</div>' : '';
@@ -112,7 +113,9 @@ final readonly class FormMarkup
     {
         static $script = null;
 
-        return $script ??= (string) file_get_contents(resource_path('forms/logic.cjs'));
+        $script ??= (string) file_get_contents(resource_path('forms/logic.cjs'));
+
+        return Value::string($script);
     }
 
     /**
@@ -122,7 +125,7 @@ final readonly class FormMarkup
      */
     private static function marked(string $html, array $field): string
     {
-        $attributes = ' data-key="'.self::e((string) $field['key']).'"'
+        $attributes = ' data-key="'.self::e(Value::string($field['key'])).'"'
             .(isset($field['conditions']) ? ' data-show="'.self::e((string) json_encode($field['conditions'], JSON_UNESCAPED_UNICODE)).'"' : '');
 
         return (string) preg_replace('/^<(div|fieldset)\b/', '<$1'.$attributes, $html, 1);
@@ -137,11 +140,11 @@ final readonly class FormMarkup
     /** @param  array<string, mixed>  $field */
     private function control(string $formId, array $field, ?string $error, mixed $old): string
     {
-        $type = (string) $field['type'];
-        $key = (string) $field['key'];
+        $type = Value::string($field['type']);
+        $key = Value::string($field['key']);
         $id = 'f-'.$formId.'-'.$key;
         $name = 'f['.$key.']';
-        $value = is_string($old) ? $old : (string) ($field['default'] ?? '');
+        $value = is_string($old) ? $old : Value::string($field['default'] ?? '');
 
         if ($type === 'hidden') {
             return '<input type="hidden" name="'.$name.'" value="'.self::e($value).'">';
@@ -149,41 +152,41 @@ final readonly class FormMarkup
 
         if ($type === 'calculation') {
             // Worked out on the page as the answers change, and again on the server.
-            return '<div class="b-form-field b-form-calc b-form-w-'.$field['width'].'"><p class="b-form-label" id="'.$id.'-label">'.self::e((string) $field['label']).'</p>'
-                .'<output class="b-form-output" aria-labelledby="'.$id.'-label" aria-live="polite" data-formula="'.self::e((string) ($field['formula'] ?? '')).'" data-decimals="'.(int) ($field['decimals'] ?? 0).'"'
-                .' data-prefix="'.self::e((string) ($field['prefix'] ?? '')).'" data-suffix="'.self::e((string) ($field['suffix'] ?? '')).'">–</output>'
-                .(isset($field['help']) ? '<p class="b-form-help">'.self::e((string) $field['help']).'</p>' : '').'</div>';
+            return '<div class="b-form-field b-form-calc b-form-w-'.Value::string($field['width']).'"><p class="b-form-label" id="'.$id.'-label">'.self::e(Value::string($field['label'])).'</p>'
+                .'<output class="b-form-output" aria-labelledby="'.$id.'-label" aria-live="polite" data-formula="'.self::e(Value::string($field['formula'] ?? '')).'" data-decimals="'.Value::int($field['decimals'] ?? 0).'"'
+                .' data-prefix="'.self::e(Value::string($field['prefix'] ?? '')).'" data-suffix="'.self::e(Value::string($field['suffix'] ?? '')).'">–</output>'
+                .(isset($field['help']) ? '<p class="b-form-help">'.self::e(Value::string($field['help'])).'</p>' : '').'</div>';
         }
 
         if ($type === 'content') {
-            return '<div class="b-form-field b-form-content b-form-w-'.$field['width'].'">'
-                .($field['label'] !== '' ? '<p class="b-form-label">'.self::e((string) $field['label']).'</p>' : '')
-                .self::paragraphs((string) ($field['text'] ?? '')).'</div>';
+            return '<div class="b-form-field b-form-content b-form-w-'.Value::string($field['width']).'">'
+                .($field['label'] !== '' ? '<p class="b-form-label">'.self::e(Value::string($field['label'])).'</p>' : '')
+                .self::paragraphs(Value::string($field['text'] ?? '')).'</div>';
         }
 
         $required = $field['required'] === true;
         $described = trim((isset($field['help']) || $type === 'file' ? $id.'-help ' : '').$id.'-error');
         $common = ' id="'.$id.'" aria-describedby="'.$described.'"'.($required ? ' required' : '').($error !== null ? ' aria-invalid="true"' : '');
-        $placeholder = isset($field['placeholder']) ? ' placeholder="'.self::e((string) $field['placeholder']).'"' : '';
+        $placeholder = isset($field['placeholder']) ? ' placeholder="'.self::e(Value::string($field['placeholder'])).'"' : '';
         $star = $required ? '<span class="b-form-required" aria-hidden="true">*</span>' : '';
-        $label = '<label class="b-form-label" for="'.$id.'">'.self::e((string) $field['label']).$star.'</label>';
+        $label = '<label class="b-form-label" for="'.$id.'">'.self::e(Value::string($field['label'])).$star.'</label>';
         /** @var list<string> $options */
         $options = $field['options'] ?? [];
 
         $control = match ($type) {
             'textarea' => '<textarea class="b-form-input" name="'.$name.'" rows="5"'.$common.$placeholder.self::length($field).'>'.self::e($value).'</textarea>',
-            'select' => '<select class="b-form-input" name="'.$name.'"'.$common.'><option value="">'.self::e((string) ($field['placeholder'] ?? __('forms.public.choose'))).'</option>'
+            'select' => '<select class="b-form-input" name="'.$name.'"'.$common.'><option value="">'.self::e(Value::string($field['placeholder'] ?? __('forms.public.choose'))).'</option>'
                 .implode('', array_map(fn (string $option): string => '<option'.($option === $value ? ' selected' : '').' data-value="'.self::number($option, $field).'">'.self::e($option).'</option>', $options)).'</select>',
             'name' => '<input class="b-form-input" type="text" name="'.$name.'" value="'.self::e($value).'"'.$common.$placeholder.' autocomplete="name" maxlength="200">',
             'file' => '<input class="b-form-input b-form-file" type="file" name="'.$name.'" accept="'.self::e(implode(',', array_map(fn (string $extension): string => '.'.$extension, FormDefinition::extensionsOf($field)))).'"'.$common.'>',
             'radio', 'checkboxes' => null,
             'checkbox', 'newsletter' => null,
             default => '<input class="b-form-input" type="'.self::inputType($type).'" name="'.$name.'" value="'.self::e($value).'"'.$common.$placeholder.self::length($field)
-                .($type === 'email' ? ' autocomplete="email"' : '').($type === 'tel' ? ' autocomplete="tel"' : '').(isset($field['autocomplete']) ? ' autocomplete="'.self::e((string) $field['autocomplete']).'"' : '').'>',
+                .($type === 'email' ? ' autocomplete="email"' : '').($type === 'tel' ? ' autocomplete="tel"' : '').(isset($field['autocomplete']) ? ' autocomplete="'.self::e(Value::string($field['autocomplete'])).'"' : '').'>',
         };
 
         if ($type === 'radio' || $type === 'checkboxes') {
-            $chosen = is_array($old) ? array_map(strval(...), $old) : [$value];
+            $chosen = is_array($old) ? Value::strings($old) : [$value];
             $inputType = $type === 'radio' ? 'radio' : 'checkbox';
             $inputName = $type === 'radio' ? $name : $name.'[]';
             $items = '';
@@ -193,9 +196,9 @@ final readonly class FormMarkup
                     .(in_array($option, $chosen, true) ? ' checked' : '').($index === 0 ? ' id="'.$id.'"' : '').($required && $type === 'radio' ? ' required' : '').'> '.self::e($option).'</label>';
             }
 
-            return '<fieldset class="b-form-field b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'" aria-describedby="'.$described.'"'.($error !== null ? ' aria-invalid="true"' : '').'>'
+            return '<fieldset class="b-form-field b-form-w-'.Value::string($field['width']).($error !== null ? ' has-error' : '').'" aria-describedby="'.$described.'"'.($error !== null ? ' aria-invalid="true"' : '').'>'
                 // "required" works on a single input, not on a group of boxes: here it is told in words.
-                .'<legend class="b-form-label">'.self::e((string) $field['label']).$star.($required && $type === 'checkboxes' ? '<span class="b-form-sr"> ('.self::e((string) __('public.required')).')</span>' : '').'</legend>'.$items.self::notes($field, $id, $key, $error).'</fieldset>';
+                .'<legend class="b-form-label">'.self::e(Value::string($field['label'])).$star.($required && $type === 'checkboxes' ? '<span class="b-form-sr"> ('.self::e((string) __('public.required')).')</span>' : '').'</legend>'.$items.self::notes($field, $id, $key, $error).'</fieldset>';
         }
 
         if ($type === 'name' && ($field['split'] ?? true) === true) {
@@ -204,21 +207,21 @@ final readonly class FormMarkup
                 .'<input class="b-form-input" type="text" name="'.$name.'['.$which.']" value="'.self::e(is_string($parts[$which] ?? null) ? $parts[$which] : '').'" id="'.$partId.'" autocomplete="'.$autocomplete.'" maxlength="100"'
                 .' aria-describedby="'.$described.'"'.($required ? ' required' : '').($error !== null ? ' aria-invalid="true"' : '').'></label>';
 
-            return '<fieldset class="b-form-field b-form-name b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'
-                .'<legend class="b-form-label">'.self::e((string) $field['label']).$star.'</legend>'
+            return '<fieldset class="b-form-field b-form-name b-form-w-'.Value::string($field['width']).($error !== null ? ' has-error' : '').'">'
+                .'<legend class="b-form-label">'.self::e(Value::string($field['label'])).$star.'</legend>'
                 .'<div class="b-form-name-parts">'.$part('last', 'family-name', $id).$part('first', 'given-name', $id.'-first').'</div>'
                 .self::notes($field, $id, $key, $error).'</fieldset>';
         }
 
         if ($type === 'checkbox' || $type === 'newsletter') {
-            $link = isset($field['link']) && is_array($field['link']) ? ' <a href="'.self::e((string) $field['link']['url']).'" target="_blank" rel="noopener">'.self::e((string) $field['link']['text']).'</a>' : '';
+            $link = isset($field['link']) && is_array($field['link']) ? ' <a href="'.self::e(Value::string($field['link']['url'])).'" target="_blank" rel="noopener">'.self::e(Value::string($field['link']['text'])).'</a>' : '';
 
-            return '<div class="b-form-field b-form-consent b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'
-                .'<label class="b-form-choice"><input type="checkbox" name="'.$name.'" value="1"'.($type === 'checkbox' ? ' data-value="'.self::e((string) (float) ($field['value'] ?? 0)).'"' : '').($old !== null && $old !== '' ? ' checked' : '').$common.'> '.self::e((string) $field['label']).$link.$star.'</label>'
+            return '<div class="b-form-field b-form-consent b-form-w-'.Value::string($field['width']).($error !== null ? ' has-error' : '').'">'
+                .'<label class="b-form-choice"><input type="checkbox" name="'.$name.'" value="1"'.($type === 'checkbox' ? ' data-value="'.self::e((string) Value::float($field['value'] ?? 0)).'"' : '').($old !== null && $old !== '' ? ' checked' : '').$common.'> '.self::e(Value::string($field['label'])).$link.$star.'</label>'
                 .self::notes($field, $id, $key, $error).'</div>';
         }
 
-        return '<div class="b-form-field b-form-w-'.$field['width'].($error !== null ? ' has-error' : '').'">'.$label.$control.self::notes($field, $id, $key, $error).'</div>';
+        return '<div class="b-form-field b-form-w-'.Value::string($field['width']).($error !== null ? ' has-error' : '').'">'.$label.$control.self::notes($field, $id, $key, $error).'</div>';
     }
 
     /** @param  array<string, mixed>  $field */
@@ -226,7 +229,7 @@ final readonly class FormMarkup
     {
         // A file field always tells what it takes: "PDF, DOCX · legfeljebb 10 MB".
         $help = $field['type'] === 'file'
-            ? trim(($field['help'] ?? '').' '.__('forms.public.file_limits', ['types' => strtoupper(implode(', ', (array) $field['accept'])), 'size' => self::maxMegabytes($field)]))
+            ? trim(Value::string($field['help'] ?? '').' '.__('forms.public.file_limits', ['types' => strtoupper(implode(', ', Value::strings($field['accept']))), 'size' => self::maxMegabytes($field)]))
             : ($field['help'] ?? null);
 
         return (is_string($help) && $help !== '' ? '<p class="b-form-help" id="'.$id.'-help">'.self::e($help).'</p>' : '')
@@ -237,10 +240,10 @@ final readonly class FormMarkup
     private static function length(array $field): string
     {
         if ($field['type'] === 'number') {
-            return (isset($field['min']) ? ' min="'.$field['min'].'"' : '').(isset($field['max']) ? ' max="'.$field['max'].'"' : '');
+            return (isset($field['min']) ? ' min="'.Value::string($field['min']).'"' : '').(isset($field['max']) ? ' max="'.Value::string($field['max']).'"' : '');
         }
 
-        return isset($field['max']) ? ' maxlength="'.(int) $field['max'].'"' : '';
+        return isset($field['max']) ? ' maxlength="'.Value::int($field['max']).'"' : '';
     }
 
     /**
@@ -252,7 +255,7 @@ final readonly class FormMarkup
     {
         $host = min(ini_parse_quantity((string) ini_get('upload_max_filesize')), ini_parse_quantity((string) ini_get('post_max_size')));
 
-        return max(1, min((int) ($field['max_mb'] ?? 10), $host > 0 ? intdiv($host, 1024 * 1024) : PHP_INT_MAX));
+        return max(1, min(Value::int($field['max_mb'] ?? 10), $host > 0 ? intdiv($host, 1024 * 1024) : PHP_INT_MAX));
     }
 
     /** @param  array<string, mixed>  $field */

@@ -91,7 +91,7 @@ final readonly class BookingMarkup
 
         return '<div class="b-bk-next"><p class="b-bk-today"><b>'.e(Moments::day($today)).'</b><br>'.e(trans_choice('booking_public.today_count', $count, ['count' => $count])).'</p>'
             .($rows === [] ? '<p>'.$this->say('none_next').'</p>' : '<ul role="list">'.implode('', array_map(function (array $row) use ($zone): string {
-                $start = $row[0]->setTimezone($zone);
+                $start = CarbonImmutable::instance($row[0] ?? now())->setTimezone($zone);
 
                 return '<li'.(preg_match('/^#[0-9a-f]{6}$/i', $row[2]) === 1 ? ' style="--bk-color:'.$row[2].'"' : '').'><b>'.e($row[1]).'</b> <span>'.e(Moments::range($start, null, $row[3])).'</span></li>';
             }, array_slice($rows, 0, 5))).'</ul>').'</div>';

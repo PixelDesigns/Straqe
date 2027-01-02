@@ -8,6 +8,7 @@ use App\Content\Embeds\EmbedResult;
 use App\Content\Locales;
 use App\Core\Http\ClientIp;
 use App\Core\Leads\LeadSources;
+use App\Core\System\Value;
 use App\Forms\Jobs\SubscribeToNewsletter;
 use App\Forms\Logic\FormLogic;
 use App\Forms\Models\Form;
@@ -17,6 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Validator as ValidatorInstance;
 
 /**
  * A visitor's send: the built-in spam traps first, then the rules of the
@@ -63,17 +65,17 @@ final readonly class FormSubmitter
         $checks = FormDefinition::rules($form->fields, $visible);
         $validator = Validator::make(['f' => [...(array) $request->input('f', []), ...(array) $request->file('f', [])]], $checks['rules'], [], $checks['attributes']);
         // A file whose content does not match its name.
-        $validator->after(function ($validator) use ($form, $request): void {
+        $validator->after(function (ValidatorInstance $validator) use ($form, $request): void {
             // A stranger's files may not fill the host.
             if ($request->hasFile('f') && $validator->errors()->isEmpty() && ! FormFiles::hasRoom($request)) {
                 $validator->errors()->add('f.'.array_key_first((array) $request->file('f')), __('forms.public.no_room'));
             }
 
             foreach ($form->fields as $field) {
-                $file = $request->file('f.'.$field['key']);
+                $file = $request->file('f.'.Value::string($field['key']));
 
-                if ($field['type'] === 'file' && $file instanceof UploadedFile && ! $validator->errors()->has('f.'.$field['key']) && ! FormFiles::check($file)) {
-                    $validator->errors()->add('f.'.$field['key'], __('forms.public.file_content', ['attribute' => $field['label']]));
+                if ($field['type'] === 'file' && $file instanceof UploadedFile && ! $validator->errors()->has('f.'.Value::string($field['key'])) && ! FormFiles::check($file)) {
+                    $validator->errors()->add('f.'.Value::string($field['key']), __('forms.public.file_content', ['attribute' => Value::string($field['label'])]));
                 }
             }
         });
@@ -113,10 +115,10 @@ final readonly class FormSubmitter
             ]);
 
             foreach ($form->fields as $field) {
-                $file = $request->file('f.'.$field['key']);
+                $file = $request->file('f.'.Value::string($field['key']));
 
                 if ($field['type'] === 'file' && $file instanceof UploadedFile) {
-                    $this->files->store($submission, (string) $field['key'], $file);
+                    $this->files->store($submission, Value::string($field['key']), $file);
                 }
             }
 
@@ -186,22 +188,22 @@ final readonly class FormSubmitter
         $answers = [];
 
         foreach ($form->fields as $field) {
-            if (in_array($field['type'], ['content', 'step'], true) || ! ($visible[(string) $field['key']] ?? true)) {
+            if (in_array($field['type'], ['content', 'step'], true) || ! ($visible[Value::string($field['key'])] ?? true)) {
                 continue;
             }
 
             if ($field['type'] === 'calculation') {
                 $answers[] = [
-                    'key' => (string) $field['key'],
-                    'label' => (string) $field['label'],
+                    'key' => Value::string($field['key']),
+                    'label' => Value::string($field['label']),
                     'type' => 'calculation',
-                    'value' => FormLogic::format($numbers[(string) $field['key']] ?? 0.0, (int) ($field['decimals'] ?? 0), (string) ($field['prefix'] ?? ''), (string) ($field['suffix'] ?? ''), $this->locales->current()),
+                    'value' => FormLogic::format($numbers[Value::string($field['key'])] ?? 0.0, Value::int($field['decimals'] ?? 0), Value::string($field['prefix'] ?? ''), Value::string($field['suffix'] ?? ''), $this->locales->current()),
                 ];
 
                 continue;
             }
 
-            $value = $request->input('f.'.$field['key']);
+            $value = $request->input('f.'.Value::string($field['key']));
 
             if ($field['type'] === 'name') {
                 $answers[] = self::name($field, $value);
@@ -210,11 +212,11 @@ final readonly class FormSubmitter
             }
 
             $answers[] = [
-                'key' => (string) $field['key'],
-                'label' => (string) $field['label'],
-                'type' => (string) $field['type'],
+                'key' => Value::string($field['key']),
+                'label' => Value::string($field['label']),
+                'type' => Value::string($field['type']),
                 'value' => match (true) {
-                    $field['type'] === 'file' => $value === null && ($upload = $request->file('f.'.$field['key'])) instanceof UploadedFile ? self::fileName($upload) : '',
+                    $field['type'] === 'file' => $value === null && ($upload = $request->file('f.'.Value::string($field['key']))) instanceof UploadedFile ? self::fileName($upload) : '',
                     $field['type'] === 'checkboxes' => array_values(array_map(strval(...), array_filter((array) $value, is_string(...)))),
                     in_array($field['type'], ['checkbox', 'newsletter'], true) => $value !== null && $value !== '' ? (string) __('forms.public.yes') : '',
                     default => is_scalar($value) ? trim((string) $value) : '',
@@ -265,8 +267,8 @@ final readonly class FormSubmitter
         }
 
         return [
-            'key' => (string) $field['key'],
-            'label' => (string) $field['label'],
+            'key' => Value::string($field['key']),
+            'label' => Value::string($field['label']),
             'type' => 'name',
             'value' => trim($last.' '.$first),
             'parts' => ['last' => $last, 'first' => $first],
@@ -281,6 +283,6 @@ final readonly class FormSubmitter
     /** @return array<string, mixed> */
     private function old(Request $request): array
     {
-        return array_filter((array) $request->input('f', []), fn (mixed $value): bool => is_string($value) || is_array($value));
+        return array_filter(Value::map($request->input('f')), fn (mixed $value): bool => is_string($value) || is_array($value));
     }
 }

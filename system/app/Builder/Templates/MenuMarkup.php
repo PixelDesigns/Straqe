@@ -9,6 +9,7 @@ use App\Builder\Rendering\Html;
 use App\Builder\Styles\StyleCompiler;
 use App\Content\Menus\Menu;
 use App\Content\Menus\MenuTree;
+use App\Core\System\Value;
 
 /**
  * The lists of the menu elements, drawn by the server before the page
@@ -34,7 +35,7 @@ final readonly class MenuMarkup
         $ids = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($node['type'] ?? ''));
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
             foreach ($definition === null ? [] : $definition->settings as $setting) {
@@ -54,7 +55,7 @@ final readonly class MenuMarkup
      */
     public function all(string $path): array
     {
-        return $this->for(array_values(array_map(strval(...), Menu::query()->pluck('id')->all())), $path);
+        return $this->for(Value::strings(Menu::query()->pluck('id')->all()), $path);
     }
 
     /**
@@ -95,8 +96,8 @@ final readonly class MenuMarkup
             $opens = $children !== [] || $panel !== null;
             $classes = 'b-menu-item'.($opens ? ' has-children' : '').($panel === null ? '' : ' has-panel').(self::within($children, $path) ? ' is-current-parent' : '')
                 .(in_array($item['shown_on'], ['phone', 'desktop'], true) ? " only-{$item['shown_on']}" : '');
-            $extra = trim((string) $item['class']);
-            $label = Html::escape((string) $item['label']).($opens ? self::ARROW : '');
+            $extra = trim(Value::string($item['class']));
+            $label = Html::escape(Value::string($item['label'])).($opens ? self::ARROW : '');
             $html .= '<li class="'.$classes.($extra === '' ? '' : ' '.Html::escape($extra)).'">';
             // A label over a submenu takes the focus, so the submenu opens from the keyboard too.
             $html .= $url === null

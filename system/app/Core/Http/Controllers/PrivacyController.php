@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Privacy\Disclosures;
 use App\Core\Privacy\PersonalData;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,7 +80,7 @@ final readonly class PrivacyController
         $values = [];
 
         foreach ($keys as $key) {
-            $values["privacy.retention.{$key}"] = (int) $request->input("retention.{$key}", 0);
+            $values["privacy.retention.{$key}"] = Value::int($request->input("retention.{$key}", 0));
         }
 
         $settings->set($values);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Shipping\Couriers;
 
+use App\Core\System\Value;
 use App\Shop\Shipping\CourierException;
 use App\Shop\Shipping\CourierSettings;
 use Illuminate\Http\Client\PendingRequest;
@@ -51,12 +52,12 @@ final readonly class Dpd implements Courier
             ]));
         $result = $response->json('shipmentResults.0');
         $result = is_array($result) ? $result : [];
-        $parcel = $result['parcelResults'][0]['parcelNumber'] ?? $result['shipment']['parcels'][0]['parcelNumber'] ?? $result['mpsId'] ?? null;
+        $parcel = data_get($result, 'parcelResults.0.parcelNumber') ?? data_get($result, 'shipment.parcels.0.parcelNumber') ?? $result['mpsId'] ?? null;
 
         if (! $response->successful() || ! is_string($parcel) || $parcel === '') {
-            $problem = $result['errors'][0] ?? $response->json('errors.0');
+            $problem = data_get($result, 'errors.0') ?? $response->json('errors.0');
 
-            throw CourierCall::refused(self::NAME, $response, is_array($problem) ? trim(($problem['errorField'] ?? '').' '.($problem['errorText'] ?? $problem['errorContent'] ?? '')) : $response->json('message'));
+            throw CourierCall::refused(self::NAME, $response, is_array($problem) ? trim(Value::string($problem['errorField'] ?? '').' '.Value::string($problem['errorText'] ?? $problem['errorContent'] ?? '')) : $response->json('message'));
         }
 
         return new Sent($parcel, CourierCall::file($result['labelFile'] ?? null));

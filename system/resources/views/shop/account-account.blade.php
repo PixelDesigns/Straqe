@@ -77,6 +77,13 @@
                 </form>
             </div>
             <aside class="shop-box">
+                <h2>{{ __('shop_public.account.download') }}</h2>
+                <p class="shop-vat">{{ __('shop_public.account.download_help') }}</p>
+                <form action="{{ $link('adatok') }}" method="post" class="shop-fields">
+                    <input type="hidden" name="action" value="download">
+                    @include('shop.account-password', ['name' => 'download_password', 'autocomplete' => 'current-password'])
+                    <button type="submit" class="shop-quiet">{{ __('shop_public.account.download') }}</button>
+                </form>
                 <h2>{{ __('shop_public.account.delete') }}</h2>
                 <p class="shop-vat">{{ __('shop_public.account.delete_help') }}</p>
                 <form action="{{ $link('torles') }}" method="post" class="shop-fields">

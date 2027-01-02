@@ -7,8 +7,10 @@ namespace App\Builder\Http\Controllers;
 use App\Builder\Dark\DarkMode;
 use App\Builder\Design\DesignSystem;
 use App\Builder\Design\StyleClasses;
+use App\Builder\Elements\ServedElements;
 use App\Builder\Models\StyleClass;
 use App\Core\Activity\ActivityLogger;
+use App\Core\System\Value;
 use App\Media\Library\MediaPresenter;
 use App\Media\Library\MediaService;
 use App\Media\Models\Media;
@@ -34,13 +36,14 @@ class DesignController
         private readonly ActivityLogger $log,
     ) {}
 
-    public function show(Request $request, MediaPresenter $presenter, MediaService $media): Response
+    public function show(Request $request, MediaPresenter $presenter, MediaService $media, ServedElements $served): Response
     {
         $usage = $this->classes->usage();
 
         return Inertia::render('design/Index', [
             'design' => $this->design->get(),
             'darkMode' => app(DarkMode::class)->isOn(),
+            'unserved' => $served->missing(),
             'classes' => array_map(fn (array $class): array => [...$class, 'usage' => $usage[$class['id']] ?? 0], $this->classes->all()),
             'fonts' => Media::query()->where('kind', MediaKind::Font)->orderBy('filename')->get()
                 ->map(fn (Media $media): array => ['id' => $media->id, 'name' => $media->filename, 'url' => $presenter->url($media)])
@@ -72,7 +75,8 @@ class DesignController
         $classes = [];
 
         foreach ($request->array('classes') as $class) {
-            $name = is_array($class) && is_string($class['name'] ?? null) ? trim($class['name']) : '';
+            $class = Value::array($class);
+            $name = trim(Value::string($class['name'] ?? null));
 
             if (! isset($existing[$name]) || $request->boolean('overwrite')) {
                 $classes[] = ['id' => $existing[$name] ?? strtolower((string) Str::ulid()), 'name' => $name, 'style' => $class['style'] ?? [], 'css' => $class['css'] ?? null];
@@ -136,7 +140,7 @@ class DesignController
             $existing = StyleClass::query()->pluck('id', 'name')->all();
             $classes = array_map(fn (array $class): array => [
                 ...$class,
-                'id' => $existing[$class['name'] ?? ''] ?? strtolower((string) Str::ulid()),
+                'id' => $existing[Value::string($class['name'] ?? '')] ?? strtolower((string) Str::ulid()),
             ], array_values(array_filter(is_array($data['classes'] ?? null) ? $data['classes'] : [], is_array(...))));
             $this->classes->save($classes);
         });

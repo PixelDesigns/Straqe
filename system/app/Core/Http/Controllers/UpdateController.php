@@ -74,7 +74,7 @@ class UpdateController
 
     public function start(Request $request): JsonResponse
     {
-        return $this->answer(fn (): array => ['token' => $this->updater->start($request->user())]);
+        return $this->answer(fn (): array => ['token' => $this->updater->start($request->user() ?? abort(401))]);
     }
 
     /** @param Closure(): array<string, mixed> $action */

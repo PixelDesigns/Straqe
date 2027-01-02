@@ -169,6 +169,9 @@ return [
             'replied' => 'Comment answered',
             'deleted' => 'Comment deleted',
         ],
+        'consent' => [
+            'exported' => 'List of consents downloaded',
+        ],
         'privacy' => [
             'exported' => 'Personal data handed over',
             'erased' => 'Personal data deleted',
@@ -207,6 +210,7 @@ return [
         'list_prefixes' => 'addresses of the lists',
         'languages' => 'languages',
         'consent' => 'cookies and tracking codes',
+        'statistics' => 'visits',
         'surprises' => 'surprises',
     ],
 ];

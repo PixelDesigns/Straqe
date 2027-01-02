@@ -62,7 +62,7 @@ final readonly class SubmissionData implements PersonalDataSource
     private function matching(string $email)
     {
         if ($email === '' || ! str_contains($email, '@')) {
-            return collect();
+            return new Collection;
         }
 
         // The search text narrows it down; the answers decide (no partial matches).

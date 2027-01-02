@@ -16,6 +16,7 @@ use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\TypeViews;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
@@ -69,24 +70,24 @@ final readonly class QueryRunner
         $results = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($node['type'] ?? ''));
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
             if ($definition !== null && $definition->loop && is_array($settings['query'] ?? null)) {
-                $results[(string) $node['id']] = $this->one($settings['query'], $current, $entry);
+                $results[Value::string($node['id'])] = $this->one($settings['query'], $current, $entry);
             }
 
             // Slides, charts and pictures made of entries: all of them at once, there is nowhere to put page numbers.
             if ($definition !== null && ($definition->slides || $definition->feeds) && ($settings['source'] ?? null) === 'query' && is_array($settings['query'] ?? null)) {
                 // One picture needs one entry.
                 $query = $definition->type === 'image' ? [...$settings['query'], 'limit' => 1] : $settings['query'];
-                $results[(string) $node['id']] = $this->one([...$query, 'paginate' => false], $current, $entry);
+                $results[Value::string($node['id'])] = $this->one([...$query, 'paginate' => false], $current, $entry);
             }
 
             // The videos of a YouTube list, as if they were entries.
             if (($list = YoutubeLists::idOf($node)) !== null) {
                 $videos = $this->lists->rows($list, is_int($settings['limit'] ?? null) ? $settings['limit'] : 6);
-                $results[(string) $node['id']] = ['items' => $videos, 'empty' => $videos === [], 'links' => [], 'label' => '', 'more' => ''];
+                $results[Value::string($node['id'])] = ['items' => $videos, 'empty' => $videos === [], 'links' => [], 'label' => '', 'more' => ''];
             }
         }
 
@@ -100,9 +101,9 @@ final readonly class QueryRunner
     private function one(array $query, ?ListContext $current, ?Entry $entry): array
     {
         $fromPage = ($query['source'] ?? null) === 'current';
-        $types = $fromPage ? ($current === null ? [] : $current->types) : [(string) ($query['source'] ?? '')];
+        $types = $fromPage ? ($current === null ? [] : $current->types) : [Value::string($query['source'] ?? '')];
         $types = array_values(array_filter($types, fn (string $key): bool => $this->publicType($key) !== null));
-        $limit = max(1, min(self::MAX_LIMIT, (int) ($query['limit'] ?? 10)));
+        $limit = max(1, min(self::MAX_LIMIT, Value::int($query['limit'] ?? 10)));
         // Any list can have pages where the page has numbered addresses ("/oldal/2").
         $paginate = ($query['paginate'] ?? false) === true && $current !== null;
         $page = $paginate ? max(1, $current->page) : 1;
@@ -217,7 +218,7 @@ final readonly class QueryRunner
      */
     private function order(Builder $entries, array $types, array $query, array $picked): void
     {
-        $order = (string) ($query['order'] ?? 'newest');
+        $order = Value::string($query['order'] ?? 'newest');
         $field = in_array($order, ['field', 'field_desc'], true) && is_string($query['order_field'] ?? null)
             ? $this->indexed($types, $query['order_field'])
             : null;

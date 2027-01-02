@@ -10,6 +10,7 @@ use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
 use App\Content\PublicUrls;
 use App\Content\Schema\SchemaRepository;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -60,7 +61,7 @@ final readonly class MenuTree
     {
         $menu = $this->drawn($menuId);
 
-        return $menu === null ? [] : array_values(array_unique(array_map(strval(...), MenuItem::query()->where('menu_id', $menu->id)->whereNull('parent_id')->whereNotNull('panel_id')->where('shown_on', '!=', 'none')->orderBy('sort_order')->pluck('panel_id')->all())));
+        return $menu === null ? [] : array_values(array_unique(Value::strings(MenuItem::query()->where('menu_id', $menu->id)->whereNull('parent_id')->whereNotNull('panel_id')->where('shown_on', '!=', 'none')->orderBy('sort_order')->pluck('panel_id')->all())));
     }
 
     /**
@@ -71,7 +72,7 @@ final readonly class MenuTree
     {
         $nodes = [];
 
-        foreach ($items->get($parent, collect()) as $item) {
+        foreach ($items->get($parent) ?? [] as $item) {
             $target = $this->target($item);
 
             if ($target === null) {
@@ -82,7 +83,7 @@ final readonly class MenuTree
                 'label' => $item->label ?? $target['label'],
                 'url' => $target['url'],
                 'new_tab' => $item->new_tab,
-                'class' => (string) $item->css_class,
+                'class' => Value::string($item->css_class),
                 'shown_on' => $item->shown_on,
                 // Only the first level has room for one.
                 'panel' => $parent === '' && $item->panel !== null && $item->panel->status !== EntryStatus::Trash ? $item->panel->id : null,
@@ -102,7 +103,7 @@ final readonly class MenuTree
     private function translations(EloquentCollection $items): void
     {
         $locale = $this->locales->current();
-        $foreign = fn (string $relation): array => $items->pluck($relation)->filter(fn (Entry|Term|null $target): bool => $target !== null && $target->locale !== $locale)->pluck('translation_group')->unique()->values()->all();
+        $foreign = fn (string $relation): array => $items->map(fn (MenuItem $item): mixed => $item->getRelation($relation))->filter(fn (mixed $target): bool => ($target instanceof Entry || $target instanceof Term) && $target->locale !== $locale)->pluck('translation_group')->unique()->values()->all();
         $groups = ['entry' => $foreign('entry'), 'term' => $foreign('term')];
 
         $found = [
@@ -114,7 +115,7 @@ final readonly class MenuTree
             foreach ($found as $relation => $translated) {
                 $target = $item->getRelation($relation);
 
-                if ($target !== null && $translated->has($target->translation_group)) {
+                if (($target instanceof Entry || $target instanceof Term) && $translated->has($target->translation_group)) {
                     $item->setRelation($relation, $translated->get($target->translation_group));
                 }
             }

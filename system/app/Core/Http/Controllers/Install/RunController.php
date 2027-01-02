@@ -34,6 +34,7 @@ class RunController
     public function store(Request $request, Installer $installer, FirstLogin $firstLogin): JsonResponse
     {
         abort_if(InstallSteps::missingBefore($request, 'run') !== null, 409);
+        /** @var array{account: array{first_name: string, last_name: string, email: string, password: string}, profile: array{name: string, avatar: string|null}, site: array{name: string, locale: string, timezone: string, admin_path: string}, kind: array{modules: list<string>}} $answers every step has checked its own */
         $answers = $request->session()->get('install');
 
         try {

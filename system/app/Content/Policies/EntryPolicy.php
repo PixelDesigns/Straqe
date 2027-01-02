@@ -31,9 +31,11 @@ class EntryPolicy
         return ! $entry->isTrashed() && $user->hasCapability($this->capability($entry, 'edit')) && $this->mayTouch($user, $entry);
     }
 
+    /** In the trash it is off the site: of what is on it, that is for someone who may publish. */
     public function delete(User $user, Entry $entry): bool
     {
-        return $user->hasCapability($this->capability($entry, 'delete')) && $this->mayTouch($user, $entry);
+        return $user->hasCapability($this->capability($entry, 'delete')) && $this->mayTouch($user, $entry)
+            && (! $entry->status->isReleased() || $this->publish($user, $entry));
     }
 
     private function capability(Entry $entry, string $action): string

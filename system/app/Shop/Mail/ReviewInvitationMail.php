@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\Models\Entry;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\QueuedMail;
 use App\Shop\Orders\Order;
 use App\Shop\Reviews\Invitations;
@@ -29,7 +30,7 @@ class ReviewInvitationMail extends QueuedMail
         return new Content(markdown: 'shop.mail-review-invitation', with: [
             'name' => $order->name,
             'products' => array_map(fn (Entry $entry): string => $entry->title, $invitations->waiting($order)),
-            'link' => url($invitations->address($order)),
+            'link' => SiteUrl::to($invitations->address($order)),
         ]);
     }
 }

@@ -11,6 +11,7 @@ use App\Core\Access\CapabilityRegistry;
 use App\Core\Backup\BackupFolders;
 use App\Core\Dashboard\DashboardCard;
 use App\Core\Dashboard\DashboardCards;
+use App\Core\Modules\Modules;
 use App\Core\Navigation\Navigation;
 use App\Core\Payments\Payments;
 use App\Core\Privacy\Disclosures;
@@ -23,6 +24,7 @@ use App\Forms\FormFiles;
 use App\Forms\FormPayments;
 use App\Forms\Models\Submission;
 use App\Forms\Newsletter\Newsletters;
+use App\Forms\Shop\ShopNewsletter;
 use App\Forms\SubmissionData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +43,7 @@ class FormsServiceProvider extends ServiceProvider
             $settings->define(Newsletters::setting($provider), '', encrypted: true, autoload: false);
         }
 
+        $settings->define(ShopNewsletter::SETTING, ['provider' => '', 'list' => '']);
         $settings->define('captcha.provider', '');
         $settings->define('captcha.site_key', '');
         $settings->define('captcha.secret', '', encrypted: true, autoload: false);
@@ -76,6 +79,11 @@ class FormsServiceProvider extends ServiceProvider
                     'url' => route('forms.submissions.show', $submission->id, false),
                 ])->all()));
         }));
+
+        // The newsletter at the registration of the shop, only while the shop is on.
+        if ($this->app->make(Modules::class)->isEnabled('shop')) {
+            $this->app->make(ShopNewsletter::class)->boot();
+        }
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('web')->prefix(config()->string('cms.admin_path'))->group(base_path('routes/forms.php'));

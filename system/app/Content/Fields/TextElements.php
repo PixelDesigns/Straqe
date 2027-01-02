@@ -117,9 +117,14 @@ final class TextElements
     public function words(string $html): string
     {
         $words = [];
+        $source = $this->source;
 
-        foreach ($this->source === null ? [] : self::find($html) as $node) {
-            $this->source->texts($node, function (string $text, bool $isHtml) use (&$words): string {
+        if ($source === null) {
+            return '';
+        }
+
+        foreach (self::find($html) as $node) {
+            $source->texts($node, function (string $text, bool $isHtml) use (&$words): string {
                 $words[] = $isHtml ? HtmlCleaner::toText($text) : $text;
 
                 return $text;
@@ -179,10 +184,14 @@ final class TextElements
     {
         $node['id'] = 't'.substr($seed, 0, 9);
 
-        foreach (is_array($node['children'] ?? null) ? $node['children'] : [] as $index => $child) {
-            if (is_array($child)) {
-                $node['children'][$index] = self::renamed($child, md5($seed.$index));
+        if (is_array($node['children'] ?? null)) {
+            $children = $node['children'];
+
+            foreach ($children as $index => $child) {
+                $children[$index] = is_array($child) ? self::renamed($child, md5($seed.$index)) : $child;
             }
+
+            $node['children'] = $children;
         }
 
         return $node;

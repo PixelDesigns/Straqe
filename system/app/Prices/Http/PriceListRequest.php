@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Prices\Http;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Prices\PriceList;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -46,11 +47,12 @@ class PriceListRequest extends FormRequest
 
             foreach ($groups as $index => $group) {
                 $isNamed($group) || $validator->errors()->add("groups.{$index}.name", (string) __('prices.errors.group'));
+                $group = Value::array($group);
                 $ids[] = $group['id'] ?? null;
 
-                foreach (is_array($group['items'] ?? null) ? $group['items'] : [] as $at => $item) {
+                foreach (Value::array($group['items'] ?? null) as $at => $item) {
                     $isNamed($item) || $validator->errors()->add("groups.{$index}.items.{$at}.name", (string) __('prices.errors.name'));
-                    $ids[] = $item['id'] ?? null;
+                    $ids[] = Value::array($item)['id'] ?? null;
                     $count++;
                 }
             }

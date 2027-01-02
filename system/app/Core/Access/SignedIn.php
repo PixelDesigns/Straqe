@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Core\Access;
 
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Http\Request;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 
@@ -97,7 +100,7 @@ final class SignedIn
         }
 
         try {
-            $id = CookieValuePrefix::validate($name, Crypt::decrypt($cookie, false), Crypt::getAllKeys());
+            $id = CookieValuePrefix::validate($name, Value::string(Crypt::decrypt($cookie, false)), Crypt::getAllKeys());
         } catch (DecryptException) {
             return null;
         }
@@ -107,8 +110,9 @@ final class SignedIn
         }
 
         // Read straight from where the sessions are kept: opening one could make a new one.
-        $data = json_decode((string) app('session')->driver()->getHandler()->read($id), true);
-        $data = is_array($data) ? $data : [];
+        /** @var Session $sessions */
+        $sessions = app(SessionManager::class)->driver();
+        $data = Value::array(json_decode((string) $sessions->getHandler()->read($id), true));
         $key = $data[Auth::guard('web')->getName()] ?? null;
         $user = is_int($key) || is_string($key) ? User::query()->whereKey($key)->first() : null;
         $hash = $data['password_hash_web'] ?? null;

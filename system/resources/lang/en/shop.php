@@ -83,6 +83,7 @@ return [
     'privacy_customers' => 'Customer accounts',
     'privacy_customer' => 'Customer account',
     'privacy_addresses' => 'Saved addresses',
+    'privacy_choices' => 'Consents at the registration',
     'privacy_last_login' => 'Last login',
     'privacy_order' => 'Order: :number',
     'privacy_withdrawal' => 'Withdrawal: :number',

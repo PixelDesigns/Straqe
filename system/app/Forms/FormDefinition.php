@@ -6,6 +6,7 @@ namespace App\Forms;
 
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
+use App\Core\System\Value;
 use App\Forms\Logic\FormLogic;
 use App\Forms\Logic\Formula;
 use App\Forms\Newsletter\Newsletters;
@@ -170,7 +171,7 @@ final class FormDefinition
             }
 
             if ($type === 'file') {
-                $accept = array_values(array_intersect(self::FILE_TYPES, is_array($field['accept'] ?? null) ? $field['accept'] : []));
+                $accept = array_values(array_intersect(self::FILE_TYPES, Value::strings($field['accept'] ?? null)));
                 $item['accept'] = $accept === [] ? self::FILE_DEFAULT : $accept;
                 $item['max_mb'] = max(1, min(self::FILE_MAX_MB, is_numeric($field['max_mb'] ?? null) ? (int) $field['max_mb'] : 10));
             }
@@ -211,10 +212,10 @@ final class FormDefinition
 
             foreach (array_slice(is_array($given['rules'] ?? null) ? $given['rules'] : [], 0, self::MAX_RULES) as $rule) {
                 if (! is_array($rule) || ! in_array($rule['field'] ?? null, $keys, true) || $rule['field'] === $field['key'] || ! in_array($rule['op'] ?? null, FormLogic::OPERATORS, true)) {
-                    throw ValidationException::withMessages(["fields.{$index}" => __('forms.errors.condition', ['label' => $field['label'] ?: $field['key']])]);
+                    throw ValidationException::withMessages(["fields.{$index}" => __('forms.errors.condition', ['label' => Value::string($field['label'] ?: $field['key'])])]);
                 }
 
-                $rules[] = ['field' => (string) $rule['field'], 'op' => (string) $rule['op'], 'value' => self::text($rule['value'] ?? null, 200)];
+                $rules[] = ['field' => Value::string($rule['field']), 'op' => (string) $rule['op'], 'value' => self::text($rule['value'] ?? null, 200)];
             }
 
             if ($rules === []) {
@@ -274,14 +275,14 @@ final class FormDefinition
                 'signup' => ($newsletter['signup'] ?? false) === true,
                 'double_optin' => ($newsletter['double_optin'] ?? true) !== false || ($newsletter['signup'] ?? false) === true,
                 'tags' => array_slice(array_values(array_unique(array_filter(array_map(fn (mixed $tag): string => self::text($tag, 50), $tags)))), 0, 10),
-                'template' => ctype_digit((string) ($newsletter['template'] ?? '')) ? (string) $newsletter['template'] : '',
+                'template' => ctype_digit($template = Value::string($newsletter['template'] ?? '')) ? $template : '',
             ],
             // Paid with the send (D-148): a fixed amount, or what a number or calculated field gives.
             'payment' => [
                 'enabled' => ($payment['enabled'] ?? false) === true,
-                'currency' => isset(Price::CURRENCIES[$payment['currency'] ?? '']) ? $payment['currency'] : 'HUF',
+                'currency' => isset(Price::CURRENCIES[$currency = Value::string($payment['currency'] ?? '')]) ? $currency : 'HUF',
                 // Empty: every provider that is ready.
-                'gateways' => array_values(array_intersect(array_keys(Gateways::ALL), is_array($payment['gateways'] ?? null) ? $payment['gateways'] : [])),
+                'gateways' => array_values(array_intersect(array_keys(Gateways::ALL), Value::strings($payment['gateways'] ?? null))),
                 'amount' => is_string($payment['amount'] ?? null) && Price::parse($payment['amount']) !== null ? $payment['amount'] : '',
                 'field' => is_string($payment['field'] ?? null) && preg_match('/^[a-z][a-z0-9_]{0,39}$/', $payment['field']) === 1 ? $payment['field'] : '',
                 'title' => self::line($payment['title'] ?? null),
@@ -336,14 +337,14 @@ final class FormDefinition
         $attributes = [];
 
         foreach ($fields as $field) {
-            $type = (string) $field['type'];
+            $type = Value::string($field['type']);
 
-            if (in_array($type, self::NO_INPUT, true) || ! ($visible[(string) $field['key']] ?? true)) {
+            if (in_array($type, self::NO_INPUT, true) || ! ($visible[Value::string($field['key'])] ?? true)) {
                 continue;
             }
 
-            $name = 'f.'.$field['key'];
-            $attributes[$name] = (string) $field['label'];
+            $name = 'f.'.Value::string($field['key']);
+            $attributes[$name] = Value::string($field['label']);
 
             if ($type === 'name' && ($field['split'] ?? true) === true) {
                 $presence = $field['required'] === true ? 'required' : 'nullable';
@@ -356,26 +357,26 @@ final class FormDefinition
                 continue;
             }
             $rule = [$field['required'] === true ? 'required' : 'nullable'];
-            $max = isset($field['max']) && $type !== 'number' ? (int) $field['max'] : (self::MAX_LENGTH[$type] ?? null);
+            $max = isset($field['max']) && $type !== 'number' ? Value::int($field['max']) : (self::MAX_LENGTH[$type] ?? null);
 
             $rule = [...$rule, ...match ($type) {
                 'email' => ['string', 'email:rfc', "max:{$max}"],
                 'tel' => ['string', 'regex:/^[0-9+()\/ .-]{5,30}$/'],
-                'number' => array_values(array_filter(['numeric', isset($field['min']) ? 'min:'.$field['min'] : null, isset($field['max']) ? 'max:'.$field['max'] : null])),
-                'select', 'radio' => ['string', Rule::in($field['options'])],
+                'number' => array_values(array_filter(['numeric', isset($field['min']) ? 'min:'.Value::string($field['min']) : null, isset($field['max']) ? 'max:'.Value::string($field['max']) : null])),
+                'select', 'radio' => ['string', Rule::in(Value::strings($field['options']))],
                 'checkboxes' => ['array', 'max:'.self::MAX_OPTIONS],
                 'checkbox' => $field['required'] === true ? ['accepted'] : ['in:1,on,yes'],
                 'newsletter' => ['in:1,on,yes'],
                 'name' => ['string', 'max:200'],
                 'date' => ['date_format:Y-m-d'],
                 // The content is checked too (FormFiles::check), not only the name.
-                'file' => ['file', 'max:'.((int) ($field['max_mb'] ?? 10) * 1024), 'extensions:'.implode(',', self::extensionsOf($field))],
-                default => array_values(array_filter(['string', isset($field['min']) ? 'min:'.(int) $field['min'] : null, "max:{$max}"])),
+                'file' => ['file', 'max:'.(Value::int($field['max_mb'] ?? 10) * 1024), 'extensions:'.implode(',', self::extensionsOf($field))],
+                default => array_values(array_filter(['string', isset($field['min']) ? 'min:'.Value::int($field['min']) : null, "max:{$max}"])),
             }];
             $rules[$name] = $rule;
 
             if ($type === 'checkboxes') {
-                $rules["{$name}.*"] = ['string', Rule::in($field['options'])];
+                $rules["{$name}.*"] = ['string', Rule::in(Value::strings($field['options']))];
             }
         }
 

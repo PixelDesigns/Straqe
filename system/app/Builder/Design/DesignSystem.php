@@ -11,6 +11,7 @@ use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleValue;
 use App\Core\Settings\Settings;
 use App\Core\System\Layout;
+use App\Core\System\Value;
 use App\Media\Library\MediaStorage;
 use App\Media\Models\Media;
 use App\Media\Models\MediaKind;
@@ -55,7 +56,7 @@ final readonly class DesignSystem
         // Saved before the groups: told by the name (space-80-40, heading-48-32).
         foreach ($design['variables'] as $index => $variable) {
             if (! in_array($variable['group'] ?? null, self::GROUPS, true)) {
-                $design['variables'][$index]['group'] = self::groupOf((string) ($variable['key'] ?? ''));
+                $design['variables'][$index]['group'] = self::groupOf(Value::string($variable['key'] ?? ''));
             }
         }
 
@@ -124,7 +125,7 @@ final readonly class DesignSystem
 
     /**
      * @param  array<mixed>  $design
-     * @return array{colors: list<array<string, string>>, variables: list<array<string, string>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, widths: array<string, string>, motion: array<string, string>, dark: array<string, int|string>}
+     * @return array{colors: list<array<string, string>>, variables: list<array<string, string|null>>, fonts: list<array<string, mixed>>, base: array<string, array<string, array<string, string>>>, elements: array<string, array<string, array<string, string>>>, widths: array<string, string>, motion: array<string, string>, dark: array<string, int|string>}
      *
      * @throws ValidationException
      */
@@ -196,7 +197,7 @@ final readonly class DesignSystem
                 $style = ($file['style'] ?? 'normal') === 'italic' ? 'italic' : 'normal';
 
                 if (in_array($file['media'] ?? null, $fontIds, true) && preg_match('/^[1-9]00$/', $weight) === 1) {
-                    $files[] = ['media' => (string) $file['media'], 'weight' => $weight, 'style' => $style];
+                    $files[] = ['media' => Value::string($file['media']), 'weight' => $weight, 'style' => $style];
                 }
             }
 
@@ -249,7 +250,7 @@ final readonly class DesignSystem
         $motion = is_array($design['motion'] ?? null) ? $design['motion'] : [];
 
         foreach (array_keys(DesignCompiler::motion($motion, $this->catalog)) as $name) {
-            $clean['motion'][$name] = (string) $motion[$name];
+            $clean['motion'][$name] = Value::string($motion[$name]);
         }
 
         // Only what differs from how a new site starts.
@@ -299,7 +300,7 @@ final readonly class DesignSystem
                     continue;
                 }
 
-                $clean[$key][$property] = $value;
+                $clean[$key][(string) $property] = $value;
             }
         }
 

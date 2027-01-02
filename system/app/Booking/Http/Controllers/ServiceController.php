@@ -21,6 +21,7 @@ use App\Core\Calendar\Moments;
 use App\Core\Models\User;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,7 @@ final readonly class ServiceController
     public function store(ServiceRequest $request): RedirectResponse
     {
         $service = new Service;
-        $service->forceFill([...$request->service(), 'position' => (int) Service::query()->max('position') + 1])->save();
+        $service->forceFill([...$request->service(), 'position' => Value::int(Service::query()->max('position')) + 1])->save();
 
         return $this->done('service_created', $service, $request);
     }
@@ -83,7 +84,7 @@ final readonly class ServiceController
     {
         $ids = $request->validate(['ids' => ['required', 'list', 'max:500'], 'ids.*' => ['string']])['ids'];
 
-        foreach ($ids as $position => $id) {
+        foreach (Value::strings($ids) as $position => $id) {
             Service::query()->whereKey($id)->update(['position' => $position]);
         }
 
@@ -99,12 +100,12 @@ final readonly class ServiceController
         $input = $request->validate([
             'start' => ['required', 'date_format:'.SiteTime::INPUT_FORMAT, 'after:now'], 'weeks' => ['required', 'integer', 'between:1,52'], 'capacity' => ['required', 'integer', 'between:1,1000'],
             'staff' => ['nullable', Rule::exists('booking_staff', 'id')], 'location' => ['nullable', Rule::exists('booking_locations', 'id')],
-        ], attributes: array_map(strval(...), (array) trans('booking.fields')));
-        $first = $time->fromInput($input['start'])->setTimezone($this->settings->zone());
+        ], attributes: Value::texts(trans('booking.fields')));
+        $first = $time->fromInput(Value::string($input['start']))->setTimezone($this->settings->zone());
 
-        for ($week = 0; $week < (int) $input['weeks']; $week++) {
+        for ($week = 0; $week < Value::int($input['weeks']); $week++) {
             $start = $first->addWeeks($week);
-            (new Session)->forceFill(['service_id' => $service->id, 'staff_id' => $input['staff'] ?? null, 'location_id' => $input['location'] ?? null, 'starts_at' => $start->utc(), 'ends_at' => $start->addMinutes($service->minutes)->utc(), 'capacity' => (int) $input['capacity']])->save();
+            (new Session)->forceFill(['service_id' => $service->id, 'staff_id' => $input['staff'] ?? null, 'location_id' => $input['location'] ?? null, 'starts_at' => $start->utc(), 'ends_at' => $start->addMinutes($service->minutes)->utc(), 'capacity' => Value::int($input['capacity'])])->save();
         }
 
         return $this->done('service_updated', $service, $request);
@@ -113,7 +114,7 @@ final readonly class ServiceController
     /** Who had a place gets a letter; a date nobody booked goes without a trace. */
     public function cancelSession(Request $request, Session $session, Bookings $bookings): RedirectResponse
     {
-        $message = (string) ($request->validate(['message' => ['nullable', 'string', 'max:1000']])['message'] ?? '');
+        $message = Value::string($request->validate(['message' => ['nullable', 'string', 'max:1000']])['message'] ?? '');
         $all = Booking::query()->where('session_id', $session->id)->whereIn('status', Booking::OPEN)->get();
         $session->forceFill(['cancelled' => true])->save();
         $all->each(fn (Booking $one) => $bookings->cancel($one, false, trim($message)));

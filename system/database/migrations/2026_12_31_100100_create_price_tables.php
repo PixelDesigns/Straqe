@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\System\Value;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ return new class extends Migration
         });
 
         foreach (DB::table('roles')->where('key', 'admin')->get(['id', 'capabilities']) as $role) {
-            $capabilities = (array) json_decode((string) $role->capabilities, true);
+            $capabilities = Value::strings(json_decode(Value::string($role->capabilities), true));
             DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_unique([...$capabilities, 'prices.manage'])))]);
         }
     }
@@ -38,7 +39,7 @@ return new class extends Migration
         Schema::dropIfExists('price_versions');
 
         foreach (DB::table('roles')->get(['id', 'capabilities']) as $role) {
-            DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_diff((array) json_decode((string) $role->capabilities, true), ['prices.manage'])))]);
+            DB::table('roles')->where('id', $role->id)->update(['capabilities' => json_encode(array_values(array_diff(Value::strings(json_decode(Value::string($role->capabilities), true)), ['prices.manage'])))]);
         }
     }
 };

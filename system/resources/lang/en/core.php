@@ -43,6 +43,7 @@ return [
         'replace' => 'Search and replace',
         'languages' => 'Languages',
         'consent' => 'Cookies and tracking codes',
+        'visits' => 'Visits',
         'surprises' => 'Surprises',
         'analytics' => 'Statistics',
         'social' => 'Social profiles',
@@ -167,6 +168,7 @@ return [
     'right_not_yours' => 'You cannot give a right you do not have yourself.',
     'roles_imported' => ':count roles were read in.',
     'roles_import_skipped' => ':count rights were left out, because this site has no module or content type for them.',
+    'end_beyond_own' => 'It can be at most the last day of your own access: :day.',
     'end_has_passed' => 'Give today or a later day.',
     'role_not_assignable' => 'You cannot give this role.',
 

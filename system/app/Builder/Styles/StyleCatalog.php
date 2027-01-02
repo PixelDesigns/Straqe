@@ -26,10 +26,13 @@ final class StyleCatalog
      */
     public function fonts(): array
     {
-        /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}> $fonts */
-        $fonts = $this->fonts ??= json_decode((string) file_get_contents(dirname($this->file).'/fonts.json'), true, flags: JSON_THROW_ON_ERROR);
+        if ($this->fonts === null) {
+            /** @var array<string, array{family: string, fallback: string, weight: string, faces: list<array{style: string, file: string, range: string}>}> $read */
+            $read = json_decode((string) file_get_contents(dirname($this->file).'/fonts.json'), true, flags: JSON_THROW_ON_ERROR);
+            $this->fonts = $read;
+        }
 
-        return $fonts;
+        return $this->fonts;
     }
 
     /** @return list<array{key: string, max: int}> */
@@ -109,7 +112,12 @@ final class StyleCatalog
     /** @return array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}} */
     private function config(): array
     {
-        /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}} */
-        return $this->config ??= json_decode((string) file_get_contents($this->file), true, flags: JSON_THROW_ON_ERROR);
+        if ($this->config === null) {
+            /** @var array{breakpoints: list<array{key: string, max: int}>, states: list<string>, baseSelectors: list<string>, styleParts: list<string>, units: list<string>, properties: list<array{name: string, group: string, kind: string, values?: list<string>}>, motion: array{eases: array<string, string>, speeds: array<string, string>, distances: array<string, string>, transitions: array<string, string>, fogs: array<string, string>}} $read */
+            $read = json_decode((string) file_get_contents($this->file), true, flags: JSON_THROW_ON_ERROR);
+            $this->config = $read;
+        }
+
+        return $this->config;
     }
 }

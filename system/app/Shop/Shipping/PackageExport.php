@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Shipping;
 
 use App\Core\Money\Price;
+use App\Core\System\Csv;
 use App\Shop\Orders\Order;
 use App\Shop\Shipping\Couriers\Consignment;
 use Illuminate\Database\Eloquent\Collection;
@@ -64,7 +65,7 @@ final readonly class PackageExport
         assert($out !== false);
 
         foreach ($rows as $row) {
-            fputcsv($out, $row, $separator, '"', '');
+            fputcsv($out, array_map(Csv::safe(...), $row), $separator, '"', '');
         }
 
         rewind($out);

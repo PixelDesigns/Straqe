@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Backup;
 
 use App\Core\Install\Installation;
+use App\Core\System\Value;
 use ZipArchive;
 
 /**
@@ -54,11 +55,11 @@ final class BackupArchive
                 fclose($database);
             }
 
-            if (version_compare((string) ($manifest['cms'] ?? '0'), Installation::version(), '>')) {
+            if (version_compare(Value::string($manifest['cms'] ?? '0'), Installation::version(), '>')) {
                 return 'newer';
             }
 
-            return ['manifest' => $manifest, 'entries' => $zip->numFiles];
+            return ['manifest' => Value::map($manifest), 'entries' => $zip->numFiles];
         } finally {
             $zip->close();
         }

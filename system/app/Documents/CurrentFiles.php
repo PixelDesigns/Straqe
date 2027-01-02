@@ -29,8 +29,8 @@ final readonly class CurrentFiles
         $current = array_find($all, fn (Release $release): bool => $release->id === $currentId);
         $files = [];
 
-        foreach ($current === null ? [] : $all as $release) {
-            foreach ($release->seq <= $current->seq ? $release->files : [] as $file) {
+        foreach ($all as $release) {
+            foreach ($current !== null && $release->seq <= $current->seq ? $release->files : [] as $file) {
                 $files[$file->language] ??= ['file' => $file, 'release' => $release];
             }
         }

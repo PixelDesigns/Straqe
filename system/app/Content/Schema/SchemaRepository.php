@@ -6,6 +6,7 @@ namespace App\Content\Schema;
 
 use App\Core\Language\AdminLanguage;
 use App\Core\Modules\ModuleState;
+use App\Core\System\Value;
 use Illuminate\Contracts\Cache\Repository;
 use JsonException;
 
@@ -215,7 +216,7 @@ final class SchemaRepository
             }
 
             /** @var list<array<string, mixed>> $fields */
-            $fields = $this->withOptionalTargets($type['fields'] ?? [], array_keys($types));
+            $fields = $this->withOptionalTargets(Value::rows($type['fields'] ?? null), array_keys($types));
             $types[$key]['fields'] = $fields;
 
             foreach ($this->references($fields) as [$name, $kind, $target]) {
@@ -270,7 +271,7 @@ final class SchemaRepository
 
                 if (isset($definitions[$name])) {
                     if ($isOwn && is_array($data['taxonomies'] ?? null) && is_array($definitions[$name]['taxonomies'] ?? null)) {
-                        $data['taxonomies'] = array_values(array_unique([...$definitions[$name]['taxonomies'], ...$data['taxonomies']]));
+                        $data['taxonomies'] = array_values(array_unique([...Value::strings($definitions[$name]['taxonomies']), ...Value::strings($data['taxonomies'])]));
                     }
 
                     $data = $this->extend($definitions[$name], $data);
@@ -333,7 +334,7 @@ final class SchemaRepository
     {
         foreach ($fields as $index => $field) {
             if ($field['type'] === 'relation' && array_key_exists('also', $field)) {
-                $fields[$index]['to'] = array_values(array_unique([...(array) $field['to'], ...array_intersect((array) $field['also'], $types)]));
+                $fields[$index]['to'] = array_values(array_unique([...Value::strings((array) $field['to']), ...array_intersect(Value::strings((array) $field['also']), $types)]));
                 unset($fields[$index]['also']);
             } elseif (is_array($field['fields'] ?? null)) {
                 /** @var list<array<string, mixed>> $nested */
@@ -354,14 +355,14 @@ final class SchemaRepository
         $found = [];
 
         foreach ($fields as $field) {
-            $name = $path.$field['key'];
+            $name = $path.Value::string($field['key']);
 
             if ($field['type'] === 'relation') {
                 foreach ((array) $field['to'] as $target) {
-                    $found[] = [$name, 'relation', (string) $target];
+                    $found[] = [$name, 'relation', Value::string($target)];
                 }
             } elseif ($field['type'] === 'terms') {
-                $found[] = [$name, 'terms', (string) $field['taxonomy']];
+                $found[] = [$name, 'terms', Value::string($field['taxonomy'])];
             } elseif (is_array($field['fields'] ?? null)) {
                 /** @var list<array<string, mixed>> $nested */
                 $nested = $field['fields'];

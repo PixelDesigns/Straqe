@@ -6,6 +6,7 @@ namespace App\Documents\Shop\Http;
 
 use App\Content\Locales;
 use App\Content\Models\Term;
+use App\Core\System\Csv;
 use App\Documents\Shop\Gaps;
 use App\Documents\Shop\Models\Requirement;
 use App\Documents\Shop\ProductLinks;
@@ -80,7 +81,7 @@ final readonly class GapController
             fputcsv($out, [__('documents.gaps.product'), __('documents.gaps.type'), __('documents.gaps.reason')], ';', '"', '');
 
             foreach ($gaps as $gap) {
-                fputcsv($out, array_map(fn (string $value): string => preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value, [$gap['title'], $gap['type'], (string) __("documents.gaps.{$gap['reason']}")]), ';', '"', '');
+                fputcsv($out, array_map(Csv::safe(...), [$gap['title'], $gap['type'], (string) __("documents.gaps.{$gap['reason']}")]), ';', '"', '');
             }
 
             fclose($out);

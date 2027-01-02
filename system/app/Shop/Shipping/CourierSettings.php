@@ -56,7 +56,7 @@ final readonly class CourierSettings
 
     public function text(string $carrier, string $field): string
     {
-        $value = ((array) $this->settings->get('shop.couriers'))[$carrier][$field] ?? null;
+        $value = data_get($this->settings->get('shop.couriers'), [$carrier, $field]);
 
         return is_scalar($value) ? trim((string) $value) : '';
     }

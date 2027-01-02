@@ -20,6 +20,8 @@ use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
 use App\Core\Payments\Payments;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Csv;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,8 +75,8 @@ final readonly class BookingController
             throw ValidationException::withMessages(['service' => __('booking.errors.group')]);
         }
 
-        $booking = $this->attempt('start', fn (): Booking => $this->bookings->write($service, $input['location'] ?? null, $input['staff'] ?? null, $this->time->fromInput($input['start']), (int) $input['units'],
-            ['name' => $input['name'], 'email' => (string) ($input['email'] ?? ''), 'phone' => (string) ($input['phone'] ?? ''), 'note' => (string) ($input['note'] ?? '')], $locales->default(), $request->boolean('tell')));
+        $booking = $this->attempt('start', fn (): Booking => $this->bookings->write($service, Value::text($input['location'] ?? null), Value::text($input['staff'] ?? null), $this->time->fromInput(Value::string($input['start'])), Value::int($input['units']),
+            ['name' => Value::string($input['name']), 'email' => Value::string($input['email'] ?? ''), 'phone' => Value::string($input['phone'] ?? ''), 'note' => Value::string($input['note'] ?? '')], $locales->default(), $request->boolean('tell')));
 
         return $this->done('created', $booking, 'saved', $request);
     }
@@ -98,9 +100,9 @@ final readonly class BookingController
 
         $this->attempt($input['do'] === 'move' ? 'start' : 'do', fn () => match ($input['do']) {
             'accept' => $this->bookings->accept($booking),
-            'cancel' => $this->bookings->cancel($booking, false, trim((string) ($input['message'] ?? ''))),
+            'cancel' => $this->bookings->cancel($booking, false, trim(Value::string($input['message'] ?? ''))),
             'complete' => $this->bookings->complete($booking),
-            default => $this->bookings->move($booking, $this->time->fromInput((string) $input['start']), $input['staff'] ?? null, false),
+            default => $this->bookings->move($booking, $this->time->fromInput(Value::string($input['start'])), Value::text($input['staff'] ?? null), false),
         });
 
         return $this->done(...match ($input['do']) {
@@ -131,7 +133,7 @@ final readonly class BookingController
             fputcsv($out, array_map(fn (string $key): string => (string) __("booking_public.fields.{$key}"), $columns), ';', '"', '');
 
             foreach ($query->limit(10000)->cursor() as $one) {
-                fputcsv($out, array_map(fn (string $value): string => preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value, [
+                fputcsv($out, array_map(Csv::safe(...), [
                     $one->number(), $one->service_name, $this->words->when($one), $one->staff->name ?? '', $one->location->name ?? '', $one->name, $one->email, $one->phone, (string) $one->people,
                     $one->price === null ? '' : $this->words->money($one->price, $one->currency), $one->paid > 0 ? $this->words->money($one->paid, $one->currency) : '', (string) $one->note,
                 ]), ';', '"', '');
@@ -201,6 +203,6 @@ final readonly class BookingController
     /** @return array<string, string> */
     private function names(): array
     {
-        return array_map(strval(...), (array) trans('booking.fields'));
+        return Value::texts(trans('booking.fields'));
     }
 }

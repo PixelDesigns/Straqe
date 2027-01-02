@@ -9,8 +9,11 @@ use App\Content\Fields\ReferenceField;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
+use App\Core\Http\SiteUrl;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Csv;
+use App\Core\System\Value;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\Products\ProductService;
@@ -45,20 +48,20 @@ final readonly class ProductExport
             Entry::query()->where('type', ProductService::TYPE)->where('locale', $this->locales->default())->orderBy('id')->chunkById(100, function ($entries) use ($out, $paths): void {
                 $products = Product::query()->with('variants')->whereIn('translation_group', $entries->pluck('translation_group'))->get()->keyBy('translation_group');
                 $terms = DB::table('entry_term')->whereIn('entry_id', $entries->modelKeys())->orderBy('sort_order')->get(['entry_id', 'term_id'])->groupBy('entry_id');
-                $images = $this->media->summaries(array_values(array_unique([
+                $images = $this->media->summaries(array_values(array_unique(Value::strings([
                     ...$entries->flatMap(fn (Entry $entry): array => ReferenceField::ids($entry->fields[ProductMarkup::IMAGES] ?? null))->all(),
                     ...$products->flatMap(fn (Product $product) => $product->variants->pluck('media_id'))->filter()->all(),
-                ])));
+                ]))));
 
                 foreach ($entries as $entry) {
                     $product = $products->get($entry->translation_group);
 
                     if ($product !== null) {
-                        $categories = array_values(array_filter($terms->get($entry->id, collect())->map(fn (object $row): string => $paths[(string) data_get($row, 'term_id')] ?? '')->all()));
-                        $urls = array_values(array_map(fn (string $id): string => url($images[$id]['url']), array_filter(ReferenceField::ids($entry->fields[ProductMarkup::IMAGES] ?? null), fn (string $id): bool => isset($images[$id]))));
+                        $categories = array_values(array_filter(array_map(fn (string $term): string => $paths[$term] ?? '', Value::strings($terms->get($entry->id)?->pluck('term_id')->all()))));
+                        $urls = array_values(array_map(fn (string $id): string => SiteUrl::to($images[$id]['url']), array_filter(ReferenceField::ids($entry->fields[ProductMarkup::IMAGES] ?? null), fn (string $id): bool => isset($images[$id]))));
 
                         foreach ($this->rows($entry, $product, $categories, $urls, $images) as $row) {
-                            fputcsv($out, $row, ',', '"', '');
+                            fputcsv($out, array_map(Csv::safe(...), $row), ',', '"', '');
                         }
                     }
                 }
@@ -112,7 +115,7 @@ final readonly class ProductExport
             return $cells;
         };
         $first = $product->variants->first();
-        $common = [$entry->status === EntryStatus::Published ? '1' : '0', (string) ($entry->fields[ProductMarkup::SUMMARY] ?? ''), (string) ($entry->fields['leiras'] ?? ''), $date($product->sale_from), $date($product->sale_until), $product->vat === $this->shop->rates()[0]['key'] ? '' : $product->vat];
+        $common = [$entry->status === EntryStatus::Published ? '1' : '0', Value::string($entry->fields[ProductMarkup::SUMMARY] ?? ''), Value::string($entry->fields['leiras'] ?? ''), $date($product->sale_from), $date($product->sale_until), $product->vat === $this->shop->rates()[0]['key'] ? '' : (string) $product->vat];
 
         if (! $isVariable && $first !== null) {
             return [[$entry->id, 'simple'.$kind, (string) $first->sku, $entry->title, ...$common, ...$stock($first), $weight($first), $money($first->sale_price), $money($first->net_price), implode(', ', $categories), implode(', ', $urls), '', ...$attributes(null)]];
@@ -121,7 +124,7 @@ final readonly class ProductExport
         $rows = [[$entry->id, 'variable'.$kind, '', $entry->title, ...$common, '1', '', '', '', '', implode(', ', $categories), implode(', ', $urls), '', ...$attributes(null)]];
 
         foreach ($product->variants as $variant) {
-            $image = $variant->media_id !== null && isset($images[$variant->media_id]) ? url($images[$variant->media_id]['url']) : '';
+            $image = $variant->media_id !== null && isset($images[$variant->media_id]) ? SiteUrl::to($images[$variant->media_id]['url']) : '';
             $rows[] = [$variant->id, 'variation'.$kind, (string) $variant->sku, $entry->title, $variant->enabled ? '1' : '0', '', '', '', '', '', ...$stock($variant), $weight($variant), $money($variant->sale_price), $money($variant->net_price), '', $image, 'id:'.$entry->id, ...$attributes($variant)];
         }
 
@@ -137,8 +140,8 @@ final readonly class ProductExport
         foreach ($terms as $id => $term) {
             $names = [];
 
-            for ($at = $term, $steps = 0; $at !== null && $steps < 10; $at = $terms->get((string) $at->parent_id), $steps++) {
-                array_unshift($names, (string) $at->name);
+            for ($at = $term, $steps = 0; $at !== null && $steps < 10; $at = $terms->get(Value::string($at->parent_id)), $steps++) {
+                array_unshift($names, Value::string($at->name));
             }
 
             $paths[(string) $id] = implode(' > ', $names);

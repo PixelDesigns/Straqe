@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Payments;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response as Answer;
@@ -95,10 +96,9 @@ final class PayPal implements Gateway, Subscribes
             $order = $this->order($payment) ?? $order;
         }
 
-        $unit = $order['purchase_units'][0] ?? [];
-        $capture = $unit['payments']['captures'][0] ?? null;
-        $paid = is_array($capture) ? $capture : [];
-        $refunds = array_filter((array) ($unit['payments']['refunds'] ?? []), fn (mixed $refund): bool => is_array($refund) && in_array($refund['status'] ?? null, ['COMPLETED', 'PENDING'], true));
+        $unit = Value::array(data_get($order, 'purchase_units.0'));
+        $paid = Value::array(data_get($unit, 'payments.captures.0'));
+        $refunds = array_filter(Value::rows(data_get($unit, 'payments.refunds')), fn (array $refund): bool => in_array($refund['status'] ?? null, ['COMPLETED', 'PENDING'], true));
 
         return new State(
             match (true) {
@@ -109,9 +109,9 @@ final class PayPal implements Gateway, Subscribes
                 default => Payment::STARTED,
             },
             is_string($ref = $paid['custom_id'] ?? $unit['custom_id'] ?? null) ? $ref : '',
-            $this->amount($paid['amount']['value'] ?? $unit['amount']['value'] ?? null),
-            is_string($currency = $paid['amount']['currency_code'] ?? $unit['amount']['currency_code'] ?? null) ? $currency : '',
-            array_sum(array_map(fn (array $refund): int => $this->amount($refund['amount']['value'] ?? null), $refunds)),
+            $this->amount(data_get($paid, 'amount.value') ?? data_get($unit, 'amount.value')),
+            is_string($currency = data_get($paid, 'amount.currency_code') ?? data_get($unit, 'amount.currency_code')) ? $currency : '',
+            array_sum(array_map(fn (array $refund): int => $this->amount(data_get($refund, 'amount.value')), $refunds)),
             is_string($paid['id'] ?? null) ? $paid['id'] : null,
             $error,
         );
@@ -124,7 +124,7 @@ final class PayPal implements Gateway, Subscribes
 
     public function refund(Payment $payment, int $amount): void
     {
-        $capture = $this->order($payment)['purchase_units'][0]['payments']['captures'][0]['id'] ?? null;
+        $capture = data_get($this->order($payment), 'purchase_units.0.payments.captures.0.id');
 
         if (! is_string($capture)) {
             throw new PaymentException('PayPal: capture');
@@ -142,7 +142,7 @@ final class PayPal implements Gateway, Subscribes
 
     public function notified(Request $request): ?array
     {
-        $isOrder = str_starts_with((string) $request->json('event_type'), 'CHECKOUT.ORDER.');
+        $isOrder = str_starts_with(Value::string($request->json('event_type')), 'CHECKOUT.ORDER.');
         $id = $isOrder ? $request->json('resource.id') : $request->json('resource.supplementary_data.related_ids.order_id');
         $ref = $request->json('resource.custom_id');
 
@@ -243,7 +243,7 @@ final class PayPal implements Gateway, Subscribes
         }
 
         if (! is_array($answer) || ! $response->successful()) {
-            $code = is_array($answer) ? $answer['details'][0]['issue'] ?? $answer['name'] ?? $answer['error'] ?? null : null;
+            $code = data_get($answer, 'details.0.issue') ?? data_get($answer, 'name') ?? data_get($answer, 'error');
 
             // "The order is not there" has its own word in the details of some answers.
             throw new PaymentException('PayPal: '.($response->status() === 404 ? 'RESOURCE_NOT_FOUND' : (is_string($code) ? $code : "HTTP {$response->status()}")));

@@ -8,12 +8,14 @@ use App\Content\Locales;
 use App\Core\Models\User;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
+use App\Core\System\Value;
 use App\Forms\Captcha;
 use App\Forms\FormDefinition;
 use App\Forms\FormMarkup;
 use App\Forms\FormService;
 use App\Forms\Models\Form;
 use App\Forms\Newsletter\Newsletters;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +28,7 @@ final readonly class FormController
 
     public function index(Request $request, Locales $locales): Response
     {
-        $all = Form::query()->withCount(['submissions', 'submissions as unread_count' => fn ($query) => $query->whereNull('read_at')])->orderBy('name')->get();
+        $all = Form::query()->withCount(['submissions', 'submissions as unread_count' => fn (Builder $query) => $query->whereNull('read_at')])->orderBy('name')->get();
         $rows = [];
 
         // One row for a form and its translations: the site's own language leads, the sends count together.
@@ -37,9 +39,9 @@ final readonly class FormController
                 'name' => $lead->name,
                 'locale' => $lead->locale,
                 'fields' => count($lead->fields),
-                'submissions' => (int) $group->sum(fn (Form $form): int => (int) $form->getAttribute('submissions_count')),
-                'unread' => (int) $group->sum(fn (Form $form): int => (int) $form->getAttribute('unread_count')),
-                'updated_at' => $group->max('updated_at')?->toIso8601String() ?? $lead->updated_at->toIso8601String(),
+                'submissions' => (int) $group->sum(fn (Form $form): int => Value::int($form->getAttribute('submissions_count'))),
+                'unread' => (int) $group->sum(fn (Form $form): int => Value::int($form->getAttribute('unread_count'))),
+                'updated_at' => ($group->sortByDesc('updated_at')->first() ?? $lead)->updated_at->toIso8601String(),
                 'translations' => (object) $group->where('id', '!=', $lead->id)->mapWithKeys(fn (Form $form): array => [$form->locale => $form->id])->all(),
             ];
         }

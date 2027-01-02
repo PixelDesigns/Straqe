@@ -6,6 +6,7 @@ namespace App\Shop\Orders;
 
 use App\Content\PublicUrls;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Http\SiteUrl;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Payments\Bill;
@@ -17,6 +18,7 @@ use App\Shop\Checkout\Methods;
 use App\Shop\Mail\PaymentProblemMail;
 use App\Shop\ShopSettings;
 use App\Shop\Storefront\ShopPages;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Mail;
 
 /** Paying an order online (M15.5). */
@@ -66,7 +68,7 @@ final readonly class OrderPayments implements PaymentSubject
     {
         $order = Order::query()->findOrFail($id);
 
-        return url($this->urls->to('/'.ShopPages::ORDER."/{$order->token}/".ShopPages::PAY, $order->locale));
+        return SiteUrl::to($this->urls->to('/'.ShopPages::ORDER."/{$order->token}/".ShopPages::PAY, $order->locale));
     }
 
     public function paid(Payment $payment): ?string
@@ -111,7 +113,7 @@ final readonly class OrderPayments implements PaymentSubject
     {
         $unpaid = Order::query()->whereIn('payment_key', Methods::ONLINE)->where('status', 'new')->where('payment_status', 'pending')->whereNull('anonymized_at')
             ->where('created_at', '<', now()->subHours(Payments::KEPT_HOURS))
-            ->whereNotExists(fn ($query) => $query->from('payments')->where('payments.subject_type', self::TYPE)->whereColumn('payments.subject_id', 'shop_orders.id')->whereIn('payments.status', [...Payment::OPEN, Payment::PAID]))
+            ->whereNotExists(fn (QueryBuilder $query) => $query->from('payments')->where('payments.subject_type', self::TYPE)->whereColumn('payments.subject_id', 'shop_orders.id')->whereIn('payments.status', [...Payment::OPEN, Payment::PAID]))
             ->orderBy('created_at')->limit(20)->get();
 
         foreach ($unpaid as $order) {

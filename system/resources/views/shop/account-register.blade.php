@@ -10,8 +10,11 @@
         @include('shop.field', ['name' => 'email', 'type' => 'email', 'autocomplete' => 'email', 'max' => 254])
         @include('shop.account-password', ['name' => 'password', 'autocomplete' => 'new-password'])
         @include('shop.account-password', ['name' => 'password_confirmation', 'autocomplete' => 'new-password'])
-        <label class="shop-check"><input type="checkbox" name="accept" value="1" required> <span>{{ __('shop_public.account.accept') }}@if ($privacy) <a href="{{ $privacy }}" target="_blank" rel="noopener">{{ __('shop_public.checkout.privacy') }}</a>@endif</span></label>
-        @isset($errors['accept'])<p class="shop-error">{{ $errors['accept'] }}</p>@endisset
+        @foreach ($choices as $name => $label)
+            <label class="shop-check"><input type="checkbox" name="choice_{{ $name }}" value="1" @checked(isset($ticked[$name]))> <span>{{ $label }}</span></label>
+        @endforeach
+        {{-- The account is a service asked for: its data needs telling, not consent (GDPR 6. (1) b). --}}
+        <p class="shop-vat">{{ __('shop_public.account.privacy_note') }}@if ($privacy) <a href="{{ $privacy }}" target="_blank" rel="noopener">{{ __('shop_public.checkout.privacy') }}</a>@endif</p>
         <div class="shop-buttons">
             <a href="{{ $link('belepes') }}">{{ __('shop_public.account.titles.login') }}</a>
             <button class="b-button" type="submit">{{ __('shop_public.account.register') }}</button>

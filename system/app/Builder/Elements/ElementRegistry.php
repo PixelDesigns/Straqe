@@ -6,6 +6,7 @@ namespace App\Builder\Elements;
 
 use App\Builder\Rendering\TemplateRenderer;
 use App\Core\Language\LocalizedText;
+use App\Core\System\Value;
 
 /**
  * The element types: the built-in ones in the order of
@@ -79,7 +80,7 @@ final class ElementRegistry
             $this->loadSite();
         }
 
-        return $this->elements;
+        return $this->elements ?? [];
     }
 
     private function loadSite(): void
@@ -111,7 +112,7 @@ final class ElementRegistry
                     'icon' => 'site',
                     'nestable' => false,
                     'tags' => ['div'],
-                    'defaultTag' => $json['tags'][0] ?? 'div',
+                    'defaultTag' => Value::array($json['tags'] ?? null)[0] ?? 'div',
                     'settings' => [],
                     ...$json,
                     'site' => true,

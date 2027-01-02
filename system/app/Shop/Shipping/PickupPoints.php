@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Shipping;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Shipping\Couriers\ExpressOne;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -362,21 +363,14 @@ final readonly class PickupPoints
 
         $points = [];
 
-        foreach ((array) match ($carrier) {
-            'gls' => $data['items'] ?? [],
-            default => $data,
-        } as $row) {
-            if (! is_array($row)) {
-                continue;
-            }
-
+        foreach (Value::rows($carrier === 'gls' ? $data['items'] ?? null : $data) as $row) {
             if ($carrier === 'foxpost' && is_string($row['operator_id'] ?? null)) {
-                $points[$row['operator_id']] = [(string) ($row['name'] ?? ''), (string) ($row['zip'] ?? ''), (string) ($row['city'] ?? ''), (string) ($row['street'] ?? '')];
+                $points[$row['operator_id']] = [Value::string($row['name'] ?? ''), Value::string($row['zip'] ?? ''), Value::string($row['city'] ?? ''), Value::string($row['street'] ?? '')];
             } elseif ($carrier === 'gls' && is_string($row['id'] ?? null) && ($row['lockerSaturation'] ?? null) !== 'outOfOrder') {
                 $contact = (array) ($row['contact'] ?? []);
-                $points[$row['id']] = [(string) ($row['name'] ?? ''), (string) ($contact['postalCode'] ?? ''), (string) ($contact['city'] ?? ''), (string) ($contact['address'] ?? '')];
+                $points[$row['id']] = [Value::string($row['name'] ?? ''), Value::string($contact['postalCode'] ?? ''), Value::string($contact['city'] ?? ''), Value::string($contact['address'] ?? '')];
             } elseif ($carrier === 'mpl' && is_string($row['id'] ?? null)) {
-                $points[$row['id']] = [$row['name'], $row['zip'], $row['city'], $row['address'], $row['lat'], $row['lng'], $row['area']];
+                $points[$row['id']] = [Value::string($row['name']), Value::string($row['zip']), Value::string($row['city']), Value::string($row['address']), is_float($row['lat']) ? $row['lat'] : null, is_float($row['lng']) ? $row['lng'] : null, Value::text($row['area'])];
             }
         }
 

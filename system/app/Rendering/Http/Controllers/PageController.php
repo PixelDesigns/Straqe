@@ -356,7 +356,7 @@ final readonly class PageController
             return $this->passwordForm($entry, __('public.password_too_many'), 429);
         }
 
-        if (! Hash::check(is_string($given = $request->input('password')) ? $given : '', $entry->password)) {
+        if (! Hash::check(is_string($given = $request->input('password')) ? $given : '', (string) $entry->password)) {
             RateLimiter::hit($key, 60);
 
             return $this->passwordForm($entry, __('public.password_wrong'), 422);

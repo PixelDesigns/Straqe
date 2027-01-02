@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Core\System\Value;
 use RuntimeException;
 
 /**
@@ -227,14 +228,14 @@ final class TemplateEngine implements TemplateRenderer
     {
         $parts = $this->parts($rest);
 
-        if (count($parts) !== 3 || $parts[0][0] !== 'word' || str_contains((string) $parts[0][1], '.') || $parts[1] !== ['word', 'in'] || $parts[2][0] !== 'word') {
+        if (count($parts) !== 3 || $parts[0][0] !== 'word' || str_contains(Value::string($parts[0][1]), '.') || $parts[1] !== ['word', 'in'] || $parts[2][0] !== 'word') {
             throw new RuntimeException("A loop is written as \"for item in list\": {$rest}");
         }
 
         $body = $this->block($pieces, $at, ['endfor']);
         $at++;
 
-        return ['is' => 'for', 'name' => (string) $parts[0][1], 'list' => $this->operand($parts[2]), 'body' => $body];
+        return ['is' => 'for', 'name' => Value::string($parts[0][1]), 'list' => $this->operand($parts[2]), 'body' => $body];
     }
 
     /** @return array<string, mixed> */
@@ -297,7 +298,7 @@ final class TemplateEngine implements TemplateRenderer
         $comparison = ['true', $left];
 
         if (isset($parts[$at]) && $parts[$at][0] === 'sign' && in_array($parts[$at][1], ['==', '!=', '<', '>', '<=', '>='], true)) {
-            $sign = (string) $parts[$at++][1];
+            $sign = Value::string($parts[$at++][1]);
 
             if (! isset($parts[$at])) {
                 throw new RuntimeException("A condition cannot be read: {$text}");
@@ -307,7 +308,7 @@ final class TemplateEngine implements TemplateRenderer
         }
 
         if (isset($parts[$at]) && $parts[$at][0] === 'word' && in_array($parts[$at][1], ['and', 'or'], true)) {
-            $word = (string) $parts[$at++][1];
+            $word = Value::string($parts[$at++][1]);
 
             return [$word, $comparison, $this->joined($parts, $at, $text)];
         }
@@ -334,7 +335,7 @@ final class TemplateEngine implements TemplateRenderer
             return $value;
         }
 
-        if (count($parts) !== 5 || $parts[1] !== ['sign', '|'] || $parts[2][0] !== 'word' || $parts[3] !== ['sign', ':']) {
+        if (count($parts) !== 5 || $parts[1] !== ['sign', '|'] || $parts[2][0] !== 'word' || ! is_string($parts[2][1]) || $parts[3] !== ['sign', ':']) {
             throw new RuntimeException("A value cannot be read: {$text}");
         }
 
@@ -353,12 +354,12 @@ final class TemplateEngine implements TemplateRenderer
     {
         return match (true) {
             $part[0] === 'text', $part[0] === 'number' => ['fixed', $part[1]],
-            $part[0] !== 'word' => throw new RuntimeException("A value is expected, not \"{$part[1]}\"."),
+            $part[0] !== 'word' => throw new RuntimeException('A value is expected, not "'.Value::string($part[1]).'".'),
             $part[1] === 'true' => ['fixed', true],
             $part[1] === 'false' => ['fixed', false],
             in_array($part[1], ['nil', 'null'], true) => ['fixed', null],
             in_array($part[1], [...self::UNKNOWN_WORDS, 'and', 'or', 'in'], true) => throw new RuntimeException("\"{$part[1]}\" is not supported here."),
-            default => ['path', explode('.', (string) $part[1])],
+            default => ['path', explode('.', Value::string($part[1]))],
         };
     }
 
@@ -401,6 +402,7 @@ final class TemplateEngine implements TemplateRenderer
     {
         $html = '';
 
+        /** @var array{is: string, text: string, name: string, value: array{operand: list<mixed>, default: list<mixed>|null}, list: list<mixed>, body: list<array<string, mixed>>, branches: list<array{when: list<mixed>|null, body: list<array<string, mixed>>}>} $node what its kind needs of these (parse) */
         foreach ($nodes as $node) {
             $piece = match ($node['is']) {
                 'text' => $node['text'],
@@ -443,7 +445,7 @@ final class TemplateEngine implements TemplateRenderer
     }
 
     /**
-     * @param  array<string, mixed>  $node
+     * @param  array{name: string, list: list<mixed>, body: list<array<string, mixed>>, ...}  $node
      * @param  array<string, mixed>  $names
      */
     private function repeated(array $node, array &$names): string
@@ -454,7 +456,7 @@ final class TemplateEngine implements TemplateRenderer
             return '';
         }
 
-        $name = (string) $node['name'];
+        $name = $node['name'];
         // The loop's own names are there only inside it; what "assign" sets stays.
         $kept = [array_key_exists($name, $names), $names[$name] ?? null, array_key_exists('forloop', $names), $names['forloop'] ?? null];
         $count = count($list);
@@ -485,12 +487,12 @@ final class TemplateEngine implements TemplateRenderer
     }
 
     /**
-     * @param  array<string, mixed>  $node
+     * @param  array{name: string, value: array{operand: list<mixed>, default: list<mixed>|null}, ...}  $node
      * @param  array<string, mixed>  $names
      */
     private function set(array $node, array &$names): string
     {
-        $names[(string) $node['name']] = $this->valueOf($node['value'], $names);
+        $names[$node['name']] = $this->valueOf($node['value'], $names);
 
         return '';
     }
@@ -501,6 +503,7 @@ final class TemplateEngine implements TemplateRenderer
      */
     private function holds(array $condition, array $names): bool
     {
+        /** @var array{string, list<mixed>, list<mixed>} $condition its parts are conditions or values again */
         return match ($condition[0]) {
             'true' => self::isTrue($this->read($condition[1], $names)),
             '==' => self::same($this->read($condition[1], $names), $this->read($condition[2], $names)),
@@ -539,7 +542,10 @@ final class TemplateEngine implements TemplateRenderer
 
         $found = $names;
 
-        foreach ($operand[1] as $depth => $key) {
+        /** @var list<string> $path */
+        $path = $operand[1];
+
+        foreach ($path as $depth => $key) {
             if (is_array($found) && ! array_is_list($found)) {
                 $found = $found[$key] ?? null;
             } elseif ($depth > 0 && is_array($found)) {

@@ -14,6 +14,7 @@ use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Illuminate\Support\Collection;
 
 /** Everything the editor page needs to know about an entry. */
@@ -62,10 +63,10 @@ final readonly class EntryForm
             'parent_id' => $snapshot['parent_id'],
             'fields' => (object) $this->fieldSet->toForm($type->fields, $fields, $user->hasCapability('developer.fields')),
             'terms' => (object) $snapshot['terms'],
-            'seo' => SeoData::form(is_array($snapshot['seo'] ?? null) ? $snapshot['seo'] : null),
+            'seo' => SeoData::form(is_array($snapshot['seo'] ?? null) ? Value::map($snapshot['seo']) : null),
             'access' => [
-                'conditions' => $snapshot['page']['conditions'] ?? [],
-                'otherwise' => $snapshot['page']['otherwise'] ?? '',
+                'conditions' => Value::array($snapshot['page'] ?? null)['conditions'] ?? [],
+                'otherwise' => Value::array($snapshot['page'] ?? null)['otherwise'] ?? '',
             ],
         ];
     }
@@ -175,7 +176,7 @@ final readonly class EntryForm
     public function linkedMedia(array $snapshots): array
     {
         // The fields, and the share image of the SEO panel.
-        preg_match_all('/([0-9a-hjkmnp-tv-z]{26})/', (string) json_encode(array_map(fn (array $snapshot): array => [$snapshot['fields'] ?? [], $snapshot['seo']['image'] ?? null], $snapshots)), $matches);
+        preg_match_all('/([0-9a-hjkmnp-tv-z]{26})/', (string) json_encode(array_map(fn (array $snapshot): array => [$snapshot['fields'] ?? [], Value::array($snapshot['seo'] ?? null)['image'] ?? null], $snapshots)), $matches);
 
         return $this->media->summaries(array_values(array_unique($matches[1])));
     }
@@ -196,7 +197,7 @@ final readonly class EntryForm
 
         foreach ($fields as $field) {
             if ($field->type === 'terms') {
-                $keys[] = (string) $field->options['taxonomy'];
+                $keys[] = Value::string($field->options['taxonomy']);
             }
 
             $keys = [...$keys, ...$this->taxonomiesOfFields($field->fields)];

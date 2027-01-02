@@ -6,6 +6,7 @@ namespace App\Builder\Blocks;
 
 use App\Builder\Elements\ElementRegistry;
 use App\Content\Models\Entry;
+use App\Core\System\Value;
 use Closure;
 
 /**
@@ -50,32 +51,34 @@ final readonly class BlockText
                 continue;
             }
 
-            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($node['type'] ?? ''));
+
+            $settings = Value::array($node['settings'] ?? null);
 
             foreach ($definition === null ? [] : $definition->settings as $setting) {
                 $key = $setting['key'];
                 $type = $setting['type'];
                 // What stands behind a box is not its text.
-                $value = isset($setting['panel']) ? null : ($node['settings'][$key] ?? null);
+                $value = isset($setting['panel']) ? null : ($settings[$key] ?? null);
 
                 if (! in_array($type, self::TYPES, true) || $value === null) {
                     continue;
                 }
 
-                $where = ['part' => 'blocks', 'element' => (string) $node['type'], 'setting' => $key];
+                $where = ['part' => 'blocks', 'element' => Value::string($node['type']), 'setting' => $key];
 
                 if (is_string($value) && ! in_array($type, ['link', 'list', 'points', 'table', 'fields'], true)) {
-                    $node['settings'][$key] = $visit($where, $value, $type === 'richtext');
+                    $settings[$key] = $visit($where, $value, $type === 'richtext');
                 } elseif ($type === 'list' && is_array($value)) {
-                    $node['settings'][$key] = array_map(fn (mixed $item): mixed => is_string($item) ? $visit($where, $item, false) : $item, $value);
+                    $settings[$key] = array_map(fn (mixed $item): mixed => is_string($item) ? $visit($where, $item, false) : $item, $value);
                 } elseif ($type === 'link' && is_array($value) && is_string($value['url'] ?? null)) {
-                    $node['settings'][$key]['url'] = $visit($where, $value['url'], false);
+                    $settings[$key] = [...$value, 'url' => $visit($where, $value['url'], false)];
                 } elseif ($type === 'points' && is_array($value)) {
-                    $node['settings'][$key] = array_map(fn (mixed $point): mixed => is_array($point) ? $this->point($point, $where, $visit) : $point, $value);
+                    $settings[$key] = array_map(fn (mixed $point): mixed => is_array($point) ? $this->point($point, $where, $visit) : $point, $value);
                 } elseif ($type === 'fields' && is_array($value)) {
-                    $node['settings'][$key] = $this->columns($value, $where, $visit);
+                    $settings[$key] = $this->columns($value, $where, $visit);
                 } elseif ($type === 'table' && is_array($value)) {
-                    $node['settings'][$key] = [
+                    $settings[$key] = [
                         'columns' => $this->columns(is_array($value['columns'] ?? null) ? $value['columns'] : [], $where, $visit),
                         'rows' => array_map(fn (mixed $row): array => array_map(
                             fn (mixed $cell): mixed => is_string($cell) && $cell !== '' ? $visit($where, $cell, false) : $cell,
@@ -83,6 +86,10 @@ final readonly class BlockText
                         ), is_array($value['rows'] ?? null) ? $value['rows'] : []),
                     ];
                 }
+            }
+
+            if ($settings !== []) {
+                $node['settings'] = $settings;
             }
 
             if (is_array($node['children'] ?? null)) {

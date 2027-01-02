@@ -17,6 +17,7 @@ use App\Content\Terms\TermService;
 use App\Core\Models\User;
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\Products\ProductService;
@@ -88,7 +89,7 @@ final readonly class ProductImport
         $old = ShopImport::query()->where('created_at', '<', now()->subDays(30))->get();
         $old->each(fn (ShopImport $import) => Storage::disk('local')->delete($import->path));
 
-        return ShopImport::query()->whereKey($old->modelKeys())->delete();
+        return Value::int(ShopImport::query()->whereKey($old->modelKeys())->delete());
     }
 
     /** One piece of it; the next is put in the queue. */
@@ -260,10 +261,10 @@ final readonly class ProductImport
         $product = $entry === null ? null : ProductService::of($entry);
         /** @var Collection<string, Variant> $existing */
         $existing = $product === null ? collect() : $product->variants->keyBy(fn (Variant $variant): string => mb_strtolower((string) $variant->sku));
-        $taken = Variant::query()->whereIn('sku', $skus)->when($product !== null, fn ($query) => $query->where('product_id', '!=', $product->id))->pluck('sku')->all();
+        $taken = Variant::query()->whereIn('sku', $skus)->where('product_id', '!=', $product->id ?? '')->pluck('sku')->all();
 
         if ($taken !== []) {
-            return (string) __('shop.import.sku_taken', ['sku' => implode(', ', $taken)]);
+            return (string) __('shop.import.sku_taken', ['sku' => implode(', ', Value::strings($taken))]);
         }
 
         // The options of a variable product, with the ids it had.
@@ -395,12 +396,12 @@ final readonly class ProductImport
     private function queueImages(Entry $entry, array $row, array $variations, ShopImport $import): void
     {
         $urls = array_slice(ProductCsv::split($row['images'] ?? ''), 0, self::MAX_IMAGES);
-        $choices = ProductService::of($entry)?->variants->keyBy(fn (Variant $variant): string => mb_strtolower((string) $variant->sku)) ?? collect();
+        $choices = ProductService::of($entry)?->variants->keyBy(fn (Variant $variant): string => mb_strtolower((string) $variant->sku));
         $variants = [];
 
         foreach ($variations as $item) {
             $url = ProductCsv::split($item['images'] ?? '')[0] ?? null;
-            $variant = $choices->get(mb_strtolower($item['sku'] ?? ''));
+            $variant = $choices?->get(mb_strtolower($item['sku'] ?? ''));
 
             if ($url !== null && $variant !== null) {
                 $variants[$variant->id] = $url;
@@ -488,7 +489,7 @@ final readonly class ProductImport
         $result = array_fill_keys($type->taxonomies, []);
 
         foreach ($terms as $term) {
-            $result[(string) $term->taxonomy][] = (string) $term->id;
+            $result[Value::string($term->taxonomy)][] = Value::string($term->id);
         }
 
         return $result;

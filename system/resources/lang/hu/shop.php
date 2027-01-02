@@ -83,6 +83,7 @@ return [
     'privacy_customers' => 'Vevői fiókok',
     'privacy_customer' => 'Vevői fiók',
     'privacy_addresses' => 'Mentett címek',
+    'privacy_choices' => 'Hozzájárulások a regisztrációnál',
     'privacy_last_login' => 'Utolsó belépés',
     'privacy_order' => 'Rendelés: :number',
     'privacy_withdrawal' => 'Elállás: :number',

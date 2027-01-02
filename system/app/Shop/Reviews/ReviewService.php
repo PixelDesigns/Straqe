@@ -9,6 +9,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Mail\NewReviewMail;
 use App\Shop\Orders\Order;
 use App\Shop\ShopSettings;
@@ -93,7 +94,7 @@ final readonly class ReviewService
 
         $count = DB::transaction(function () use ($ids): int {
             $photos = ReviewPhoto::query()->whereIn('review_id', $ids)->get();
-            $count = Review::query()->whereKey($ids)->delete();
+            $count = Value::int(Review::query()->whereKey($ids)->delete());
             $this->photos->delete($photos);
 
             return $count;

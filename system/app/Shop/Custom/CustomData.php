@@ -35,6 +35,9 @@ final readonly class CustomData
 
     private const int FILES_PER_HOUR = 30;
 
+    /** The files of every cart nobody ordered yet, at most. */
+    private const int WAITING_BYTES = 2 * 1024 ** 3;
+
     public function __construct(private Locales $locales) {}
 
     /**
@@ -149,7 +152,8 @@ final readonly class CustomData
             return 'file_type';
         }
 
-        return RateLimiter::attempt('shop-uploads:'.ClientIp::key($request), self::FILES_PER_HOUR, fn (): bool => true, 3600) === true ? null : 'too_many';
+        return RateLimiter::attempt('shop-uploads:'.ClientIp::key($request), self::FILES_PER_HOUR, fn (): bool => true, 3600) === true
+            && (int) Upload::query()->whereNull('order_id')->sum('size') < self::WAITING_BYTES ? null : 'too_many';
     }
 
     private function store(UploadedFile $file): Upload

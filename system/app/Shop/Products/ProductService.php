@@ -12,6 +12,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Extensions\ShopExtensions;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
@@ -172,7 +173,7 @@ final readonly class ProductService
     {
         $titles = Entry::query()->where('type', self::TYPE)->where('translation_group', $group)->pluck('title', 'locale');
 
-        return $titles->get(app(Locales::class)->default()) ?? $titles->first();
+        return Value::text($titles->get(app(Locales::class)->default()) ?? $titles->first());
     }
 
     /** With the last language version the product goes as well. */
@@ -203,7 +204,7 @@ final readonly class ProductService
 
         foreach ([...$starting, ...$ending] as $id) {
             DB::transaction(function () use ($id): void {
-                $product = Product::query()->lockForUpdate()->findOrFail((string) $id);
+                $product = Product::query()->lockForUpdate()->findOrFail(Value::string($id));
                 $this->sale($product);
                 $this->index($product);
             });
@@ -237,7 +238,7 @@ final readonly class ProductService
 
         foreach ($ids as $id) {
             DB::transaction(function () use ($id): void {
-                $product = Product::query()->lockForUpdate()->findOrFail((string) $id);
+                $product = Product::query()->lockForUpdate()->findOrFail(Value::string($id));
 
                 foreach ($product->variants()->whereNotNull('price_key')->lockForUpdate()->get() as $variant) {
                     $gross = $this->extensions->priceOf((string) $variant->price_key);
@@ -351,7 +352,7 @@ final readonly class ProductService
             $net = $variant->currentNet();
             $before = $last->get($variant->id);
 
-            if ($net !== null && ($before === null || $before->currency !== $currency || (int) $before->gross_price !== Price::gross($net, $rate, $currency))) {
+            if ($net !== null && ($before === null || $before->currency !== $currency || Value::int($before->gross_price) !== Price::gross($net, $rate, $currency))) {
                 DB::table('shop_price_history')->insert($this->historyRow($variant->id, $net, $rate));
             }
         }
@@ -366,7 +367,7 @@ final readonly class ProductService
         $within = (clone $history)->where('created_at', '>=', $since)->min('gross_price');
         $prices = array_filter([$at, $within], fn (mixed $price): bool => $price !== null);
 
-        return $prices === [] ? null : (int) min($prices);
+        return $prices === [] ? null : Value::int(min($prices));
     }
 
     /** @return array<string, mixed> */

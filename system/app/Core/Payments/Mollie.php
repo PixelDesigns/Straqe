@@ -58,7 +58,7 @@ final readonly class Mollie implements Gateway
             'metadata' => ['reference' => $payment->ref],
         ]));
         $id = $answer['id'] ?? null;
-        $url = $answer['_links']['checkout']['href'] ?? null;
+        $url = data_get($answer, '_links.checkout.href');
 
         if (! is_string($id) || ! is_string($url) || ! str_starts_with($url, 'https://')) {
             throw new PaymentException('Mollie: url');
@@ -83,9 +83,9 @@ final readonly class Mollie implements Gateway
                 'failed' => Payment::FAILED,
                 default => Payment::PROCESSING,
             },
-            is_string($ref = $answer['metadata']['reference'] ?? null) ? $ref : '',
+            is_string($ref = data_get($answer, 'metadata.reference')) ? $ref : '',
             $this->amount($answer['amount'] ?? null),
-            is_string($currency = $answer['amount']['currency'] ?? null) ? $currency : '',
+            is_string($currency = data_get($answer, 'amount.currency')) ? $currency : '',
             $this->amount($answer['amountRefunded'] ?? null),
             $payment->provider_id,
         );

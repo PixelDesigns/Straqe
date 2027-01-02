@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Templates;
 
 use App\Builder\Rendering\InlineMarks;
+use App\Core\System\Value;
 
 /**
  * The FAQPage of schema.org from the accordions marked "GYIK" (M12.1): each
@@ -22,7 +23,7 @@ final class FaqSchema
         $questions = [];
 
         self::walk($tree, function (array $node) use (&$questions): void {
-            if (($node['type'] ?? null) !== 'accordion' || (($node['settings']['faq'] ?? false) !== true)) {
+            if (($node['type'] ?? null) !== 'accordion' || (Value::array($node['settings'] ?? null)['faq'] ?? false) !== true) {
                 return;
             }
 
@@ -31,7 +32,7 @@ final class FaqSchema
                     continue;
                 }
 
-                $question = trim(is_string($item['settings']['summary'] ?? null) ? $item['settings']['summary'] : '');
+                $question = trim(Value::string(Value::array($item['settings'] ?? null)['summary'] ?? null));
                 $answer = trim((string) preg_replace('/\s+/u', ' ', self::text(is_array($item['children'] ?? null) ? array_values($item['children']) : [])));
 
                 if ($question !== '' && $answer !== '') {
@@ -49,8 +50,10 @@ final class FaqSchema
         $text = '';
 
         self::walk($nodes, function (array $node) use (&$text): void {
+            $settings = Value::array($node['settings'] ?? null);
+
             foreach (['text', 'html'] as $key) {
-                $value = $node['settings'][$key] ?? null;
+                $value = $settings[$key] ?? null;
 
                 if (is_string($value)) {
                     $value = $key === 'text' ? InlineMarks::plain($value) : $value;
@@ -58,7 +61,7 @@ final class FaqSchema
                 }
             }
 
-            foreach (is_array($node['settings']['items'] ?? null) ? $node['settings']['items'] : [] as $item) {
+            foreach (Value::array($settings['items'] ?? null) as $item) {
                 $text .= is_string($item) ? ' '.$item : '';
             }
         });

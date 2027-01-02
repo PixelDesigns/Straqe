@@ -9,6 +9,7 @@ use App\Builder\Providers\BuilderServiceProvider;
 use App\Content\Fields\TextElements;
 use App\Content\Fields\TextElementSource;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +24,7 @@ final readonly class TextBlocks implements TextElementSource
     public const array TYPES = [
         'accordion', 'testimonials', 'button',
         'image', 'hotspots', 'gallery', 'video', 'video-gallery', 'audio', 'podcast', 'content-slides', 'map',
-        'table', 'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table', 'price-list', 'comparison',
+        'table', 'chart', 'counter', 'countdown', 'timeline', 'rating', 'price-table', 'price-list', 'comparison', 'cookie-list',
         'form', 'booking-form', 'event-list', 'documents', 'document', 'global-section',
     ];
 
@@ -97,7 +98,7 @@ final readonly class TextBlocks implements TextElementSource
                 $clean = $this->clean($node);
 
                 if ($clean !== null) {
-                    $found[$clean['id']] = $clean;
+                    $found[Value::string($clean['id'])] = $clean;
                 }
             }
         });

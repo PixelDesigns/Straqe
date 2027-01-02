@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Forms\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
+use App\Core\Modules\Modules;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Forms\Captcha;
 use App\Forms\Newsletter\NewsletterException;
 use App\Forms\Newsletter\Newsletters;
+use App\Forms\Shop\ShopNewsletter;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +27,7 @@ final readonly class IntegrationController
 {
     public function __construct(private Newsletters $newsletters, private Settings $settings) {}
 
-    public function show(): Response
+    public function show(Modules $modules): Response
     {
         return Inertia::render('forms/Integrations', [
             'providers' => array_map(fn (string $provider): array => [
@@ -35,8 +38,10 @@ final readonly class IntegrationController
                 'provider' => $this->settings->string('captcha.provider'),
                 'site_key' => $this->settings->string('captcha.site_key'),
                 'has_secret' => $this->settings->string('captcha.secret') !== '',
-                'score' => (float) $this->settings->get('captcha.score'),
+                'score' => Value::float($this->settings->get('captcha.score')),
             ],
+            // At the registration of the shop; null while there is no shop.
+            'customers' => $modules->isEnabled('shop') ? (array) $this->settings->get(ShopNewsletter::SETTING) : null,
             'captchaProviders' => array_keys(Captcha::PROVIDERS),
         ]);
     }
@@ -48,6 +53,9 @@ final readonly class IntegrationController
             'keys.*' => ['nullable', 'string', 'max:500'],
             'remove' => ['array'],
             'remove.*' => ['string'],
+            'customers' => ['sometimes', 'array'],
+            'customers.provider' => ['nullable', 'string', 'in:'.implode(',', $this->newsletters->configured())],
+            'customers.list' => ['nullable', 'required_with:customers.provider', 'string', 'max:100'],
             'captcha' => ['sometimes', 'array'],
             'captcha.provider' => ['nullable', 'string', 'in:'.implode(',', array_keys(Captcha::PROVIDERS))],
             'captcha.site_key' => ['nullable', 'string', 'max:200'],
@@ -57,23 +65,27 @@ final readonly class IntegrationController
         $values = [];
 
         if ($request->has('captcha')) {
-            $provider = (string) $request->input('captcha.provider', '');
+            $provider = Value::string($request->input('captcha.provider', ''));
             $values['captcha.provider'] = $provider;
-            $values['captcha.site_key'] = trim((string) $request->input('captcha.site_key', ''));
-            $values['captcha.score'] = (float) ($request->input('captcha.score') ?? 0.5);
+            $values['captcha.site_key'] = trim(Value::string($request->input('captcha.site_key', '')));
+            $values['captcha.score'] = Value::float($request->input('captcha.score') ?? 0.5);
 
             // Empty keeps the saved secret; a new service needs a new one.
             if ($request->filled('captcha.secret')) {
-                $values['captcha.secret'] = trim((string) $request->input('captcha.secret'));
+                $values['captcha.secret'] = trim(Value::string($request->input('captcha.secret')));
             } elseif ($provider !== $this->settings->string('captcha.provider') || $provider === '') {
                 $values['captcha.secret'] = null;
             }
         }
 
+        if ($request->has('customers')) {
+            $values[ShopNewsletter::SETTING] = ['provider' => Value::string($request->input('customers.provider', '')), 'list' => Value::string($request->input('customers.list', ''))];
+        }
+
         foreach (array_keys(Newsletters::PROVIDERS) as $provider) {
             if (in_array($provider, (array) $request->input('remove', []), true)) {
                 $values[Newsletters::setting($provider)] = null;
-            } elseif (($key = trim((string) $request->input("keys.{$provider}", ''))) !== '') {
+            } elseif (($key = trim(Value::string($request->input("keys.{$provider}", '')))) !== '') {
                 $values[Newsletters::setting($provider)] = $key;
             }
         }

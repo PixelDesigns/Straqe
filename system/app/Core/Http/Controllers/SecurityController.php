@@ -28,8 +28,9 @@ class SecurityController
         if (Features::canManageTwoFactorAuthentication()) {
             $request->ensureStateIsValid();
 
-            $props['twoFactorEnabled'] = $request->user()->hasEnabledTwoFactorAuthentication();
-            $props['twoFactorRequired'] = $request->user()->role->requires_two_factor;
+            $user = $request->user() ?? abort(401);
+            $props['twoFactorEnabled'] = $user->hasEnabledTwoFactorAuthentication();
+            $props['twoFactorRequired'] = $user->role->requires_two_factor;
             $props['requiresConfirmation'] = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
         }
 
@@ -41,7 +42,7 @@ class SecurityController
      */
     public function update(PasswordUpdateRequest $request, ActivityLogger $log): RedirectResponse
     {
-        $request->user()->update([
+        ($request->user() ?? abort(401))->update([
             'password' => $request->password,
         ]);
 

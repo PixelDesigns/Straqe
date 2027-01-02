@@ -34,7 +34,7 @@ final readonly class PinController
             ->where('entry_pins.user_id', $user->id)
             ->whereNot('status', 'trash')
             ->orderByDesc('entry_pins.created_at')
-            ->get(['entries.id', 'entries.type', 'entries.title', 'entries.status', 'entries.updated_at', 'entries.locale', 'entries.author_id']);
+            ->get(['entries.id', 'entries.type', 'entries.title', 'entries.status', 'entries.updated_at', 'entries.locale', 'entries.author_id', 'entries.translation_group']);
 
         return response()->json(['data' => $entries
             ->filter(fn (Entry $entry): bool => isset($types[$entry->type]) && $user->can('update', $entry))

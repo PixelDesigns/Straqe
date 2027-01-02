@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Blocks;
 
 use App\Builder\Styles\StyleCompiler;
+use App\Core\System\Value;
 
 /**
  * The JavaScript of the Code element (D-194). It never stands where the
@@ -84,7 +85,7 @@ final class ElementCode
 
             if (($node['type'] ?? null) === self::TYPE && is_string($script) && trim($script) !== '') {
                 $run = $settings['run'] ?? null;
-                $found[(string) $node['id']] = [$script, in_array($run, ['statistics', 'marketing'], true) ? $run : 'necessary'];
+                $found[Value::string($node['id'])] = [$script, in_array($run, ['statistics', 'marketing'], true) ? $run : 'necessary'];
             }
         }
 

@@ -89,7 +89,7 @@ final readonly class BackupService
             return false;
         }
 
-        $last = Backup::query()->where('kind', Backup::SCHEDULED)->whereIn('status', ['pending', 'running', 'done'])->latest('created_at')->value('created_at');
+        $last = Backup::query()->where('kind', Backup::SCHEDULED)->whereIn('status', ['pending', 'running', 'done'])->latest('created_at')->first('created_at')?->created_at;
 
         if ($last === null) {
             return true;

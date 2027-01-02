@@ -8,6 +8,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\Term;
 use App\Core\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * People who may only change certain contents (D-181): the chosen entries in
@@ -48,7 +49,7 @@ final class ContentScope
         $entries->where(fn (Builder $any) => $any
             ->where('entries.author_id', $user->id)
             ->orWhereIn('entries.translation_group', $scope['entries'] ?? [])
-            ->orWhereExists(fn ($terms) => $terms->from('entry_term')->whereColumn('entry_term.entry_id', 'entries.id')->whereIn('entry_term.term_id', $this->terms($scope['terms'] ?? []))));
+            ->orWhereExists(fn (QueryBuilder $terms) => $terms->from('entry_term')->whereColumn('entry_term.entry_id', 'entries.id')->whereIn('entry_term.term_id', $this->terms($scope['terms'] ?? []))));
     }
 
     /**

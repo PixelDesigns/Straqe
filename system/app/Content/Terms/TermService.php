@@ -57,7 +57,7 @@ final readonly class TermService
         $term->slug = $this->uniqueSlug($term, $source->name);
         $term->parent_id = $source->parent_id === null ? null : Term::query()
             ->where('translation_group', Term::query()->whereKey($source->parent_id)->value('translation_group'))
-            ->where('locale', $locale)->value('id');
+            ->where('locale', $locale)->first('id')?->id;
         $term->description = $source->description;
         $term->fields = $source->fields;
         $term->sort_order = $source->sort_order;

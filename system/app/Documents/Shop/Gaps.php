@@ -9,6 +9,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Documents\DocumentService;
 use App\Documents\Models\Document;
 use App\Documents\Shop\Models\Requirement;
@@ -56,7 +57,7 @@ final readonly class Gaps
 
                         // Asked for by two rules: told once.
                         if (! $good) {
-                            $gaps["{$entry->id}-{$requirement->type_id}"] = ['product' => $entry->id, 'title' => $entry->title, 'url' => route('content.edit', [ProductService::TYPE, $entry->id], false), 'type' => (string) $names[$requirement->type_id], 'reason' => $having === [] ? self::MISSING : self::EXPIRED];
+                            $gaps["{$entry->id}-{$requirement->type_id}"] = ['product' => $entry->id, 'title' => $entry->title, 'url' => route('content.edit', [ProductService::TYPE, $entry->id], false), 'type' => Value::string($names[$requirement->type_id]), 'reason' => $having === [] ? self::MISSING : self::EXPIRED];
                         }
                     }
                 }

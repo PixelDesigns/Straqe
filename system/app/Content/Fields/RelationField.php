@@ -7,6 +7,7 @@ namespace App\Content\Fields;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\FieldDefinition;
+use App\Core\System\Value;
 
 class RelationField extends ReferenceField
 {
@@ -41,16 +42,16 @@ class RelationField extends ReferenceField
 
     protected function existing(array $ids, FieldDefinition $field): array
     {
-        return array_values(Entry::query()->whereKey($ids)->whereIn('type', $field->strings('to'))->pluck('id')->all());
+        return Value::strings(Entry::query()->whereKey($ids)->whereIn('type', $field->strings('to'))->pluck('id')->all());
     }
 
     protected function titles(array $ids): array
     {
-        return Entry::query()->whereKey($ids)->pluck('title', 'id')->all();
+        return Value::texts(Entry::query()->whereKey($ids)->pluck('title', 'id')->all());
     }
 
     protected function publicTitles(array $ids): array
     {
-        return Entry::query()->whereKey($ids)->where('status', EntryStatus::Published)->open()->pluck('title', 'id')->all();
+        return Value::texts(Entry::query()->whereKey($ids)->where('status', EntryStatus::Published)->open()->pluck('title', 'id')->all());
     }
 }

@@ -8,6 +8,7 @@ use App\Content\Events\PublicContentChanged;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -53,7 +54,7 @@ final class Occurrences
     public function extend(): void
     {
         Entry::query()->where('type', self::TYPE)->lazyById(100)->each(function (Entry $entry): void {
-            if (! in_array($entry->fields['repeat']['every'] ?? 'never', ['never', null], true)) {
+            if (! in_array(Value::array($entry->fields['repeat'] ?? null)['every'] ?? 'never', ['never', null], true)) {
                 $this->sync($entry);
             }
         });
@@ -85,11 +86,12 @@ final class Occurrences
     /** @param Collection<int, Entry>|list<Entry> $entries read in one go for a list */
     public function prepare(Collection|array $entries): void
     {
-        $ids = collect($entries)->pluck('id')->reject(fn (string $id): bool => isset($this->of[$id]))->values()->all();
+        $ids = array_values(array_filter(Value::strings(collect($entries)->pluck('id')->all()), fn (string $id): bool => ! isset($this->of[$id])));
+        /** @var Collection<string, Collection<int, Occurrence>> $found */
         $found = $ids === [] ? collect() : Occurrence::query()->whereIn('entry_id', $ids)->orderBy('starts_at')->get()->groupBy('entry_id');
 
         foreach ($ids as $id) {
-            $this->of[$id] = $found->get($id) ?? collect();
+            $this->of[$id] = $found->get($id) ?? new Collection;
         }
     }
 

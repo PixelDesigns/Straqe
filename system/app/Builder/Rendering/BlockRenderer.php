@@ -11,6 +11,7 @@ use App\Builder\Elements\Icons;
 use App\Builder\Styles\StyleValue;
 use App\Builder\Templates\DynamicData;
 use App\Core\Language\LocalizedText;
+use App\Core\System\Value;
 
 /**
  * Turns the element tree into HTML. The settings are escaped here, before the
@@ -54,7 +55,7 @@ final readonly class BlockRenderer
      */
     private function node(array $node, RenderContext $context, array $within): string
     {
-        $definition = $this->elements->find((string) ($node['type'] ?? ''));
+        $definition = $this->elements->find(Value::string($node['type'] ?? ''));
 
         // The id goes into class names and selectors as it is.
         if ($definition === null || ! self::isId($node['id'] ?? null)) {
@@ -72,7 +73,7 @@ final readonly class BlockRenderer
         /** @var array<string, mixed> $settings */
         $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
 
-        $prepared = $this->settings($definition, $settings, $context, (string) $node['id']);
+        $prepared = $this->settings($definition, $settings, $context, Value::string($node['id']));
 
         // The sections that drop down in a menu (MenuMarkup). The end is marked for the pictures of the page (PageMedia).
         if ($definition->type === 'menu') {
@@ -84,13 +85,13 @@ final readonly class BlockRenderer
         }
 
         $inner = match (true) {
-            $definition->slides => $this->slides($definition, (string) $node['id'], $children, $settings, $context, $within),
-            $definition->type === 'video-gallery' && ($settings['source'] ?? null) === 'playlist' => $this->videos((string) $node['id'], $settings, $context, $within),
-            $definition->loop => $this->loop((string) $node['id'], $children, $settings, $context, $within),
+            $definition->slides => $this->slides($definition, Value::string($node['id']), $children, $settings, $context, $within),
+            $definition->type === 'video-gallery' && ($settings['source'] ?? null) === 'playlist' => $this->videos(Value::string($node['id']), $settings, $context, $within),
+            $definition->loop => $this->loop(Value::string($node['id']), $children, $settings, $context, $within),
             $definition->rows !== null => $this->rows($settings[$definition->rows] ?? null, $children, $settings, $context, $within),
             $definition->embeds === self::CONTENT => $this->embedded(self::CONTENT, $context, $within),
             $definition->embeds !== null => $this->embedded($settings[$definition->embeds] ?? null, $context, $within),
-            $definition->item !== null => $this->render($children, $context->withUp(['id' => (string) $node['id'], ...$prepared]), $within),
+            $definition->item !== null => $this->render($children, $context->withUp(['id' => Value::string($node['id']), ...$prepared]), $within),
             $definition->nestable => $this->render($children, $context, $within),
             default => '',
         };
@@ -110,7 +111,7 @@ final readonly class BlockRenderer
         }
 
         return $this->templates->render($definition->template, [
-            'id' => (string) $node['id'],
+            'id' => Value::string($node['id']),
             'prefix' => $context->prefix,
             // On the builder's canvas: an element with nothing to show yet may draw a place to click.
             'editor' => $context->editor,
@@ -154,10 +155,10 @@ final readonly class BlockRenderer
         $names = [];
 
         foreach ($children as $child) {
-            $definition = $this->elements->find((string) ($child['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($child['type'] ?? ''));
 
             if ($definition !== null && $definition->type === 'tab') {
-                $prepared = $this->settings($definition, is_array($child['settings'] ?? null) ? $child['settings'] : [], $context, '');
+                $prepared = $this->settings($definition, Value::map($child['settings'] ?? null), $context, '');
                 $names[] = ['name' => $prepared['name'], 'icon' => $prepared['icon']];
             }
         }
@@ -179,7 +180,7 @@ final readonly class BlockRenderer
             $setting = $definition->setting($key);
             $value = $settings[$key] ?? null;
 
-            return is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : (string) ($setting['default'] ?? '');
+            return is_string($value) && in_array($value, $setting['options'] ?? [], true) ? $value : Value::string($setting['default'] ?? '');
         };
         $inside = $context->withSlide($choice('level'), $choice('layout'));
         $rows = SlideData::rows($id, $settings, $context);
@@ -408,7 +409,7 @@ final readonly class BlockRenderer
         if ($definition->type === 'gallery' && ($settings['source'] ?? null) === 'query') {
             $prepared['images'] = [];
 
-            foreach ($context->queries[$id]['items'] ?? [] as $row) {
+            foreach ($context->queries[Value::string($id)]['items'] ?? [] as $row) {
                 $picture = $this->picture($settings, $row, $context);
 
                 if ($picture !== null) {
@@ -418,7 +419,7 @@ final readonly class BlockRenderer
         }
 
         if ($definition->type === 'image' && ($settings['source'] ?? null) === 'query') {
-            $picture = $this->picture($settings, $context->queries[$id]['items'][0] ?? [], $context);
+            $picture = $this->picture($settings, $context->queries[Value::string($id)]['items'][0] ?? [], $context);
             $prepared['image'] = $picture['media'] ?? null;
 
             if ($picture !== null) {
@@ -519,7 +520,7 @@ final readonly class BlockRenderer
             }
 
             if ($definition->type === 'chart') {
-                $prepared['chart'] = ChartMarkup::draw($prepared, $texts, ChartData::points($id, $settings, $context), $context->locale, $context->media);
+                $prepared['chart'] = ChartMarkup::draw($prepared, $texts, ChartData::points(Value::string($id), $settings, $context), $context->locale, $context->media);
             } elseif ($definition->type === 'counter') {
                 $prepared['counter'] = CounterMarkup::counter($prepared, $texts, $context->locale);
             } else {
@@ -529,7 +530,7 @@ final readonly class BlockRenderer
 
         // Its columns are not known to a template (TableMarkup).
         if ($definition->type === 'table') {
-            $prepared['drawn'] = TableMarkup::draw($prepared, $id, $settings, $context, fn (string $text, bool $links): string => str_replace(
+            $prepared['drawn'] = TableMarkup::draw($prepared, Value::string($id), $settings, $context, fn (string $text, bool $links): string => str_replace(
                 "\n",
                 '<br>',
                 self::tokens(InlineMarks::html(Html::escape($text), $links ? TableData::MARKS : array_values(array_diff(TableData::MARKS, ['link']))), $context, escaped: true),
@@ -561,6 +562,11 @@ final readonly class BlockRenderer
             $prepared['shape_bottom_drawn'] = ShapeDivider::draw($prepared, 'bottom');
         }
 
+        // The spots of light behind a box (BoxLights).
+        if ($definition->setting('lights') !== null) {
+            $prepared['lights_drawn'] = BoxLights::draw($prepared);
+        }
+
         // The film behind a box, by its YouTube link; a file goes before it.
         if ($definition->setting('video_url') !== null) {
             $url = $settings['video_url'] ?? null;
@@ -588,7 +594,7 @@ final readonly class BlockRenderer
 
             // A film held upright gets an upright frame, unless another one was chosen.
             if ($prepared['ratio'] === 'auto') {
-                $prepared['ratio'] = $embed !== null && ($source === 'tiktok' || $source === 'instagram' || preg_match('/\/(?:shorts|reel)\//', (string) $url) === 1) ? '9:16' : '16:9';
+                $prepared['ratio'] = $embed !== null && ($source === 'tiktok' || $source === 'instagram' || preg_match('/\/(?:shorts|reel)\//', Value::string($url)) === 1) ? '9:16' : '16:9';
             }
         }
 
@@ -790,7 +796,7 @@ final readonly class BlockRenderer
     /** @param array<string, mixed> $node */
     private function attributes(array $node, ElementDefinition $definition, RenderContext $context, string $tag): string
     {
-        $id = (string) ($node['id'] ?? '');
+        $id = Value::string($node['id'] ?? '');
         $html = '';
         $cssId = $node['cssId'] ?? null;
 

@@ -6,6 +6,7 @@ namespace App\Shop\Downloads;
 
 use App\Content\Fields\MediaLibrary;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Models\User;
 use App\Shop\Mail\OrderMail;
 use App\Shop\Orders\Order;
@@ -80,7 +81,7 @@ final readonly class Downloads
     {
         return array_values(Download::query()->where('order_id', $order->id)->orderBy('name')->get()->map(fn (Download $download): array => [
             'name' => $download->name,
-            'url' => url($this->urls->to('/'.ShopPages::DOWNLOAD.'/'.$download->token, $order->locale)),
+            'url' => SiteUrl::to($this->urls->to('/'.ShopPages::DOWNLOAD.'/'.$download->token, $order->locale)),
             'usable' => $download->isUsable(),
             'count' => $download->count,
             'max_count' => $download->max_count,

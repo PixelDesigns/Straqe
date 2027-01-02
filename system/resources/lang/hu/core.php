@@ -43,6 +43,7 @@ return [
         'replace' => 'Keresés és csere',
         'languages' => 'Nyelvek',
         'consent' => 'Sütik és mérőkódok',
+        'visits' => 'Látogatottság',
         'surprises' => 'Meglepetések',
         'analytics' => 'Statisztika',
         'social' => 'Közösségi profilok',
@@ -167,6 +168,7 @@ return [
     'right_not_yours' => 'Olyan jogot nem adhatsz, amellyel te sem rendelkezel.',
     'roles_imported' => ':count szerepkört beolvastunk.',
     'roles_import_skipped' => ':count jog kimaradt, mert ezen a webhelyen nincs hozzá modul vagy tartalomtípus.',
+    'end_beyond_own' => 'Legfeljebb a saját hozzáférésed utolsó napját adhatod meg: :day.',
     'end_has_passed' => 'A mai vagy egy későbbi napot adj meg.',
     'role_not_assignable' => 'Ezt a szerepkört nem adhatod meg.',
 

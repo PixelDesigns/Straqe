@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Builder\Styles\StyleValue;
+
 /**
  * The scroll animation of an element (M12.4, M17.2): how it comes in when
  * it scrolls into view, its children one after the other, its text line by
@@ -17,7 +19,7 @@ final class Animation
     public const array SCROLL_TYPES = ['scroll-parallax', 'scroll-fade', 'scroll-zoom'];
 
     /** Moved by resources/builder/scripts/motion.js. */
-    public const array MOTION_TYPES = ['frame', 'expand', 'lit', 'window', 'frost', 'color', 'pointer', 'tilt', 'light', 'scene', 'sideways'];
+    public const array MOTION_TYPES = ['frame', 'expand', 'lit', 'window', 'frost', 'color', 'pointer', 'tilt', 'light', 'rim', 'scene', 'sideways'];
 
     /** Its text piece by piece; the children cannot follow each other there. */
     public const array TEXT_TYPES = ['lines', 'words', 'letters'];
@@ -32,6 +34,7 @@ final class Animation
         'window' => ['hold' => ['none', 'short', 'long']],
         'frost' => ['tone' => ['dark', 'light'], 'hold' => ['none', 'short', 'long']],
         'light' => ['tone' => ['light', 'dark']],
+        'rim' => ['who' => ['self', 'items']],
         'scene' => ['play' => ['enter', 'load', 'scroll'], 'hold' => ['short', 'long', 'none']],
         'sideways' => ['wide' => ['three', 'two', 'one', 'own']],
     ];
@@ -54,7 +57,7 @@ final class Animation
     /** When a step of a scene begins: over the one before it (unasked), once everything before it is done, or together with it. */
     public const array WHENS = ['after', 'with'];
 
-    /** @return array{type: string, duration: string, delay: string, repeat: bool, stagger: string, strength: string, ease?: string, shape?: string, mode?: string, hold?: string, by?: string, tone?: string, play?: string, wide?: string, small?: true, start?: string, when?: string, order?: int}|null */
+    /** @return array{type: string, duration: string, delay: string, repeat: bool, stagger: string, strength: string, ease?: string, shape?: string, mode?: string, hold?: string, by?: string, tone?: string, play?: string, wide?: string, who?: string, color?: string, small?: true, start?: string, when?: string, order?: int}|null */
     public static function clean(mixed $animation): ?array
     {
         if (! is_array($animation) || ! in_array($animation['type'] ?? null, self::TYPES, true)) {
@@ -94,6 +97,12 @@ final class Animation
             }
         }
 
+        $color = $clean['type'] === 'rim' && is_string($animation['color'] ?? null) ? trim($animation['color']) : '';
+
+        if ($color !== '' && StyleValue::isValid(['name' => 'color', 'group' => '', 'kind' => 'color'], $color)) {
+            $clean['color'] = $color;
+        }
+
         if (in_array($clean['type'], self::WIDE_TYPES, true) && ($animation['small'] ?? false) === true) {
             $clean['small'] = true;
         }
@@ -124,7 +133,7 @@ final class Animation
         }
 
         if (in_array($clean['type'], self::MOTION_TYPES, true)) {
-            return " data-cms-motion=\"{$clean['type']}\" data-cms-strength=\"{$clean['strength']}\"{$options}".(isset($clean['small']) ? ' data-cms-small' : '');
+            return " data-cms-motion=\"{$clean['type']}\" data-cms-strength=\"{$clean['strength']}\"{$options}".(isset($clean['color']) ? " data-cms-color=\"{$clean['color']}\"" : '').(isset($clean['small']) ? ' data-cms-small' : '');
         }
 
         if (in_array($clean['type'], self::SCROLL_TYPES, true)) {

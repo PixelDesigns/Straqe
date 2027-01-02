@@ -97,6 +97,7 @@ return [
         'password' => 'Password',
         'password_confirmation' => 'Password again',
         'current_password' => 'Current password',
+        'download_password' => 'Password',
     ],
     'payments' => [
         'cod' => 'Cash on delivery',
@@ -131,7 +132,10 @@ return [
         'forgot' => 'Forgotten your password?',
         'no_account' => 'No account yet?',
         'register_intro' => 'With an account you see your orders in one place and do not have to type your address at every purchase. You can also buy without one.',
-        'accept' => 'I have read the privacy notice and agree that the shop keeps the data of my account.',
+        'privacy_note' => 'We use the data of your account to run it and to handle your orders.',
+        'newsletter' => 'Please send me the shop\'s newsletter about offers and news by e-mail. I can unsubscribe at any time.',
+        'download' => 'Download my data',
+        'download_help' => 'You get what we keep for your e-mail address in a ZIP: your account, addresses, orders and messages, in a readable form and as JSON. Enter your password again for it.',
         'forgot_intro' => 'Enter the e-mail address of your account and we will send you a link to set a new password.',
         'send_link' => 'Send link',
         'save_password' => 'Save password',
@@ -172,6 +176,12 @@ return [
                 'text' => 'Someone (hopefully you) asked for a new password for your account.',
                 'button' => 'Set a new password',
                 'after' => 'The link is valid for one hour. If it was not you, ignore this e-mail: your password does not change.',
+            ],
+            'inactive' => [
+                'subject' => 'You have not used your account for a long time',
+                'text' => 'You have not logged in to your account for a long time. If you do not need it, there is nothing to do: in 30 days we delete it with your saved data. If you would like to keep it, log in with the button.',
+                'button' => 'Log in and keep it',
+                'after' => 'The law requires us to keep the data of your orders for the invoices as long as it is mandatory.',
             ],
             'exists' => [
                 'subject' => 'You already have an account',

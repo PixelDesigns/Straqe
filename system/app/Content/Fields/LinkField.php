@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Fields;
 
 use App\Content\Schema\FieldDefinition;
+use App\Core\System\Value;
 
 /**
  * { "url": …, "label": …, "target": "_self" | "_blank" }. A link to an entry
@@ -53,6 +54,6 @@ class LinkField extends FieldType
 
     public function display(mixed $value, FieldDefinition $field): string
     {
-        return is_array($value) ? trim(($value['label'] ?? '').' '.($value['url'] ?? '')) : '';
+        return is_array($value) ? trim(Value::string($value['label'] ?? '').' '.Value::string($value['url'] ?? '')) : '';
     }
 }

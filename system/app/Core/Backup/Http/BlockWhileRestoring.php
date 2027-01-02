@@ -20,6 +20,7 @@ final class BlockWhileRestoring
     {
         // Before routing: the page that shows how it goes is known by its address.
         if (! is_file(BackupRestore::stateFile()) || $request->is(trim(config()->string('cms.admin_path'), '/').'/system/restore/*') || ! BackupRestore::isRunning()) {
+            /** @var Response */
             return $next($request);
         }
 

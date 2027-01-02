@@ -6,6 +6,7 @@ namespace App\Comments\Mail;
 
 use App\Comments\Models\Comment;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\QueuedMail;
 use App\Core\Settings\Settings;
 use Illuminate\Mail\Mailables\Content;
@@ -28,8 +29,8 @@ class ReplyToComment extends QueuedMail
 
         return new Content(markdown: 'comments.mail-reply', with: [
             'reply' => $reply,
-            'link' => url($path).'#hozzaszolas-'.$reply->id,
-            'unsubscribe' => url('hozzaszolas/leiratkozas/'.$reply->parent?->token),
+            'link' => SiteUrl::to($path).'#hozzaszolas-'.$reply->id,
+            'unsubscribe' => SiteUrl::to('hozzaszolas/leiratkozas/'.$reply->parent?->token),
         ]);
     }
 }

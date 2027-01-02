@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\QueuedMail;
 use App\Shop\Checkout\Methods;
 use App\Shop\Downloads\Downloads;
@@ -39,8 +40,8 @@ class OrderMail extends QueuedMail
             'unpaid' => $this->what === 'placed' && Methods::isOnline($order->payment_key),
             'downloads' => $this->what === 'downloads' ? app(Downloads::class)->links($order) : [],
             'instructions' => $this->what === 'placed' ? ($notes[$order->locale] ?? array_values($notes)[0] ?? '') : '',
-            'withdrawal' => url(app(PublicUrls::class)->to('/'.WithdrawalPage::PATH.'/'.$order->token, $order->locale)),
-            'link' => url(app(PublicUrls::class)->to('/'.ShopPages::ORDER.'/'.$order->token, $order->locale)),
+            'withdrawal' => SiteUrl::to(app(PublicUrls::class)->to('/'.WithdrawalPage::PATH.'/'.$order->token, $order->locale)),
+            'link' => SiteUrl::to(app(PublicUrls::class)->to('/'.ShopPages::ORDER.'/'.$order->token, $order->locale)),
         ]);
     }
 

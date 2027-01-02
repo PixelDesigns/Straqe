@@ -9,6 +9,7 @@ use App\Content\PublicUrls;
 use App\Content\Views\ModulePage;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Http\SameOrigin;
+use App\Core\Http\SiteUrl;
 use App\Core\Models\User;
 use App\Core\Money\Price;
 use App\Core\Payments\Bill;
@@ -146,7 +147,7 @@ final readonly class FormPayments implements PaymentSubject
 
     public function backUrl(string $id): string
     {
-        return url($this->page(Submission::query()->findOrFail($id)).'/'.self::BACK);
+        return SiteUrl::to($this->page(Submission::query()->findOrFail($id)).'/'.self::BACK);
     }
 
     public function paid(Payment $payment): ?string

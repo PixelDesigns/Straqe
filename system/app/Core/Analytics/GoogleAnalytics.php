@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Analytics;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -97,9 +98,9 @@ final readonly class GoogleAnalytics
             ['dateRanges' => [$current], 'dimensions' => [['name' => 'deviceCategory']], 'metrics' => [$metric('activeUsers')], 'orderBys' => $byMetric('activeUsers')],
         ]])['reports'] ?? [];
 
-        $rows = fn (int $index): array => is_array($reports[$index]['rows'] ?? null) ? $reports[$index]['rows'] : [];
-        $dimension = fn (array $row, int $at = 0): string => (string) ($row['dimensionValues'][$at]['value'] ?? '');
-        $value = fn (array $row, int $at = 0): int => (int) ($row['metricValues'][$at]['value'] ?? 0);
+        $rows = fn (int $index): array => Value::rows(data_get($reports, [$index, 'rows']));
+        $dimension = fn (array $row, int $at = 0): string => Value::string(data_get($row, ['dimensionValues', $at, 'value']));
+        $value = fn (array $row, int $at = 0): int => Value::int(data_get($row, ['metricValues', $at, 'value']));
 
         // Two date ranges without other dimensions: GA adds "date_range_0/1".
         $totals = ['users' => [0, 0], 'sessions' => [0, 0], 'views' => [0, 0]];
@@ -130,9 +131,9 @@ final readonly class GoogleAnalytics
             'days' => $days,
             'totals' => $totals,
             'daily' => $daily,
-            'pages' => array_values(array_map(fn (array $row): array => ['path' => $dimension($row), 'views' => $value($row)], $rows(2))),
-            'sources' => array_values(array_map(fn (array $row): array => ['name' => $dimension($row), 'sessions' => $value($row)], $rows(3))),
-            'devices' => array_values(array_map(fn (array $row): array => ['name' => $dimension($row), 'users' => $value($row)], $rows(4))),
+            'pages' => array_map(fn (array $row): array => ['path' => $dimension($row), 'views' => $value($row)], $rows(2)),
+            'sources' => array_map(fn (array $row): array => ['name' => $dimension($row), 'sessions' => $value($row)], $rows(3)),
+            'devices' => array_map(fn (array $row): array => ['name' => $dimension($row), 'users' => $value($row)], $rows(4)),
             'fetched_at' => now()->toIso8601String(),
         ];
     }
@@ -184,10 +185,10 @@ final readonly class GoogleAnalytics
         }
 
         if ($response->failed()) {
-            throw new AnalyticsException((string) __('core.analytics.failed', ['message' => (string) ($response->json('error.message') ?? $response->status())]));
+            throw new AnalyticsException((string) __('core.analytics.failed', ['message' => Value::string($response->json('error.message') ?? $response->status())]));
         }
 
-        return (array) $response->json();
+        return Value::map($response->json());
     }
 
     /** An access token for an hour, from a JWT signed with the service account's key. */
@@ -215,7 +216,7 @@ final readonly class GoogleAnalytics
             try {
                 $response = Http::asForm()->timeout(15)->post($credentials['token_uri'], [
                     'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-                    'assertion' => $unsigned.'.'.rtrim(strtr(base64_encode($signature), '+/', '-_'), '='),
+                    'assertion' => $unsigned.'.'.rtrim(strtr(base64_encode(Value::string($signature)), '+/', '-_'), '='),
                 ]);
             } catch (ConnectionException) {
                 throw new AnalyticsException((string) __('core.analytics.unreachable'));

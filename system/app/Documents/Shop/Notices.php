@@ -7,7 +7,10 @@ namespace App\Documents\Shop;
 use App\Content\PublicUrls;
 use App\Content\Views\ModulePage;
 use App\Core\Http\SameOrigin;
+use App\Core\Http\SiteUrl;
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
+use App\Core\System\Value;
 use App\Documents\DocumentAccess;
 use App\Documents\Models\Document;
 use App\Documents\Shop\Mail\ReleaseMail;
@@ -19,6 +22,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -47,7 +51,7 @@ final readonly class Notices implements PersonalDataSource
 
     public function agree(Order $order): void
     {
-        Consent::query()->insertOrIgnore(['id' => strtolower((string) str()->ulid()), 'order_id' => $order->id, 'email' => mb_strtolower((string) $order->email), 'locale' => $order->locale, 'created_at' => now()]);
+        Consent::query()->insertOrIgnore(['id' => strtolower((string) Str::ulid()), 'order_id' => $order->id, 'email' => mb_strtolower((string) $order->email), 'locale' => $order->locale, 'created_at' => now()]);
     }
 
     /** @return list<Consent> one for each address that has not heard of the current release */
@@ -114,7 +118,7 @@ final readonly class Notices implements PersonalDataSource
 
     public function address(Consent $consent): string
     {
-        return url($this->urls->to('/'.DocumentPages::PATH.'/'.self::PATH.'/'.self::token($consent->id), $consent->locale));
+        return SiteUrl::to($this->urls->to('/'.DocumentPages::PATH.'/'.self::PATH.'/'.self::token($consent->id), $consent->locale));
     }
 
     public function label(): string
@@ -126,7 +130,7 @@ final readonly class Notices implements PersonalDataSource
     {
         $email = mb_strtolower(trim($email));
 
-        return $email === '' ? [] : array_values(Consent::query()->where('email', $email)->latest()->get()->map(fn (Consent $one): array => [
+        return $email === '' ? [] : array_values(EmailMatch::on(Consent::query(), $email)->latest()->get()->map(fn (Consent $one): array => [
             'id' => $one->id, 'title' => (string) __('documents.shop.privacy'), 'date' => $one->created_at->format('Y-m-d H:i'), 'fields' => [(string) __('documents.readers.email') => $one->email], 'files' => [],
         ])->all());
     }
@@ -135,12 +139,12 @@ final readonly class Notices implements PersonalDataSource
     {
         $email = mb_strtolower(trim($email));
 
-        return $email === '' ? 0 : Consent::query()->where('email', $email)->delete();
+        return $email === '' ? 0 : Value::int(EmailMatch::on(Consent::query(), $email)->delete());
     }
 
     public function purge(CarbonInterface $before): int
     {
-        return Consent::query()->where('created_at', '<', $before)->delete();
+        return Value::int(Consent::query()->where('created_at', '<', $before)->delete());
     }
 
     private static function hash(string $email): string

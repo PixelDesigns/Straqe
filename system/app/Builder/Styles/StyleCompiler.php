@@ -7,6 +7,7 @@ namespace App\Builder\Styles;
 use App\Builder\Blocks\ElementCode;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Rendering\BlockRenderer;
+use App\Core\System\Value;
 
 /**
  * Writes the CSS of an element tree. The order is fixed, so the same tree
@@ -55,7 +56,7 @@ final readonly class StyleCompiler
      */
     public function compileDefaults(array $tree, array $sections = []): string
     {
-        $used = array_unique(array_map(fn (array $node): string => (string) ($node['type'] ?? ''), $this->valid($tree, $sections)));
+        $used = array_unique(array_map(fn (array $node): string => Value::string($node['type'] ?? ''), $this->valid($tree, $sections)));
         $parts = [];
 
         foreach ($this->elements->all() as $type => $definition) {
@@ -79,12 +80,12 @@ final readonly class StyleCompiler
         $targets = [];
 
         foreach ($this->valid($tree, $sections) as $node) {
-            $targets[] = ['selector' => '.e-'.$node['id'], 'style' => $node['style'] ?? [], 'css' => $node['css'] ?? null];
-            array_push($targets, ...$this->partTargets('.e-'.$node['id'], (string) ($node['type'] ?? ''), $node['style'] ?? []));
+            $targets[] = ['selector' => '.e-'.Value::string($node['id']), 'style' => $node['style'] ?? [], 'css' => $node['css'] ?? null];
+            array_push($targets, ...$this->partTargets('.e-'.Value::string($node['id']), Value::string($node['type'] ?? ''), $node['style'] ?? []));
 
             // The CSS typed beside its HTML (D-194).
             if (($node['type'] ?? null) === ElementCode::TYPE && is_array($node['settings'] ?? null) && isset($node['settings']['css'])) {
-                $targets[] = ['selector' => '.e-'.$node['id'], 'style' => [], 'css' => $node['settings']['css']];
+                $targets[] = ['selector' => '.e-'.Value::string($node['id']), 'style' => [], 'css' => $node['settings']['css']];
             }
         }
 
@@ -138,7 +139,7 @@ final readonly class StyleCompiler
             }
 
             $nodes[] = $node;
-            $definition = $this->elements->find((string) ($node['type'] ?? ''));
+            $definition = $this->elements->find(Value::string($node['type'] ?? ''));
             $embeds = $definition?->embeds;
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
             $sectionId = match ($embeds) {

@@ -15,6 +15,7 @@ use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
 use App\Core\Payments\PaymentException;
 use App\Core\Payments\Payments;
+use App\Core\System\Value;
 use App\Shop\Cart\Basket;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
@@ -360,12 +361,18 @@ final readonly class ShopPages
         if (is_string($variant)) {
             $quantity = $request->input('quantity', '1');
 
+            $product = Variant::query()->with('product')->find($variant)?->product;
+
+            // Nothing is stored for something that is not there.
+            if ($product === null) {
+                return $this->cartPage($cart, [(string) __('shop_public.cart.not_added')], [], 422);
+            }
+
             if ($cart === null) {
                 [$cart, $cookies] = $this->carts->start();
             }
 
-            $product = Variant::query()->with('product')->find($variant)?->product;
-            [$custom, $problems] = $product === null ? [[], []] : $this->custom->read($product, $request);
+            [$custom, $problems] = $this->custom->read($product, $request);
             /** @var list<string> $problems */
             if ($problems !== []) {
                 return $this->cartPage($cart, $problems, $cookies, 422);
@@ -488,7 +495,7 @@ final readonly class ShopPages
                 'shipping_method' => $basket->needsShipping ? ['required', 'in:'.implode(',', $goes)] : [],
                 'payment_method' => ['required', 'in:'.implode(',', array_keys($payments))],
                 'note' => ['max:1000'],
-            ], ['phone.regex' => __('shop_public.checkout.bad_phone'), 'shipping_method.in' => __('shop_public.checkout.not_there')], array_map(strval(...), (array) trans('shop_public.fields')));
+            ], ['phone.regex' => __('shop_public.checkout.bad_phone'), 'shipping_method.in' => __('shop_public.checkout.not_there')], Value::texts(trans('shop_public.fields')));
 
             if ($typed['payment_method'] === 'cod' && in_array($kind, PickupPoints::WITHOUT_COD, true)) {
                 $validator->errors()->add('payment_method', (string) __('shop_public.point.no_cod'));
@@ -596,7 +603,7 @@ final readonly class ShopPages
 
         $checked = $this->taxes->check($typed);
 
-        if (($checked['vat_check']['at'] ?? null) !== ($typed['vat_check']['at'] ?? null)) {
+        if (data_get($checked, 'vat_check.at') !== data_get($typed, 'vat_check.at')) {
             RateLimiter::hit($key, 600);
         }
 
@@ -620,7 +627,7 @@ final readonly class ShopPages
         }
 
         if ($check !== null && $check['status'] !== Vies::VALID) {
-            $about[] = (string) __("shop_public.tax.{$check['status']}", ['number' => $check['number']]);
+            $about[] = (string) __('shop_public.tax.'.Value::string($check['status']), ['number' => Value::string($check['number'])]);
         }
 
         return $about;
@@ -644,7 +651,7 @@ final readonly class ShopPages
 
         $seen = $request->input('total');
         $visitor = 'shop-order:'.ClientIp::key($request);
-        $address = 'shop-order-to:'.hash('sha256', mb_strtolower((string) ($cart->checkout['email'] ?? '')));
+        $address = 'shop-order-to:'.hash('sha256', mb_strtolower(Value::string($cart->checkout['email'] ?? '')));
 
         if (RateLimiter::tooManyAttempts($visitor, self::PER_HOUR) || RateLimiter::tooManyAttempts($address, self::PER_EMAIL)) {
             return (string) __('shop_public.checkout.too_many');

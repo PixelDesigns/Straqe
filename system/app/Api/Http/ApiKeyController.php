@@ -6,6 +6,7 @@ namespace App\Api\Http;
 
 use App\Api\ApiKey;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Http\SiteUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,7 +25,7 @@ final readonly class ApiKeyController
                 'created_at' => $key->created_at->toIso8601String(),
                 'last_used_at' => $key->last_used_at?->toIso8601String(),
             ]),
-            'base' => url('api/v1'),
+            'base' => SiteUrl::to('api/v1'),
         ]);
     }
 

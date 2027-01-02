@@ -22,7 +22,7 @@ Route::middleware('auth')->prefix('media')->name('media.')->group(function (): v
     // The earlier files of a replaced one (D-182).
     Route::controller(MediaVersionController::class)->prefix('{media}/versions/{version}')->whereUlid(['media', 'version'])->name('versions.')->group(function (): void {
         Route::get('/', 'file')->middleware('can:media.view')->name('file');
-        Route::post('restore', 'restore')->middleware('can:media.upload')->name('restore');
+        Route::post('restore', 'restore')->middleware('can:media.edit')->name('restore');
         Route::delete('/', 'destroy')->middleware('can:media.delete')->name('destroy');
     });
 

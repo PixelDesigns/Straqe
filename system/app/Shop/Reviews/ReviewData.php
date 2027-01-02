@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Reviews;
 
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
 use App\Shop\Products\ProductService;
 use Carbon\CarbonInterface;
@@ -24,7 +25,7 @@ final readonly class ReviewData implements PersonalDataSource
             return [];
         }
 
-        return array_values(Review::query()->where('email', $email)->latest('created_at')->get()->map(fn (Review $review): array => [
+        return array_values(EmailMatch::on(Review::query(), $email)->latest('created_at')->get()->map(fn (Review $review): array => [
             'id' => $review->id,
             'title' => ProductService::titleOf($review->product_group) ?? '–',
             'date' => $review->created_at->format('Y-m-d H:i'),
@@ -45,7 +46,7 @@ final readonly class ReviewData implements PersonalDataSource
         }
 
         /** @var list<string> $ids */
-        $ids = Review::query()->where('email', $email)->pluck('id')->all();
+        $ids = EmailMatch::on(Review::query(), $email)->pluck('id')->all();
 
         return $this->reviews->forget($ids);
     }

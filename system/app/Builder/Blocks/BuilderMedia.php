@@ -8,6 +8,7 @@ use App\Builder\Media\SvgLines;
 use App\Builder\Media\YoutubeLists;
 use App\Builder\Styles\StyleCompiler;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Media\Library\MediaPresenter;
 use App\Media\Library\MediaStorage;
 use App\Media\Models\Media;
@@ -126,7 +127,7 @@ final readonly class BuilderMedia
         $sets = [];
 
         foreach (StyleCompiler::flatten($tree) as $node) {
-            $key = in_array($node['type'] ?? null, ['gallery', 'content-slides'], true) && is_array($node['settings'] ?? null) ? self::setKey($node['settings']) : null;
+            $key = in_array($node['type'] ?? null, ['gallery', 'content-slides'], true) && is_array($node['settings'] ?? null) ? self::setKey(Value::map($node['settings'])) : null;
 
             if ($key === null || isset($sets[$key])) {
                 continue;

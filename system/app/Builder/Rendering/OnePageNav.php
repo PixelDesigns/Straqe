@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Builder\Rendering;
 
+use App\Core\System\Value;
+
 /**
  * The dots at the side of a page that lead through its sections (D-166):
  * plain links, so they work without a script too. The same as
@@ -22,7 +24,7 @@ final class OnePageNav
      */
     public static function named(array $tree): array
     {
-        return array_map(fn (array $node): array => self::isPart($node) && ! Html::isCssId(is_string($node['cssId'] ?? null) ? $node['cssId'] : '') ? [...$node, 'cssId' => 'resz-'.$node['id']] : $node, $tree);
+        return array_map(fn (array $node): array => self::isPart($node) && ! Html::isCssId(is_string($node['cssId'] ?? null) ? $node['cssId'] : '') ? [...$node, 'cssId' => 'resz-'.Value::string($node['id'])] : $node, $tree);
     }
 
     /**
@@ -42,7 +44,7 @@ final class OnePageNav
 
             $number++;
             $name = Html::escape(self::name($node) ?: str_replace(':number', (string) $number, $texts['part']));
-            $links .= '<li><a href="#'.$node['cssId'].'"><span class="cms-op-mark" aria-hidden="true">'.(($settings['look'] ?? 'dots') === 'numbers' ? $number : '').'</span><span class="cms-op-name">'.$name.'</span></a></li>';
+            $links .= '<li><a href="#'.Value::string($node['cssId']).'"><span class="cms-op-mark" aria-hidden="true">'.(($settings['look'] ?? 'dots') === 'numbers' ? $number : '').'</span><span class="cms-op-name">'.$name.'</span></a></li>';
         }
 
         if ($number < 2) {
@@ -55,7 +57,7 @@ final class OnePageNav
             $style .= is_string($settings[$key] ?? null) ? "{$variable}:{$settings[$key]};" : '';
         }
 
-        return '<nav class="cms-op" aria-label="'.Html::escape($texts['nav']).'" data-look="'.($settings['look'] ?? 'dots').'" data-side="'.($settings['side'] ?? 'right').'"'
+        return '<nav class="cms-op" aria-label="'.Html::escape($texts['nav']).'" data-look="'.Value::string($settings['look'] ?? 'dots').'" data-side="'.Value::string($settings['side'] ?? 'right').'"'
             .(($settings['tips'] ?? true) ? ' data-tips' : '').(($settings['snap'] ?? false) ? ' data-snap' : '').($style === '' ? '' : ' style="'.Html::escape($style).'"').'><ol>'.$links.'</ol></nav>';
     }
 
@@ -68,7 +70,7 @@ final class OnePageNav
     /** @param array<string, mixed> $node the name given in the builder, for screen readers, or its first heading */
     private static function name(array $node): string
     {
-        foreach ([$node['label'] ?? null, $node['a11y']['label'] ?? null, self::heading($node)] as $name) {
+        foreach ([$node['label'] ?? null, Value::array($node['a11y'] ?? null)['label'] ?? null, self::heading($node)] as $name) {
             if (is_string($name) && trim($name) !== '') {
                 return trim($name);
             }
@@ -80,7 +82,7 @@ final class OnePageNav
     /** @param array<string, mixed> $node */
     private static function heading(array $node): string
     {
-        $text = $node['settings']['text'] ?? null;
+        $text = Value::array($node['settings'] ?? null)['text'] ?? null;
 
         // The name of a value ("{title}") says nothing to a visitor.
         if (($node['type'] ?? null) === 'heading' && is_string($text) && ! str_contains($text, '{')) {
@@ -88,7 +90,7 @@ final class OnePageNav
         }
 
         foreach (is_array($node['children'] ?? null) ? $node['children'] : [] as $child) {
-            $found = is_array($child) ? self::heading($child) : '';
+            $found = is_array($child) ? self::heading(Value::map($child)) : '';
 
             if ($found !== '') {
                 return $found;

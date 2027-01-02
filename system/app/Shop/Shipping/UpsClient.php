@@ -35,7 +35,7 @@ final class UpsClient
         $answer = $response->json();
 
         if (! is_array($answer) || ! $response->successful()) {
-            $problem = is_array($answer) ? $answer['response']['errors'][0]['message'] ?? null : null;
+            $problem = data_get($answer, 'response.errors.0.message');
 
             throw CourierCall::refused('UPS', $response, $problem);
         }

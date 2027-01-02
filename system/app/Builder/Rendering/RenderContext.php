@@ -56,7 +56,7 @@ final readonly class RenderContext
     /** Inside a global section nothing is selectable on its own. */
     public function embedded(): self
     {
-        return $this->with(['editor' => false]);
+        return $this->with(editor: false);
     }
 
     /**
@@ -66,13 +66,13 @@ final readonly class RenderContext
      */
     public function withData(array $data): self
     {
-        return $this->with(['data' => $data]);
+        return $this->with(data: $data);
     }
 
     /** For the slides of one content slides element. */
     public function withSlide(string $level, string $layout): self
     {
-        return $this->with(['slide' => ['level' => $level, 'layout' => $layout]]);
+        return $this->with(slide: ['level' => $level, 'layout' => $layout]);
     }
 
     /**
@@ -82,17 +82,43 @@ final readonly class RenderContext
      */
     public function withUp(array $up): self
     {
-        return $this->with(['up' => $up]);
+        return $this->with(up: $up);
     }
 
     public function withPage(ShownPage $page): self
     {
-        return $this->with(['page' => $page]);
+        return $this->with(page: $page);
     }
 
-    /** @param array<string, mixed> $changes */
-    private function with(array $changes): self
+    /**
+     * @param  array<string, array{kind: string, value: string}>|null  $data
+     * @param  array{level: string, layout: string}|null  $slide
+     * @param  array<string, mixed>|null  $up
+     */
+    private function with(?bool $editor = null, ?array $data = null, ?array $slide = null, ?array $up = null, ?ShownPage $page = null): self
     {
-        return new self(...[...get_object_vars($this), ...$changes]);
+        return new self(
+            media: $this->media,
+            editor: $editor ?? $this->editor,
+            classes: $this->classes,
+            sections: $this->sections,
+            data: $data ?? $this->data,
+            queries: $this->queries,
+            menus: $this->menus,
+            embeds: $this->embeds,
+            prefix: $this->prefix,
+            languages: $this->languages,
+            social: $this->social,
+            share: $this->share,
+            locale: $this->locale,
+            now: $this->now,
+            breadcrumbs: $this->breadcrumbs,
+            sets: $this->sets,
+            slide: $slide ?? $this->slide,
+            page: $page ?? $this->page,
+            drawings: $this->drawings,
+            up: $up ?? $this->up,
+            types: $this->types,
+        );
     }
 }

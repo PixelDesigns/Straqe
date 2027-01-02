@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Orders;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Checkout\Methods;
 use Carbon\CarbonImmutable;
 
@@ -35,7 +36,7 @@ final readonly class PurchaseEvent
             'value' => self::number((int) $goods),
             'currency' => $order->currency,
             'tax' => self::number($order->total_gross - $order->total_net),
-            'shipping' => self::number((int) $order->lines->where('kind', 'shipping')->sum('line_net')),
+            'shipping' => self::number(Value::int($order->lines->where('kind', 'shipping')->sum('line_net'))),
             'coupon' => $order->coupon_code,
             'items' => array_values($items->map(fn (OrderLine $line): array => [
                 'id' => $line->sku ?? $line->variant_id ?? (string) $line->id,

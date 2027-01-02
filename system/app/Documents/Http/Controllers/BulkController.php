@@ -12,6 +12,7 @@ use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Documents\DocumentException;
 use App\Documents\DocumentExtensions;
 use App\Documents\DocumentService;
@@ -53,7 +54,7 @@ final readonly class BulkController
     {
         $input = $request->validate(['name' => ['required', 'string', 'max:255'], 'size' => ['required', 'integer', 'min:0']]);
 
-        return self::attempt(fn (): array => ['token' => $this->documents->startUpload(self::user($request), (string) $input['name'], (int) $input['size'])]);
+        return self::attempt(fn (): array => ['token' => $this->documents->startUpload(self::user($request), Value::string($input['name']), Value::int($input['size']))]);
     }
 
     public function chunk(Request $request, string $token): JsonResponse
@@ -77,7 +78,7 @@ final readonly class BulkController
     {
         $input = $request->validate(['items' => ['required', 'array', 'max:'.self::NAMES], 'items.*.title' => ['required', 'string', 'max:255'], 'items.*.name' => ['required', 'string', 'max:255']]);
         /** @var list<array{title: string, name: string}> $items */
-        $items = array_values($input['items']);
+        $items = Value::rows($input['items']);
         $wanted = array_flip(array_map(fn (array $item): string => self::flat($item['title']), $items));
         $user = self::user($request);
         $known = [];
@@ -110,16 +111,16 @@ final readonly class BulkController
         ]);
         $user = self::user($request);
         /** @var list<array{token: string, language: string}> $files */
-        $files = array_values($input['files']);
+        $files = Value::rows($input['files']);
         $existing = is_string($input['document'] ?? null) ? Entry::query()->where('type', DocumentService::TYPE)->findOrFail($input['document']) : null;
         $existing === null ?: Gate::authorize('update', $existing);
         $request->boolean('publish') && $existing === null ? Gate::authorize('entries.document.publish') : null;
 
         return self::attempt(function () use ($existing, $input, $user, $files, $request): array {
-            $entry = $existing ?? $this->start((string) $input['title'], $input['category'] ?? null, $input['type'] ?? null, $user);
+            $entry = $existing ?? $this->start(Value::string($input['title']), Value::text($input['category'] ?? null), Value::text($input['type'] ?? null), $user);
 
             try {
-                $this->documents->publish($entry, $user, (string) ($input['label'] ?? ''), '', $files);
+                $this->documents->publish($entry, $user, Value::string($input['label'] ?? ''), '', $files);
             } catch (\Throwable $error) {
                 // A page without its file is only in the way.
                 $existing !== null ?: $this->entries->delete($entry, null);

@@ -47,6 +47,7 @@ use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -106,7 +107,7 @@ class BuilderController
         $embedded = [
             // Those of every menu too: another one may be picked any time.
             ...$locales->drawing(fn (): array => $sections->treesFor([...$blocks, ...$frameBlocks, ...($autosaved ?? []), ...$content,
-                ...array_values(Menu::query()->pluck('id')->map(fn (string $id): array => ['id' => 'menu', 'type' => 'menu', 'settings' => ['menu' => $id]])->all())])),
+                ...array_map(fn (string $id): array => ['id' => 'menu', 'type' => 'menu', 'settings' => ['menu' => $id]], Value::strings(Menu::query()->pluck('id')->all()))])),
             ...($template === null ? [] : [BuilderSections::CONTENT => $content]),
         ];
 
@@ -193,7 +194,7 @@ class BuilderController
         $this->authorize($contentType, $entry);
         $user = $this->user($request);
         $this->ensureNotLocked($entry, $user);
-        $seo = $contentType->public && $request->has('seo') ? SeoData::clean($request->validate(SeoData::rules())['seo'] ?? [], $entry->seo, $user->hasCapability('developer.fields')) : null;
+        $seo = $contentType->public && $request->has('seo') ? SeoData::clean(Value::array($request->validate(SeoData::rules())['seo'] ?? null), $entry->seo, $user->hasCapability('developer.fields')) : null;
         $page = $this->pageSettings($request, $contentType, $entry, $user);
 
         DB::transaction(function () use ($request, $classes, $validator, $entry, $user, $seo, $page): void {
@@ -274,6 +275,7 @@ class BuilderController
      */
     public function storeSection(Request $request, BlockValidator $validator, SchemaRepository $schema, BuilderSections $sections): JsonResponse
     {
+        /** @var array{kind: string, title: string, node: array<mixed>} $input */
         $input = $request->validate([
             'kind' => ['required', Rule::in([BuilderSections::GLOBAL, BuilderSections::TEMPLATE])],
             'title' => ['required', 'string', 'max:200'],
@@ -310,7 +312,7 @@ class BuilderController
             $user = $this->user($request);
             $element = collect($this->elements->all())->first(fn ($definition): bool => collect($definition->settings)->contains(fn (array $setting): bool => $setting['type'] === 'embed' && ($setting['source'] ?? '') === $kind));
             abort_if($element === null, 404);
-            $key = collect($element->settings)->first(fn (array $setting): bool => $setting['type'] === 'embed')['key'];
+            $key = collect($element->settings)->first(fn (array $setting): bool => $setting['type'] === 'embed')['key'] ?? abort(404);
             $blocks = $validator->validate([['id' => strtolower(Str::random(8)), 'type' => 'section', 'settings' => [], 'style' => [], 'children' => [
                 ['id' => strtolower(Str::random(8)), 'type' => $element->type, 'settings' => [$key => $id], 'style' => []],
             ]]]);
@@ -329,6 +331,7 @@ class BuilderController
     /** The picture of a YouTube or Vimeo video, into the media library (the video element's poster). */
     public function videoPoster(Request $request, VideoPoster $posters): JsonResponse
     {
+        /** @var array{source: string, url: string} $input */
         $input = $request->validate(['source' => ['required', Rule::in(['youtube', 'vimeo'])], 'url' => ['required', 'string', 'max:500']]);
         $user = $this->user($request);
         abort_unless($user->can('media.upload'), 403);

@@ -7,6 +7,7 @@ namespace App\Builder\Design;
 use App\Builder\Styles\StyleCatalog;
 use App\Builder\Styles\StyleCompiler;
 use App\Builder\Styles\StyleValue;
+use App\Core\System\Value;
 
 /**
  * The CSS every page shares: fonts, variables, base styles and global
@@ -111,7 +112,7 @@ final readonly class DesignCompiler
             }
 
             foreach (self::list($font['files'] ?? null) as $file) {
-                $url = $media[(string) ($file['media'] ?? '')]['url'] ?? null;
+                $url = $media[Value::string($file['media'] ?? '')]['url'] ?? null;
                 $weight = $file['weight'] ?? '400';
                 $style = $file['style'] ?? 'normal';
 
@@ -238,6 +239,6 @@ final readonly class DesignCompiler
     /** @return list<array<string, mixed>> */
     private static function list(mixed $value): array
     {
-        return is_array($value) ? array_values(array_filter($value, is_array(...))) : [];
+        return Value::rows($value);
     }
 }

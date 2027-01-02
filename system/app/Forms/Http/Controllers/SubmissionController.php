@@ -8,6 +8,8 @@ use App\Core\Leads\LeadSources;
 use App\Core\Models\User;
 use App\Core\Money\Price;
 use App\Core\Payments\Payments;
+use App\Core\System\Csv;
+use App\Core\System\Value;
 use App\Forms\FormPayments;
 use App\Forms\Models\Form;
 use App\Forms\Models\Submission;
@@ -45,7 +47,7 @@ final readonly class SubmissionController
                     'created_at' => $submission->created_at->toIso8601String(),
                     'read' => $submission->read_at !== null,
                     'starred' => $submission->starred,
-                    'files' => (int) $submission->getAttribute('files_count'),
+                    'files' => Value::int($submission->getAttribute('files_count')),
                     'locale' => $submission->locale,
                     'payment' => $submission->pay_status === null ? null : ['status' => $submission->pay_status, 'amount' => Price::format((int) $submission->pay_amount, (string) $submission->pay_currency)],
                     'values' => collect($submission->data)->mapWithKeys(fn (array $answer): array => [$answer['key'] => is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value']])->all(),
@@ -111,7 +113,7 @@ final readonly class SubmissionController
     public function destroy(Request $request, Form $form): RedirectResponse
     {
         $request->validate(['ids' => ['required', 'array', 'max:500'], 'ids.*' => ['string']]);
-        $count = $this->submissions->delete($form, array_values(array_map(strval(...), (array) $request->input('ids'))), $this->user($request));
+        $count = $this->submissions->delete($form, Value::strings($request->input('ids')), $this->user($request));
         Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('forms.submissions_deleted', $count, ['count' => $count])]);
 
         return to_route('forms.submissions.index', $form->id);
@@ -137,7 +139,7 @@ final readonly class SubmissionController
             Submission::query()->whereIn('form_id', self::group($form))->orderBy('created_at')->lazyById(200)->each(function (Submission $submission) use ($out, $columns, $isPaid): void {
                 $values = collect($submission->data)->mapWithKeys(fn (array $answer): array => [$answer['key'] => is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value']]);
                 // A value starting with = + - @ would run as a formula in Excel.
-                $cells = array_map(fn (string $cell): string => preg_match('/^[=+\-@\t\r]/', $cell) === 1 ? "'".$cell : $cell,
+                $cells = array_map(Csv::safe(...),
                     array_map(fn (array $column): string => (string) ($values[$column['key']] ?? ''), $columns));
                 fputcsv($out, [$submission->created_at->format('Y-m-d H:i'), (string) $submission->page, ...$cells, ...($isPaid ? [$submission->pay_status === null ? '' : __("payments.statuses.{$submission->pay_status}"), $submission->pay_amount === null ? '' : Price::decimal($submission->pay_amount), (string) $submission->pay_currency] : [])], ';', '"', '');
             });
@@ -168,7 +170,7 @@ final readonly class SubmissionController
 
         foreach ($form->fields as $field) {
             if ($field['type'] !== 'content') {
-                $columns[(string) $field['key']] = ['key' => (string) $field['key'], 'label' => (string) ($field['label'] ?: $field['key'])];
+                $columns[Value::string($field['key'])] = ['key' => Value::string($field['key']), 'label' => Value::string($field['label'] ?: $field['key'])];
             }
         }
 
@@ -178,7 +180,7 @@ final readonly class SubmissionController
     /** @return list<string> the form and its translations */
     public static function group(Form $form): array
     {
-        return array_values(array_map(strval(...), Form::query()->where('translation_group', $form->translation_group)->pluck('id')->all()));
+        return Value::strings(Form::query()->where('translation_group', $form->translation_group)->pluck('id')->all());
     }
 
     private function user(Request $request): User

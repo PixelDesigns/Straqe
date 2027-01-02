@@ -6,6 +6,7 @@ namespace App\Builder\Design;
 
 use App\Builder\Models\StyleClass;
 use App\Builder\Styles\StyleValue;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -67,7 +68,7 @@ final readonly class StyleClasses
         $names = array_column($clean, 'name');
         $taken = StyleClass::query()->whereIn('name', $names)->whereNotIn('id', array_column($clean, 'id'))->pluck('name')->all();
 
-        foreach (array_unique([...$taken, ...array_diff_assoc($names, array_unique($names))]) as $name) {
+        foreach (array_unique([...Value::strings($taken), ...array_diff_assoc($names, array_unique($names))]) as $name) {
             $problems[] = (string) __('builder.design.class_taken', ['name' => $name]);
         }
 
@@ -92,7 +93,7 @@ final readonly class StyleClasses
     {
         $counts = [];
 
-        foreach (StyleClass::query()->pluck('id') as $id) {
+        foreach (Value::strings(StyleClass::query()->pluck('id')->all()) as $id) {
             $counts[$id] = DB::table('entries')->where('blocks', 'like', '%"'.$id.'"%')->count();
         }
 

@@ -12,6 +12,7 @@ use App\Content\Models\Term;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\TypeViews;
+use App\Core\System\Value;
 
 /**
  * A content type's template in the builder: what its elements can show
@@ -120,7 +121,7 @@ final readonly class TemplatePreview
         $archive = $this->archive($template);
 
         if ($archive !== null) {
-            return ['type' => (string) $template->fields['for_type'], 'typeLabel' => $archive['label'], 'sources' => $this->listSources($archive['list']->types), 'samples' => []];
+            return ['type' => Value::string($template->fields['for_type']), 'typeLabel' => $archive['label'], 'sources' => $this->listSources($archive['list']->types), 'samples' => []];
         }
 
         $type = $this->typeOf($template);

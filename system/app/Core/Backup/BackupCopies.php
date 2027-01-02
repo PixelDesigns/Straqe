@@ -8,6 +8,7 @@ use App\Core\Backup\Destinations\DestinationException;
 use App\Core\Backup\Destinations\Destinations;
 use App\Core\Backup\Jobs\CopyBackup;
 use App\Core\Backup\Jobs\DeleteCopy;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -52,9 +53,9 @@ final readonly class BackupCopies
         }
 
         try {
-            $result = $destination->upload($this->storage->path($backup), $backup->file, (array) ($note['state'] ?? []), $deadline);
+            $result = $destination->upload($this->storage->path($backup), $backup->file, Value::map($note['state'] ?? null), $deadline);
         } catch (Throwable $exception) {
-            $tries = (int) ($note['tries'] ?? 0) + 1;
+            $tries = Value::int($note['tries'] ?? 0) + 1;
 
             // The network or a busy server: a few more tries before giving up.
             if ($exception instanceof DestinationException && $exception->transient && $tries < self::TRIES) {
@@ -74,7 +75,7 @@ final readonly class BackupCopies
 
         // Begun again because the other side forgot it: not for ever.
         if (! $result['done'] && $result['state'] === []) {
-            $tries = (int) ($note['tries'] ?? 0) + 1;
+            $tries = Value::int($note['tries'] ?? 0) + 1;
             $this->note($backup, $key, $tries < self::TRIES
                 ? ['status' => 'running', 'state' => [], 'tries' => $tries]
                 : ['status' => 'failed', 'error' => (string) __('core.backups.remote_errors.refused')]);

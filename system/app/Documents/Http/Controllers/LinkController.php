@@ -7,6 +7,8 @@ namespace App\Documents\Http\Controllers;
 use App\Content\Models\Entry;
 use App\Core\Models\User;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Csv;
+use App\Core\System\Value;
 use App\Documents\DocumentPanel;
 use App\Documents\DocumentService;
 use App\Documents\Files\FileLanguages;
@@ -33,7 +35,7 @@ final readonly class LinkController
         ], [], ['days' => __('documents.days'), 'email' => __('documents.readers.email')]);
         /** @var User $user */
         $user = $request->user();
-        $this->links->make($document, $user, (string) ($input['note'] ?? ''), $input['email'] ?? null, (int) $input['days']);
+        $this->links->make($document, $user, Value::string($input['note'] ?? ''), Value::text($input['email'] ?? null), Value::int($input['days']));
 
         return response()->json($this->panel->data($document));
     }
@@ -67,7 +69,7 @@ final readonly class LinkController
 
             foreach ($rows as $row) {
                 // A name typed by a visitor is never a formula.
-                fputcsv($out, array_map(fn (string $value): string => preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value, [
+                fputcsv($out, array_map(Csv::safe(...), [
                     $row->name, (string) $row->email, $row->release->version(), FileLanguages::name($row->file->language), str_replace('T', ' ', $this->time->toInput($row->created_at)),
                 ]), ';', '"', '');
             }

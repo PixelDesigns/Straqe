@@ -6,6 +6,7 @@ namespace App\Core\Http\Controllers\Install;
 
 use App\Core\Http\Requests\Install\ProfileRequest;
 use App\Core\Install\InstallSteps;
+use App\Core\System\Value;
 use App\Core\Users\Avatars;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,9 +29,9 @@ class ProfileController
             return $back;
         }
 
-        $avatar = $avatars->fromForm($request->input('avatar'), $request->file('photo'));
+        $avatar = $avatars->fromForm(Value::text($request->input('avatar')), $request->file('photo'));
         // Somebody who came back here in the browser: the photo before is not needed.
-        $avatars->forget($request->session()->get('install.profile.avatar'));
+        $avatars->forget(Value::text($request->session()->get('install.profile.avatar')));
         $request->session()->put('install.profile', [
             'name' => $request->filled('name') ? $request->string('name')->toString() : self::name($request),
             'avatar' => $avatar,

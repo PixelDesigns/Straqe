@@ -9,6 +9,8 @@ use App\Content\Fields\ReferenceField;
 use App\Content\Models\Entry;
 use App\Core\Models\User;
 use App\Core\System\CentralEuropeanText;
+use App\Core\System\Csv;
+use App\Core\System\Value;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -29,14 +31,14 @@ final readonly class ProgramFile
         fwrite($out, "\u{feff}");
         fputcsv($out, array_map(fn (string $key): string => (string) __("events.columns.{$key}"), self::COLUMNS), ';', '"', '');
         $rows = self::rows($entry);
-        $names = Entry::query()->where('type', Program::SPEAKER)->whereKey(array_merge([], ...array_map(fn (array $row): array => ReferenceField::ids($row['speakers'] ?? null), $rows)))->pluck('title', 'id');
+        $names = Entry::query()->where('type', Program::SPEAKER)->whereKey(array_merge([], ...array_map(fn (array $row): array => ReferenceField::ids($row['speakers'] ?? null), $rows)))->pluck('title', 'id')->all();
 
         foreach ($rows as $row) {
             fputcsv($out, array_map(function (string $key) use ($row, $names): string {
-                $value = $key === 'speakers' ? implode(', ', array_filter(array_map(fn (string $id): ?string => $names[$id] ?? null, ReferenceField::ids($row[$key] ?? null)))) : (is_string($row[$key] ?? null) ? $row[$key] : '');
+                $value = $key === 'speakers' ? implode(', ', array_filter(array_map(fn (string $id): ?string => Value::text($names[$id] ?? null), ReferenceField::ids($row[$key] ?? null)))) : (is_string($row[$key] ?? null) ? $row[$key] : '');
 
                 // Nothing a spreadsheet would run as a formula.
-                return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
+                return Csv::safe($value);
             }, self::COLUMNS), ';', '"', '');
         }
     }
@@ -56,7 +58,7 @@ final readonly class ProgramFile
             throw ValidationException::withMessages(['file' => __('events.errors.no_title')]);
         }
 
-        $people = Entry::query()->where('type', Program::SPEAKER)->where('locale', $entry->locale)->pluck('id', 'title')->mapWithKeys(fn (string $id, string $name): array => [mb_strtolower(trim($name)) => $id])->all();
+        $people = Entry::query()->where('type', Program::SPEAKER)->where('locale', $entry->locale)->get(['id', 'title'])->mapWithKeys(fn (Entry $speaker): array => [mb_strtolower(trim($speaker->title)) => $speaker->id])->all();
         $unknown = [];
         $rows = [];
 
@@ -66,7 +68,7 @@ final readonly class ProgramFile
 
             foreach ($columns as $at => $key) {
                 $value = trim((string) ($cells[$at] ?? ''));
-                $value = preg_match("/^'[=+\\-@]/", $value) === 1 ? substr($value, 1) : $value;
+                $value = Csv::plain($value);
 
                 if ($key === null || $value === '') {
                     continue;
@@ -107,7 +109,7 @@ final readonly class ProgramFile
     /** @return list<array<string, mixed>> */
     private static function rows(Entry $entry): array
     {
-        return array_values(array_filter(is_array($entry->fields['program'] ?? null) ? $entry->fields['program'] : [], is_array(...)));
+        return Value::rows($entry->fields['program'] ?? null);
     }
 
     private static function clean(string $key, string $value): ?string

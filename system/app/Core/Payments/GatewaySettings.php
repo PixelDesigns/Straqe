@@ -15,7 +15,7 @@ final readonly class GatewaySettings
 
     public function text(string $gateway, string $field): string
     {
-        $value = ((array) $this->settings->get('payments.gateways'))[$gateway][$field] ?? '';
+        $value = data_get($this->settings->get('payments.gateways'), [$gateway, $field]);
 
         return is_string($value) ? $value : '';
     }
@@ -23,7 +23,7 @@ final readonly class GatewaySettings
     /** In doubt it is a test: the customer is told so. */
     public function isTest(string $gateway): bool
     {
-        return (((array) $this->settings->get('payments.gateways'))[$gateway]['test'] ?? true) !== false;
+        return data_get($this->settings->get('payments.gateways'), [$gateway, 'test']) !== false;
     }
 
     public function secret(string $key): string

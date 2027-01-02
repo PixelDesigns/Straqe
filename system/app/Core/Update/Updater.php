@@ -9,6 +9,7 @@ use App\Core\Install\Installation;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\System\Layout;
+use App\Core\System\Value;
 use App\Core\Update\Standalone\DatabaseDump;
 use App\Core\Update\Standalone\FileSwap;
 use App\Core\Update\Standalone\UpdateRunner;
@@ -275,11 +276,11 @@ final readonly class Updater
             'check_url' => route('login'),
             'db' => [
                 'host' => $database['host'],
-                'port' => (int) $database['port'],
+                'port' => Value::int($database['port']),
                 'database' => $database['database'],
                 'username' => $database['username'],
                 'password' => $database['password'],
-                'socket' => (string) $database['unix_socket'],
+                'socket' => Value::string($database['unix_socket']),
             ],
             // For the visitors, so not in the language of who updates.
             'texts' => ['title' => __('update.maintenance_title', [], $language), 'text' => __('update.maintenance_text', [], $language), 'language' => $language],

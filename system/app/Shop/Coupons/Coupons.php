@@ -6,6 +6,7 @@ namespace App\Shop\Coupons;
 
 use App\Core\Http\ClientIp;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Cart\Basket;
 use App\Shop\Cart\Line;
 use App\Shop\Orders\Order;
@@ -126,8 +127,8 @@ final readonly class Coupons
         $wanted = array_flip($coupon->categories ?? []);
         $fits = function (string $termId) use ($groups, $parents, $wanted): bool {
             // Up the tree, with a stop for a broken one.
-            for ($id = $termId, $steps = 0; $id !== null && $steps < 20; $id = $parents[$id] ?? null, $steps++) {
-                if (isset($wanted[$groups[$id] ?? ''])) {
+            for ($id = $termId, $steps = 0; $id !== null && $steps < 20; $id = Value::text($parents[$id] ?? null), $steps++) {
+                if (isset($wanted[Value::string($groups[$id] ?? '')])) {
                     return true;
                 }
             }
@@ -136,7 +137,7 @@ final readonly class Coupons
         };
         $entries = array_values(array_filter(array_map(fn (Line $line): ?string => $line->entry, $items)));
         $inside = DB::table('entry_term')->whereIn('entry_id', $entries)->get(['entry_id', 'term_id'])
-            ->filter(fn (object $row): bool => $fits((string) $row->term_id))->pluck('entry_id')->unique()->all();
+            ->filter(fn (object $row): bool => $fits(Value::string($row->term_id)))->pluck('entry_id')->unique()->all();
 
         return array_values(array_filter($items, fn (Line $line): bool => in_array($line->entry, $inside, true)));
     }

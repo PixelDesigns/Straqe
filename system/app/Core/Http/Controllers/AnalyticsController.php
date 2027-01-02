@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Analytics\AnalyticsException;
 use App\Core\Analytics\GoogleAnalytics;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ final readonly class AnalyticsController
             'credentials' => ['nullable', 'string', 'max:10000'],
             'remove' => ['boolean'],
         ]);
-        $values = ['analytics.property_id' => trim((string) $request->input('property_id', ''))];
+        $values = ['analytics.property_id' => trim(Value::string($request->input('property_id', '')))];
 
         if ($request->boolean('remove')) {
             $values['analytics.credentials'] = null;

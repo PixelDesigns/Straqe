@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\QueuedMail;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Cart\Cart;
 use App\Shop\Cart\CartService;
 use App\Shop\Cart\Line;
@@ -38,7 +40,7 @@ class CartReminderMail extends QueuedMail
         $currency = app(ShopSettings::class)->currency();
 
         return new Content(markdown: 'shop.mail-reminder', with: [
-            'name' => (string) ($cart->checkout['name'] ?? ''),
+            'name' => Value::string($cart->checkout['name'] ?? ''),
             'lines' => array_map(fn (Line $line): array => ['name' => trim($line->name.($line->variant === '' ? '' : " ({$line->variant})")), 'quantity' => $line->quantity, 'price' => Price::format($line->gross, $currency, $cart->locale)], $basket->lines),
             'back' => $this->link('vissza'),
             'unsubscribe' => $this->link('leiratkozas'),
@@ -49,6 +51,6 @@ class CartReminderMail extends QueuedMail
     {
         $cart = Cart::query()->findOrFail($this->cartId);
 
-        return url(app(PublicUrls::class)->to('/'.ShopPages::CART."/{$what}/{$this->token}", $cart->locale));
+        return SiteUrl::to(app(PublicUrls::class)->to('/'.ShopPages::CART."/{$what}/{$this->token}", $cart->locale));
     }
 }

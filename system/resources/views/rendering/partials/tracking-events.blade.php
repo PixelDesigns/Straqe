@@ -9,3 +9,6 @@
 @if ($tracking->pixel() !== '')
 <script type="text/plain" data-cms-consent="marketing">cmsEvents.listen('pixel',function(e){if(e.name==='purchase')fbq('track','Purchase',{value:e.value,currency:e.currency,content_type:'product',content_ids:e.items.map(function(i){return i.id}),contents:e.items.map(function(i){return{id:i.id,quantity:i.quantity}}),num_items:e.items.reduce(function(n,i){return n+i.quantity},0)},{eventID:'purchase-'+e.id});else if(e.name==='lead')fbq('track','Lead',{content_name:e.form})});</script>
 @endif
+@if (isset($tracking->services()['tiktok']))
+<script type="text/plain" data-cms-consent="marketing">cmsEvents.listen('tiktok',function(e){if(e.name==='purchase')ttq.track('Purchase',{value:e.value,currency:e.currency,content_type:'product',contents:e.items.map(function(i){return{content_id:String(i.id),content_name:i.name,price:i.price,quantity:i.quantity}})},{event_id:'purchase-'+e.id});else if(e.name==='lead')ttq.track('SubmitForm',{description:e.form})});</script>
+@endif

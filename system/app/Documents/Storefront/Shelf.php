@@ -8,6 +8,7 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\Models\Term;
+use App\Core\System\Value;
 use App\Documents\CurrentFiles;
 use App\Documents\DocumentAccess;
 use App\Documents\DocumentExtensions;
@@ -151,7 +152,7 @@ final class Shelf
         $ids = [$id];
 
         for ($level = [$id], $depth = 0; $level !== [] && $depth < 10; $depth++) {
-            $level = array_values(array_diff(Term::query()->whereIn('parent_id', $level)->pluck('id')->all(), $ids));
+            $level = array_values(array_diff(Value::strings(Term::query()->whereIn('parent_id', $level)->pluck('id')->all()), $ids));
             $ids = [...$ids, ...$level];
         }
 

@@ -169,6 +169,9 @@ return [
             'replied' => 'Válasz hozzászólásra',
             'deleted' => 'Hozzászólás törlése',
         ],
+        'consent' => [
+            'exported' => 'Hozzájárulások listájának letöltése',
+        ],
         'privacy' => [
             'exported' => 'Személyes adatok kiadása',
             'erased' => 'Személyes adatok törlése',
@@ -207,6 +210,7 @@ return [
         'list_prefixes' => 'listák címe',
         'languages' => 'nyelvek',
         'consent' => 'sütik és mérőkódok',
+        'statistics' => 'látogatottság',
         'surprises' => 'meglepetések',
     ],
 ];

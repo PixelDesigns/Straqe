@@ -8,6 +8,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Settings\Settings;
 use App\Core\Social\SocialNetworks;
 use App\Core\Social\SocialProfiles;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,7 +35,7 @@ final readonly class SocialController
         ]);
 
         /** @var list<array{network: string, url: string}> $profiles */
-        $profiles = array_values(array_map(fn (array $profile): array => ['network' => (string) $profile['network'], 'url' => trim((string) $profile['url'])], (array) $request->input('profiles', [])));
+        $profiles = array_map(fn (array $profile): array => ['network' => Value::string($profile['network']), 'url' => trim(Value::string($profile['url']))], Value::rows($request->input('profiles')));
         $settings->set(['social.profiles' => $profiles]);
         $log->log('settings.updated', meta: ['section' => 'social']);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.settings_saved')]);

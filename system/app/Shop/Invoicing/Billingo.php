@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Invoicing;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Orders\Order;
 use App\Shop\Tax\Taxation;
 use Closure;
@@ -142,9 +143,10 @@ final readonly class Billingo implements Invoicer
         $answer = $this->call(fn (PendingRequest $http): Response => $http->timeout(8)->get('document-blocks', ['type' => 'invoice', 'per_page' => 100]));
         $blocks = [];
 
-        foreach ((array) ($answer['data'] ?? []) as $block) {
-            if (is_array($block) && is_int($block['id'] ?? null)) {
-                $blocks[] = ['id' => $block['id'], 'name' => trim(($block['name'] ?? '').' '.(($block['prefix'] ?? '') === '' ? '' : "({$block['prefix']})"))];
+        foreach (Value::rows($answer['data'] ?? null) as $block) {
+            if (is_int($block['id'] ?? null)) {
+                $prefix = Value::string($block['prefix'] ?? '');
+                $blocks[] = ['id' => $block['id'], 'name' => trim(Value::string($block['name'] ?? '').' '.($prefix === '' ? '' : "({$prefix})"))];
             }
         }
 
@@ -219,8 +221,8 @@ final readonly class Billingo implements Invoicer
             return $answer;
         }
 
-        $message = is_array($answer) ? ($answer['error']['message'] ?? $answer['message'] ?? null) : null;
-        $field = is_array($answer) ? ($answer['errors'][0]['message'] ?? null) : null;
+        $message = data_get($answer, 'error.message') ?? data_get($answer, 'message');
+        $field = data_get($answer, 'errors.0.message');
 
         throw new InvoiceException(
             mb_substr('Billingo: '.implode(' ', array_filter([is_string($message) ? $message : "HTTP {$response->status()}", is_string($field) ? $field : null])), 0, 300),

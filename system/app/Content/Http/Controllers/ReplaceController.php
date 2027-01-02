@@ -11,6 +11,7 @@ use App\Content\Replace\TextSearch;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,10 +48,11 @@ final class ReplaceController
     public function replace(Request $request): RedirectResponse
     {
         $input = $this->input($request);
-        $ids = $request->validate(['ids' => ['required', 'array', 'max:'.ContentReplace::MAX_ENTRIES], 'ids.*' => ['ulid']])['ids'];
+        $request->validate(['ids' => ['required', 'array', 'max:'.ContentReplace::MAX_ENTRIES], 'ids.*' => ['ulid']]);
+        $ids = array_map(strtolower(...), Value::strings($request->input('ids')));
         /** @var User $user */
         $user = $request->user();
-        $result = $this->replace->replace($input['search'], $input['types'], $input['locale'], $input['parts'], array_values(array_map(strtolower(...), $ids)), $user);
+        $result = $this->replace->replace($input['search'], $input['types'], $input['locale'], $input['parts'], $ids, $user);
 
         Inertia::flash('toast', [
             'type' => $result['locked'] === [] ? 'success' : 'info',
@@ -78,6 +80,7 @@ final class ReplaceController
     private function input(Request $request): array
     {
         $types = array_column($this->types($request), 'key');
+        /** @var array{search: string, replace?: string|null, case_sensitive?: bool, types: array<string>, locale?: string|null, parts: array<string>} $data */
         $data = $request->validate([
             'search' => ['required', 'string', 'min:2', 'max:200'],
             'replace' => ['nullable', 'string', 'max:2000'],
@@ -90,7 +93,7 @@ final class ReplaceController
         ], attributes: ['search' => __('content.replace_search'), 'replace' => __('content.replace_with')]);
 
         return [
-            'search' => new TextSearch($data['search'], (string) ($data['replace'] ?? ''), (bool) ($data['case_sensitive'] ?? false)),
+            'search' => new TextSearch($data['search'], $data['replace'] ?? '', (bool) ($data['case_sensitive'] ?? false)),
             'types' => array_values($data['types']),
             'locale' => isset($data['locale']) && $data['locale'] !== '' ? $data['locale'] : null,
             'parts' => array_values($data['parts']),

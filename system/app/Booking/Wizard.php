@@ -10,6 +10,7 @@ use App\Booking\Models\Session;
 use App\Booking\Models\Staff;
 use App\Content\PublicUrls;
 use App\Core\Calendar\Moments;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
@@ -280,7 +281,7 @@ final class Wizard
 
         return $this->frame('when', $sessions->isEmpty() ? '<p>'.$this->say('none_sessions').'</p>' : '<ul class="b-bk-list" role="list">'.$sessions->map(function (Session $one) use ($zone, $names): string {
             $left = $one->left();
-            $text = '<b>'.e(Moments::range($one->starts_at->setTimezone($zone), $one->ends_at->setTimezone($zone), false)).'</b><span>'.e(implode(' · ', array_filter([(string) ($names[$one->staff_id ?? ''] ?? ''), $left > 0 ? trans_choice('booking_public.places', $left, ['count' => $left]) : $this->say('full_day', false)]))).'</span>';
+            $text = '<b>'.e(Moments::range($one->starts_at->setTimezone($zone), $one->ends_at->setTimezone($zone), false)).'</b><span>'.e(implode(' · ', array_filter([Value::string($names[$one->staff_id ?? ''] ?? ''), $left > 0 ? trans_choice('booking_public.places', $left, ['count' => $left]) : $this->say('full_day', false)]))).'</span>';
 
             return '<li>'.($left > 0 ? '<a class="b-bk-item" href="'.e($this->link(['session' => $one->id])).'" rel="nofollow">'.$text.'</a>' : '<div class="b-bk-item" data-off>'.$text
                 .($this->settings->rules()['wait'] ? '<a href="'.e($this->link(['wait' => $one->starts_at->setTimezone($zone)->format('Y-m-d')])).'" rel="nofollow">'.$this->say('wait_link').'</a>' : '').'</div>').'</li>';

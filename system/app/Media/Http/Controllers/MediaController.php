@@ -7,6 +7,7 @@ namespace App\Media\Http\Controllers;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Media\Http\Requests\MediaUpdateRequest;
 use App\Media\Library\FolderService;
 use App\Media\Library\MediaPresenter;
@@ -55,7 +56,7 @@ class MediaController
     public function share(Request $request, Media $media, ActivityLogger $log): JsonResponse
     {
         abort_unless($media->protected, 422);
-        $days = (int) $request->validate(['days' => ['required', 'integer', 'in:1,7,30']])['days'];
+        $days = Value::int($request->validate(['days' => ['required', 'integer', 'in:1,7,30']])['days']);
         $expires = now()->addDays($days);
         $url = URL::temporarySignedRoute('media.private', $expires, ['path' => $media->path]);
         $log->log('media.shared', $media, ['name' => $media->filename, 'days' => $days], $this->user($request));
@@ -115,7 +116,7 @@ class MediaController
 
         $ids = array_values(array_filter($request->array('ids'), is_string(...)));
 
-        return response()->json(['moved' => $this->media->move($ids, $request->input('folder_id'))]);
+        return response()->json(['moved' => $this->media->move($ids, Value::text($request->input('folder_id')))]);
     }
 
     /** Images waiting to be processed are not public yet. */
@@ -165,7 +166,7 @@ class MediaController
     {
         $filters = $this->filters($request);
         $kinds = $request->has('kinds')
-            ? array_values(array_intersect(['image', 'video', 'audio', 'document', 'font'], (array) $request->input('kinds')))
+            ? array_values(array_intersect(['image', 'video', 'audio', 'document', 'font'], Value::strings($request->input('kinds'))))
             : ($filters['kind'] === null ? [] : [$filters['kind']]);
 
         return $this->query->page($filters['folder'], $kinds, $filters['q'], $request->integer('page', 1), $request->boolean('unused'));

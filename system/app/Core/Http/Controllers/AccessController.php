@@ -9,6 +9,7 @@ use App\Core\Access\CapabilityRegistry;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Security\SecurityReview;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,7 +47,7 @@ final readonly class AccessController
     public function explain(Request $request, AccessCheck $access): JsonResponse
     {
         $input = $request->validate(['user' => ['required', 'integer', 'exists:users,id'], 'subject' => ['required', 'string', 'max:150']]);
-        $answer = $access->explain(User::query()->with('role')->findOrFail((int) $input['user']), $input['subject']);
+        $answer = $access->explain(User::query()->with('role')->findOrFail(Value::int($input['user'])), Value::string($input['subject']));
         abort_if($answer === null, 404);
 
         return response()->json($answer);

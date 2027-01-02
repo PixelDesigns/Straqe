@@ -134,7 +134,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
 }
-.shop-field small {
+.shop-field small:not(.shop-vat) {
     color: #b42318;
 }
 .shop-row {

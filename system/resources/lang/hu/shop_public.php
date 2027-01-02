@@ -98,6 +98,7 @@ return [
         'password' => 'Jelszó',
         'password_confirmation' => 'Jelszó még egyszer',
         'current_password' => 'Mostani jelszó',
+        'download_password' => 'Jelszó',
     ],
     'payments' => [
         'cod' => 'Fizetés átvételkor',
@@ -132,7 +133,10 @@ return [
         'forgot' => 'Elfelejtetted a jelszavad?',
         'no_account' => 'Még nincs fiókod?',
         'register_intro' => 'Fiókkal a rendeléseid egy helyen látod, és a címedet nem kell minden vásárlásnál újra beírnod. Fiók nélkül is vásárolhatsz.',
-        'accept' => 'Elolvastam az adatkezelési tájékoztatót, és hozzájárulok, hogy a fiókom adatait a bolt kezelje.',
+        'privacy_note' => 'A fiókhoz megadott adataidat a fiókod és a rendeléseid kezeléséhez használjuk.',
+        'newsletter' => 'Kérek e-mailben hírlevelet a bolt akcióiról és újdonságairól. Bármikor leiratkozhatok.',
+        'download' => 'Adataim letöltése',
+        'download_help' => 'Egy ZIP-ben megkapod, amit az e-mail-címedhez tárolunk: a fiókodat, a címeidet, a rendeléseidet és az üzeneteidet, olvasható formában és JSON-ban is. Ehhez add meg újra a jelszavadat.',
         'forgot_intro' => 'Add meg a fiókod e-mail-címét, és küldünk egy linket, amellyel új jelszót állíthatsz be.',
         'send_link' => 'Link küldése',
         'save_password' => 'Jelszó mentése',
@@ -173,6 +177,12 @@ return [
                 'text' => 'Valaki (remélhetőleg te) új jelszót kért a fiókodhoz.',
                 'button' => 'Új jelszó beállítása',
                 'after' => 'A link egy óráig érvényes. Ha nem te kérted, hagyd figyelmen kívül: a jelszavad nem változik.',
+            ],
+            'inactive' => [
+                'subject' => 'Régóta nem használtad a fiókodat',
+                'text' => 'Hosszú ideje nem léptél be a fiókodba. Ha nincs rá szükséged, nincs teendőd: 30 nap múlva a mentett adataiddal együtt töröljük. Ha szeretnéd megtartani, lépj be a gombbal.',
+                'button' => 'Belépek, megtartom',
+                'after' => 'A rendeléseid adatait a számlák miatt a törvény szerint addig őrizzük, ameddig kötelező.',
             ],
             'exists' => [
                 'subject' => 'Már van fiókod nálunk',

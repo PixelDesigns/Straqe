@@ -5,6 +5,7 @@ declare(strict_types=1);
 // What the site keeps in a browser and which services get data (Core\Privacy\Disclosures).
 return [
     'basis' => [
+        'interest' => 'Jogos érdek (süti és azonosító nélkül; kikapcsolható)',
         'necessary' => 'Szükséges (hozzájárulás nélkül)',
         'statistics' => 'Statisztikai hozzájárulás',
         'marketing' => 'Marketing-hozzájárulás',
@@ -20,7 +21,7 @@ return [
         'kept' => 'amíg a látogató nem törli',
     ],
     'consent' => [
-        'purpose' => 'A sütikről hozott választás megjegyzése.',
+        'purpose' => 'A sütikről hozott választás megjegyzése. Ha elfogadtál valamit, egy véletlen szám is van benne, amellyel a hozzájárulás igazolható.',
         'kept' => '6 hónap',
     ],
     'ga4' => [
@@ -94,5 +95,45 @@ return [
     'password' => [
         'purpose' => 'Jelszóval védett oldal megnyitásának megjegyzése.',
         'kept' => 'a böngésző bezárásáig',
+    ],
+    'kept' => 'Meddig marad meg',
+    'why' => 'Mikor kerül oda',
+    'open' => 'Sütibeállítások megnyitása',
+    'scopes' => ['all' => 'Sütik és külső szolgáltatások', 'storage' => 'Csak a sütik'],
+    'groups' => ['storage' => 'Sütik és a böngésző tárolója', 'services' => 'Külső szolgáltatások', 'own' => 'Saját mérés, süti nélkül'],
+    'clarity' => [
+        'purpose' => 'Microsoft Clarity: hogyan használják a látogatók az oldalt, hőtérképpel és képernyő-visszajátszással (Microsoft).',
+        'kept' => 'a szolgáltató szerint, jellemzően 1 év',
+    ],
+    'hotjar' => [
+        'purpose' => 'Hotjar / Contentsquare: hogyan használják a látogatók az oldalt, hőtérképpel és képernyő-visszajátszással (Contentsquare).',
+        'kept' => 'a szolgáltató szerint, jellemzően 1 év',
+    ],
+    'tiktok' => [
+        'purpose' => 'TikTok Pixel: hirdetések mérése és célzása (TikTok).',
+        'kept' => '13 hónap az utolsó használattól',
+    ],
+    'linkedin' => [
+        'purpose' => 'LinkedIn Insight Tag: hirdetések mérése és célzása (LinkedIn).',
+        'kept' => '7 naptól 1 évig',
+    ],
+    'custom' => [
+        'name' => 'Egyéb mérőkód',
+        'purpose' => 'A webhely saját mérő- vagy hirdetési kódja.',
+        'kept' => 'a szolgáltató szerint',
+    ],
+    'events' => ['all' => 'mindent elfogadott', 'some' => 'egy részét fogadta el', 'refused' => 'elutasította', 'withdrawn' => 'visszavonta'],
+    // The columns of the consents' list (ConsentLog).
+    'log' => ['Időpont', 'Azonosító', 'Korábbi azonosító', 'Választás', 'Statisztika', 'Marketing', 'Nyelv', 'Változat', 'A sáv címe', 'A sáv szövege', 'Mire kért hozzájárulást', 'Felsorolt sütik'],
+    'visits' => [
+        'name' => 'Saját látogatottság-mérés',
+        'purpose' => 'Melyik oldalt hányszor nyitották meg, és honnan érkeztek a látogatók. Csak napi összesítés készül: nincs süti, nincs látogatói azonosító, az IP-címet nem tároljuk.',
+        'kept' => '25 hónap',
+    ],
+    'visits_off' => [
+        'purpose' => 'Megjegyzi, hogy a látogató kikapcsolta a saját méréseket.',
+        'kept' => 'amíg a látogató vissza nem kapcsolja',
+        'do' => 'Ne számoljátok a látogatásaimat',
+        'undo' => 'Nem számoljuk a látogatásaidat. Visszakapcsolás',
     ],
 ];

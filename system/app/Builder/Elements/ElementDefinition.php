@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Builder\Elements;
 
 use App\Builder\Rendering\Accessibility;
+use App\Core\System\Value;
 
 /**
  * One kind of element: its settings, its Liquid template and its default CSS,
@@ -80,12 +81,12 @@ final readonly class ElementDefinition
         $settings = $json['settings'];
 
         return new self(
-            (string) $json['type'],
-            (string) $json['group'],
-            (string) $json['icon'],
+            Value::string($json['type']),
+            Value::string($json['group']),
+            Value::string($json['icon']),
             (bool) $json['nestable'],
             $tags,
-            (string) $json['defaultTag'],
+            Value::string($json['defaultTag']),
             $settings,
             (bool) ($json['developerOnly'] ?? false),
             // The newline at the end of the file is not part of the HTML.
@@ -96,7 +97,7 @@ final readonly class ElementDefinition
             is_string($json['label'] ?? null) ? $json['label'] : null,
             ($json['loop'] ?? false) === true,
             is_string($json['rows'] ?? null) ? $json['rows'] : null,
-            array_values(array_intersect(Accessibility::OPTIONS, is_array($json['a11y'] ?? null) ? $json['a11y'] : [])),
+            array_values(array_intersect(Accessibility::OPTIONS, Value::strings($json['a11y'] ?? null))),
             ($json['slides'] ?? false) === true,
             ($json['feeds'] ?? false) === true,
             is_string($json['item'] ?? null) ? $json['item'] : null,

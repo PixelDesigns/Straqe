@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Schema;
 
 use App\Core\Language\LocalizedText;
+use App\Core\System\Value;
 
 final readonly class ContentType
 {
@@ -49,10 +50,10 @@ final readonly class ContentType
         $taxonomies = $data['taxonomies'] ?? [];
 
         return new self(
-            key: (string) $data['key'],
+            key: Value::string($data['key']),
             singular: (string) LocalizedText::of($label['singular']),
             plural: (string) LocalizedText::of($label['plural']),
-            icon: (string) ($data['icon'] ?? 'file-text'),
+            icon: Value::string($data['icon'] ?? 'file-text'),
             hierarchical: (bool) ($data['hierarchical'] ?? false),
             public: (bool) ($data['public'] ?? true),
             urlPrefix: self::prefix($data),

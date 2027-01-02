@@ -10,6 +10,7 @@ use App\Content\Models\EntryCollection;
 use App\Content\Models\EntryStatus;
 use App\Content\Schema\ContentType;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -61,7 +62,7 @@ final readonly class Collections
 
         foreach (Entry::query()->withoutGlobalScope(Entry::SAVED)->whereKey($ids)->toBase()->select('entries.id')->selectRaw("{$sql} as collection", $bindings)->get() as $row) {
             if ($row->collection !== null) {
-                $found[(string) $row->id] = (string) $row->collection;
+                $found[Value::string($row->id)] = Value::string($row->collection);
             }
         }
 
@@ -86,7 +87,7 @@ final readonly class Collections
         $counts = [];
 
         foreach ($query->toBase()->selectRaw("{$sql} as collection, count(*) as total", $bindings)->groupBy('collection')->get() as $row) {
-            $counts[(string) ($row->collection ?? self::NONE)] = (int) $row->total;
+            $counts[Value::string($row->collection ?? self::NONE)] = Value::int($row->total);
         }
 
         return $counts;

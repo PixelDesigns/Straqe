@@ -7,6 +7,7 @@ namespace App\Content\Entries;
 use App\Content\Models\Entry;
 use App\Content\Models\EntryCollection;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /**
  * What finds its own way into a collection (D-192), as long as nobody has put
@@ -60,7 +61,7 @@ final class CollectionRules
 
             if ($tests !== []) {
                 $cases .= ' when '.implode(' or ', $tests).' then ?';
-                $bindings[] = (string) $id;
+                $bindings[] = Value::string($id);
             }
         }
 

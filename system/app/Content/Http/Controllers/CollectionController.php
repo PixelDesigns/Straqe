@@ -10,6 +10,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryCollection;
 use App\Content\Schema\ContentType;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -59,6 +60,6 @@ final readonly class CollectionController
     {
         $valid = $request->validate(['collection' => ['present', 'nullable', 'ulid', Rule::exists('entry_collections', 'id')->where('type_key', $type->key)]]);
 
-        return isset($valid['collection']) ? strtolower((string) $valid['collection']) : null;
+        return isset($valid['collection']) ? strtolower(Value::string($valid['collection'])) : null;
     }
 }

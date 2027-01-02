@@ -8,6 +8,7 @@ use App\Core\Mail\MailBrand;
 use App\Core\Models\User;
 use App\Core\Navigation\Navigation;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Core\Users\Avatars;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             // For the warning before the session runs out (SessionGuard.vue).
-            'sessionMinutes' => $user instanceof User ? (int) config('session.lifetime') : 0,
+            'sessionMinutes' => $user instanceof User ? Value::int(config('session.lifetime')) : 0,
             'auth' => [
                 'user' => $user instanceof User ? [
                     'id' => $user->id,

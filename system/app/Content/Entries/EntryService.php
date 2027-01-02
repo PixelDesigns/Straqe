@@ -19,6 +19,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -206,7 +207,7 @@ final readonly class EntryService
             // Under the parent's translation, if there is one yet.
             $entry->parent_id = $source->parent_id === null ? null : Entry::query()
                 ->where('translation_group', Entry::query()->whereKey($source->parent_id)->value('translation_group'))
-                ->where('locale', $locale)->value('id');
+                ->where('locale', $locale)->first('id')?->id;
             $entry->sort_order = $source->sort_order;
             $entry->template = $source->template;
             $entry->collection_id = $source->collection_id;
@@ -354,13 +355,13 @@ final readonly class EntryService
         DB::transaction(function () use ($entry, $type, $snapshot, $user): void {
             $entry->updated_by = $user->id;
             // The parent may be gone by now.
-            $parentId = Entry::query()->whereKey($snapshot['parent_id'])->whereNot('status', EntryStatus::Trash)->value('id');
+            $parentId = Entry::query()->whereKey($snapshot['parent_id'])->whereNot('status', EntryStatus::Trash)->first('id')?->id;
 
             $this->applyContent($entry, $type, $snapshot['title'], $snapshot['slug'], $snapshot['fields'], $parentId);
             $entry->template = $snapshot['template'];
             $entry->blocks = $snapshot['blocks'];
             // Revisions from before the SEO panel have none.
-            $entry->seo = $snapshot['seo'] ?? null;
+            $entry->seo = isset($snapshot['seo']) ? array_filter(Value::map($snapshot['seo']), fn (mixed $value): bool => is_string($value) || is_bool($value)) : null;
 
             // Its look comes back too; who sees it does not change, like whether it is published.
             if (array_key_exists('page', $snapshot)) {

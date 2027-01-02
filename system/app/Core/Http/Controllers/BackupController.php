@@ -17,6 +17,7 @@ use App\Core\Backup\Destinations\FtpDestination;
 use App\Core\Backup\Destinations\S3Destination;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -202,7 +203,7 @@ final readonly class BackupController
             'password' => ['nullable', 'string', 'min:12', 'max:200'],
             'remove_password' => ['boolean'],
         ]);
-        $this->settings->set(['backup.schedule' => $data['schedule'], 'backup.keep' => (int) $data['keep']]);
+        $this->settings->set(['backup.schedule' => $data['schedule'], 'backup.keep' => Value::int($data['keep'])]);
 
         if ($request->boolean('remove_password')) {
             $this->settings->set([BackupPassword::SETTING => '']);
@@ -223,8 +224,8 @@ final readonly class BackupController
         $state = $backup->state ?? [];
 
         return match ($state['phase'] ?? null) {
-            'database' => (int) round(50 * (int) ($state['table'] ?? 0) / max(1, count((array) ($state['tables'] ?? [])))),
-            'files' => 50 + (int) round(45 * (int) ($state['file'] ?? 0) / max(1, (int) ($state['total'] ?? 1))),
+            'database' => (int) round(50 * Value::int($state['table'] ?? 0) / max(1, count((array) ($state['tables'] ?? [])))),
+            'files' => 50 + (int) round(45 * Value::int($state['file'] ?? 0) / max(1, Value::int($state['total'] ?? 1))),
             'finish' => 95,
             default => $backup->isActive() ? 0 : null,
         };

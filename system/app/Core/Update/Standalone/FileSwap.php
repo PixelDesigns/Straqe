@@ -180,7 +180,7 @@ final class FileSwap
     private function isUntouched(string $entry, string $live): bool
     {
         $manifest = json_decode((string) @file_get_contents("{$this->backup}/system/manifest.json"), true);
-        $shipped = is_array($manifest) ? ($manifest['files'][$entry] ?? null) : null;
+        $shipped = is_array($manifest) && is_array($manifest['files'] ?? null) ? ($manifest['files'][$entry] ?? null) : null;
 
         return is_file($live) ? $shipped === hash_file('sha256', $live) : $shipped === null;
     }

@@ -866,7 +866,9 @@ final class ChartMarkup
 
     private function word(string $key): string
     {
-        self::$words ??= json_decode((string) file_get_contents(resource_path('builder/chart-words.json')), true, flags: JSON_THROW_ON_ERROR);
+        /** @var array<string, array<string, string>> $read */
+        $read = self::$words ?? json_decode((string) file_get_contents(resource_path('builder/chart-words.json')), true, flags: JSON_THROW_ON_ERROR);
+        self::$words = $read;
 
         return LocalizedText::of(self::$words[$key] ?? '', $this->locale) ?? '';
     }

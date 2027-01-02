@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Payments;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
@@ -89,7 +90,7 @@ final readonly class SimplePay implements Gateway
     public function state(Payment $payment): State
     {
         $answer = $this->call($payment, 'query', ['transactionIds' => [(string) $payment->provider_id], 'detailed' => true, 'refunds' => true]);
-        $row = $answer['transactions'][0] ?? null;
+        $row = data_get($answer, 'transactions.0');
 
         if (! is_array($row)) {
             throw new PaymentException('SimplePay: transactions');
@@ -104,7 +105,7 @@ final readonly class SimplePay implements Gateway
         }
 
         return new State(
-            self::STATES[$row['status'] ?? ''] ?? Payment::PROCESSING,
+            self::STATES[Value::string($row['status'] ?? '')] ?? Payment::PROCESSING,
             is_string($row['orderRef'] ?? null) ? $row['orderRef'] : '',
             $this->amount($row['total'] ?? 0),
             is_string($row['currency'] ?? null) ? $row['currency'] : null,
@@ -123,8 +124,8 @@ final readonly class SimplePay implements Gateway
 
         $back = json_decode($json, true);
 
-        return is_array($back) && ($back['o'] ?? null) === $payment->ref && (string) ($back['t'] ?? '') === $payment->provider_id
-            ? self::EVENTS[$back['e'] ?? ''] ?? null
+        return is_array($back) && ($back['o'] ?? null) === $payment->ref && Value::string($back['t'] ?? '') === $payment->provider_id
+            ? self::EVENTS[Value::string($back['e'] ?? '')] ?? null
             : null;
     }
 

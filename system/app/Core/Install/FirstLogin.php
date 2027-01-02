@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Install;
 
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\File;
@@ -52,7 +53,7 @@ final readonly class FirstLogin
         $kept = json_decode((string) File::get($this->file), true);
         File::delete($this->file);
 
-        if (! is_array($kept) || $kept['until'] < now()->getTimestamp() || ! hash_equals((string) $kept['hash'], hash('sha256', $word))) {
+        if (! is_array($kept) || $kept['until'] < now()->getTimestamp() || ! hash_equals(Value::string($kept['hash']), hash('sha256', $word))) {
             return null;
         }
 

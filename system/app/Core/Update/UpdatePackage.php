@@ -121,8 +121,8 @@ final class UpdatePackage
 
         if (! is_array($manifest)
             || ! is_string($manifest['version'] ?? null)
-            || ! is_string($manifest['requires']['php'] ?? null)
-            || ! is_string($manifest['requires']['mariadb'] ?? null)
+            || ! is_string(data_get($manifest, 'requires.php'))
+            || ! is_string(data_get($manifest, 'requires.mariadb'))
             || ! is_array($manifest['files'] ?? null)
             || ! isset($manifest['files']['system/vendor/autoload.php'], $manifest['files']['index.php'])
         ) {

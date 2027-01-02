@@ -11,6 +11,7 @@ use App\Content\Models\Entry;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\ModulePages;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -46,7 +47,7 @@ final readonly class EntryPaths
 
         $parentPath = $entry->parent_id === null
             ? $this->lists->for($type, $entry->locale)
-            : (string) Entry::query()->whereKey($entry->parent_id)->value('path');
+            : Value::string(Entry::query()->whereKey($entry->parent_id)->value('path'));
         $base = $entry->slug;
 
         for ($i = 2; $this->isTaken($entry, $path = "{$parentPath}/{$entry->slug}"); $i++) {

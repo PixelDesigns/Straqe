@@ -9,6 +9,7 @@ use App\Builder\Elements\ElementRegistry;
 use App\Builder\Rendering\BlockRenderer;
 use App\Builder\Rendering\RenderContext;
 use App\Core\Modules\Modules;
+use App\Core\System\Value;
 
 /**
  * The dark look of a page (D-174): what goes into its head, and its styles
@@ -93,17 +94,17 @@ final readonly class DarkMode
      */
     public static function settings(array $dark): array
     {
-        $choice = fn (string $key, array $options): string => in_array($dark[$key] ?? null, $options, true) ? $dark[$key] : $options[0];
+        $choice = fn (string $key, string ...$options): string => array_find($options, fn (string $option): bool => $option === ($dark[$key] ?? null)) ?? $options[0];
         $hour = fn (string $key, int $default): int => is_int($dark[$key] ?? null) && $dark[$key] >= 0 && $dark[$key] <= 23 ? $dark[$key] : $default;
         $color = fn (string $key): string => is_string($dark[$key] ?? null) && DarkColor::plain($dark[$key]) !== null ? trim($dark[$key]) : '';
 
         return [
             // The visitor's device decides, or it is one of the two, or dark by the visitor's clock.
-            'start' => $choice('start', ['system', 'light', 'dark', 'evening']),
+            'start' => $choice('start', 'system', 'light', 'dark', 'evening'),
             'from' => $hour('from', 20),
             'to' => $hour('to', 7),
-            'dim' => $choice('dim', ['0', '10', '20', '30']),
-            'corner' => $choice('corner', ['', 'right', 'left']),
+            'dim' => $choice('dim', '0', '10', '20', '30'),
+            'corner' => $choice('corner', '', 'right', 'left'),
             'background' => $color('background'),
             'text' => $color('text'),
         ];
@@ -119,8 +120,8 @@ final readonly class DarkMode
         $colors = $own = [];
 
         foreach ($this->design->get()['colors'] as $color) {
-            $key = (string) ($color['key'] ?? '');
-            $colors[$key] = (string) ($color['value'] ?? '');
+            $key = Value::string($color['key'] ?? '');
+            $colors[$key] = Value::string($color['value'] ?? '');
 
             if (is_string($color['dark'] ?? null) && $color['dark'] !== '') {
                 $own[$key] = $color['dark'];

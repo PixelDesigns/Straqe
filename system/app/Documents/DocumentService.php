@@ -9,6 +9,7 @@ use App\Content\Models\Entry;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Documents\Files\DocumentStorage;
 use App\Documents\Files\FileLanguages;
 use App\Documents\Models\Document;
@@ -55,7 +56,7 @@ final readonly class DocumentService
     {
         $allowed = $this->settings->get('media.allowed_types');
 
-        return array_values(array_intersect(DocumentStorage::EXTENSIONS, is_array($allowed) ? $allowed : FileTypes::DEFAULT_ALLOWED));
+        return array_values(array_intersect(DocumentStorage::EXTENSIONS, is_array($allowed) ? Value::strings($allowed) : FileTypes::DEFAULT_ALLOWED));
     }
 
     public function maxBytes(): int
@@ -99,14 +100,14 @@ final readonly class DocumentService
 
         try {
             $path = $this->uploads->complete($token, $user->id);
-            $this->inspector->inspect($path, (string) $meta['extension']);
+            $this->inspector->inspect($path, Value::string($meta['extension']));
         } catch (MediaException $exception) {
             $this->uploads->forget($token);
 
             throw $exception;
         }
 
-        return ['token' => $token, 'name' => (string) $meta['name'], 'size' => (int) filesize($path), 'extension' => (string) $meta['extension']];
+        return ['token' => $token, 'name' => Value::string($meta['name']), 'size' => (int) filesize($path), 'extension' => Value::string($meta['extension'])];
     }
 
     /**
@@ -138,15 +139,15 @@ final readonly class DocumentService
                 }
 
                 $path = $this->uploads->complete($file['token'], $user->id);
-                $this->inspector->inspect($path, (string) $meta['extension']);
-                $stored[] = ['language' => $file['language'], ...$this->storage->store($path, (string) $meta['name'], (string) $meta['extension'])];
+                $this->inspector->inspect($path, Value::string($meta['extension']));
+                $stored[] = ['language' => $file['language'], ...$this->storage->store($path, Value::string($meta['name']), Value::string($meta['extension']))];
             }
 
             $release = DB::transaction(function () use ($entry, $user, $label, $note, $stored, $into): Release {
                 $document = $this->locked($entry);
                 $release = $into ?? new Release()->forceFill([
                     'document_id' => $document->id, 'label' => mb_substr(trim($label), 0, 60), 'note' => trim($note) === '' ? null : trim($note),
-                    'seq' => (int) Release::query()->where('document_id', $document->id)->max('seq') + 1, 'created_by' => $user->id,
+                    'seq' => Value::int(Release::query()->where('document_id', $document->id)->max('seq')) + 1, 'created_by' => $user->id,
                 ]);
                 $release->save();
 
@@ -249,7 +250,7 @@ final readonly class DocumentService
             return;
         }
 
-        $paths = array_values(DocumentFile::query()->where('document_id', $id)->pluck('path')->all());
+        $paths = Value::strings(DocumentFile::query()->where('document_id', $id)->pluck('path')->all());
         Document::query()->whereKey($id)->delete();
         // Not before the row is really gone: a rolled back deletion still needs them.
         DB::afterCommit(fn () => $this->storage->delete($paths));

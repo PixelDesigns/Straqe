@@ -9,6 +9,7 @@ use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Schema\Taxonomy;
+use App\Core\System\Value;
 use App\TypeEditor\Definitions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ final readonly class DefinitionController
 
     public function store(Request $request, string $kind): RedirectResponse
     {
-        $key = $request->validate(['key' => ['required', 'string', 'regex:'.self::KEY]], attributes: ['key' => __('schema.own.key')])['key'];
+        $key = Value::string($request->validate(['key' => ['required', 'string', 'regex:'.self::KEY]], attributes: ['key' => __('schema.own.key')])['key']);
         $input = $this->input($request);
 
         // Somebody else's of the same name is not changed by making a new one.
@@ -70,7 +71,7 @@ final readonly class DefinitionController
     public function filled(Request $request, string $kind, string $key): JsonResponse
     {
         abort_if($this->definitions->item($kind, $key) === null, 404);
-        $path = $request->validate(['field' => ['required', 'string', 'max:200', 'regex:/^[a-z][a-z0-9_]*(\.(\*|[a-z][a-z0-9_]*))*$/D']])['field'];
+        $path = Value::string($request->validate(['field' => ['required', 'string', 'max:200', 'regex:/^[a-z][a-z0-9_]*(\.(\*|[a-z][a-z0-9_]*))*$/D']])['field']);
 
         return response()->json(['count' => $this->definitions->filled($kind, $key, $path)]);
     }
@@ -97,10 +98,10 @@ final readonly class DefinitionController
         ])['items'];
         $definitions = [];
 
-        foreach ($items as $index => $item) {
+        foreach (Value::rows($items) as $index => $item) {
             $definitions[] = [
-                'kind' => (string) $item['kind'],
-                'key' => (string) $item['definition']['key'],
+                'kind' => Value::string($item['kind']),
+                'key' => Value::string(data_get($item, 'definition.key')),
                 // As it came: the rules above only let the key through.
                 'definition' => (array) $request->input("items.{$index}.definition"),
             ];
@@ -130,7 +131,7 @@ final readonly class DefinitionController
             return [];
         }
 
-        $wanted = $request->validate(['types' => ['present', 'array', 'list'], 'types.*' => ['string', 'max:40']])['types'];
+        $wanted = Value::strings($request->validate(['types' => ['present', 'array', 'list'], 'types.*' => ['string', 'max:40']])['types']);
         $items = [];
 
         foreach ($this->schema->all()->types as $type) {
@@ -174,7 +175,7 @@ final readonly class DefinitionController
                         fn (FieldDefinition $field): array => ['key' => $field->key, 'label' => $field->label, 'type' => $field->type],
                         array_filter($item->fields, fn (FieldDefinition $field): bool => ! in_array($field->key, $added, true)),
                     )),
-                    'taxonomies' => $item instanceof ContentType ? array_values(array_diff($item->taxonomies, (array) ($own['taxonomies'] ?? []))) : [],
+                    'taxonomies' => $item instanceof ContentType ? array_values(array_diff($item->taxonomies, Value::strings($own['taxonomies'] ?? null))) : [],
                 ],
             ],
             'fieldTypes' => array_map(fn (string $name): array => [

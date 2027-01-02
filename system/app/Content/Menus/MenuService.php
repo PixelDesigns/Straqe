@@ -8,6 +8,7 @@ use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -127,7 +128,7 @@ final readonly class MenuService
                 'id' => strtolower((string) Str::ulid()),
                 'menu_id' => $menu->id,
                 'parent_id' => $parent?->id,
-                'sort_order' => (int) $menu->items()->where('parent_id', $parent?->id)->max('sort_order') + 1,
+                'sort_order' => Value::int($menu->items()->where('parent_id', $parent?->id)->max('sort_order')) + 1,
                 'kind' => 'entry',
                 'entry_id' => $entry->id,
                 'new_tab' => false,

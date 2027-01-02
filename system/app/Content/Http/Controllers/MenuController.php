@@ -14,6 +14,7 @@ use App\Content\Models\Term;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -105,8 +106,9 @@ final readonly class MenuController
     {
         $items = MenuItem::query()->where('menu_id', $menu->id)->with(['entry:id,title,type', 'term:id,name'])->orderBy('sort_order')->get();
         $byParent = $items->groupBy(fn (MenuItem $item): string => (string) $item->parent_id);
-        $level = function (string $parent) use (&$level, $byParent): array {
-            return $byParent->get($parent, collect())->map(fn (MenuItem $item): array => [
+        $level = /** @return list<array<string, mixed>> */ function (string $parent) use (&$level, $byParent): array {
+            /** @var Closure(string): list<array<string, mixed>> $level */
+            return array_map(fn (MenuItem $item): array => [
                 'id' => $item->id,
                 'kind' => $item->kind,
                 'entry_id' => $item->entry_id,
@@ -122,11 +124,10 @@ final readonly class MenuController
                 'target' => $item->entry !== null ? $item->entry->title : $item->term?->name,
                 'missing' => ($item->kind === 'entry' && $item->entry === null) || ($item->kind === 'term' && $item->term === null),
                 'children' => $level($item->id),
-            ])->values()->all();
+            ], array_values($byParent->get($parent)?->all() ?? []));
         };
 
-        /** @var list<array<string, mixed>> */
-        return array_values($level(''));
+        return $level('');
     }
 
     private function user(Request $request): User

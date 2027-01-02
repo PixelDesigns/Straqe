@@ -57,6 +57,77 @@
             "panel": "background"
         },
         {
+            "key": "lights",
+            "type": "select",
+            "options": [
+                "none",
+                "corner",
+                "top",
+                "diagonal",
+                "sides",
+                "center",
+                "scattered"
+            ],
+            "default": "none",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_color",
+            "type": "color",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_color_2",
+            "type": "color",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_color_3",
+            "type": "color",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_size",
+            "type": "select",
+            "options": [
+                "small",
+                "medium",
+                "large"
+            ],
+            "default": "medium",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_strength",
+            "type": "select",
+            "options": [
+                "soft",
+                "medium",
+                "strong"
+            ],
+            "default": "medium",
+            "client": false,
+            "panel": "background"
+        },
+        {
+            "key": "lights_motion",
+            "type": "select",
+            "options": [
+                "none",
+                "drift",
+                "scroll",
+                "pointer"
+            ],
+            "default": "none",
+            "client": false,
+            "panel": "background"
+        },
+        {
             "key": "shape_top",
             "type": "select",
             "options": [

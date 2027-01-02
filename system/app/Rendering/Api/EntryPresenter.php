@@ -13,6 +13,7 @@ use App\Content\PublicUrls;
 use App\Content\Schema\ContentType;
 use App\Content\TableOfContents;
 use App\Content\Views\TypeViews;
+use App\Core\Http\SiteUrl;
 use App\Rendering\Pages\BaseCss;
 use App\Rendering\Pages\PageRenderer;
 
@@ -35,7 +36,7 @@ final readonly class EntryPresenter
             'title' => $entry->title,
             'slug' => $entry->slug,
             'path' => $path,
-            'url' => $path === null ? null : url($path),
+            'url' => $path === null ? null : SiteUrl::to($path),
             'excerpt' => $description !== '' ? $description : mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $entry->search_text) ?? ''), 0, 200, '…'),
             'published_at' => $entry->published_at?->toIso8601String(),
             'updated_at' => $entry->updated_at->toIso8601String(),
@@ -63,7 +64,7 @@ final readonly class EntryPresenter
                 'image' => $image,
                 'noindex' => ($seo['noindex'] ?? false) === true,
             ],
-            'translations' => $translations->map(fn (Entry $translation): array => ['id' => $translation->id, 'locale' => $translation->locale, 'url' => ($path = $this->urls->entry($translation)) === null ? null : url($path)])->values()->all(),
+            'translations' => $translations->map(fn (Entry $translation): array => ['id' => $translation->id, 'locale' => $translation->locale, 'url' => ($path = $this->urls->entry($translation)) === null ? null : SiteUrl::to($path)])->values()->all(),
             ...($this->views->of($type->key)?->api($entry) ?? []),
             'content' => [
                 'html' => $page->main,
@@ -108,7 +109,7 @@ final readonly class EntryPresenter
 
         return array_values(array_filter(array_map(fn (string $id): ?array => isset($found[$id]) ? [
             'id' => $id,
-            'url' => url($found[$id]['url']),
+            'url' => SiteUrl::to($found[$id]['url']),
             'alt' => $found[$id]['alt'],
             'width' => $found[$id]['width'],
             'height' => $found[$id]['height'],

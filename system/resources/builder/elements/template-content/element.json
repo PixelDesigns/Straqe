@@ -11,6 +11,10 @@
     "defaultTag": "div",
     "embeds": "@content",
     "developerOnly": true,
+    "only": [
+        "type_template",
+        "module_template"
+    ],
     "a11y": [
         "label",
         "labelledby",

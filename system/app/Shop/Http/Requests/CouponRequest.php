@@ -6,6 +6,7 @@ namespace App\Shop\Http\Requests;
 
 use App\Core\Money\Price;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Shop\Coupons\Coupon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -62,7 +63,7 @@ class CouponRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return array_map(strval(...), (array) trans('shop.coupons.fields'));
+        return Value::texts(trans('shop.coupons.fields'));
     }
 
     /** @return array<string, mixed> */
@@ -82,7 +83,7 @@ class CouponRequest extends FormRequest
             'max_uses' => $this->filled('max_uses') ? $this->integer('max_uses') : null,
             'once_per_email' => $this->boolean('once_per_email'),
             'not_on_sale' => $this->boolean('not_on_sale'),
-            'categories' => array_values(array_unique(array_map(strval(...), (array) $this->input('categories', [])))) ?: null,
+            'categories' => array_values(array_unique(Value::strings($this->input('categories')))) ?: null,
             'starts_at' => $date('starts_at'),
             'ends_at' => $date('ends_at'),
             'enabled' => $this->boolean('enabled'),

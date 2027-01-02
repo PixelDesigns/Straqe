@@ -6,6 +6,7 @@ namespace App\Rendering\Pages;
 
 use App\Content\Models\Entry;
 use App\Content\PublicUrls;
+use App\Core\System\Value;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -39,6 +40,6 @@ final readonly class EntryPassword
 
     private static function signature(Entry $entry): string
     {
-        return hash_hmac('sha256', $entry->id.'|'.$entry->password, (string) config('app.key'));
+        return hash_hmac('sha256', $entry->id.'|'.$entry->password, Value::string(config('app.key')));
     }
 }

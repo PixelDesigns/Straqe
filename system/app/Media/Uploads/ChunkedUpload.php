@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media\Uploads;
 
+use App\Core\System\Value;
 use App\Media\MediaException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ final class ChunkedUpload
             throw MediaException::because('upload_lost');
         }
 
-        return $meta;
+        return Value::map($meta);
     }
 
     /** @return int bytes received so far */
@@ -59,7 +60,7 @@ final class ChunkedUpload
             return $received;
         }
 
-        if ($offset !== $received || strlen($chunk) > self::CHUNK_BYTES || $received + strlen($chunk) > (int) $meta['size']) {
+        if ($offset !== $received || strlen($chunk) > self::CHUNK_BYTES || $received + strlen($chunk) > Value::int($meta['size'])) {
             throw MediaException::because('upload_broken');
         }
 
@@ -77,7 +78,7 @@ final class ChunkedUpload
         $part = $this->path($token, 'part');
         clearstatcache(true, $part);
 
-        if ((int) filesize($part) !== (int) $meta['size']) {
+        if ((int) filesize($part) !== Value::int($meta['size'])) {
             throw MediaException::because('upload_broken');
         }
 

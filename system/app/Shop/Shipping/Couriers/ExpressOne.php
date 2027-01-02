@@ -52,7 +52,7 @@ final readonly class ExpressOne implements ClosesDay
             'labels' => ['data_type' => 'PDF', 'size' => 'A4', 'pdf_etiket_position' => 0],
         ]);
         $made = $response->json('response.deliveries.0');
-        $number = is_array($made) ? $made['data']['parcel_numbers'][0] ?? null : null;
+        $number = data_get($made, 'data.parcel_numbers.0');
 
         if (! is_scalar($number) || (string) $number === '') {
             throw CourierCall::refused(self::NAME, $response, is_array($made) ? $made['message'] ?? null : null);

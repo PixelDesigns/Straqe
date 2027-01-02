@@ -9,6 +9,8 @@ use App\Content\PublicUrls;
 use App\Content\Views\ModulePage;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SameOrigin;
+use App\Core\Privacy\PersonalData;
+use App\Core\System\Value;
 use App\Shop\Customers\Customer;
 use App\Shop\Customers\CustomerAddress;
 use App\Shop\Customers\CustomerService;
@@ -43,6 +45,7 @@ final readonly class AccountPages
         private Locales $locales,
         private ShopSettings $shop,
         private ShopExtensions $extensions,
+        private PersonalData $personal,
     ) {}
 
     public function show(Request $request, string $rest): ModulePage|Response|null
@@ -75,14 +78,14 @@ final readonly class AccountPages
     private function login(Request $request): ModulePage|Response
     {
         $error = null;
-        $email = (string) $request->string('email')->trim();
+        $email = $request->string('email', '', true)->trim()->toString();
 
         if ($request->isMethod('POST')) {
             $keys = ['shop-login|'.ClientIp::key($request).'|'.hash('sha256', CustomerService::normalize($email)) => 5, 'shop-login-address|'.ClientIp::key($request) => 30, 'shop-login-account|'.hash('sha256', CustomerService::normalize($email)) => 50];
 
             if (array_filter($keys, fn (int $limit, string $key): bool => RateLimiter::tooManyAttempts($key, $limit), ARRAY_FILTER_USE_BOTH) !== []) {
                 $error = (string) __('shop_public.account.too_many');
-            } elseif (($cookie = $this->customers->attempt($email, (string) $request->input('password'))) !== null) {
+            } elseif (($cookie = $this->customers->attempt($email, $request->string('password', '', true)->toString())) !== null) {
                 RateLimiter::clear(array_key_first($keys));
 
                 return $this->to('')->withCookie($cookie);
@@ -100,16 +103,18 @@ final readonly class AccountPages
 
     private function register(Request $request): ModulePage|Response
     {
-        $typed = ['email' => (string) $request->string('email')->trim(), 'name' => (string) $request->string('name')->trim()];
+        $typed = ['email' => $request->string('email', '', true)->trim()->toString(), 'name' => $request->string('name', '', true)->trim()->toString()];
+        $choices = $this->extensions->registrationChoices();
+        $ticked = array_filter($choices, fn (string $name): bool => $request->input("choice_{$name}") === '1', ARRAY_FILTER_USE_KEY);
         $errors = [];
 
         if ($request->isMethod('POST')) {
-            $validator = Validator::make([...$typed, 'password' => $request->input('password'), 'password_confirmation' => $request->input('password_confirmation'), 'accept' => $request->input('accept')], [
-                'email' => ['required', 'email', 'max:254'],
+            $validator = Validator::make([...$typed, 'password' => $request->input('password'), 'password_confirmation' => $request->input('password_confirmation')], [
+                // Plain letters only: with others an address can be made that looks like somebody else's.
+                'email' => ['required', 'email:filter', 'max:254'],
                 'name' => ['required', 'max:100'],
                 'password' => ['required', 'string', 'confirmed', 'max:200', self::password()],
-                'accept' => ['accepted'],
-            ], attributes: array_map(strval(...), (array) trans('shop_public.fields')));
+            ], attributes: Value::texts(trans('shop_public.fields')));
             $key = 'shop-register|'.ClientIp::key($request);
 
             if ($validator->fails()) {
@@ -118,19 +123,19 @@ final readonly class AccountPages
                 $errors = ['email' => (string) __('shop_public.account.too_many')];
             } else {
                 RateLimiter::hit($key, 3600);
-                $this->customers->register([...$typed, 'password' => (string) $request->input('password')], $this->locales->current());
+                $this->customers->register([...$typed, 'password' => $request->string('password', '', true)->toString()], $this->locales->current(), $ticked);
 
                 return $this->to('belepes?kesz=regisztracio');
             }
         }
 
-        return $this->page('register', ['typed' => $typed, 'errors' => $errors, 'privacy' => $this->privacy()], $errors === [] ? 200 : 422);
+        return $this->page('register', ['typed' => $typed, 'errors' => $errors, 'choices' => $choices, 'ticked' => $ticked, 'privacy' => $this->privacy()], $errors === [] ? 200 : 422);
     }
 
     private function forgot(Request $request): ModulePage|Response
     {
         if ($request->isMethod('POST')) {
-            $email = (string) $request->string('email')->trim();
+            $email = $request->string('email', '', true)->trim()->toString();
             $keys = ['shop-reset|'.ClientIp::key($request) => 10, 'shop-reset-to|'.hash('sha256', CustomerService::normalize($email)) => 3];
 
             // Too many or not: the answer is the same, so it tells nothing.
@@ -162,9 +167,9 @@ final readonly class AccountPages
         $errors = [];
 
         if ($request->isMethod('POST') && SameOrigin::passes($request)) {
-            $validator = Validator::make($request->only('password', 'password_confirmation'), ['password' => ['required', 'string', 'confirmed', 'max:200', self::password()]], attributes: array_map(strval(...), (array) trans('shop_public.fields')));
+            $validator = Validator::make($request->only('password', 'password_confirmation'), ['password' => ['required', 'string', 'confirmed', 'max:200', self::password()]], attributes: Value::texts(trans('shop_public.fields')));
 
-            if ($validator->passes() && ($cookie = $this->customers->reset($token, (string) $request->input('password'))) !== null) {
+            if ($validator->passes() && ($cookie = $this->customers->reset($token, $request->string('password', '', true)->toString())) !== null) {
                 return $this->to('?kesz=jelszo')->withCookie($cookie);
             }
 
@@ -185,7 +190,7 @@ final readonly class AccountPages
 
         if ($request->isMethod('POST') && SameOrigin::passes($request)) {
             $key = 'shop-verify|'.ClientIp::key($request);
-            $done = RateLimiter::tooManyAttempts($key, 10) ? null : $this->customers->verify($token, (string) $request->input('password'));
+            $done = RateLimiter::tooManyAttempts($key, 10) ? null : $this->customers->verify($token, $request->string('password', '', true)->toString());
 
             if ($done !== null) {
                 return $this->to('?kesz=megerositve')->withCookie($done[1]);
@@ -247,28 +252,81 @@ final readonly class AccountPages
     {
         if ($request->input('action') === 'password') {
             $validator = Validator::make($request->only('current_password', 'password', 'password_confirmation'), [
-                'current_password' => ['required', 'string', fn (string $attribute, mixed $value, \Closure $fail) => Hash::check((string) $value, $customer->password) ? null : $fail(__('shop_public.account.wrong_password'))],
+                'current_password' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($customer): void {
+                    $problem = self::refuses($customer, $value);
+                    $problem === null || $fail($problem);
+                }],
                 'password' => ['required', 'string', 'confirmed', 'max:200', self::password()],
-            ], attributes: array_map(strval(...), (array) trans('shop_public.fields')));
+            ], attributes: Value::texts(trans('shop_public.fields')));
 
             if ($validator->fails()) {
                 return array_map(fn (array $messages): string => (string) $messages[0], $validator->errors()->toArray());
             }
 
-            $this->customers->changePassword($customer, (string) $request->input('password'), $request);
+            $this->customers->changePassword($customer, $request->string('password', '', true)->toString(), $request);
 
             return $this->to('adatok?kesz=jelszo');
         }
 
-        $validator = Validator::make($request->only('name', 'phone'), ['name' => ['required', 'string', 'max:100'], 'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/']], ['phone.regex' => __('shop_public.checkout.bad_phone')], array_map(strval(...), (array) trans('shop_public.fields')));
+        if ($request->input('action') === 'download') {
+            return $this->download($request, $customer);
+        }
+
+        $validator = Validator::make($request->only('name', 'phone'), ['name' => ['required', 'string', 'max:100'], 'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/']], ['phone.regex' => __('shop_public.checkout.bad_phone')], Value::texts(trans('shop_public.fields')));
 
         if ($validator->fails()) {
             return array_map(fn (array $messages): string => (string) $messages[0], $validator->errors()->toArray());
         }
 
-        $customer->forceFill(['name' => trim((string) $request->input('name')), 'phone' => trim((string) $request->input('phone')) ?: null])->save();
+        $customer->forceFill(['name' => trim($request->string('name', '', true)->toString()), 'phone' => trim($request->string('phone', '', true)->toString()) ?: null])->save();
 
         return $this->to('adatok?kesz=adatok');
+    }
+
+    /**
+     * Everything the site has about the confirmed address (GDPR 15. and 20.),
+     * with the password once more: an open browser is not enough for it.
+     *
+     * @return array<string, string>|Response
+     */
+    private function download(Request $request, Customer $customer): array|Response
+    {
+        $key = 'shop-download|'.$customer->id;
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return ['download_password' => (string) __('shop_public.account.too_many')];
+        }
+
+        RateLimiter::hit($key, 3600);
+
+        $problem = self::refuses($customer, $request->input('download_password'));
+
+        return $problem === null
+            ? response()->download($this->personal->export($customer->email), 'adataim-'.now()->format('Y-m-d').'.zip', ['Cache-Control' => 'no-store, private'])->deleteFileAfterSend()
+            : ['download_password' => $problem];
+    }
+
+    /**
+     * Asked again from somebody signed in: every place counts together, so the
+     * password can not be guessed from a browser left open.
+     *
+     * @return string|null why not; null when it is good
+     */
+    private static function refuses(Customer $customer, mixed $password): ?string
+    {
+        $key = 'shop-password|'.$customer->id;
+
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            return (string) __('shop_public.account.too_many');
+        }
+
+        if (is_string($password) && Hash::check($password, $customer->password)) {
+            return null;
+        }
+
+        RateLimiter::hit($key, 3600);
+
+        return (string) __('shop_public.account.wrong_password');
     }
 
     /** @return array<string, string>|Response */
@@ -293,7 +351,7 @@ final readonly class AccountPages
         $validator = Validator::make($typed, [
             'name' => ['required', 'max:100'], 'company' => ['max:150'], 'tax_number' => ['max:30', 'required_with:company'],
             'country' => ['required', 'in:'.implode(',', $this->shop->countries())], 'zip' => ['required', 'max:12'], 'city' => ['required', 'max:80'], 'address' => ['required', 'max:200'],
-        ], attributes: array_map(strval(...), (array) trans('shop_public.fields')));
+        ], attributes: Value::texts(trans('shop_public.fields')));
 
         if ($validator->fails()) {
             return array_map(fn (array $messages): string => (string) $messages[0], $validator->errors()->toArray());
@@ -311,8 +369,10 @@ final readonly class AccountPages
     /** @return array<string, string>|Response */
     private function deleteAccount(Request $request, Customer $customer): array|Response
     {
-        if (! Hash::check((string) $request->input('password'), $customer->password)) {
-            return ['password' => (string) __('shop_public.account.wrong_password')];
+        $problem = self::refuses($customer, $request->input('password'));
+
+        if ($problem !== null) {
+            return ['password' => $problem];
         }
 
         $this->customers->delete($customer);
@@ -326,7 +386,7 @@ final readonly class AccountPages
         return app()->isProduction() ? Password::min(8)->uncompromised() : Password::min(8);
     }
 
-    /** The privacy notice the registration accepts, in the language drawn. */
+    /** The privacy notice the registration points to, in the language drawn. */
     private function privacy(): ?string
     {
         return $this->urls->page('shop.privacy_page');

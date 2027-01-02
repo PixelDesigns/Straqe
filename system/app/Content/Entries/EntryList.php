@@ -11,7 +11,9 @@ use App\Content\Schema\ContentType;
 use App\Content\Schema\FieldDefinition;
 use App\Core\Models\User;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -86,17 +88,18 @@ final readonly class EntryList
         $values = [];
 
         foreach (DB::table('entry_field_index')->whereIn('entry_id', $ids)->whereIn('field_key', array_keys($fields))->get() as $row) {
-            $field = $fields[$row->field_key];
+            [$entry, $key] = [Value::string($row->entry_id), Value::string($row->field_key)];
+            $field = $fields[$key];
             $text = match (true) {
-                $field->type === 'toggle' => (string) __((float) $row->value_number === 1.0 ? 'content.yes' : 'content.no'),
-                $field->type === 'select' => (string) (((array) $field->options['options'])[$row->value_string] ?? $row->value_string),
-                $field->type === 'date' => substr((string) $row->value_date, 0, 10),
-                $field->type === 'datetime' => str_replace('T', ' ', $this->time->toInput((string) $row->value_date)),
-                $row->value_number !== null => (float) $row->value_number,
-                default => (string) $row->value_string,
+                $field->type === 'toggle' => (string) __(Value::float($row->value_number) === 1.0 ? 'content.yes' : 'content.no'),
+                $field->type === 'select' => Value::string(((array) $field->options['options'])[Value::string($row->value_string)] ?? $row->value_string),
+                $field->type === 'date' => substr(Value::string($row->value_date), 0, 10),
+                $field->type === 'datetime' => str_replace('T', ' ', $this->time->toInput(Value::string($row->value_date))),
+                $row->value_number !== null => Value::float($row->value_number),
+                default => Value::string($row->value_string),
             };
-            $known = $values[$row->entry_id][$row->field_key] ?? null;
-            $values[$row->entry_id][$row->field_key] = $known === null ? $text : "{$known}, {$text}";
+            $known = $values[$entry][$key] ?? null;
+            $values[$entry][$key] = $known === null ? $text : "{$known}, {$text}";
         }
 
         return $values;
@@ -177,7 +180,7 @@ final readonly class EntryList
 
         // The smart filters of M11.2.
         match ($filters['show']) {
-            'not_in_menu' => $query->whereNotExists(fn ($items) => $items->from('menu_items')->whereColumn('menu_items.entry_id', 'entries.id')->where('menu_items.shown_on', '!=', 'none')),
+            'not_in_menu' => $query->whereNotExists(fn (QueryBuilder $items) => $items->from('menu_items')->whereColumn('menu_items.entry_id', 'entries.id')->where('menu_items.shown_on', '!=', 'none')),
             'noindex' => $query->where('noindex', true),
             default => null,
         };

@@ -31,6 +31,7 @@ use App\Core\Settings\Settings;
 use App\Core\Settings\SettingsChanged;
 use App\Core\System\MaintenanceRan;
 use App\Core\System\MinutePassed;
+use App\Core\System\Value;
 use App\Shop\Cart\CartService;
 use App\Shop\Cart\Reminders;
 use App\Shop\Custom\CustomData;
@@ -137,7 +138,7 @@ class ShopServiceProvider extends ServiceProvider
         $this->callAfterResolving(Disclosures::class, fn (Disclosures $disclosures) => $disclosures->add(function (): array {
             $shop = $this->app->make(ShopSettings::class);
             $payments = $shop->payments();
-            $invoicer = (string) ($this->app->make(Settings::class)->get('shop.invoicing')['provider'] ?? '');
+            $invoicer = Value::string(data_get($this->app->make(Settings::class)->get('shop.invoicing'), 'provider'));
             $carriers = array_values(array_unique(array_filter(array_map(fn (array $method): string => $method['enabled'] && in_array($method['kind'], PickupPoints::CARRIERS, true) ? $method['kind'] : '', $shop->shipping()))));
             // Those the shop's own parcels go with.
             $carriers = array_values(array_unique([...$carriers, ...$this->app->make(Couriers::class)->ready()]));
@@ -163,7 +164,7 @@ class ShopServiceProvider extends ServiceProvider
         ));
         $this->callAfterResolving(Payments::class, fn (Payments $payments) => $payments->register(OrderPayments::TYPE, fn (): OrderPayments => $this->app->make(OrderPayments::class)));
         $this->app->make(PersonalData::class)->register('orders', fn (): OrderData => $this->app->make(OrderData::class));
-        $this->app->make(PersonalData::class)->register('customers', fn (): CustomerData => $this->app->make(CustomerData::class));
+        $this->app->make(PersonalData::class)->register('customers', fn (): CustomerData => $this->app->make(CustomerData::class), months: 36);
         $this->app->make(PersonalData::class)->register('reviews', fn (): ReviewData => $this->app->make(ReviewData::class));
         Event::listen(function (MaintenanceRan $event): void {
             $this->app->make(ReviewService::class)->forgetSpam();

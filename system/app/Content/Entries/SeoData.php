@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Entries;
 
+use App\Core\System\Value;
+
 /**
  * What an entry tells search engines, AI assistants and shares (D-071,
  * D-166). The editor and the page settings of the builder send the same
@@ -65,7 +67,7 @@ final class SeoData
         $values['image'] = strtolower($text('image'));
         $values['card'] = $text('card');
         $values['schema'] = $text('schema');
-        $values['canonical'] = $asDeveloper ? $text('canonical') : (string) ($stored['canonical'] ?? '');
+        $values['canonical'] = $asDeveloper ? $text('canonical') : Value::string($stored['canonical'] ?? '');
 
         return array_filter($values, fn (string|bool $value): bool => $value !== '' && $value !== false);
     }

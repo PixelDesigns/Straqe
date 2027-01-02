@@ -7,6 +7,7 @@ namespace App\Builder\Rendering;
 use App\Builder\Elements\ElementRegistry;
 use App\Content\Conditions\Conditions as Rules;
 use App\Content\Conditions\Facts;
+use App\Core\System\Value;
 
 /**
  * The display conditions of the elements (M12.3, D-166): what does not hold
@@ -103,7 +104,7 @@ final readonly class Conditions
         $ids = [];
 
         foreach ($tree as $node) {
-            $section = $node['settings']['section'] ?? null;
+            $section = Value::array($node['settings'] ?? null)['section'] ?? null;
 
             if ($isInside && ($node['type'] ?? null) === 'global-section' && is_string($section)) {
                 $ids[] = $section;
@@ -120,7 +121,7 @@ final readonly class Conditions
     /** @param array<string, mixed> $node */
     private function repeats(array $node): bool
     {
-        $definition = $this->elements->find((string) ($node['type'] ?? ''));
+        $definition = $this->elements->find(Value::string($node['type'] ?? ''));
 
         return $definition !== null && ($definition->loop || $definition->slides || $definition->rows !== null);
     }

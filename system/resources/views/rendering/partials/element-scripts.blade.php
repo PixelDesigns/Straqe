@@ -42,6 +42,10 @@
 {{-- The film behind a box, a file or a YouTube video (D-166): resources/builder/scripts/background-video.js. YouTube's loads only on its button or after consent. --}}
 <script>(function(){var T={!! json_encode([__('public.background_video'), __('public.video_pause'), __('public.video_play'), __('public.video_mute'), __('public.video_unmute'), __('public.video_seek'), __('public.video_play_youtube')], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('background-video') !!}})()</script>
 @endif
+@if (preg_match('/ data-cms-lights="(?:drift|pointer)"/', $html) === 1)
+{{-- The spots of light behind a box (D-201): resources/builder/scripts/box-lights.js. --}}
+<script>(function(){var T={!! json_encode([__('public.lights_pause'), __('public.lights_play')], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};{!! \App\Builder\Elements\ElementScripts::inline('box-lights') !!}})()</script>
+@endif
 @if (str_contains($html, 'class="cms-op"'))
 {{-- One-page navigation (D-166): resources/builder/scripts/one-page.js. --}}
 <script>{!! \App\Builder\Elements\ElementScripts::inline('one-page') !!}</script>

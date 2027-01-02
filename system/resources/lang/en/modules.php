@@ -64,6 +64,10 @@ return [
         'name' => 'Multiple languages',
         'description' => 'Content in several languages: translations, addresses by language, language switcher.',
     ],
+    'statistics' => [
+        'name' => 'Visits',
+        'description' => 'Own statistics without cookies: how many times each page was opened, and where they came from. It counts those too who refuse the cookies.',
+    ],
     'surprises' => [
         'name' => 'Surprises',
         'description' => 'Small easter eggs for the visitors: a message on the tab they left and in the source code, a secret word, confetti after an order or a sent form.',

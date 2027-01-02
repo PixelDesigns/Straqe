@@ -9,6 +9,7 @@ use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Notifications\UpdateAvailable;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -85,7 +86,7 @@ final readonly class Releases
                 'version' => $version,
                 'notes' => Str::limit(trim(str_replace(['**', '`'], '', is_string($release['body'] ?? null) ? $release['body'] : '')), 5000),
                 'url' => $package['browser_download_url'],
-                'size' => (int) ($package['size'] ?? 0),
+                'size' => Value::int($package['size'] ?? 0),
             ] + $saved;
         }
 

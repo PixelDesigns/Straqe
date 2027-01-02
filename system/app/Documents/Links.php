@@ -7,6 +7,7 @@ namespace App\Documents;
 use App\Content\Models\Entry;
 use App\Content\PublicUrls;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Http\SiteUrl;
 use App\Core\Models\User;
 use App\Documents\Mail\LinkMail;
 use App\Documents\Models\Link;
@@ -53,7 +54,7 @@ final readonly class Links
     /** The page of it, absolute. */
     public function of(Link $link): string
     {
-        return url($this->path($link));
+        return SiteUrl::to($this->path($link));
     }
 
     public function path(Link $link, string $rest = ''): string

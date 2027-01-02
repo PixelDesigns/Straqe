@@ -149,7 +149,7 @@
 
     // How far the content stands from the side of its box: a card is not cut into it.
     function margin(el) {
-        var content = el.querySelector(':scope > :not(.b-bg):not(.b-shape)');
+        var content = el.querySelector(':scope > :not(.b-bg):not(.b-shape):not(.b-lights)');
         return content ? content.getBoundingClientRect().left - el.getBoundingClientRect().left + (parseFloat(getComputedStyle(content).paddingLeft) || 0) : Infinity;
     }
     // A card that opens to the full width, or the other way round.
@@ -378,6 +378,54 @@
             unfollow(item);
             item.spot.remove();
             item.back();
+        },
+    };
+
+    // The border lights up around the mouse, and on the cards beside it too (D-201).
+    kinds.rim = {
+        mouse: true,
+        open: function (item) {
+            var boxes = [item.el];
+            if (item.who === 'items') {
+                do {
+                    boxes = inside(boxes[0]);
+                } while (boxes.length === 1);
+            }
+            item.reach = [140, 220, 320][item.strength];
+            item.rims = boxes.filter(function (box) {
+                return !/^(IMG|HR|INPUT|VIDEO|IFRAME|svg)$/.test(box.tagName);
+            }).map(function (box) {
+                var style = getComputedStyle(box), rim = layer('cms-rim'), back = keep(box, ['position']);
+                var wide = ['Top', 'Right', 'Bottom', 'Left'].map(function (side) {
+                    return parseFloat(style['border' + side + 'Width']) || 0;
+                });
+                rim.style.inset = wide.map(function (one) { return -one + 'px'; }).join(' ');
+                rim.style.padding = Math.max.apply(null, wide.concat([1.5, 2, 3][item.strength])) + 'px';
+                rim.style.setProperty('--cms-rim', item.color || 'currentColor');
+                rim.style.setProperty('--cms-rim-r', item.reach + 'px');
+                if (style.position === 'static') {
+                    box.style.position = 'relative';
+                }
+                box.appendChild(rim);
+                return { box: box, rim: rim, back: back };
+            });
+        },
+        draw: function (item) {
+            item.rims.forEach(function (one) {
+                var box = one.rim.getBoundingClientRect(), far = 1e9;
+                if (at.seen) {
+                    far = Math.max(box.left - at.left, at.left - box.right, box.top - at.top, at.top - box.bottom);
+                    one.rim.style.setProperty('--x', (at.left - box.left).toFixed(1) + 'px');
+                    one.rim.style.setProperty('--y', (at.top - box.top).toFixed(1) + 'px');
+                }
+                one.rim.style.opacity = far < item.reach ? '1' : '0';
+            });
+        },
+        close: function (item) {
+            item.rims.forEach(function (one) {
+                one.rim.remove();
+                one.back();
+            });
         },
     };
 
@@ -635,7 +683,7 @@
             var kind = read('motion'), hold = read('hold');
             // A scene is held unless it is told not to be.
             hold = hold === 'none' ? '' : hold || (kind === 'scene' ? 'short' : '');
-            items.push({ el: el, how: how, kind: kind, wide: read('wide'), strength: (parseInt(read('strength'), 10) || 2) - 1, hold: hold, mode: read('mode'), tone: read('tone'), by: read('by') || 'words', small: el.hasAttribute('data-cms-small') });
+            items.push({ el: el, how: how, kind: kind, wide: read('wide'), strength: (parseInt(read('strength'), 10) || 2) - 1, hold: hold, mode: read('mode'), tone: read('tone'), who: read('who'), color: read('color'), by: read('by') || 'words', small: el.hasAttribute('data-cms-small') });
         }
     });
 
@@ -657,10 +705,14 @@
     [still, wide, mouse].forEach(function (query) {
         query.addEventListener('change', ask);
     });
-    if (mouse.matches && items.some(function (item) { return item.kind === 'pointer'; })) {
+    if (mouse.matches && items.some(function (item) { return item.kind === 'pointer' || item.kind === 'rim'; })) {
         window.addEventListener('pointermove', function (event) {
-            at = { x: (event.clientX / window.innerWidth) * 2 - 1, y: (event.clientY / window.innerHeight) * 2 - 1 };
+            at = { x: (event.clientX / window.innerWidth) * 2 - 1, y: (event.clientY / window.innerHeight) * 2 - 1, left: event.clientX, top: event.clientY, seen: true };
             ask();
         }, { passive: true });
+        document.documentElement.addEventListener('pointerleave', function () {
+            at.seen = false;
+            ask();
+        });
     }
 })();

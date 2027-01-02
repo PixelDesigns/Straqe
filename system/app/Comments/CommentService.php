@@ -13,6 +13,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -122,7 +123,7 @@ final readonly class CommentService
         $count = DB::transaction(function () use ($ids): int {
             Comment::query()->whereIn('parent_id', $ids)->update(['parent_id' => null]);
 
-            return Comment::query()->whereKey($ids)->delete();
+            return Value::int(Comment::query()->whereKey($ids)->delete());
         });
         Event::dispatch(new PublicContentChanged);
 

@@ -32,6 +32,8 @@ final readonly class CustomerController
                     'verified' => $customer->email_verified_at !== null,
                     'orders' => $customer->orders_count,
                     'created_at' => $customer->created_at->toIso8601String(),
+                    // What they asked for at the registration, and what became of it.
+                    'choices' => array_values(array_map(fn (array $choice): array => ['text' => $choice['text'], 'result' => $choice['result'] ?? ''], $customer->choices ?? [])),
                     'last_login_at' => $customer->last_login_at?->toIso8601String(),
                 ]),
         ]);

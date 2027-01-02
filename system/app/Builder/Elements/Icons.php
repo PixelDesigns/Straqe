@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Builder\Elements;
 
+use App\Core\System\Value;
+
 /**
  * The icons of the Icon element: resources/builder/icons.json, made from
  * Lucide (ISC) by scripts/build-icons.mjs. The builder's canvas draws from
@@ -31,7 +33,7 @@ final class Icons
     {
         if (self::$icons === null) {
             $decoded = json_decode((string) file_get_contents(resource_path('builder/icons.json')), true);
-            self::$icons = is_array($decoded) ? array_filter($decoded, is_string(...)) : [];
+            self::$icons = array_filter(Value::map($decoded), is_string(...));
         }
 
         return self::$icons;

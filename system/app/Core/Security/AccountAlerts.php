@@ -7,6 +7,7 @@ namespace App\Core\Security;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Core\Notifications\AccountAlert;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 
@@ -29,7 +30,7 @@ final class AccountAlerts
 
     public function updated(User $user): void
     {
-        if ($user->wasChanged('role_id') && $this->privileged($user->role_id) && ! $this->privileged((int) $user->getOriginal('role_id'))) {
+        if ($user->wasChanged('role_id') && $this->privileged($user->role_id) && ! $this->privileged(Value::int($user->getOriginal('role_id')))) {
             $this->tell('promoted', $user);
         }
 
@@ -38,7 +39,7 @@ final class AccountAlerts
         }
 
         if ($user->wasChanged('email')) {
-            $this->tell('email', $user, (string) $user->getOriginal('email'));
+            $this->tell('email', $user, Value::string($user->getOriginal('email')));
         }
 
         if ($user->wasChanged('password')) {

@@ -12,6 +12,7 @@ use App\Core\Backup\Destinations\Destinations;
 use App\Core\Backup\Destinations\FtpDestination;
 use App\Core\Backup\Destinations\S3Destination;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ final readonly class BackupDestinationController
             'key' => [$on, 'string', 'max:200'],
             'secret' => ['nullable', 'string', 'max:500'],
         ], attributes: $this->names());
-        $secret = (string) ($data['secret'] ?? '');
+        $secret = Value::string($data['secret'] ?? '');
 
         if ($data['enabled'] && $secret === '' && $this->settings->string(S3Destination::SECRET) === '') {
             throw ValidationException::withMessages(['secret' => __('core.backups.secret_needed')]);
@@ -66,10 +67,10 @@ final readonly class BackupDestinationController
             'forget_fingerprint' => ['boolean'],
         ], attributes: $this->names());
         $before = $this->ftp->config();
-        $host = trim((string) ($data['host'] ?? ''));
-        $password = (string) ($data['password'] ?? '');
-        $key = trim((string) ($data['private_key'] ?? ''));
-        $moved = $host !== $before['host'] || (int) $data['port'] !== $before['port'] || $data['protocol'] !== $before['protocol'];
+        $host = trim(Value::string($data['host'] ?? ''));
+        $password = Value::string($data['password'] ?? '');
+        $key = trim(Value::string($data['private_key'] ?? ''));
+        $moved = $host !== $before['host'] || Value::int($data['port']) !== $before['port'] || $data['protocol'] !== $before['protocol'];
         $storedPassword = $this->settings->string(FtpDestination::PASSWORD) !== '';
         $storedKey = $this->settings->string(FtpDestination::KEY) !== '' && ! $request->boolean('forget_key');
 
@@ -83,9 +84,9 @@ final readonly class BackupDestinationController
                 'enabled' => (bool) $data['enabled'],
                 'protocol' => $data['protocol'],
                 'host' => $host,
-                'port' => (int) $data['port'],
-                'username' => trim((string) ($data['username'] ?? '')),
-                'path' => trim((string) ($data['path'] ?? '')),
+                'port' => Value::int($data['port']),
+                'username' => trim(Value::string($data['username'] ?? '')),
+                'path' => trim(Value::string($data['path'] ?? '')),
                 'fingerprint' => $moved || $request->boolean('forget_fingerprint') ? '' : $before['fingerprint'],
             ],
             ...($password !== '' || $moved ? [FtpDestination::PASSWORD => $password] : []),

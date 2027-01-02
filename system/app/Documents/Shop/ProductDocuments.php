@@ -6,6 +6,7 @@ namespace App\Documents\Shop;
 
 use App\Content\Models\Entry;
 use App\Content\Models\Term;
+use App\Core\System\Value;
 use App\Documents\Shop\Models\DocumentProduct;
 use App\Shop\Models\Variant;
 use App\Shop\Products\ProductService;
@@ -112,7 +113,7 @@ final readonly class ProductDocuments
             }
         }
 
-        return array_values(array_unique([...$targets(DocumentProduct::VARIANT), ...DB::table('shop_variants')->join('shop_products', 'shop_products.id', '=', 'shop_variants.product_id')->whereIn('shop_products.translation_group', $having)->pluck('shop_variants.id')->all()]));
+        return array_values(array_unique(Value::strings([...$targets(DocumentProduct::VARIANT), ...DB::table('shop_variants')->join('shop_products', 'shop_products.id', '=', 'shop_variants.product_id')->whereIn('shop_products.translation_group', $having)->pluck('shop_variants.id')->all()])));
     }
 
     /**

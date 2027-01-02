@@ -9,6 +9,7 @@ use App\Core\Access\RoleTransfer;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Http\Requests\StoreRoleRequest;
 use App\Core\Models\Role;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -68,12 +69,12 @@ class RoleController
             'roles.*.capabilities' => ['present', 'array', 'list', 'max:1000'],
             'roles.*.capabilities.*' => ['string', 'max:150'],
         ]);
-        $result = $transfer->import(array_values(array_map(fn (array $role): array => [
-            'key' => (string) $role['key'],
-            'name' => (string) $role['name'],
+        $result = $transfer->import(array_map(fn (array $role): array => [
+            'key' => Value::string($role['key']),
+            'name' => Value::string($role['name']),
             'requires_two_factor' => (bool) $role['requires_two_factor'],
-            'capabilities' => array_values($role['capabilities']),
-        ], $input['roles'])));
+            'capabilities' => Value::strings($role['capabilities']),
+        ], Value::rows($input['roles'])));
         Inertia::flash('toast', [
             'type' => $result['skipped'] === [] ? 'success' : 'info',
             'message' => __('core.roles_imported', ['count' => $result['roles']]).($result['skipped'] === [] ? '' : ' '.__('core.roles_import_skipped', ['count' => count($result['skipped'])])),

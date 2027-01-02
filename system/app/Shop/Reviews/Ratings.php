@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Reviews;
 
+use App\Core\System\Value;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +29,7 @@ final class Ratings
         $this->known += array_fill_keys($missing, null);
 
         foreach (DB::table('shop_reviews')->whereIn('product_group', $missing)->where('status', Review::APPROVED)->groupBy('product_group')->selectRaw('product_group, count(*) as reviews, avg(rating) as average')->get() as $row) {
-            $this->known[(string) $row->product_group] = ['count' => (int) $row->reviews, 'average' => round((float) $row->average, 1)];
+            $this->known[Value::string($row->product_group)] = ['count' => Value::int($row->reviews), 'average' => round(Value::float($row->average), 1)];
         }
     }
 

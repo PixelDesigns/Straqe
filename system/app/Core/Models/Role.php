@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Models;
 
 use App\Core\Policies\RolePolicy;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -36,12 +37,13 @@ class Role extends Model
     /** @return Attribute<string, string> */
     protected function name(): Attribute
     {
-        $first = fn (array $attributes): ?string => self::BUILT_IN[$attributes['key'] ?? ''] ?? null;
+        $first = fn (array $attributes): ?string => self::BUILT_IN[Value::string($attributes['key'] ?? '')] ?? null;
+        $said = fn (array $attributes): string => (string) __('core.role_names.'.Value::string($attributes['key'] ?? ''));
 
         return Attribute::make(
-            get: fn (string $value, array $attributes): string => $value === $first($attributes) ? (string) __("core.role_names.{$attributes['key']}") : $value,
+            get: fn (mixed $value, array $attributes): string => $value === $first($attributes) ? $said($attributes) : Value::string($value),
             // Saved unchanged from a form in another language: still the first name.
-            set: fn (string $value, array $attributes): string => $first($attributes) !== null && $value === __("core.role_names.{$attributes['key']}") ? $first($attributes) : $value,
+            set: fn (string $value, array $attributes): string => $first($attributes) !== null && $value === $said($attributes) ? $first($attributes) : $value,
         );
     }
 

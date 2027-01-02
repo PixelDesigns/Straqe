@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Documents\Shop\Mail;
 
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Core\Mail\QueuedMail;
 use App\Core\Settings\Settings;
 use App\Documents\DocumentAccess;
@@ -42,7 +43,7 @@ class ReleaseMail extends QueuedMail
             'version' => $release->version(),
             'note' => (string) $release->note,
             // One for buyers opens from the page of their order.
-            'url' => url($document->access === DocumentAccess::ALL && $page !== null ? (string) $urls->entry($page) : $urls->to('/'.ShopPages::ORDER.'/'.$order->token, $order->locale)),
+            'url' => SiteUrl::to($document->access === DocumentAccess::ALL && $page !== null ? (string) $urls->entry($page) : $urls->to('/'.ShopPages::ORDER.'/'.$order->token, $order->locale)),
             'number' => $order->number,
             'end' => app(Notices::class)->address($consent),
         ]);

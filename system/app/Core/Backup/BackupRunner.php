@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Backup;
 
+use App\Core\System\Value;
 use FilesystemIterator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -110,10 +111,10 @@ final readonly class BackupRunner
         $bytes = 0;
 
         // At least one file a step, so it always moves on; then while there is time left to close the ZIP.
-        while ((int) $state['file'] < count($list) && ($added === 0 || ($added < self::FILES_PER_STEP && $bytes < self::BYTES_PER_STEP && microtime(true) < $deadline - 5))) {
-            [$name, $relative] = explode("\t", $list[(int) $state['file']], 2) + [1 => ''];
+        while (Value::int($state['file']) < count($list) && ($added === 0 || ($added < self::FILES_PER_STEP && $bytes < self::BYTES_PER_STEP && microtime(true) < $deadline - 5))) {
+            [$name, $relative] = explode("\t", $list[Value::int($state['file'])], 2) + [1 => ''];
             $path = ($folders[$name] ?? '').'/'.$relative;
-            $state['file'] = (int) $state['file'] + 1;
+            $state['file'] = Value::int($state['file']) + 1;
 
             // Gone since the list was made: nothing to keep.
             if (! isset($folders[$name]) || ! is_file($path)) {
@@ -130,13 +131,13 @@ final readonly class BackupRunner
 
             $added++;
             $bytes += (int) filesize($path);
-            $state['files'] = (int) $state['files'] + 1;
+            $state['files'] = Value::int($state['files']) + 1;
         }
 
         $this->close($zip);
         @chmod($this->storage->path($backup), 0600);
 
-        if ((int) $state['file'] >= count($list)) {
+        if (Value::int($state['file']) >= count($list)) {
             $state['phase'] = 'finish';
         }
 
@@ -232,6 +233,6 @@ final readonly class BackupRunner
     /** @return list<string> */
     public static function tables(): array
     {
-        return array_values(array_map(fn (object $row): string => (string) array_values((array) $row)[0], DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")));
+        return array_values(array_map(fn (mixed $row): string => Value::string(array_values((array) $row)[0] ?? ''), DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")));
     }
 }

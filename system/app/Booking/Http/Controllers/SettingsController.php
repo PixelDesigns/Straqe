@@ -17,9 +17,11 @@ use App\Content\Events\PublicContentChanged;
 use App\Content\Locales;
 use App\Content\PublicUrls;
 use App\Core\Activity\ActivityLogger;
+use App\Core\Http\SiteUrl;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -57,7 +59,7 @@ final readonly class SettingsController
             'gateways' => array_map(fn (string $key): array => ['key' => $key, 'ready' => in_array($key, $gateways->ready($rules['currency']), true)], array_keys(Gateways::ALL)),
             'languages' => $locales->options(),
             'feed' => $feed->url(),
-            'address' => url($urls->to('/'.Links::PATH)),
+            'address' => SiteUrl::to($urls->to('/'.Links::PATH)),
         ]);
     }
 
@@ -100,7 +102,7 @@ final readonly class SettingsController
     private function saveStaff(Request $request): void
     {
         $input = $this->input($request, ['list.*.role' => ['nullable', 'string', 'max:160'], 'list.*.email' => ['nullable', 'email', 'max:190'], 'list.*.locations' => ['nullable', 'array'], 'list.*.locations.*' => [Rule::exists('booking_locations', 'id')]]);
-        $this->sync(Staff::class, $input, 'staff_id', fn (array $row): array => ['role' => $row['role'] ?? '', 'email' => mb_strtolower((string) ($row['email'] ?? '')), 'locations' => ($row['locations'] ?? null) ?: null]);
+        $this->sync(Staff::class, $input, 'staff_id', fn (array $row): array => ['role' => $row['role'] ?? '', 'email' => mb_strtolower(Value::string($row['email'] ?? '')), 'locations' => ($row['locations'] ?? null) ?: null]);
     }
 
     private function saveLocations(Request $request): void
@@ -117,7 +119,7 @@ final readonly class SettingsController
         DB::transaction(function () use ($list): void {
             DayOff::query()->delete();
 
-            foreach ($list as $row) {
+            foreach (Value::rows($list) as $row) {
                 (new DayOff)->forceFill(['first' => $row['first'], 'last' => $row['last'], 'name' => $row['name'] ?? '', 'staff_id' => $row['staff_id'] ?? null, 'location_id' => $row['location_id'] ?? null])->save();
             }
         });
@@ -131,9 +133,9 @@ final readonly class SettingsController
         ])['letters'];
         $letters = [];
 
-        foreach ($list as $letter) {
-            $of = fn (string $key): array => array_filter(array_map(fn (?string $text): string => trim((string) $text), array_column($letter['texts'], $key, 'locale')), fn (string $text): bool => $text !== '');
-            $letters[$letter['kind']] = ['enabled' => (bool) $letter['enabled'], 'subject' => $of('subject'), 'body' => $of('body')];
+        foreach (Value::rows($list) as $letter) {
+            $of = fn (string $key): array => array_filter(array_map(trim(...), Value::texts(array_column(Value::rows($letter['texts']), $key, 'locale'))), fn (string $text): bool => $text !== '');
+            $letters[Value::string($letter['kind'])] = ['enabled' => (bool) $letter['enabled'], 'subject' => $of('subject'), 'body' => $of('body')];
         }
 
         $this->settings->set(['booking.letters' => $letters]);
@@ -145,9 +147,9 @@ final readonly class SettingsController
             'currency' => ['required', Rule::in(array_keys(Price::CURRENCIES))], 'notify' => ['nullable', 'email', 'max:190'], 'cancel_hours' => ['required', 'integer', 'between:0,720'], 'reminder_hours' => ['required', 'integer', 'between:0,336'],
             'choose_staff' => ['required', 'boolean'], 'phone' => ['required', 'in:hidden,optional,required'], 'wait' => ['required', 'boolean'], 'pay_minutes' => ['required', 'integer', 'between:15,1440'],
             'gateways' => ['present', 'list'], 'gateways.*' => [Rule::in(array_keys(Gateways::ALL))],
-        ], attributes: array_map(strval(...), (array) trans('booking.fields')));
+        ], attributes: Value::texts(trans('booking.fields')));
         $this->settings->set(['booking.rules' => [
-            ...$input, 'notify' => (string) ($input['notify'] ?? ''), 'cancel_hours' => (int) $input['cancel_hours'], 'reminder_hours' => (int) $input['reminder_hours'], 'pay_minutes' => (int) $input['pay_minutes'],
+            ...$input, 'notify' => Value::string($input['notify'] ?? ''), 'cancel_hours' => Value::int($input['cancel_hours']), 'reminder_hours' => Value::int($input['reminder_hours']), 'pay_minutes' => Value::int($input['pay_minutes']),
             'choose_staff' => $request->boolean('choose_staff'), 'wait' => $request->boolean('wait'),
         ]]);
     }
@@ -158,9 +160,9 @@ final readonly class SettingsController
      */
     private function input(Request $request, array $rules): array
     {
-        return $request->validate([
+        return Value::rows($request->validate([
             'list' => ['present', 'list', 'max:200'], 'list.*.id' => ['nullable', 'string'], 'list.*.name' => ['required', 'string', 'max:160'], 'list.*.enabled' => ['required', 'boolean'], 'list.*.hours' => ['nullable', 'array'], ...$rules,
-        ], attributes: ['list.*.name' => __('booking.fields.name'), 'list.*.email' => __('booking.fields.email')])['list'];
+        ], attributes: ['list.*.name' => __('booking.fields.name'), 'list.*.email' => __('booking.fields.email')])['list']);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Core\Access;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Models\Role;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 
 /** Roles in a file, from one site to the next (D-181). The developer role is the same everywhere, so it stays out. */
@@ -26,7 +27,7 @@ final readonly class RoleTransfer
             'roles' => array_values(Role::query()->whereNot('key', Role::DEVELOPER)->orderBy('id')->get()->map(fn (Role $role): array => [
                 'key' => $role->key,
                 // As it is stored: a built-in name is said in the language of the reader.
-                'name' => (string) $role->getRawOriginal('name'),
+                'name' => Value::string($role->getRawOriginal('name')),
                 'requires_two_factor' => $role->requires_two_factor,
                 'capabilities' => $role->capabilities,
             ])->all()),

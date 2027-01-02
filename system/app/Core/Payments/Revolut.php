@@ -76,7 +76,7 @@ final readonly class Revolut implements Gateway, Subscribes
                 'failed' => ($answer['payments'] ?? []) === [] ? Payment::EXPIRED : Payment::FAILED,
                 default => Payment::PROCESSING,
             },
-            is_string($ref = $answer['merchant_order_data']['reference'] ?? null) ? $ref : '',
+            is_string($ref = data_get($answer, 'merchant_order_data.reference')) ? $ref : '',
             $this->amount($answer['amount'] ?? null),
             is_string($answer['currency'] ?? null) ? $answer['currency'] : '',
             $this->amount($answer['refunded_amount'] ?? null),
@@ -98,7 +98,7 @@ final readonly class Revolut implements Gateway, Subscribes
 
         // A declined one may come with a "200 OK".
         if (! in_array($answer['state'] ?? null, ['pending', 'processing', 'authorised', 'completed'], true)) {
-            $reason = $answer['payments'][0]['decline_reason'] ?? null;
+            $reason = data_get($answer, 'payments.0.decline_reason');
 
             throw new PaymentException('Revolut: '.(is_string($reason) ? $reason : 'refund'));
         }

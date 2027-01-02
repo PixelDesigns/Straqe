@@ -64,6 +64,10 @@ return [
         'name' => 'Többnyelvűség',
         'description' => 'Több nyelvű tartalom: fordítások, nyelvi címek, nyelvváltó.',
     ],
+    'statistics' => [
+        'name' => 'Látogatottság',
+        'description' => 'Saját statisztika süti nélkül: melyik oldalt hányszor nyitották meg, és honnan érkeztek. Azokat is számolja, akik elutasítják a sütiket.',
+    ],
     'surprises' => [
         'name' => 'Meglepetések',
         'description' => 'Apró easter eggek a látogatóknak: üzenet az elhagyott fülön és a forráskódban, titkos szó, konfetti rendelés vagy űrlapküldés után.',

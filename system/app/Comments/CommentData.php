@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Comments;
 
 use App\Comments\Models\Comment;
+use App\Core\Privacy\EmailMatch;
 use App\Core\Privacy\PersonalDataSource;
 use Carbon\CarbonInterface;
 
@@ -27,7 +28,7 @@ final readonly class CommentData implements PersonalDataSource
             return [];
         }
 
-        return array_values(Comment::query()->with('entry')->where('email', $email)->latest('created_at')->get()->map(fn (Comment $comment): array => [
+        return array_values(EmailMatch::on(Comment::query()->with('entry'), $email)->latest('created_at')->get()->map(fn (Comment $comment): array => [
             'id' => $comment->id,
             'title' => $comment->entry->title,
             'date' => $comment->created_at->format('Y-m-d H:i'),
@@ -48,7 +49,7 @@ final readonly class CommentData implements PersonalDataSource
         }
 
         /** @var list<string> $ids */
-        $ids = Comment::query()->where('email', $email)->pluck('id')->all();
+        $ids = EmailMatch::on(Comment::query(), $email)->pluck('id')->all();
 
         return $this->comments->forget($ids);
     }

@@ -31,6 +31,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -309,9 +310,9 @@ class EntryController
     {
         abort_unless($this->mayArrange($contentType, $this->user($request)), 403);
         $input = $request->validate(['parent_id' => ['nullable', 'ulid'], 'before_id' => ['nullable', 'ulid']]);
-        $parent = isset($input['parent_id']) ? Entry::query()->where('type', $contentType->key)->findOrFail(strtolower($input['parent_id'])) : null;
+        $parent = isset($input['parent_id']) ? Entry::query()->where('type', $contentType->key)->findOrFail(strtolower(Value::string($input['parent_id']))) : null;
 
-        $this->attempt(fn () => $this->entries->move($entry, $parent, isset($input['before_id']) ? strtolower($input['before_id']) : null), 'move');
+        $this->attempt(fn () => $this->entries->move($entry, $parent, isset($input['before_id']) ? strtolower(Value::string($input['before_id'])) : null), 'move');
 
         return back();
     }
@@ -343,7 +344,7 @@ class EntryController
         }
 
         if ($input['action'] === 'collect') {
-            $this->collections->assign(array_values($entries->pluck('id')->all()), $collection);
+            $this->collections->assign(Value::strings($entries->pluck('id')->all()), $collection);
 
             return $this->done($collection === null ? 'content.bulk_uncollect' : 'content.bulk_collect');
         }
@@ -362,7 +363,7 @@ class EntryController
             }
         }, 'bulk');
 
-        return $this->done("content.bulk_{$input['action']}");
+        return $this->done('content.bulk_'.Value::string($input['action']));
     }
 
     /** From the editor, where there is no page to go back to. */
@@ -492,7 +493,7 @@ class EntryController
         $translations = $this->locales->isMultilingual() ? $list->translations(array_values(array_unique(array_map(fn (Entry $entry): string => $entry->translation_group, $page->items())))) : [];
 
         return [
-            ...$page->toArray(),
+            ...Value::map($page->toArray()),
             'data' => array_map(fn (Entry $entry): array => [
                 ...$this->row($type, $entry, $user),
                 'collection' => $collections[$entry->id] ?? null,

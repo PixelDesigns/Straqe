@@ -12,6 +12,7 @@ use App\Content\PublicUrls;
 use App\Core\Calendar\Calendar;
 use App\Core\Calendar\CalendarItem;
 use App\Core\Calendar\Moments;
+use App\Core\Http\SiteUrl;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -234,7 +235,7 @@ final readonly class EventMarkup
     /** One occurrence for a calendar. */
     public function item(Entry $entry, Occurrence $one): CalendarItem
     {
-        return new CalendarItem("event-{$entry->id}-{$one->starts_at->format('YmdHi')}@".(parse_url(url('/'), PHP_URL_HOST) ?: 'site'), $entry->title, $this->local($one->starts_at), $this->local($one->ends_at), $one->all_day,
+        return new CalendarItem("event-{$entry->id}-{$one->starts_at->format('YmdHi')}@".(parse_url(SiteUrl::to('/'), PHP_URL_HOST) ?: 'site'), $entry->title, $this->local($one->starts_at), $this->local($one->ends_at), $one->all_day,
             $this->place($entry) ?: self::field($entry, 'online'), self::field($entry, 'summary'), url((string) $this->urls->entry($entry)), $one->cancelled);
     }
 
@@ -246,7 +247,7 @@ final readonly class EventMarkup
 
         $who = implode(', ', array_map(fn (Speaker $speaker): string => $speaker->name, $slot->speakers));
 
-        return new CalendarItem("event-{$entry->id}-slot-{$slot->number}@".(parse_url(url('/'), PHP_URL_HOST) ?: 'site'), $slot->title.' – '.$entry->title, $slot->start ?? $slot->day, $slot->until() ?? $slot->day->addDay(), $slot->start === null,
+        return new CalendarItem("event-{$entry->id}-slot-{$slot->number}@".(parse_url(SiteUrl::to('/'), PHP_URL_HOST) ?: 'site'), $slot->title.' – '.$entry->title, $slot->start ?? $slot->day, $slot->until() ?? $slot->day->addDay(), $slot->start === null,
             implode(', ', array_filter([$slot->place, $this->place($entry)])) ?: $slot->online, trim(implode("\n\n", array_filter([$who, $slot->text, $slot->online]))), url((string) $this->urls->entry($entry)));
     }
 

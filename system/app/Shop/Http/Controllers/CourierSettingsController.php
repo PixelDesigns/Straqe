@@ -6,6 +6,7 @@ namespace App\Shop\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Shipping\Couriers\Couriers;
 use App\Shop\Shipping\CourierSettings;
 use App\Shop\Shipping\DpdLists;
@@ -96,12 +97,12 @@ final readonly class CourierSettingsController
 
         $settings->set([
             'shop.sender' => [
-                ...array_combine(CourierSettings::SENDER, array_map(fn (string $field): string => $text($input['sender'][$field] ?? null), CourierSettings::SENDER)),
-                ...array_combine(array_keys(CourierSettings::BOX), array_map(fn (string $field): int => (int) $input['sender'][$field], array_keys(CourierSettings::BOX))),
+                ...array_combine(CourierSettings::SENDER, array_map(fn (string $field): string => $text(data_get($input, ['sender', $field])), CourierSettings::SENDER)),
+                ...array_combine(array_keys(CourierSettings::BOX), array_map(fn (string $field): int => Value::int(data_get($input, ['sender', $field])), array_keys(CourierSettings::BOX))),
             ],
             'shop.couriers' => array_map(fn (string $carrier): array => [
-                ...array_combine(CourierSettings::FIELDS[$carrier], array_map(fn (string $field): string => $text($input['couriers'][$carrier][$field] ?? null), CourierSettings::FIELDS[$carrier])),
-                'test' => ($input['couriers'][$carrier]['test'] ?? false) ? '1' : '',
+                ...array_combine(CourierSettings::FIELDS[$carrier], array_map(fn (string $field): string => $text(data_get($input, ['couriers', $carrier, $field])), CourierSettings::FIELDS[$carrier])),
+                'test' => data_get($input, ['couriers', $carrier, 'test']) ? '1' : '',
             ], array_combine(array_keys(CourierSettings::FIELDS), array_keys(CourierSettings::FIELDS))),
             // An empty one keeps what is there.
             ...collect((array) ($input['secrets'] ?? []))->filter(fn (mixed $secret): bool => $text($secret) !== '')->mapWithKeys(fn (mixed $secret, string $key): array => ["shop.{$key}" => $text($secret)])->all(),

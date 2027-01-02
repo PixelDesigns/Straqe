@@ -7,6 +7,7 @@ namespace App\Shop\Http\Controllers;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Money\Price;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Models\Product;
 use App\Shop\Products\ProductService;
 use App\Shop\Reviews\ReviewSettings;
@@ -44,7 +45,7 @@ final readonly class ShopSettingsController
                 'vat_abroad' => (object) array_map(fn (array $rates): object => (object) array_map(fn (int $rate): float|int => $rate / 100, $rates), $shop->vatAbroad()),
                 'rates' => array_map(fn (array $rate): array => ['key' => $rate['key'], 'name' => $rate['name'], 'percent' => $rate['rate'] / 100], $shop->rates()),
             ],
-            'used' => (object) $used->map(fn ($count): int => (int) $count)->all(),
+            'used' => (object) $used->map(fn ($count): int => Value::int($count))->all(),
             'currencies' => array_keys(Price::CURRENCIES),
             'countries' => array_map(fn (string $code, string $name): array => ['code' => $code, 'name' => $name], array_keys(Countries::names(app()->getLocale())), Countries::names(app()->getLocale())),
             // What a new row of another EU country starts with.
@@ -87,9 +88,9 @@ final readonly class ShopSettingsController
         $known = array_column($shop->rates(), 'key');
         $rates = array_map(fn (array $rate): array => [
             'key' => in_array($rate['key'], $known, true) ? $rate['key'] : strtolower(Str::random(8)),
-            'name' => trim((string) $rate['name']),
-            'rate' => (int) round((float) $rate['percent'] * 100),
-        ], $input['rates']);
+            'name' => trim(Value::string($rate['name'])),
+            'rate' => (int) round(Value::float($rate['percent']) * 100),
+        ], Value::rows($input['rates']));
 
         // Its products would quietly get another rate.
         if (Product::query()->whereIn('vat', array_diff($known, array_column($rates, 'key')))->exists()) {
@@ -110,14 +111,14 @@ final readonly class ShopSettingsController
             ]] : []),
             'shop.vat_rates' => $rates,
             'shop.country' => $input['country'],
-            'shop.countries' => array_values(array_diff($input['countries'], [$input['country']])),
+            'shop.countries' => array_values(array_diff(Value::strings($input['countries']), [Value::string($input['country'])])),
             'shop.vat_destination' => $request->boolean('vat_destination'),
             'shop.vat_companies' => $request->boolean('vat_companies'),
             // Only of rates that are there; an empty one is the country's standard rate.
             'shop.vat_abroad' => array_filter(array_map(fn (array $abroad): array => array_map(
-                fn (mixed $percent): int => (int) round((float) $percent * 100),
+                fn (mixed $percent): int => (int) round(Value::float($percent) * 100),
                 array_filter(array_intersect_key($abroad, array_flip(array_column($rates, 'key'))), is_numeric(...)),
-            ), $input['vat_abroad'])),
+            ), array_map(Value::array(...), Value::map($input['vat_abroad'])))),
         ]);
 
         if ($before !== [$shop->currency(), $shop->isExempt(), $shop->rates()]) {

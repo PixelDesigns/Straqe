@@ -29,6 +29,9 @@ final class ShopExtensions
     /** @var array<string, array{label: Closure(list<string>): ?string, given: Closure(Order): void}> */
     private array $consents = [];
 
+    /** @var array<string, array{label: Closure(): ?string, given: Closure(Customer): void}> */
+    private array $registration = [];
+
     /** @var (Closure(): list<array{key: string, name: string, gross: string, shown: string}>)|null */
     private ?Closure $priceChoices = null;
 
@@ -105,6 +108,32 @@ final class ShopExtensions
     public function addConsent(string $name, Closure $label, Closure $given): void
     {
         $this->consents[$name] = ['label' => $label, 'given' => $given];
+    }
+
+    /**
+     * Something who registers can ask for: never ticked for them, never
+     * needed. It is done when the address is confirmed, not before: anybody
+     * can type the address of somebody else.
+     *
+     * @param  Closure(): ?string  $label  null: not asked
+     * @param  Closure(Customer): void  $given
+     */
+    public function addRegistrationChoice(string $name, Closure $label, Closure $given): void
+    {
+        $this->registration[$name] = ['label' => $label, 'given' => $given];
+    }
+
+    /** @return array<string, string> */
+    public function registrationChoices(): array
+    {
+        return array_filter(array_map(fn (array $choice): ?string => $choice['label'](), $this->registration), fn (?string $label): bool => $label !== null);
+    }
+
+    public function registered(Customer $customer): void
+    {
+        foreach (array_intersect_key($this->registration, $customer->choices ?? []) as $choice) {
+            $choice['given']($customer);
+        }
     }
 
     /**

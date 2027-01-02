@@ -17,17 +17,19 @@ class DashboardController
 {
     public function __invoke(Request $request, SystemHealth $health, DashboardCards $cards, ModuleOffers $offers, Updater $updater, Releases $releases): Response
     {
+        $user = $request->user() ?? abort(401);
+
         return Inertia::render('Dashboard', [
-            'problemCount' => $request->user()->hasCapability('system.health') ? $health->problemCount() : 0,
+            'problemCount' => $user->hasCapability('system.health') ? $health->problemCount() : 0,
             // A newer Straqe, for who can install it (D-163).
-            'newVersion' => $request->user()->hasCapability('system.update') && $updater->isAvailable() ? $releases->newer()['version'] ?? null : null,
+            'newVersion' => $user->hasCapability('system.update') && $updater->isAvailable() ? $releases->newer()['version'] ?? null : null,
             // Features that are off, for who can switch them on (D-128).
-            'offers' => $request->user()->hasCapability('developer.modules') ? $offers->all() : [],
-            'cards' => $cards->for($request->user()),
+            'offers' => $user->hasCapability('developer.modules') ? $offers->all() : [],
+            'cards' => $cards->for($user),
             // The visits come after the page (dashboard/analytics): only whether to ask.
             'analytics' => [
-                'canView' => $request->user()->hasCapability('analytics.view'),
-                'canSetUp' => $request->user()->hasCapability('settings.general'),
+                'canView' => $user->hasCapability('analytics.view'),
+                'canSetUp' => $user->hasCapability('settings.general'),
             ],
         ]);
     }

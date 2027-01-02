@@ -6,6 +6,7 @@ namespace App\Shop\Http\Controllers;
 
 use App\Core\Activity\ActivityLogger;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Invoicing\Billingo;
 use App\Shop\Invoicing\InvoiceException;
 use App\Shop\Invoicing\Invoicers;
@@ -64,7 +65,7 @@ final readonly class InvoicingSettingsController
         ], attributes: ['secrets.szamlazz_key' => __('shop.fields.secret'), 'secrets.billingo_key' => __('shop.fields.secret'), 'block' => __('shop.fields.block'), 'prefix' => __('shop.fields.prefix')]);
 
         $settings->set([
-            'shop.invoicing' => ['provider' => (string) ($input['provider'] ?? ''), 'electronic' => $request->boolean('electronic'), 'prefix' => (string) ($input['prefix'] ?? ''), 'block' => $input['block'] ?? null],
+            'shop.invoicing' => ['provider' => Value::string($input['provider'] ?? ''), 'electronic' => $request->boolean('electronic'), 'prefix' => Value::string($input['prefix'] ?? ''), 'block' => $input['block'] ?? null],
             // An empty one keeps what is there; the Agent key only works in lower case.
             ...collect((array) ($input['secrets'] ?? []))->filter(fn (mixed $secret): bool => is_string($secret) && trim($secret) !== '')
                 ->mapWithKeys(fn (string $secret, string $key): array => ["shop.{$key}" => $key === 'szamlazz_key' ? strtolower(trim($secret)) : trim($secret)])->all(),

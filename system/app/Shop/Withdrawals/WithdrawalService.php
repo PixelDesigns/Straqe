@@ -8,6 +8,7 @@ use App\Content\Locales;
 use App\Core\Activity\ActivityLogger;
 use App\Core\Language\AdminLanguage;
 use App\Core\Models\User;
+use App\Core\Privacy\EmailMatch;
 use App\Shop\Mail\NewWithdrawalMail;
 use App\Shop\Mail\WithdrawalMail;
 use App\Shop\Orders\Order;
@@ -32,7 +33,7 @@ final readonly class WithdrawalService
         $typed['order_number'] = ltrim($typed['order_number'], '# ');
         $withdrawal = DB::transaction(function () use ($typed): Withdrawal {
             // Silently: the page must not tell a stranger whether an order is there.
-            $order = Order::query()->where('number', $typed['order_number'])->where('email', $typed['email'])->first();
+            $order = EmailMatch::on(Order::query()->where('number', $typed['order_number']), $typed['email'])->first();
             $withdrawal = (new Withdrawal)->forceFill([
                 'order_id' => $order?->id, 'order_number' => $typed['order_number'], 'name' => $typed['name'], 'email' => $typed['email'],
                 'what' => $typed['what'] === '' ? null : $typed['what'], 'status' => 'new', 'locale' => $this->locales->current(),

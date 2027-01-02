@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Forms\Logic;
 
+use App\Core\System\Value;
+
 /**
  * The formula of a calculated field (M13.4): numbers, {field} values, the
  * four operations, brackets and min, max, round, floor, ceil, abs. Read by a
@@ -75,11 +77,11 @@ final class Formula
     private static function evaluate(array $tree, array $values): float
     {
         if (isset($tree['n'])) {
-            return (float) $tree['n'];
+            return Value::float($tree['n']);
         }
 
         if (isset($tree['f'])) {
-            return (float) ($values[$tree['f']] ?? 0);
+            return (float) ($values[Value::string($tree['f'])] ?? 0);
         }
 
         if (isset($tree['fn'])) {

@@ -39,7 +39,7 @@ final readonly class CommentMarkup
 
             foreach ($roots as $root) {
                 $html .= '<li class="cms-comment" id="hozzaszolas-'.$root->id.'">'.$this->comment($root, $action);
-                $answers = $replies->get($root->id, collect());
+                $answers = $replies->get($root->id) ?? new Collection;
 
                 if ($answers->isNotEmpty()) {
                     $html .= '<ol class="cms-comment-replies">';

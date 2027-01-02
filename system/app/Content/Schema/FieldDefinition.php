@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Schema;
 
 use App\Core\Language\LocalizedText;
+use App\Core\System\Value;
 
 /** One field of a content type or taxonomy. Only built from checked JSON. */
 final readonly class FieldDefinition
@@ -35,8 +36,8 @@ final readonly class FieldDefinition
         $fields = $data['fields'] ?? [];
 
         return new self(
-            key: (string) $data['key'],
-            type: (string) $data['type'],
+            key: Value::string($data['key']),
+            type: Value::string($data['type']),
             label: (string) LocalizedText::of($data['label']),
             help: LocalizedText::of($data['help'] ?? null),
             required: (bool) ($data['required'] ?? false),
@@ -44,7 +45,7 @@ final readonly class FieldDefinition
             clientEditable: ($data['editable_by'] ?? 'client') === 'client',
             indexed: (bool) ($data['indexed'] ?? false),
             translatable: (bool) ($data['translatable'] ?? true),
-            width: (string) ($data['width'] ?? 'full'),
+            width: Value::string($data['width'] ?? 'full'),
             options: self::options(array_diff_key($data, array_flip(SchemaValidator::COMMON_FIELD_KEYS))),
             fields: array_map(self::from(...), $fields),
         );

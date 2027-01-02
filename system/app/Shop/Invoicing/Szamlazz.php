@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Invoicing;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Orders\Order;
 use App\Shop\Tax\Countries;
 use App\Shop\Tax\Taxation;
@@ -232,7 +233,7 @@ final readonly class Szamlazz implements Invoicer
             if (is_array($value)) {
                 $this->fill($document, $child, $value);
             } else {
-                $child->appendChild($document->createTextNode(is_bool($value) ? ($value ? 'true' : 'false') : (string) $value));
+                $child->appendChild($document->createTextNode(is_bool($value) ? ($value ? 'true' : 'false') : Value::string($value)));
             }
         }
     }

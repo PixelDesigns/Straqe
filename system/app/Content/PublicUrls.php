@@ -9,6 +9,7 @@ use App\Content\Models\EntryStatus;
 use App\Content\Schema\ContentType;
 use App\Content\Schema\Taxonomy;
 use App\Core\Settings\Settings;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The public addresses (D-090): the default language without a prefix
@@ -122,7 +123,7 @@ final class PublicUrls
      */
     public function alternates(?Entry $entry, array $lists = []): array
     {
-        $versions = $entry === null ? collect() : Entry::query()
+        $versions = $entry === null ? new Collection : Entry::query()
             ->where('translation_group', $entry->translation_group)
             ->where('status', EntryStatus::Published)
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))

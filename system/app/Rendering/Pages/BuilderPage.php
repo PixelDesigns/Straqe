@@ -42,6 +42,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Content\Views\ModulePage;
 use App\Content\Views\ModulePages;
 use App\Core\Settings\SiteTime;
+use App\Core\System\Value;
 use App\Rendering\Cache\PageCache;
 use Closure;
 
@@ -209,7 +210,7 @@ final readonly class BuilderPage
             $own = $own === null ? null : OnePageNav::named($own);
             // Where the template shows the entry's own content, its sections.
             $parts = array_merge([], ...array_map(fn (array $node): array => ($node['type'] ?? null) === 'template-content' ? ($own ?? []) : [$node], $main));
-            $nav = OnePageNav::render($parts, $look['onepage'], ['nav' => (string) __('public.one_page'), 'part' => (string) __('public.one_page_part')]);
+            $nav = OnePageNav::render($parts, Value::map($look['onepage']), ['nav' => (string) __('public.one_page'), 'part' => (string) __('public.one_page_part')]);
         }
 
         $all = [...$headerTree, ...$main, ...$footerTree, ...$popups, ...$inText];

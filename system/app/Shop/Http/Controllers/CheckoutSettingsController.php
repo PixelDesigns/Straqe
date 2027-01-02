@@ -10,6 +10,7 @@ use App\Core\Activity\ActivityLogger;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Checkout\Methods;
 use App\Shop\Shipping\PickupPoints;
 use App\Shop\Shipping\Tracking;
@@ -123,9 +124,9 @@ final readonly class CheckoutSettingsController
         $texts = fn (mixed $texts): array => array_filter(array_intersect_key((array) $texts, array_flip($locales->all())), fn (mixed $text): bool => is_string($text) && $text !== '');
 
         $settings->set([
-            'shop.notify' => (string) ($input['notify'] ?? ''),
-            'shop.terms_page' => (string) ($input['terms_page'] ?? ''),
-            'shop.privacy_page' => (string) ($input['privacy_page'] ?? ''),
+            'shop.notify' => Value::string($input['notify'] ?? ''),
+            'shop.terms_page' => Value::string($input['terms_page'] ?? ''),
+            'shop.privacy_page' => Value::string($input['privacy_page'] ?? ''),
             'shop.shipping' => array_map(fn (array $method): array => [
                 // A cart remembers the chosen one by its key.
                 'key' => in_array($method['key'], $known, true) ? $method['key'] : strtolower(Str::random(8)),
@@ -133,22 +134,22 @@ final readonly class CheckoutSettingsController
                 'kind' => $method['kind'],
                 'names' => $texts($method['names']),
                 'notes' => $texts($method['notes'] ?? []),
-                'price' => Price::parse($method['price']) ?? 0,
+                'price' => Price::parse(Value::string($method['price'])) ?? 0,
                 'vat' => $method['vat'],
-                'countries' => array_values(array_unique($method['countries'] ?? [])),
-                'min_weight' => isset($method['min_weight']) ? (int) $method['min_weight'] : null,
-                'max_weight' => isset($method['max_weight']) ? (int) $method['max_weight'] : null,
-                'carrier' => (string) ($method['carrier'] ?? ''),
-                'tracking_url' => ($method['carrier'] ?? '') === Tracking::OTHER ? (string) ($method['tracking_url'] ?? '') : '',
-                'free_from' => $method['free_from'] === null ? null : Price::parse($method['free_from']),
-            ], $input['shipping']),
+                'countries' => array_values(array_unique(Value::strings($method['countries'] ?? null))),
+                'min_weight' => isset($method['min_weight']) ? Value::int($method['min_weight']) : null,
+                'max_weight' => isset($method['max_weight']) ? Value::int($method['max_weight']) : null,
+                'carrier' => Value::string($method['carrier'] ?? ''),
+                'tracking_url' => ($method['carrier'] ?? '') === Tracking::OTHER ? Value::string($method['tracking_url'] ?? '') : '',
+                'free_from' => $method['free_from'] === null ? null : Price::parse(Value::string($method['free_from'])),
+            ], Value::rows($input['shipping'])),
             'shop.payments' => array_map(fn (array $method): array => [
                 'enabled' => (bool) $method['enabled'],
                 'notes' => $texts($method['notes'] ?? []),
-                'fee' => Price::parse($method['fee']) ?? 0,
+                'fee' => Price::parse(Value::string($method['fee'])) ?? 0,
                 'vat' => $method['vat'],
-            ], $input['payments']),
-            'shop.packeta' => ['key' => (string) ($input['packeta']['key'] ?? ''), 'sender' => trim((string) ($input['packeta']['sender'] ?? ''))],
+            ], array_map(Value::map(...), Value::map($input['payments']))),
+            'shop.packeta' => ['key' => Value::string(data_get($input, 'packeta.key')), 'sender' => trim(Value::string(data_get($input, 'packeta.sender')))],
         ]);
         $log->log('settings.updated', meta: ['section' => 'shop']);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.settings_saved')]);

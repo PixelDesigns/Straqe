@@ -28,7 +28,7 @@ class MediaField extends ReferenceField
         $accept = $definition['accept'] ?? [];
         $problems = self::flagProblems($definition['multiple'] ?? null, 'multiple');
 
-        if (! is_array($accept) || array_diff($accept, self::KINDS) !== []) {
+        if (! is_array($accept) || array_any($accept, fn (mixed $kind): bool => ! in_array($kind, self::KINDS, true))) {
             $problems[] = ['not_allowed', 'accept', ['allowed' => implode(', ', self::KINDS)]];
         }
 

@@ -12,6 +12,7 @@ use App\Content\PublicUrls;
 use App\Content\Schema\SchemaRepository;
 use App\Content\Views\Listing;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Products\ProductService;
 use App\Shop\ShopSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -58,7 +59,7 @@ final readonly class ProductFilter
             $html .= '<fieldset><legend>'.e($option['name']).'</legend><div class="b-product-filter-values">';
 
             foreach ($option['values'] as $value => $name) {
-                $checked = in_array((string) $value, $asked['t'][$slug] ?? [], true);
+                $checked = in_array((string) $value, Value::array(data_get($asked, ['t', $slug])), true);
                 $html .= '<label><input type="checkbox" name="t['.e($slug).'][]" value="'.e((string) $value).'"'.($checked ? ' checked' : '').'> '.e($name).'</label>';
             }
 
@@ -72,7 +73,7 @@ final readonly class ProductFilter
 
             foreach (['ar_tol' => $range[0], 'ar_ig' => $range[1]] as $key => $amount) {
                 // A label that stays: the example in the field goes away with the first key.
-                $html .= '<label><span>'.e(__("shop_public.{$key}")).'</span><input type="text" inputmode="decimal" name="'.$key.'" value="'.e($asked[$key] ?? '').'" placeholder="'.e(Price::format($amount, $this->shop->currency(), $this->locales->current())).'"></label>';
+                $html .= '<label><span>'.e(__("shop_public.{$key}")).'</span><input type="text" inputmode="decimal" name="'.$key.'" value="'.e(Value::string($asked[$key] ?? '')).'" placeholder="'.e(Price::format($amount, $this->shop->currency(), $this->locales->current())).'"></label>';
             }
 
             $html .= '</div></fieldset>';
@@ -95,10 +96,11 @@ final readonly class ProductFilter
     private function clean(array $query): array
     {
         $slug = fn (mixed $value): bool => is_string($value) && preg_match('/^[a-z0-9-]{1,60}$/', $value) === 1;
+        /** @var array{t?: array<string, list<string>>, ar_tol?: string, ar_ig?: string, keszleten?: string, rendezes?: string} $asked */
         $asked = [];
 
-        foreach (array_slice(is_array($query['t'] ?? null) ? $query['t'] : [], 0, self::MAX_OPTIONS, true) as $option => $values) {
-            $values = array_values(array_unique(array_filter(array_slice(is_array($values) ? $values : [], 0, self::MAX_VALUES), $slug)));
+        foreach (array_slice(Value::array($query['t'] ?? null), 0, self::MAX_OPTIONS, true) as $option => $values) {
+            $values = array_values(array_unique(array_filter(Value::strings(array_slice(Value::array($values), 0, self::MAX_VALUES)), $slug)));
 
             if ($slug((string) $option) && $values !== []) {
                 $asked['t'][(string) $option] = $values;
@@ -201,11 +203,11 @@ final readonly class ProductFilter
         $options = [];
 
         foreach ($rows as $row) {
-            $slug = (string) $row->option_slug;
-            $options[$slug] ??= ['name' => (string) $row->option_name, 'values' => []];
+            $slug = Value::string($row->option_slug);
+            $options[$slug] ??= ['name' => Value::string($row->option_name), 'values' => []];
 
             if (count($options[$slug]['values']) < self::MAX_VALUES) {
-                $options[$slug]['values'][(string) $row->value_slug] = (string) $row->value_name;
+                $options[$slug]['values'][Value::string($row->value_slug)] = Value::string($row->value_name);
             }
         }
 
@@ -217,7 +219,7 @@ final readonly class ProductFilter
     {
         $row = $this->listed($termId)->selectRaw('min(sv.gross_price) as lowest, max(sv.gross_price) as highest')->first();
 
-        return $row === null || $row->lowest === null ? null : [(int) $row->lowest, (int) $row->highest];
+        return $row === null || $row->lowest === null ? null : [Value::int($row->lowest), Value::int($row->highest)];
     }
 
     /** Links to the categories inside this one, or to the top ones. */

@@ -9,7 +9,9 @@ use App\Core\Install\Installation;
 use App\Core\Models\ActivityLogEntry;
 use App\Core\Settings\Settings;
 use App\Core\System\Cron;
+use App\Core\System\Csv;
 use App\Core\System\SystemHealth;
+use App\Core\System\Value;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -49,8 +51,7 @@ class SystemController
         return Inertia::render('system/Log', [
             'entries' => $entries,
             'action' => $action,
-            'actions' => ActivityLogEntry::query()->distinct()->orderBy('action')->pluck('action')
-                ->map(fn (string $key): array => ['key' => $key, 'label' => $this->label($key)]),
+            'actions' => array_map(fn (string $key): array => ['key' => $key, 'label' => $this->label($key)], Value::strings(ActivityLogEntry::query()->distinct()->orderBy('action')->pluck('action')->all())),
         ]);
     }
 
@@ -75,7 +76,7 @@ class SystemController
             foreach ($this->entries($action)->lazyByIdDesc(500) as $entry) {
                 fputcsv($out, array_map(
                     // A value starting with = + - @ would run as a formula in Excel.
-                    fn (string $value): string => preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value,
+                    Csv::safe(...),
                     [(string) $entry->created_at?->timezone($timezone)->format('Y-m-d H:i:s'), $this->label($entry->action), (string) $entry->user?->name, $this->details($entry), (string) $entry->ip],
                 ), ';', '"', '');
             }

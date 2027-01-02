@@ -8,6 +8,7 @@ use App\Content\Locales;
 use App\Content\PublicUrls;
 use App\Core\Leads\LeadSources;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /**
  * The measuring codes of the site and the cookie banner that lets them in
@@ -69,6 +70,35 @@ final readonly class Tracking
         ];
     }
 
+    /** @return array<string, array{id: string, category: string}> the further services (Trackers) */
+    public function services(): array
+    {
+        return Trackers::from($this->settings->get('tracking.services'));
+    }
+
+    /** @return list<array{name: string, category: string, purpose: string, kept: string}> what the site itself wrote in the cookie list, in the language drawn: the tags of a Tag Manager container, an own code */
+    public function rows(): array
+    {
+        $rows = [];
+        $word = fn (mixed $words): string => is_array($words) ? Value::string(($words[$this->locales->current()] ?? '') ?: ($words[$this->locales->default()] ?? '')) : '';
+
+        foreach ((array) $this->settings->get('consent.rows') as $row) {
+            if (is_array($row) && is_string($row['name'] ?? null) && $row['name'] !== '') {
+                $rows[] = ['name' => $row['name'], 'category' => in_array($row['category'] ?? null, ['necessary', ...self::CATEGORIES], true) ? (string) $row['category'] : 'marketing', 'purpose' => $word($row['purpose'] ?? null), 'kept' => $word($row['kept'] ?? null)];
+            }
+        }
+
+        return $rows;
+    }
+
+    /** @return list<string> the beginnings of the names of a category's cookies, deleted when its consent is taken back */
+    public function prefixes(string $category): array
+    {
+        return array_merge(...array_map(
+            fn (string $key, array $service): array => $service['category'] === $category ? Trackers::ALL[$key]['prefixes'] : [], array_keys($this->services()), $this->services(),
+        ));
+    }
+
     /** Which consent lets the Tag Manager container in: "statistics", "marketing", or "any" of the two. */
     public function gtmCategory(): string
     {
@@ -80,7 +110,7 @@ final readonly class Tracking
     /** Whether purchases and sent forms are told to the measuring codes (D-146). */
     public function measures(): bool
     {
-        return $this->settings->get('tracking.events') === true && ($this->ga4() !== '' || $this->gtm() !== '' || $this->pixel() !== '');
+        return $this->settings->get('tracking.events') === true && ($this->ga4() !== '' || $this->gtm() !== '' || $this->pixel() !== '' || isset($this->services()['tiktok']));
     }
 
     /** @return list<string> the categories something is waiting for */
@@ -88,10 +118,11 @@ final readonly class Tracking
     {
         $custom = $this->custom();
         $gtm = $this->gtm() === '' ? '' : $this->gtmCategory();
+        $services = array_column($this->services(), 'category');
 
         return array_values(array_filter([
-            in_array('statistics', $this->waits, true) || $this->ga4() !== '' || in_array($gtm, ['statistics', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
-            in_array('marketing', $this->waits, true) || $this->pixel() !== '' || in_array($gtm, ['marketing', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
+            in_array('statistics', $this->waits, true) || in_array('statistics', $services, true) || $this->ga4() !== '' || in_array($gtm, ['statistics', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'statistics') ? 'statistics' : null,
+            in_array('marketing', $this->waits, true) || in_array('marketing', $services, true) || $this->pixel() !== '' || in_array($gtm, ['marketing', 'any'], true) || ($custom['code'] !== '' && $custom['category'] === 'marketing') || $this->settings->get(LeadSources::SETTING) === true ? 'marketing' : null,
         ]));
     }
 
@@ -117,6 +148,11 @@ final readonly class Tracking
             'title' => is_string($mine['title'] ?? null) && $mine['title'] !== '' ? $mine['title'] : (string) __('public.consent_title'),
             'text' => is_string($mine['text'] ?? null) && $mine['text'] !== '' ? $mine['text'] : (string) __('public.consent_text'),
         ];
+    }
+
+    public function language(): string
+    {
+        return $this->locales->current();
     }
 
     /** The privacy notice in the language drawn, if one is picked and published. */

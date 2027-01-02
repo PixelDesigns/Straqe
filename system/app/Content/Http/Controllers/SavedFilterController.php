@@ -7,6 +7,7 @@ namespace App\Content\Http\Controllers;
 use App\Content\Models\SavedFilter;
 use App\Content\Schema\ContentType;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -42,7 +43,7 @@ final class SavedFilterController
         $shared = $request->boolean('shared');
         abort_if($shared && ! $user->hasCapability(self::SHARE), 403);
         $owner = $shared ? null : $user->id;
-        $name = trim((string) $valid['name']);
+        $name = trim(Value::string($valid['name']));
         $kept = SavedFilter::query()->where('type_key', $contentType->key)->where('user_id', $owner);
 
         if ((clone $kept)->where('name', '!=', $name)->count() >= self::MAX) {

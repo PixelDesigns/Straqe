@@ -13,6 +13,7 @@ use App\Content\Schema\SchemaRepository;
 use App\Core\Access\CapabilityRegistry;
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Core\System\Value;
 use App\Core\Users\AccessRules;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -88,11 +89,12 @@ final readonly class UserRightsController
             'terms' => ['present', 'array', 'max:'.ContentScope::MAX],
             'terms.*' => ['ulid'],
         ]);
-        $groups = fn (string $model, array $ids): array => array_values(array_unique($model::query()->whereKey(array_map(strtolower(...), $ids))->pluck('translation_group')->all()));
+        $ids = fn (string $key): array => array_map(strtolower(...), Value::strings($input[$key]));
+        $groups = fn (Collection $found): array => array_values(array_unique(Value::strings($found->all())));
 
-        $rules->save($user, array_values($input['rights']), $request->boolean('limited') ? [
-            'entries' => $groups(Entry::class, $input['entries']),
-            'terms' => $groups(Term::class, $input['terms']),
+        $rules->save($user, Value::strings($input['rights']), $request->boolean('limited') ? [
+            'entries' => $groups(Entry::query()->whereKey($ids('entries'))->pluck('translation_group')),
+            'terms' => $groups(Term::query()->whereKey($ids('terms'))->pluck('translation_group')),
         ] : null);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('core.user_updated')]);
 

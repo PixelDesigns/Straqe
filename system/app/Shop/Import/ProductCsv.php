@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Import;
 
 use App\Core\System\CentralEuropeanText;
+use App\Core\System\Csv;
 
 /**
  * The rows of a products CSV file in the format of WooCommerce's export,
@@ -83,7 +84,7 @@ final class ProductCsv
 
             foreach ($keys as $index => $key) {
                 if ($key !== null) {
-                    $row[$key] = trim((string) ($cells[$index] ?? ''));
+                    $row[$key] = Csv::plain(trim((string) ($cells[$index] ?? '')));
                 }
             }
 

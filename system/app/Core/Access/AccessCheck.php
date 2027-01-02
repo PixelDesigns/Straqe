@@ -50,7 +50,7 @@ final readonly class AccessCheck
         if ($kind === 'module') {
             return ! isset($this->modules->all()[$id]) || $this->modules->isEnabled($id) ? null : [
                 'allowed' => false,
-                'steps' => [self::step(false, 'module_off', ['name' => __("modules.{$id}.name")])],
+                'steps' => [self::step(false, 'module_off', ['name' => (string) __("modules.{$id}.name")])],
                 'advice' => (string) __('access.advice.module'),
             ];
         }
@@ -128,7 +128,7 @@ final readonly class AccessCheck
     }
 
     /**
-     * @param  array<string, mixed>  $words
+     * @param  array<string, string>  $words
      * @return array{ok: bool, text: string}
      */
     private static function step(bool $ok, string $key, array $words = []): array

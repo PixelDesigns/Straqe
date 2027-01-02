@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Schema;
 
 use App\Core\Language\LocalizedText;
+use App\Core\System\Value;
 
 final readonly class Taxonomy
 {
@@ -28,7 +29,7 @@ final readonly class Taxonomy
         $fields = $data['fields'] ?? [];
 
         return new self(
-            key: (string) $data['key'],
+            key: Value::string($data['key']),
             singular: (string) LocalizedText::of($label['singular']),
             plural: (string) LocalizedText::of($label['plural']),
             hierarchical: (bool) ($data['hierarchical'] ?? false),

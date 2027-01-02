@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Shipping;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use App\Shop\Jobs\DownloadPoints;
 use Generator;
 use Illuminate\Support\Facades\Cache;
@@ -56,7 +57,7 @@ final readonly class DpdLists
     /** @return list<string> the large countries somebody asked for */
     public function wanted(): array
     {
-        return array_values(array_intersect(self::LARGE, (array) $this->settings->get(self::SETTING)));
+        return array_values(array_intersect(self::LARGE, Value::strings($this->settings->get(self::SETTING))));
     }
 
     public function add(string $country): void
@@ -128,7 +129,7 @@ final readonly class DpdLists
                 return null;
             }
 
-            $points[(string) $id] = [$point[0], $point[1], $point[2], $point[3], $point[4] === null ? null : (float) $point[4], $point[5] === null ? null : (float) $point[5]];
+            $points[(string) $id] = [Value::string($point[0]), Value::string($point[1]), Value::string($point[2]), Value::string($point[3]), $point[4] === null ? null : Value::float($point[4]), $point[5] === null ? null : Value::float($point[5])];
         }
 
         return $points === [] ? null : $points;

@@ -7,6 +7,7 @@ namespace App\Builder\Blocks;
 use App\Builder\Elements\ElementDefinition;
 use App\Builder\Elements\ElementRegistry;
 use App\Builder\Styles\StyleCompiler;
+use App\Core\System\Value;
 
 /**
  * What a client may change in a builder tree (BUILDER.md 9.), enforced on
@@ -41,20 +42,20 @@ final readonly class ClientTree
         $sent = [];
 
         foreach (StyleCompiler::flatten($submitted) as $node) {
-            $sent[(string) $node['id']] = $node;
+            $sent[Value::string($node['id'])] = $node;
         }
 
         $storedTop = [];
 
         foreach ($stored as $index => $node) {
-            $storedTop[(string) $node['id']] = $index;
+            $storedTop[Value::string($node['id'])] = $index;
         }
 
         $shapes = array_map(fn (array $node): string => $this->shape($node), self::plain($allowed));
         $result = [];
 
         foreach ($submitted as $node) {
-            $id = (string) $node['id'];
+            $id = Value::string($node['id']);
 
             if (isset($storedTop[$id])) {
                 $result[] = $this->withContent($stored[$storedTop[$id]], $sent);
@@ -97,8 +98,8 @@ final readonly class ClientTree
             return $node;
         }
 
-        $definition = $this->elements->find((string) $node['type']);
-        $incoming = $sent[(string) $node['id']] ?? null;
+        $definition = $this->elements->find(Value::string($node['type']));
+        $incoming = $sent[Value::string($node['id'])] ?? null;
 
         if ($definition !== null && $incoming !== null && $incoming['type'] === $node['type']) {
             $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
@@ -165,7 +166,7 @@ final readonly class ClientTree
      */
     private function shapeOf(array $node): array
     {
-        $definition = $this->elements->find((string) ($node['type'] ?? ''));
+        $definition = $this->elements->find(Value::string($node['type'] ?? ''));
         $content = $definition === null ? [] : $this->contentKeys($definition);
         $settings = is_array($node['settings'] ?? null) ? $node['settings'] : [];
         $shape = $node;
@@ -175,7 +176,7 @@ final readonly class ClientTree
         $children = is_array($node['children'] ?? null) ? $node['children'] : [];
         $shape['children'] = array_map($this->shapeOf(...), $children);
 
-        return self::sorted($shape);
+        return Value::map(self::sorted($shape));
     }
 
     /** @return list<string> */

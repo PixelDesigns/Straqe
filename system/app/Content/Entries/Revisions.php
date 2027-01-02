@@ -13,6 +13,7 @@ use App\Content\Schema\ContentType;
 use App\Content\Schema\SchemaRepository;
 use App\Core\Models\User;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /** Snapshots of entries (spec 6.6). */
 final readonly class Revisions
@@ -144,8 +145,8 @@ final readonly class Revisions
     {
         $fields = is_array($snapshot['fields']) ? $snapshot['fields'] : [];
         $rows = [
-            'title' => ['label' => __('content.title'), 'text' => (string) $snapshot['title'], 'raw' => $snapshot['title']],
-            'slug' => ['label' => __('content.slug'), 'text' => (string) $snapshot['slug'], 'raw' => $snapshot['slug']],
+            'title' => ['label' => __('content.title'), 'text' => Value::string($snapshot['title']), 'raw' => $snapshot['title']],
+            'slug' => ['label' => __('content.slug'), 'text' => Value::string($snapshot['slug']), 'raw' => $snapshot['slug']],
         ];
 
         if ($type->hierarchical) {
@@ -154,10 +155,10 @@ final readonly class Revisions
         }
 
         foreach ($type->taxonomies as $key) {
-            $ids = $snapshot['terms'][$key] ?? [];
+            $ids = Value::strings(Value::array($snapshot['terms'] ?? null)[$key] ?? null);
             $names = Term::query()->whereKey($ids)->orderBy('name')->pluck('name')->all();
             sort($ids);
-            $rows["terms.{$key}"] = ['label' => $this->schema->get()->taxonomy($key)->plural ?? $key, 'text' => implode(', ', $names), 'raw' => $ids];
+            $rows["terms.{$key}"] = ['label' => $this->schema->get()->taxonomy($key)->plural ?? $key, 'text' => implode(', ', Value::strings($names)), 'raw' => $ids];
         }
 
         foreach ($this->fieldSet->describe($type->fields, $fields, $asDeveloper) as $row) {

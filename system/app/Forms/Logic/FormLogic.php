@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Forms\Logic;
 
+use App\Core\System\Value;
+
 /**
  * Which fields of a send count and what the calculated ones give (M13.4).
  * The browser does the same for the visitor (resources/forms/logic.cjs);
@@ -26,7 +28,7 @@ final class FormLogic
         $answers = [];
 
         foreach ($fields as $field) {
-            $key = (string) $field['key'];
+            $key = Value::string($field['key']);
             $value = $input[$key] ?? null;
 
             $answers[$key] = match (true) {
@@ -87,7 +89,7 @@ final class FormLogic
         foreach ($fields as $field) {
             /** @var array{match?: string, rules?: list<array{field: string, op: string, value?: string}>}|null $conditions */
             $conditions = $field['conditions'] ?? null;
-            $visible[(string) $field['key']] = self::shows($conditions, $answers);
+            $visible[Value::string($field['key'])] = self::shows($conditions, $answers);
         }
 
         return $visible;
@@ -108,7 +110,7 @@ final class FormLogic
         $values = [];
 
         foreach ($fields as $field) {
-            $key = (string) $field['key'];
+            $key = Value::string($field['key']);
             $answer = $answers[$key] ?? '';
 
             if (! ($visible[$key] ?? true)) {
@@ -120,9 +122,9 @@ final class FormLogic
             /** @var array<string, float> $optionValues */
             $optionValues = $field['values'] ?? [];
             $values[$key] = match ($field['type']) {
-                'calculation' => Formula::calculate((string) ($field['formula'] ?? ''), $values),
+                'calculation' => Formula::calculate(Value::string($field['formula'] ?? ''), $values),
                 'select', 'radio', 'checkboxes' => array_sum(array_map(fn (string $option): float => self::optionValue($option, $optionValues), is_array($answer) ? $answer : ($answer === '' ? [] : [$answer]))),
-                'checkbox' => $answer !== '' && $answer !== [] ? (float) ($field['value'] ?? 0) : 0.0,
+                'checkbox' => $answer !== '' && $answer !== [] ? Value::float($field['value'] ?? 0) : 0.0,
                 default => is_string($answer) && is_numeric($answer) ? (float) $answer : 0.0,
             };
         }

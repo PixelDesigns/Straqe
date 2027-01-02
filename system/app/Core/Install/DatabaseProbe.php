@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Install;
 
 use App\Core\System\ServerRequirements;
+use App\Core\System\Value;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PDO;
@@ -34,7 +35,7 @@ final class DatabaseProbe
         try {
             return $this->inspect();
         } catch (PDOException $exception) {
-            return match ((int) ($exception->errorInfo[1] ?? $exception->getCode())) {
+            return match (Value::int($exception->errorInfo[1] ?? $exception->getCode())) {
                 1044, 1045 => 'install.database_errors.access_denied',
                 1049 => 'install.database_errors.unknown_database',
                 2002, 2003, 2005 => 'install.database_errors.unreachable',

@@ -7,6 +7,7 @@ namespace App\Documents\Storefront;
 use App\Content\Models\Entry;
 use App\Content\Views\Listing;
 use App\Content\Views\TypeView;
+use App\Core\Http\SiteUrl;
 use App\Documents\Files\DocumentStorage;
 use App\Documents\Files\FileLanguages;
 use App\Documents\Models\DocumentFile;
@@ -114,7 +115,7 @@ final readonly class DocumentView implements TypeView
             'valid_until' => $shown->document->valid_until?->format('Y-m-d'),
             'files' => array_values(array_map(fn (array $one): array => [
                 'language' => $one['file']->language, 'version' => $one['release']->version(), 'type' => DocumentStorage::mime($one['file']), 'size' => $one['file']->size,
-                'url' => url($this->markup->address($shown->document->id.'/'.$one['file']->language)),
+                'url' => SiteUrl::to($this->markup->address($shown->document->id.'/'.$one['file']->language)),
             ], $shown->current->files)),
         ]];
     }

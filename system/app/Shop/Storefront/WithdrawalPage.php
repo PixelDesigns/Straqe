@@ -8,6 +8,7 @@ use App\Content\PublicUrls;
 use App\Content\Views\ModulePage;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SameOrigin;
+use App\Core\System\Value;
 use App\Shop\Orders\Order;
 use App\Shop\Withdrawals\WithdrawalService;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +56,7 @@ final readonly class WithdrawalPage
                 'email' => ['required', 'email', 'max:254'],
                 'order_number' => ['required', 'max:40'],
                 'what' => ['max:2000'],
-            ], attributes: array_map(strval(...), (array) trans('shop_public.fields')));
+            ], attributes: Value::texts(trans('shop_public.fields')));
             $visitor = 'shop-withdrawal:'.ClientIp::key($request);
             $address = 'shop-withdrawal-to:'.hash('sha256', mb_strtolower($typed['email']));
 

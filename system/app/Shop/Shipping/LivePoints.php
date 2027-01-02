@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Shipping;
 
+use App\Core\System\Value;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -31,7 +32,7 @@ final readonly class LivePoints
     {
         $kept = Cache::get("shop-point:{$carrier}:{$country}:{$id}");
 
-        return is_array($kept) ? PickupPoint::from($kept) : null;
+        return is_array($kept) ? PickupPoint::from(Value::map($kept)) : null;
     }
 
     /**
@@ -61,7 +62,7 @@ final readonly class LivePoints
             }
         }
 
-        return array_values(array_filter(array_map(fn (mixed $point): ?PickupPoint => is_array($point) ? PickupPoint::from($point) : null, $kept)));
+        return array_values(array_filter(array_map(PickupPoint::from(...), Value::rows($kept))));
     }
 
     /** @return list<PickupPoint> */
@@ -85,9 +86,9 @@ final readonly class LivePoints
 
         $points = [];
 
-        foreach ($response->json('locations') as $row) {
-            $id = array_find((array) ($row['location']['ids'] ?? []), fn (mixed $id): bool => is_array($id) && ($id['provider'] ?? null) === 'express')['locationId'] ?? null;
-            $address = (array) ($row['place']['address'] ?? []);
+        foreach (Value::rows($response->json('locations')) as $row) {
+            $id = array_find(Value::rows(data_get($row, 'location.ids')), fn (array $id): bool => ($id['provider'] ?? null) === 'express')['locationId'] ?? null;
+            $address = Value::array(data_get($row, 'place.address'));
 
             if (is_string($id) && preg_match('/^[A-Za-z0-9-]{1,40}$/', $id) === 1) {
                 $points[] = $this->point('dhl', $id, $row['name'] ?? null, $address['postalCode'] ?? null, $address['addressLocality'] ?? null, $address['streetAddress'] ?? null, $country);
@@ -109,8 +110,8 @@ final readonly class LivePoints
         ]]);
         $points = [];
 
-        foreach (UpsClient::many($answer['LocatorResponse']['SearchResults']['DropLocation'] ?? null) as $row) {
-            $id = $row['AccessPointInformation']['PublicAccessPointID'] ?? null;
+        foreach (UpsClient::many(data_get($answer, 'LocatorResponse.SearchResults.DropLocation')) as $row) {
+            $id = data_get($row, 'AccessPointInformation.PublicAccessPointID');
             $address = (array) ($row['AddressKeyFormat'] ?? []);
 
             if (is_string($id) && preg_match('/^[A-Za-z0-9]{1,15}$/', $id) === 1) {

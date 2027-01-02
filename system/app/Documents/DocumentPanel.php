@@ -7,6 +7,7 @@ namespace App\Documents;
 use App\Content\Locales;
 use App\Content\Models\Entry;
 use App\Content\PublicUrls;
+use App\Core\Http\SiteUrl;
 use App\Documents\Files\FileLanguages;
 use App\Documents\Models\Acknowledgement;
 use App\Documents\Models\DocumentFile;
@@ -27,7 +28,7 @@ final readonly class DocumentPanel
         $releases = $document->releases()->with('files')->get();
         $current = CurrentFiles::of($releases, $document->current_release_id);
         $served = array_map(fn (array $one): string => $one['file']->id, $current->files);
-        $address = fn (string $rest): string => url($this->urls->to('/'.DocumentPages::PATH.'/'.$rest, $entry->locale));
+        $address = fn (string $rest): string => SiteUrl::to($this->urls->to('/'.DocumentPages::PATH.'/'.$rest, $entry->locale));
 
         return [
             'id' => $entry->id,

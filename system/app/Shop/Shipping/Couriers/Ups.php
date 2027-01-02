@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Shipping\Couriers;
 
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Shipping\CourierException;
 use App\Shop\Shipping\CourierSettings;
 use App\Shop\Shipping\PickupPoints;
@@ -60,7 +61,7 @@ final readonly class Ups implements Courier
             ],
             'LabelSpecification' => ['LabelImageFormat' => ['Code' => 'GIF'], 'HTTPUserAgent' => 'Mozilla/5.0'],
         ]]);
-        $results = (array) ($answer['ShipmentResponse']['ShipmentResults'] ?? []);
+        $results = Value::array(data_get($answer, 'ShipmentResponse.ShipmentResults'));
         $package = UpsClient::many($results['PackageResults'] ?? null)[0] ?? [];
         $number = $package['TrackingNumber'] ?? $results['ShipmentIdentificationNumber'] ?? null;
 
@@ -68,7 +69,7 @@ final readonly class Ups implements Courier
             throw new CourierException('UPS: TrackingNumber');
         }
 
-        return new Sent($number, CourierCall::file($package['ShippingLabel']['GraphicImage'] ?? null, 'GIF8'), 'gif');
+        return new Sent($number, CourierCall::file(data_get($package, 'ShippingLabel.GraphicImage'), 'GIF8'), 'gif');
     }
 
     /** At most 15 digits, without a plus. */

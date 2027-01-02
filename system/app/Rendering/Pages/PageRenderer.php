@@ -116,7 +116,7 @@ final readonly class PageRenderer
                 ?? app(BuilderPage::class)->renderList($list->template, $list->frameType, [], self::context($list), new Visitor(request()), false, $fallback)
             : new RenderedPage(main: $fallback());
 
-        return $this->layout($page->withoutScripts(), $this->seo->forModule($module->title), tracking: ! $module->private);
+        return $this->layout($page->withoutScripts(), $this->seo->forModule($module->title), tracking: ! $module->private, recorders: false);
     }
 
     private static function context(ListPage $list): ListContext
@@ -125,7 +125,7 @@ final readonly class PageRenderer
     }
 
     /** The shared frame of every page: language, head, CSS, the parts. */
-    public function layout(RenderedPage $page, PageHead $head, bool $preview = false, bool $tracking = true): string
+    public function layout(RenderedPage $page, PageHead $head, bool $preview = false, bool $tracking = true, bool $recorders = true): string
     {
         $page = $this->media->apply($page);
 
@@ -148,11 +148,13 @@ final readonly class PageRenderer
             'prefetch' => $preview ? null : $this->prefetchRules(),
             'baseCss' => BaseCss::for($page->header.$page->main.$page->footer),
             'preview' => $preview,
-            'additions' => $this->additions->end($page->header.$page->main.$page->footer),
+            'additions' => $this->additions->end($page->header.$page->main.$page->footer, $tracking && ! $preview),
             'extras' => $page->extras,
             // Beside the site's own codes, what the page's wait for (the cookie banner).
-            'waits' => $page->extras->waitsFor($page->header.$page->main.$page->footer),
+            'waits' => [...$page->extras->waitsFor($page->header.$page->main.$page->footer), ...$this->additions->waits()],
             'tracking' => $tracking && ! $preview,
+            // The services that film the page (Trackers): not where the visitor's own data stands.
+            'recorders' => $recorders,
             // A page without the measuring codes may still have something to tell them.
             'measure' => ! $tracking && ! $preview && str_contains($page->main, 'data-cms-measure') && app(Tracking::class)->measures(),
             'robots' => implode(', ', $preview ? ['noindex'] : $head->robots),

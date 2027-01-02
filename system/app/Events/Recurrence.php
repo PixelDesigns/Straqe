@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events;
 
+use App\Core\System\Value;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,7 +25,7 @@ final readonly class Recurrence
     public static function of(array $fields): self
     {
         $every = $fields['every'] ?? null;
-        $days = array_keys(array_intersect(self::WEEKDAYS, is_array($fields['weekdays'] ?? null) ? $fields['weekdays'] : []));
+        $days = array_keys(array_intersect(self::WEEKDAYS, Value::strings($fields['weekdays'] ?? null)));
 
         return new self(is_string($every) ? $every : 'never', max(1, min(52, (int) (is_numeric($fields['interval'] ?? null) ? $fields['interval'] : 1))), $days,
             is_string($fields['until'] ?? null) ? $fields['until'] : null);

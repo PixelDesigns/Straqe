@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Mail;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /**
  * The look every outgoing mail shares (MENUS-FORMS.md 6.): the logo, the
@@ -18,7 +19,7 @@ final readonly class MailBrand
 
     public function name(): string
     {
-        return $this->settings->string('site.name') ?: (string) config('app.name');
+        return $this->settings->string('site.name') ?: Value::string(config('app.name'));
     }
 
     public function color(): string
@@ -43,7 +44,7 @@ final readonly class MailBrand
 
         return match (true) {
             str_starts_with($logo, 'https://') || str_starts_with($logo, 'http://') => $logo,
-            str_starts_with($logo, '/') => rtrim((string) config('app.url'), '/').$logo,
+            str_starts_with($logo, '/') => rtrim(Value::string(config('app.url')), '/').$logo,
             default => '',
         };
     }
@@ -55,6 +56,6 @@ final readonly class MailBrand
 
     public function url(): string
     {
-        return rtrim((string) config('app.url'), '/').'/';
+        return rtrim(Value::string(config('app.url')), '/').'/';
     }
 }

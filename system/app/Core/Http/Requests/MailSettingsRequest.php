@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Http\Requests;
 
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MailSettingsRequest extends FormRequest
@@ -30,6 +31,6 @@ class MailSettingsRequest extends FormRequest
         $settings = app(Settings::class);
         $host = $settings->string('mail.host');
 
-        return $host !== '' && ($this->input('host') !== $host || (int) $this->input('port') !== $settings->integer('mail.port') || (string) $this->input('username') !== $settings->string('mail.username'));
+        return $host !== '' && ($this->input('host') !== $host || Value::int($this->input('port')) !== $settings->integer('mail.port') || Value::string($this->input('username')) !== $settings->string('mail.username'));
     }
 }

@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         @if ($tracking)
-            @include('rendering.partials.tracking-head')
+            @include('rendering.partials.tracking-head', ['recorders' => $recorders])
         @endif
         <title>{{ $head->title }}</title>
         @foreach ($page->preloads as $link)

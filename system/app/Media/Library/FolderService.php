@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media\Library;
 
+use App\Core\System\Value;
 use App\Media\MediaException;
 use App\Media\Models\Media;
 use App\Media\Models\MediaFolder;
@@ -69,7 +70,7 @@ final readonly class FolderService
         $add = function (?string $parentId, int $depth) use (&$add, &$rows, $folders, $counts, $locked): void {
             foreach ($folders->where('parent_id', $parentId) as $folder) {
                 // protected: set on this folder; locked: its files are protected (by it or a folder above).
-                $rows[] = ['id' => $folder->id, 'name' => $folder->name, 'parent_id' => $folder->parent_id, 'depth' => $depth, 'count' => (int) ($counts[$folder->id] ?? 0), 'protected' => $folder->protected, 'locked' => in_array($folder->id, $locked, true)];
+                $rows[] = ['id' => $folder->id, 'name' => $folder->name, 'parent_id' => $folder->parent_id, 'depth' => $depth, 'count' => Value::int($counts[$folder->id] ?? 0), 'protected' => $folder->protected, 'locked' => in_array($folder->id, $locked, true)];
                 $add($folder->id, $depth + 1);
             }
         };

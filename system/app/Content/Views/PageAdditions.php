@@ -15,13 +15,16 @@ use Illuminate\Container\Attributes\Singleton;
 #[Singleton]
 final class PageAdditions
 {
-    /** @var list<Closure(string): string> */
+    /** @var list<Closure(string, bool): string> */
     private array $atEnd = [];
 
     /** @var list<Closure(): string> */
     private array $comments = [];
 
-    /** @param Closure(string): string $html gets the parts of the page, gives markup */
+    /** @var list<Closure(): list<string>> */
+    private array $waits = [];
+
+    /** @param Closure(string, bool): string $html gets the parts of the page, and whether it may be measured (not a preview, nor a page with a secret address); gives markup */
     public function atEnd(Closure $html): void
     {
         $this->atEnd[] = $html;
@@ -33,9 +36,21 @@ final class PageAdditions
         $this->comments[] = $text;
     }
 
-    public function end(string $page): string
+    public function end(string $page, bool $isMeasured = true): string
     {
-        return implode('', array_map(fn (Closure $html): string => $html($page), $this->atEnd));
+        return implode('', array_map(fn (Closure $html): string => $html($page, $isMeasured), $this->atEnd));
+    }
+
+    /** @param Closure(): list<string> $categories the consents what it adds waits for ("statistics", "marketing"): the cookie banner asks for them */
+    public function waitsFor(Closure $categories): void
+    {
+        $this->waits[] = $categories;
+    }
+
+    /** @return list<string> */
+    public function waits(): array
+    {
+        return array_values(array_unique(array_merge(...array_map(fn (Closure $categories): array => $categories(), $this->waits))));
     }
 
     /** The words as a comment right after the doctype, where a source view begins. */

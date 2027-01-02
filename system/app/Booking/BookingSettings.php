@@ -7,6 +7,7 @@ namespace App\Booking;
 use App\Core\Money\Price;
 use App\Core\Payments\Gateways;
 use App\Core\Settings\Settings;
+use App\Core\System\Value;
 
 /** What the site decided about the bookings. */
 final readonly class BookingSettings
@@ -38,17 +39,20 @@ final readonly class BookingSettings
         $rules = is_array($rules) ? $rules : [];
         $number = fn (string $key, int $default): int => is_int($rules[$key] ?? null) ? $rules[$key] : $default;
 
+        $currency = Value::string($rules['currency'] ?? '');
+        $phone = Value::string($rules['phone'] ?? '');
+
         return [
-            'currency' => isset(Price::CURRENCIES[$rules['currency'] ?? '']) ? $rules['currency'] : 'HUF',
+            'currency' => isset(Price::CURRENCIES[$currency]) ? $currency : 'HUF',
             'notify' => is_string($rules['notify'] ?? null) ? $rules['notify'] : '',
             // Until so many hours before it the customer can call it off or move it; 0: until it starts.
             'cancel_hours' => $number('cancel_hours', 24),
             // 0: no reminder.
             'reminder_hours' => $number('reminder_hours', 24),
             'choose_staff' => ($rules['choose_staff'] ?? true) === true,
-            'phone' => in_array($rules['phone'] ?? '', ['hidden', 'optional', 'required'], true) ? $rules['phone'] : 'optional',
+            'phone' => in_array($phone, ['hidden', 'optional', 'required'], true) ? $phone : 'optional',
             'wait' => ($rules['wait'] ?? false) === true,
-            'gateways' => array_values(array_filter(is_array($rules['gateways'] ?? null) ? $rules['gateways'] : [], fn (mixed $key): bool => is_string($key) && isset(Gateways::ALL[$key]))),
+            'gateways' => array_values(array_filter(Value::strings($rules['gateways'] ?? null), fn (string $key): bool => isset(Gateways::ALL[$key]))),
             'pay_minutes' => $number('pay_minutes', 30),
         ];
     }
@@ -78,7 +82,7 @@ final readonly class BookingSettings
     {
         $letters = $this->settings->get('booking.letters');
         $letter = is_array($letters) && is_array($letters[$kind] ?? null) ? $letters[$kind] : [];
-        $text = fn (string $key): string => is_string($letter[$key][$locale] ?? null) ? $letter[$key][$locale] : '';
+        $text = fn (string $key): string => Value::string(data_get($letter, [$key, $locale]));
 
         return ['enabled' => ($letter['enabled'] ?? $kind !== 'completed') === true, 'subject' => $text('subject'), 'body' => $text('body')];
     }

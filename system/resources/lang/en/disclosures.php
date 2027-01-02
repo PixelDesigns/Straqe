@@ -5,6 +5,7 @@ declare(strict_types=1);
 // What the site keeps in a browser and which services get data (Core\Privacy\Disclosures).
 return [
     'basis' => [
+        'interest' => 'Legitimate interest (no cookie, no identifier; can be switched off)',
         'necessary' => 'Necessary (no consent)',
         'statistics' => 'Statistics consent',
         'marketing' => 'Marketing consent',
@@ -20,7 +21,7 @@ return [
         'kept' => 'until the visitor deletes it',
     ],
     'consent' => [
-        'purpose' => 'Remembers the choice about cookies.',
+        'purpose' => 'Remembers the choice about cookies. If you agreed to something, it also holds a random number the consent can be proven with.',
         'kept' => '6 months',
     ],
     'ga4' => [
@@ -94,5 +95,45 @@ return [
     'password' => [
         'purpose' => 'Remembers that a password-protected page was opened.',
         'kept' => 'until the browser is closed',
+    ],
+    'kept' => 'Kept for',
+    'why' => 'When it is set',
+    'open' => 'Open the cookie settings',
+    'scopes' => ['all' => 'Cookies and outside services', 'storage' => 'Only the cookies'],
+    'groups' => ['storage' => 'Cookies and the browser\'s storage', 'services' => 'Outside services', 'own' => 'Own statistics, without cookies'],
+    'clarity' => [
+        'purpose' => 'Microsoft Clarity: how visitors use the page, with heatmaps and session replays (Microsoft).',
+        'kept' => 'as the service says, usually 1 year',
+    ],
+    'hotjar' => [
+        'purpose' => 'Hotjar / Contentsquare: how visitors use the page, with heatmaps and session replays (Contentsquare).',
+        'kept' => 'as the service says, usually 1 year',
+    ],
+    'tiktok' => [
+        'purpose' => 'TikTok Pixel: measuring and targeting advertisements (TikTok).',
+        'kept' => '13 months from the last use',
+    ],
+    'linkedin' => [
+        'purpose' => 'LinkedIn Insight Tag: measuring and targeting advertisements (LinkedIn).',
+        'kept' => 'from 7 days to 1 year',
+    ],
+    'custom' => [
+        'name' => 'Other measuring code',
+        'purpose' => 'The website\'s own measuring or advertising code.',
+        'kept' => 'as the service says',
+    ],
+    'events' => ['all' => 'accepted everything', 'some' => 'accepted some', 'refused' => 'refused', 'withdrawn' => 'withdrew'],
+    // The columns of the consents' list (ConsentLog).
+    'log' => ['Time', 'Number', 'Earlier number', 'Choice', 'Statistics', 'Marketing', 'Language', 'Version', 'Title of the banner', 'Text of the banner', 'What consent was asked for', 'Cookies listed'],
+    'visits' => [
+        'name' => 'Own count of visits',
+        'purpose' => 'How many times each page was opened, and where the visitors came from. Only daily sums are made: no cookie, no identifier of the visitor, and the IP address is not kept.',
+        'kept' => '25 months',
+    ],
+    'visits_off' => [
+        'purpose' => 'Remembers that the visitor switched off the site\'s own count.',
+        'kept' => 'until the visitor switches it on again',
+        'do' => 'Do not count my visits',
+        'undo' => 'Your visits are not counted. Switch it on again',
     ],
 ];

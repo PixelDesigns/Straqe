@@ -13,6 +13,7 @@ use App\Content\PublicUrls;
 use App\Content\Views\TypeViews;
 use App\Core\Settings\SiteTime;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The built-in look of a list without a list template (D-069): the title,
@@ -34,7 +35,7 @@ final readonly class DefaultList
         $total = $page->types === [] ? 0 : (clone $entries)->count();
         $pages = min(1000, (int) ceil($total / $perPage));
         $page->listing?->order !== null ? ($page->listing->order)($entries) : $entries->orderByDesc('published_at')->orderByDesc('id');
-        $found = $page->types === [] ? collect() : $entries->skip(($page->page - 1) * $perPage)->take($perPage)->get();
+        $found = $page->types === [] ? new Collection : $entries->skip(($page->page - 1) * $perPage)->take($perPage)->get();
 
         return view('rendering.list', [
             'page' => $page,

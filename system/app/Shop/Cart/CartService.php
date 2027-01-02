@@ -10,6 +10,7 @@ use App\Content\Models\Entry;
 use App\Content\Models\EntryStatus;
 use App\Content\PublicUrls;
 use App\Core\Money\Price;
+use App\Core\System\Value;
 use App\Shop\Models\Product;
 use App\Shop\Models\Variant;
 use App\Shop\Products\ProductService;
@@ -205,7 +206,7 @@ final readonly class CartService
         // What was typed at a checkout that was left: kept longer only for who asked for a reminder.
         Cart::query()->whereNotNull('checkout')->whereNull('remind_from')->where('updated_at', '<', now()->subHours(self::TYPED_HOURS))->update(['checkout' => null]);
 
-        return Cart::query()->where('updated_at', '<', now()->subDays(self::DAYS))->delete();
+        return Value::int(Cart::query()->where('updated_at', '<', now()->subDays(self::DAYS))->delete());
     }
 
     /** Null: as many as you like; zero: not for sale. */
